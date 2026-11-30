@@ -2052,13 +2052,15 @@ function renderIdeas(app){
   const seg=el("div","modeseg"); seg.setAttribute("role","tablist");
   const n1=P1Q? P1Q.topics.reduce((b,t)=>b+t.qs.length,0) : 0;
   const n2=(P2&&!D.noP2? P2.items.length : 0)+(P2X? P2X.items.length : 0), n3=P3? P3.items.reduce((a,s)=>a+s.qs.length,0) : 0;
-  for(const [k,label,sub] of [["p1","Part 1",`질문 ${n1}개`],["p2","Part 2",`주제 ${n2}개`],["p3","Part 3",`질문 ${n3}개`]]){
+  const segs=[["p1","Part 1",`질문 ${n1}개`],["p2","Part 2",`주제 ${n2}개`],["p3","Part 3",`질문 ${n3}개`]]; if(D.p2save) segs.push(["sv","저장",`주제 ${p2Saved().length}개`]); if(D.p2save) seg.classList.add("four");
+  for(const [k,label,sub] of segs){
     const b=el("button"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(ideaPart===k));
     b.append(el("b",null,label), el("span",null,sub)); b.onclick=()=>{ ideaPart=k; openKey=null; render(); }; seg.append(b);
   }
   app.append(seg);
   if(ideaPart==="p1") return renderP1(app);
   if(ideaPart==="p3") return renderP3(app);
+  if(ideaPart==="sv" && D.p2save) return renderP2Saved(app);
   renderP2(app);
 }
 function fold(key, head, bodyFn){
@@ -2124,6 +2126,29 @@ function renderP3(app){
   if(p3Query.trim()) apply();
 }
 let p2Set="main";
+const p2Seen=()=>store.get(`bandup-p2seen-${slug}`,[]), p2Saved=()=>store.get(`bandup-p2save-${slug}`,[]);
+function p2Card(it){ // Part 2 주제 카드 (p2save 학생: ☆ 저장 + 펼쳐 본 주제 ✓)
+  const hd=el("div");
+  const seen=D.p2save && p2Seen().includes(it.no);
+  hd.append(el("span","from2", (seen? "✓ " : "")+`#${it.no}`), el("b",null,it.topic));
+  if(it.answer) hd.append(el("span","ans-chip",`답변: ${it.answer}`));
+  if(D.p2save && openKey==="p2-"+it.no && !seen){ const L=p2Seen(); L.push(it.no); store.set(`bandup-p2seen-${slug}`,L); }
+  const card=fold("p2-"+it.no, hd, b=>{
+    if(it.intro) b.append(el("p","p2intro",it.intro));
+    if(it.points.length){ b.append(el("span","idea-lab","말할 거리")); const ol=el("ol","pts"); it.points.forEach(x=>{ const li=el("li"); li.append(el("span","pe2",x)); ol.append(li); }); b.append(ol); }
+    if(it.alts&&it.alts.length){ b.append(el("span","idea-lab","다른 답변 아이디어")); const ex=el("div","alts"); it.alts.forEach(x=>ex.append(el("span",null,x))); b.append(ex); }
+  });
+  card.id="p2c-"+it.no; if(seen) card.classList.add("seen");
+  if(D.p2save){ const on=p2Saved().includes(it.no); const st=el("button","p2star"+(on?" on":""),on?"★":"☆"); st.type="button"; st.setAttribute("aria-label", on? "저장 해제" : "답하기 어려운 주제로 저장"); st.setAttribute("aria-pressed",String(on));
+    st.onclick=e=>{ e.stopPropagation(); let L=p2Saved(); L= L.includes(it.no)? L.filter(x=>x!==it.no) : [...L,it.no]; store.set(`bandup-p2save-${slug}`,L); render(); }; card.classList.add("hasstar"); card.prepend(st); }
+  return card;
+}
+function renderP2Saved(app){
+  const ids=p2Saved(); const list=(P2? P2.items : []).filter(it=>ids.includes(it.no));
+  app.append(el("p","muted small","Part 2 주제에서 ☆를 누르면 여기 모여요. 어떻게 답할지 막막한 주제를 저장해 두고 수업 때 물어보세요."));
+  if(!list.length){ const e=el("div","empty"); e.append(el("p",null,"아직 저장한 주제가 없어요.")); app.append(e); return; }
+  list.forEach(it=>app.append(p2Card(it)));
+}
 function renderP2(app){
   if(D.noP2){ if(P2X) return renderP2X(app); const e=el("div","empty"); e.append(el("p",null,"Part 2 자료가 아직 없어요.")); app.append(e); return; }
   if(P2X){ const sw=el("div","pchips");
@@ -2147,16 +2172,11 @@ function renderP2(app){
   const list=P2.items;
   const shown=list.filter(it=>!q || hay(it).includes(q)).length;
   const cnt=el("p","muted small",`9~12월 예상 기출 ${shown}개`); cnt.id="p2count"; app.append(cnt);
+  if(D.p2save){ const seen=p2Seen(), n=list.filter(it=>seen.includes(it.no)).length; const pr=el("div","p2prog"); const t=el("div","p2prog-t"); t.append(el("b",null,`${n} / ${list.length} 봤어요`)); const nx=list.find(it=>!seen.includes(it.no));
+    if(nx){ const go=el("button","linkbtn",`이어서 보기 › #${nx.no}`); go.type="button"; go.onclick=()=>{ openKey="p2-"+nx.no; p2Query=""; render(); setTimeout(()=>{ const c=document.getElementById("p2c-"+nx.no); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },50); }; t.append(go); }
+    const bar=el("div","bar"); const bi=el("i"); bi.style.width=(n/Math.max(1,list.length)*100)+"%"; bar.append(bi); pr.append(t,bar); app.append(pr); }
   for(const it of list){
-    const hd=el("div");
-    const top=el("span","from2", `#${it.no}`);
-    hd.append(top, el("b",null,it.topic));
-    if(it.answer) hd.append(el("span","ans-chip",`답변: ${it.answer}`));
-    const card=fold("p2-"+it.no, hd, b=>{
-      if(it.intro) b.append(el("p","p2intro",it.intro));
-      if(it.points.length){ b.append(el("span","idea-lab","말할 거리")); const ol=el("ol","pts"); it.points.forEach(x=>{ const li=el("li"); li.append(el("span","pe2",x)); ol.append(li); }); b.append(ol); }
-      if(it.alts&&it.alts.length){ b.append(el("span","idea-lab","다른 답변 아이디어")); const ex=el("div","alts"); it.alts.forEach(x=>ex.append(el("span",null,x))); b.append(ex); }
-    });
+    const card=p2Card(it);
     card.dataset.search=hay(it); card.hidden = !!q && !hay(it).includes(q);
     app.append(card);
   }
