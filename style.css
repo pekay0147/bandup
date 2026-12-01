@@ -1448,3 +1448,4 @@ button.grctr{cursor:pointer}
 
 .tp-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .tp-acts .btn{flex:1;min-width:140px}
+.tabs nav.five{grid-template-columns:repeat(5,1fr)}

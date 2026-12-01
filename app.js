@@ -126,12 +126,14 @@ const ICONS={
   listen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>',
   ideas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>',
   jelly:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17c0-6 3.6-11 8-11s8 5 8 11c0 1.7-1.3 3-3 3H7c-1.7 0-3-1.3-3-3z"/><circle cx="9.5" cy="13" r=".8" fill="currentColor"/><circle cx="14.5" cy="13" r=".8" fill="currentColor"/><path d="M10.5 16c.8.6 2.2.6 3 0"/></svg>',
+  typing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>',
   notes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>'
 };
 function buildTabs(){
   const nav=$("#tabs nav"); nav.textContent="";
   const TABS= (typeof D!=="undefined" && D && D.jelly)? [["home","홈"],["jelly","젤리"],["cards","큐카드"]] : [["home","홈"],["cards","큐카드"],["ideas","아이디어"],["words","철자"]];
-  nav.classList.toggle("three", TABS.length===3);
+  if(typeof D!=="undefined" && D && D.typing) TABS.push(["typing","필사"]);
+  nav.classList.toggle("three", TABS.length===3); nav.classList.toggle("five", TABS.length===5);
   for(const [k,label] of TABS){
     const b=el("button"); b.type="button"; b.dataset.tab=k; b.innerHTML=ICONS[k]; b.append(el("span",null,label));
     if(k==="review"){ const bd=el("span","badge"); bd.id="dueBadge"; b.append(bd); }
@@ -471,7 +473,6 @@ function renderHome(app){
   if(!D.homePod && !D.noPod) list.append(podBlock());
   if(LS && !D.enUI){ const st=dailySpell(); const r=listRow(LIC.spell,"오늘의 철자", st.ok? `오늘 ${st.cnt}개 완료 ✓ · 다음 5개 하기` : `5개씩 듣고 쓰기 · ${st.done.length}/${spAll().length} 완료`,()=>startDaily(true)); if(st.ok) r.classList.add("spdone"); list.prepend(r); }
   if(D.group==="ielts" || D.group==="common" || D.demo || D.keepMock) list.append(listRow(LIC.mock,"모의고사","Part 1·2·3 랜덤 · 약 12분",()=>{ MT=null; go("mock"); }));
-  if(D.typing) list.append(listRow(LIC.mock,"라이팅 필사","IELTS 모범답안 따라 치기 · Task 1·2",()=>{ tpState=null; go("typing"); }));
   if(D.grammar) list.append(listRow(LIC.gram,"문법 지도","문장 성분 다섯 개로 보는 문법 한 장",()=>{ grAt={c:null,g:null,h:null,l:null,i:null}; go("grammar"); }));
   { const n=vocAll().length; list.append(listRow(LIC.voc,"내 단어장", n? `단어 ${n}개` : "모르는 단어를 모아 보세요",()=>{ vcState=null; vcAdd=false; vcOcr=null; go("vocab"); })); }
   if(D.inbox){ const sc=store.get(`bandup-screens-${slug}`,[]); if(sc.length) list.append(listRow(LIC.voc,"📸 캡쳐한 글",`${sc.length}개 · 모르는 단어를 눌러 담아요`,()=>go("screens"))); else if((D.capLink || D.capOn) && /iPhone|iPad/i.test(navigator.userAgent||"")) list.append(listRow(LIC.voc,"📸 뒷면 톡톡 캡쳐","보던 화면의 단어를 바로 담기 · 설정 1분",()=>go("inbox"))); }
@@ -2099,7 +2100,7 @@ function reviewMove(d){ const R=reviewState; if(d<0){ if(R.i>0){ R.i--; flipped=
 let podPickOpen=false;
 let ideaPart="p2", openKey=null, p2Query="", p3Query="";
 /* ---------- 라이팅 필사 타자 (학생 파일 "typing": true) — monkeytype 처럼 모범답안 위에 덮어 치기 ---------- */
-let WR=null, tpTab="t2", tpState=null, tpAdd=false;
+let WR=null, tpTab="t1", tpState=null, tpAdd=false;
 const tpMine=()=>store.get(`bandup-tpmine-${slug}`,[]), tpHist=()=>store.get(`bandup-tp-${slug}`,{});
 const tpNorm=t=>String(t||"").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/ /g," ").replace(/\r/g,"").split(/\n\s*\n|\n/).map(p=>p.trim().replace(/\s+/g," ")).filter(Boolean).join("\n");
 const tpWords=t=>t.split(/\s+/).filter(Boolean).length;
@@ -2109,7 +2110,7 @@ function renderTyping(app){
   if(!WR){ fetch("data/writing.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})).then(j=>{ WR=j; if(view.tab==="typing") render(); }); app.append(el("p","muted","불러오는 중…")); return; }
   const mine=tpMine(), H=tpHist();
   const seg=el("div","modeseg"); seg.setAttribute("role","tablist");
-  for(const [k,l,n] of [["t1","Task 1",WR.items.filter(x=>x.task===1).length],["t2","Task 2",WR.items.filter(x=>x.task===2).length],["mine","내가 넣은 글",mine.length]]){
+  for(const [k,l,n] of [["t1","Task 1 · 그래프",WR.items.filter(x=>x.task===1).length],["t2","Task 2 · 에세이",WR.items.filter(x=>x.task===2).length],["mine","내가 넣은 글",mine.length]]){
     const b=el("button"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(tpTab===k)); b.append(el("b",null,l), el("span",null,`${n}편`)); b.onclick=()=>{ tpTab=k; tpAdd=false; render(); }; seg.append(b); }
   app.append(seg);
   const list= tpTab==="mine"? mine.map(x=>({...x,task:0})) : WR.items.filter(x=>x.task===(tpTab==="t1"?1:2));
