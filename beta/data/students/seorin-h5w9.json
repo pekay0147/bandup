@@ -35,6 +35,11 @@
    "no": 6,
    "date": "2026-11-24",
    "title": "Speaking nerves · Review"
+  },
+  {
+   "no": 7,
+   "date": "2026-12-01",
+   "title": "Gen Z & phones · Smells · Indirect questions"
   }
  ],
  "types": [
@@ -59,7 +64,8 @@
   "4": "Part 3는 주어를 '나'보다 People / Many people로! Part 2는 직접화법 대신 told me (that) / suggested (that). 과거 이야기는 hung처럼 과거형으로.",
   "5": "비교급 앞에 to 없음: try harder (try to harder ❌). It is better to + 동사. the way + 주어 + 동사 문장 연습하기!",
   "6": "at outside ✕ → outside! forget to(할 일) vs forget -ing(한 일). 간접의문문은 주어 + 동사 순서.",
-  "n": 6
+  "n": 6,
+  "7": "간접 의문문은 주어 + 동사 (what time the bus leaves). 비는 it's raining (a rain ❌). 버스·지하철은 get on/off, 택시는 get in/out. 시험 준비는 prepare for."
  },
  "compare": [
   [
@@ -1455,6 +1461,92 @@
    "hint": "where the hospital is",
    "gram": "간접의문문: 의문사 뒤는 평서문 순서(주어 + 동사). 직접의문문 Where <em>is the hospital</em>? → Can you tell me where <em>the hospital is</em>?",
    "mine": null
+  },
+  {
+   "id": "s7q1",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    7
+   ],
+   "ko": "다음 버스가 몇 시에 출발하는지 알려 주실 수 있어요?",
+   "en": "Can you tell me what time the next bus leaves?",
+   "hint": "what time the next bus leaves",
+   "gram": "간접 의문문: Can you tell me + 의문사 + <em>주어 + 동사</em>. does가 빠지고 leave<em>s</em>."
+  },
+  {
+   "id": "s7q2",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    7
+   ],
+   "ko": "의사 선생님이 왜 계획을 바꿨는지 궁금해요.",
+   "en": "I wonder why the doctor changed the plan.",
+   "hint": "I wonder why",
+   "gram": "간접 의문문에선 did가 빠지고 동사가 과거형으로: why the doctor <em>changed</em> (❌ why did the doctor change)."
+  },
+  {
+   "id": "s7q3",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    7
+   ],
+   "ko": "그 약국이 일요일에 문을 여는지 아세요?",
+   "en": "Do you know if the pharmacy is open on Sundays?",
+   "hint": "if the pharmacy is",
+   "gram": "의문사가 없는 질문(Is ~?)은 <em>if / whether</em> + 주어 + 동사: if the pharmacy <em>is</em> open."
+  },
+  {
+   "id": "s701",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    7
+   ],
+   "ko": "지금 밖에 비가 오고 있어요.",
+   "en": "It's raining outside.",
+   "hint": "It's raining",
+   "gram": "비가 오다 = <em>it rains</em> / 지금 오는 중 = <em>it's raining</em>. rain을 명사로 써서 a rain ❌.",
+   "mine": "It's a rain"
+  },
+  {
+   "id": "s702",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    7
+   ],
+   "ko": "저는 그 일을 건성으로 했어요.",
+   "en": "I did it half-heartedly.",
+   "hint": "half-heartedly",
+   "gram": "<em>half-heartedly</em> = 건성으로, 마음이 반만 들어간 채로. ↔ <em>whole-heartedly</em> 진심으로."
+  },
+  {
+   "id": "s703",
+   "kind": "ko",
+   "type": "관사·전치사",
+   "sessions": [
+    7
+   ],
+   "ko": "저는 지하철에서 내려서 버스를 탔어요.",
+   "en": "I got off the subway and got on the bus.",
+   "hint": "got off",
+   "gram": "버스·지하철·기차·비행기는 <em>get on / get off</em>, 택시·자동차는 <em>get in / get out of</em>."
+  },
+  {
+   "id": "s704",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    7
+   ],
+   "ko": "저는 아이엘츠를 준비하고 있어요.",
+   "en": "I'm preparing for the IELTS exam.",
+   "hint": "preparing for",
+   "gram": "~을 준비하다 = <em>prepare for</em> + 시험. I'm ready to take = 이제 볼 준비가 다 됐다는 뜻이라 의미가 달라요.",
+   "mine": "I'm ready to take IELTS"
   }
  ],
  "part1": [
@@ -1936,6 +2028,78 @@
    "ko": "화장하다",
    "ex": "I just did my makeup.",
    "s": 6
+  },
+  {
+   "w": "How do you find ~?",
+   "ko": "~ 어때요? (어떻게 느껴요?)",
+   "ex": "How do you find your new job?",
+   "s": 7
+  },
+  {
+   "w": "disruption",
+   "ko": "방해, 차질",
+   "ex": "The strike caused a lot of disruption at the hospital.",
+   "s": 7
+  },
+  {
+   "w": "the elephant in the room",
+   "ko": "다 아는데 아무도 안 꺼내는 문제",
+   "ex": "Staff shortages are the elephant in the room.",
+   "s": 7
+  },
+  {
+   "w": "deteriorate",
+   "ko": "나빠지다",
+   "ex": "The patient's condition deteriorated overnight.",
+   "s": 7
+  },
+  {
+   "w": "scroll",
+   "ko": "(화면을) 스크롤하다, 넘겨 보다",
+   "ex": "I scroll on my phone after a night shift.",
+   "s": 7
+  },
+  {
+   "w": "blanket ban",
+   "ko": "전면 금지",
+   "ex": "Some schools have a blanket ban on phones.",
+   "s": 7
+  },
+  {
+   "w": "stinky",
+   "ko": "악취 나는",
+   "ex": "My shoes are so stinky.",
+   "s": 7
+  },
+  {
+   "w": "fragrant",
+   "ko": "향기로운",
+   "ex": "These flowers are really fragrant.",
+   "s": 7
+  },
+  {
+   "w": "subjective",
+   "ko": "주관적인",
+   "ex": "Taste in smells is very subjective.",
+   "s": 7
+  },
+  {
+   "w": "visual / auditory",
+   "ko": "시각적인 / 청각적인",
+   "ex": "I'm more of a visual learner.",
+   "s": 7
+  },
+  {
+   "w": "shut down",
+   "ko": "멈추다, 닫다",
+   "ex": "The hospital shut down the old ward.",
+   "s": 7
+  },
+  {
+   "w": "half-heartedly",
+   "ko": "건성으로",
+   "ex": "Don't do your homework half-heartedly.",
+   "s": 7
   }
  ],
  "podFiles": [
