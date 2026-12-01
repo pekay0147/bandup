@@ -179,6 +179,7 @@ function renderInner(){
   if(view.tab==="yt") renderYt(app);
   if(view.tab==="jelly") renderJelly(app);
   if(view.tab==="grammar") renderGrammar(app);
+  if(view.tab==="typing") renderTyping(app);
   updateTabs();
   document.body.classList.toggle("lesson", !!app.querySelector(".lbar"));
 }
@@ -470,6 +471,7 @@ function renderHome(app){
   if(!D.homePod && !D.noPod) list.append(podBlock());
   if(LS && !D.enUI){ const st=dailySpell(); const r=listRow(LIC.spell,"오늘의 철자", st.ok? `오늘 ${st.cnt}개 완료 ✓ · 다음 5개 하기` : `5개씩 듣고 쓰기 · ${st.done.length}/${spAll().length} 완료`,()=>startDaily(true)); if(st.ok) r.classList.add("spdone"); list.prepend(r); }
   if(D.group==="ielts" || D.group==="common" || D.demo || D.keepMock) list.append(listRow(LIC.mock,"모의고사","Part 1·2·3 랜덤 · 약 12분",()=>{ MT=null; go("mock"); }));
+  if(D.typing) list.append(listRow(LIC.mock,"라이팅 필사","IELTS 모범답안 따라 치기 · Task 1·2",()=>{ tpState=null; go("typing"); }));
   if(D.grammar) list.append(listRow(LIC.gram,"문법 지도","문장 성분 다섯 개로 보는 문법 한 장",()=>{ grAt={c:null,g:null,h:null,l:null,i:null}; go("grammar"); }));
   { const n=vocAll().length; list.append(listRow(LIC.voc,"내 단어장", n? `단어 ${n}개` : "모르는 단어를 모아 보세요",()=>{ vcState=null; vcAdd=false; vcOcr=null; go("vocab"); })); }
   if(D.inbox){ const sc=store.get(`bandup-screens-${slug}`,[]); if(sc.length) list.append(listRow(LIC.voc,"📸 캡쳐한 글",`${sc.length}개 · 모르는 단어를 눌러 담아요`,()=>go("screens"))); else if((D.capLink || D.capOn) && /iPhone|iPad/i.test(navigator.userAgent||"")) list.append(listRow(LIC.voc,"📸 뒷면 톡톡 캡쳐","보던 화면의 단어를 바로 담기 · 설정 1분",()=>go("inbox"))); }
@@ -592,7 +594,7 @@ function aiSTT(blob,q){
 }
 function aiFix(part, items){
   if(aiMock()) return new Promise(r=>setTimeout(()=>r({items:items.map(x=>mockFix(x.text)),mock:true}),1200));
-  return aiPost("fix", JSON.stringify(Object.assign(D.p2rec? {s:slug,part,items,v:2} : {s:slug,part,items}, D.enUI? {lang:"en"} : {})), "application/json"); // v:2 = 어색한 표현은 '더 자연스럽게 말하면'의 형광으로 (은수·기현)
+  return aiPost("fix", JSON.stringify(Object.assign(D.p2rec? {s:slug,part,items,v:2,...(D.lessonFeedback? {lesson:true} : {})} : {s:slug,part,items}, D.enUI? {lang:"en"} : {})), "application/json"); // v:2 = 어색한 표현은 '더 자연스럽게 말하면'의 형광으로 (은수·기현)
 }
 /* 원래 문장과 고친 문장을 단어 단위로 비교 (머뭇거림 um/uh 는 빼고) */
 const FILLER=/^(um+|uh+|er+|erm+|ah+|hmm+|mm+|uhm+)[.,!?]*$/i;
@@ -620,14 +622,24 @@ function upSpan(to,from){
 /* '더 자연스럽게 말하면' 문장에서 바뀐 표현을 형광으로. 누르면 한국어 뜻 + 내 단어장에 추가 */
 function upText(better,ups){
   const wrap=el("div","aiupwrap"), p=el("p","aitxt"), info=el("div","aiupinfo"); info.hidden=true; const lb=better.toLowerCase(), hits=[];
-  for(const u of ups){ const i=lb.indexOf(String(u.to).toLowerCase()); if(i<0 || hits.some(h=>i<h.e && i+u.to.length>h.i)) continue; const [a,b]=upSpan(u.to,u.from); hits.push({i:i+a,e:i+b,u}); }
+  for(const u of ups){ const i=lb.indexOf(String(u.to).toLowerCase()); if(i<0 || hits.some(h=>i<h.e && i+u.to.length>h.i)) continue; const [a,b]=u.idea? [0,u.to.length] : upSpan(u.to,u.from); hits.push({i:i+a,e:i+b,u}); }
   hits.sort((a,b)=>a.i-b.i); let at=0, open=null;
   for(const h of hits){ if(h.i>at) p.append(document.createTextNode(better.slice(at,h.i)));
     const m=el("button","aiup",better.slice(h.i,h.e)); m.type="button";
     m.onclick=()=>{ if(open===m){ info.hidden=true; m.classList.remove("on"); open=null; return; } if(open) open.classList.remove("on"); open=m; m.classList.add("on"); info.textContent="";
       const w=h.u.to.replace(/[’]/g,"'"); info.append(el("b",null,w)); if(h.u.ko) info.append(el("p","aiupko",h.u.ko)); if(h.u.why) info.append(el("p","aiwhy",h.u.why)); if(h.u.from) info.append(el("p","aiwhy","내가 한 말 · "+h.u.from));
-      const has=()=>vocAll().some(x=>String(x.w).toLowerCase()===w.toLowerCase()); const ab=el("button","addvoc", has()? "✓ 내 단어장에 있어요" : "+ 내 단어장에 추가"); ab.type="button"; ab.disabled=has();
-      ab.onclick=()=>{ if(vocAddKo(w,h.u.ko,better.replace(/[’]/g,"'"))){ ab.textContent="✓ 내 단어장에 담았어요"; ab.disabled=true; } }; info.append(ab); info.hidden=false; };
+      const source=h.u.source;
+      if(source){
+        info.append(el("b","ailab","아이디어 · "+source.topic),
+          el("p","aiupko",source.row[0]), el("b","aiwhy",source.row[1]));
+        if(source.row[2]) info.append(el("p","aiwhy","예문 · "+source.row[2]));
+      }
+      const saved=vocAll().some(x=>String(x.w).toLowerCase()===w.toLowerCase());
+      const ab=el("button","addvoc",saved? (D.lessonFeedback? "✓ 단어장" : "✓ 내 단어장에 있어요") : (D.lessonFeedback? "+ 단어장" : "+ 내 단어장에 추가")); ab.type="button"; ab.disabled=saved;
+      ab.onclick=()=>{ vocAddKo(w,h.u.ko,better.replace(/[’]/g,"'"));
+        if(vocAll().some(x=>String(x.w).toLowerCase()===w.toLowerCase())){ ab.textContent=D.lessonFeedback? "✓ 단어장" : "✓ 내 단어장에 담았어요"; ab.disabled=true; }
+        else toast("단어장을 저장하지 못했어요.",false); };
+      info.append(ab); info.hidden=false; };
     p.append(m); at=h.e; }
   if(at<better.length) p.append(document.createTextNode(better.slice(at)));
   wrap.append(p,info); return wrap;
@@ -645,7 +657,7 @@ function fixView(text,res){
       li.append(tag,ch); if(f.why) li.append(el("p","aiwhy",f.why)); ul.append(li); }
     fx.append(ul); }
   box.append(fx);
-  if(res.better && res.better!==res.corrected){ const ups=Array.isArray(res.upgrades)? res.upgrades : []; const d=el("details","aibetter"); if(ups.length) d.open=true; const sm=el("summary",null,"더 자연스럽게 말하면"); const row=el("div","aihd"); row.append(ups.length? upText(res.better,ups) : el("p","aitxt",res.better), speakBtn(res.better,"자연스러운 문장 듣기")); d.append(sm,row); if(ups.length) d.append(el("p","muted small","형광 표현을 누르면 뜻을 보고 내 단어장에 담을 수 있어요.")); box.append(d); }
+  if(res.better && (res.better!==res.corrected || res.upgrades?.some(u=>u.idea))){ const ups=Array.isArray(res.upgrades)? res.upgrades : []; const d=el("details","aibetter"); if(ups.length) d.open=true; const sm=el("summary",null,"더 자연스럽게 말하면"); const row=el("div","aihd"); row.append(ups.length? upText(res.better,ups) : el("p","aitxt",res.better), speakBtn(res.better,"자연스러운 문장 듣기")); d.append(sm,row); if(ups.length) d.append(el("p","muted small","형광 표현을 누르면 뜻을 보고 내 단어장에 담을 수 있어요.")); box.append(d); }
   if(res.good) box.append(el("p","aigood","잘한 점 · "+res.good));
   return box;
 }
@@ -701,6 +713,38 @@ function recBox(st,key,timed){ // timed = Part 2: 녹음은 타이머 버튼(바
   w.start=start; draw(); return w;
 }
 const partAnswers=part=>MT.steps.map((st,i)=>({st,i,a:(MT.ai||{})[i]})).filter(x=>x.st.part===part && x.a && x.a.text);
+// 관련 어휘 상자에 쓰이는 자료에서 답변 하나에 필요한 후보만 추려 보낸다.
+function ideaVocabFor(st,text){
+  const topics=P1Q?.topics||[];
+  const stop=new Set(["people","something","describe","think","like","next","often"]);
+  const words=s=>(s.toLowerCase().match(/[a-z]{3,}/g)||[]).filter(w=>!GSTOP.has(w) && !stop.has(w))
+    .map(w=>w.replace(/(\w{3,})ing$/, "$1").replace(/(\w{3,})s$/, "$1"));
+  const terms=new Set(words([st.q,st.topic,text].join(" ")));
+  const related={"집·고향":["Home","Hometown"],"일·공부":st.chosen==="study"? ["Study"] : st.chosen==="work"? ["Work"] : ["Study","Work"]};
+  const candidates=[];
+  for(const tp of topics){
+    const same=st.part===1 && (tp.ko===st.topic || related[st.topic]?.includes(tp.en));
+    if(st.part===1){
+      if(same) for(const row of tp.vocab||[]) candidates.push({topic:tp.ko,row,score:0});
+      continue;
+    }
+    const topicMatch=words(tp.en).some(w=>terms.has(w));
+    for(const row of tp.vocab||[]){
+      const [phrase,,example]=row;
+      const overlap=s=>new Set(words(s).filter(w=>terms.has(w))).size;
+      const phraseHits=overlap(phrase), exampleHits=overlap(example||"");
+      if(topicMatch || phraseHits || exampleHits>=2)
+        candidates.push({row,topic:tp.ko,score:4*phraseHits+2*Number(topicMatch)+exampleHits});
+    }
+  }
+  candidates.sort((a,b)=>b.score-a.score);
+  const sources=new Map();
+  for(const entry of candidates){
+    if(!sources.has(entry.row[0])) sources.set(entry.row[0],entry);
+    if(st.part!==1 && sources.size===8) break;
+  }
+  return sources;
+}
 /* Part 끝: 답한 질문을 한 번에 첨삭 */
 function renderMockReview(app){
   const part=MT.review, S=MT.steps, list=partAnswers(part);
@@ -709,8 +753,15 @@ function renderMockReview(app){
   const head=el("div","mockq"); head.append(el("span","mpart",`Part ${part} 첨삭`), el("p","mq",`답한 ${list.length}개 질문을 한 번에 고쳐요`)); app.append(head);
   MT.fix=MT.fix||{}; const F=MT.fix[part];
   if(!F){ const sent=list.map(x=>x.i); MT.fix[part]={busy:true};
-    aiFix(part, list.map(x=>({q:x.st.q,text:x.a.text})))
-      .then(r=>{ if(MT && MT.fix) MT.fix[part]={keys:sent, items:r.items||[], mock:r.mock}; })
+    const sources=D.lessonFeedback? list.map(({st,a})=>ideaVocabFor(st,a.text)) : [];
+    aiFix(part, list.map(({st,a},i)=>D.lessonFeedback
+      ? {q:st.q,text:a.text,vocab:[...sources[i].keys()]}
+      : {q:st.q,text:a.text}))
+      .then(r=>{
+        const items=r.items||[];
+        items.forEach((item,i)=>{ for(const u of item?.upgrades||[]) u.source=sources[i]?.get(u.idea); });
+        if(MT && MT.fix) MT.fix[part]={keys:sent,items,mock:r.mock};
+      })
       .catch(e=>{ if(MT && MT.fix) MT.fix[part]={err:aiErrMsg(e)}; })
       .finally(()=>{ if(MT && MT.review===part && view.tab==="mock") render(); }); }
   const G=MT.fix[part];
@@ -2047,6 +2098,74 @@ function reviewMove(d){ const R=reviewState; if(d<0){ if(R.i>0){ R.i--; flipped=
 /* ---------- ideas: Part 1 / Part 2 / Part 3 ---------- */
 let podPickOpen=false;
 let ideaPart="p2", openKey=null, p2Query="", p3Query="";
+/* ---------- 라이팅 필사 타자 (학생 파일 "typing": true) — monkeytype 처럼 모범답안 위에 덮어 치기 ---------- */
+let WR=null, tpTab="t2", tpState=null, tpAdd=false;
+const tpMine=()=>store.get(`bandup-tpmine-${slug}`,[]), tpHist=()=>store.get(`bandup-tp-${slug}`,{});
+const tpNorm=t=>String(t||"").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/ /g," ").replace(/\r/g,"").split(/\n\s*\n|\n/).map(p=>p.trim().replace(/\s+/g," ")).filter(Boolean).join("\n");
+const tpWords=t=>t.split(/\s+/).filter(Boolean).length;
+function renderTyping(app){
+  if(tpState) return renderTypingRun(app);
+  pageHead(app,"라이팅 필사","IELTS 모범답안을 그대로 따라 치면서 문장 구조와 표현을 손에 익혀요.");
+  if(!WR){ fetch("data/writing.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})).then(j=>{ WR=j; if(view.tab==="typing") render(); }); app.append(el("p","muted","불러오는 중…")); return; }
+  const mine=tpMine(), H=tpHist();
+  const seg=el("div","modeseg"); seg.setAttribute("role","tablist");
+  for(const [k,l,n] of [["t1","Task 1",WR.items.filter(x=>x.task===1).length],["t2","Task 2",WR.items.filter(x=>x.task===2).length],["mine","내가 넣은 글",mine.length]]){
+    const b=el("button"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(tpTab===k)); b.append(el("b",null,l), el("span",null,`${n}편`)); b.onclick=()=>{ tpTab=k; tpAdd=false; render(); }; seg.append(b); }
+  app.append(seg);
+  const list= tpTab==="mine"? mine.map(x=>({...x,task:0})) : WR.items.filter(x=>x.task===(tpTab==="t1"?1:2));
+  if(tpTab==="mine"){
+    const ab=el("button","btn"+(tpAdd?"":" primary"), tpAdd? "닫기" : "+ 글 직접 넣기"); ab.type="button"; ab.onclick=()=>{ tpAdd=!tpAdd; render(); }; app.append(ab);
+    if(tpAdd){ const f=el("form","tp-add"); const ti=el("input"); ti.placeholder="제목 (예: Task 2 · Technology)"; ti.id="tp-title"; const ta=el("textarea"); ta.id="tp-body"; ta.placeholder="따라 칠 영어 글을 붙여 넣으세요. 문단은 줄을 바꿔서 나눠요."; ta.rows=8;
+      const sb=el("button","btn primary","저장"); sb.type="submit"; f.append(ti,ta,sb);
+      f.onsubmit=e=>{ e.preventDefault(); const txt=tpNorm(ta.value); if(tpWords(txt)<5){ ta.focus(); return; } const L=tpMine(); L.unshift({id:"m"+Date.now().toString(36), title:ti.value.trim()||txt.split(" ").slice(0,6).join(" ")+"…", text:txt}); store.set(`bandup-tpmine-${slug}`,L); tpAdd=false; render(); };
+      app.append(f); setTimeout(()=>ti.focus(),50); }
+    if(!list.length && !tpAdd) app.append(el("p","muted small","선생님께 받은 모범답안이나 내가 쓴 글을 붙여 넣으면 여기서 따라 칠 수 있어요. 이 폰에만 저장돼요."));
+  }
+  const box=el("div","box list2");
+  list.forEach(it=>{ const h=H[it.id]; const sub=`${tpWords(tpNorm(it.text))}단어`+(h? ` · 최고 ${h.best} WPM · ${h.acc}% · ${h.n}번`:" · 아직 안 침");
+    const r=listRow(LIC.mock, it.title, sub, ()=>{ tpState={item:it}; render(); window.scrollTo(0,0); });
+    if(it.task===0){ const x=el("button","btn small danger","삭제"); x.type="button"; x.onclick=e=>{ e.stopPropagation(); if(x.dataset.c!=="1"){ x.dataset.c="1"; x.textContent="정말 삭제"; setTimeout(()=>{x.dataset.c="";x.textContent="삭제";},3000); return; } store.set(`bandup-tpmine-${slug}`,tpMine().filter(y=>y.id!==it.id)); render(); }; const w=el("div","tp-row"); w.append(r,x); box.append(w); }
+    else box.append(r); });
+  if(list.length) app.append(box);
+  if(tpTab!=="mine") app.append(el("p","muted small",WR.note||""));
+}
+function renderTypingRun(app){
+  const it=tpState.item, T=tpNorm(it.text);
+  const top=el("div","tp-top"); const back=el("button","linkbtn","‹ 목록"); back.type="button"; back.onclick=()=>{ tpState=null; render(); };
+  const live=el("div","tp-live"); const lw=el("b","tp-wpm","0"), la=el("b","tp-acc","100%"), lt=el("b","tp-time","0:00");
+  live.append(el("span",null,"WPM "),lw,el("span",null," · 정확도 "),la,el("span",null," · "),lt);
+  top.append(back,live); app.append(top);
+  app.append(el("h2","tp-title",it.title));
+  if(it.prompt){ const d=el("details","tp-prompt"); d.append(el("summary",null,it.task===1?"Task 1 문제 보기":"Task 2 문제 보기"), el("p",null,it.prompt));
+    if(it.table){ const tb=el("table","tp-table"); it.table.forEach((row,i)=>{ const tr=el("tr"); row.forEach(c=>tr.append(el(i?"td":"th",null,c))); tb.append(tr); }); d.append(tb); } app.append(d); }
+  const wrap=el("div","tp-wrap notranslate"); wrap.setAttribute("translate","no");
+  const txt=el("div","tp-text"); const spans=[];
+  for(const ch of T){ if(ch==="\n"){ const s=el("span","tp-c tp-nl"," "); spans.push(s); txt.append(s, el("span","tp-br")); } else { const s=el("span","tp-c",ch); spans.push(s); txt.append(s); } }
+  const ta=el("textarea","tp-input"); ta.setAttribute("autocapitalize","off"); ta.setAttribute("autocomplete","off"); ta.setAttribute("autocorrect","off"); ta.spellcheck=false; ta.setAttribute("aria-label","여기에 따라 치세요");
+  wrap.append(txt,ta); app.append(wrap);
+  const hint=el("p","muted small tp-hint","글자를 누르고 그대로 따라 치세요. 문단이 바뀌는 곳은 스페이스로 넘어가요."); app.append(hint);
+  const acts=el("div","acts"); const rs=el("button","btn","처음부터 다시"); rs.type="button"; acts.append(rs); app.append(acts);
+  const res=el("div","tp-res"); res.hidden=true; app.append(res);
+  let t0=null, typed=0, errs=0, prev="", done=false, tick=null;
+  const target=T.replace(/\n/g," ");
+  const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+  const stat=()=>{ const sec=t0? (Date.now()-t0)/1000 : 0; let ok=0; for(let i=0;i<prev.length;i++) if(prev[i]===target[i]) ok++; const wpm= sec>2? Math.round(ok/5/(sec/60)) : 0; const acc= typed? Math.max(0,Math.round((typed-errs)/typed*100)) : 100; return {sec,wpm,acc,ok}; };
+  const showLive=()=>{ const s=stat(); lw.textContent=s.wpm; la.textContent=s.acc+"%"; lt.textContent=fmt(s.sec); };
+  const paint=(from,to)=>{ for(let i=from;i<to && i<spans.length;i++){ const s=spans[i]; s.classList.remove("ok","bad","cur"); if(i<prev.length) s.classList.add(prev[i]===target[i]?"ok":"bad"); } };
+  const caret=()=>{ txt.querySelectorAll(".tp-c.cur").forEach(s=>s.classList.remove("cur")); const c=spans[Math.min(prev.length,spans.length-1)]; if(c && !done){ c.classList.add("cur"); const r=c.getBoundingClientRect(); if(r.top<80 || r.bottom>innerHeight-160) c.scrollIntoView({block:"center",behavior:"smooth"}); } };
+  const finish=()=>{ done=true; clearInterval(tick); ta.blur(); const s=stat(); const H=tpHist(); const h=H[it.id]||{best:0,n:0}; const isBest=s.wpm>h.best; H[it.id]={best:Math.max(h.best,s.wpm), acc:s.acc, last:s.wpm, n:(h.n||0)+1, at:today()}; store.set(`bandup-tp-${slug}`,H);
+    res.hidden=false; res.textContent=""; const g=el("div","tp-big"); for(const [v,l] of [[s.wpm,"WPM"],[s.acc+"%","정확도"],[fmt(s.sec),"시간"]]){ const c=el("div"); c.append(el("b",null,String(v)), el("span",null,l)); g.append(c); }
+    res.append(el("h3",null,isBest? "🎉 최고 기록이에요!" : "다 쳤어요!"), g, el("p","muted small",`${tpWords(T)}단어 · 이 글 최고 기록 ${H[it.id].best} WPM · ${H[it.id].n}번째`));
+    const again=el("button","btn primary","한 번 더 치기"); again.type="button"; again.onclick=()=>render(); const bl=el("button","btn","목록으로"); bl.type="button"; bl.onclick=()=>{ tpState=null; render(); }; const ra=el("div","acts"); ra.append(again,bl); res.append(ra); res.scrollIntoView({behavior:"smooth",block:"center"}); };
+  ta.addEventListener("input",()=>{ if(done){ ta.value=prev; return; } let v=ta.value.replace(/\n/g," ").replace(/[‘’]/g,"'").replace(/[“”]/g,'"'); if(v.length>target.length) v=v.slice(0,target.length); ta.value=v;
+    if(!t0 && v.length){ t0=Date.now(); tick=setInterval(showLive,500); }
+    if(v.length>prev.length){ for(let i=prev.length;i<v.length;i++){ typed++; if(v[i]!==target[i]) errs++; } }
+    const lo=Math.min(prev.length,v.length), hi=Math.max(prev.length,v.length); const old=prev; prev=v; paint(Math.max(0,lo-1),hi+1); caret(); showLive();
+    if(v.length===target.length && v===target) finish(); else if(v.length===target.length) finish(); });
+  wrap.onclick=()=>ta.focus();
+  rs.onclick=()=>render();
+  caret(); setTimeout(()=>{ try{ ta.focus({preventScroll:true}); }catch(_){ ta.focus(); } },80);
+}
 function renderIdeas(app){
   pageHead(app,"아이디어","스피킹 답변에 쓸 재료를 Part별로 모았어요.");
   const seg=el("div","modeseg"); seg.setAttribute("role","tablist");

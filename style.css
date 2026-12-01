@@ -1413,3 +1413,35 @@ button.grctr{cursor:pointer}
 .idea.seen .from2{color:var(--mint)}
 .p2prog{display:grid;gap:6px;margin:4px 0 10px}
 .p2prog-t{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+
+/* 라이팅 필사 타자 (typing) */
+.tp-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.tp-live{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tp-live b{color:var(--ink);font-size:15px}
+.tp-title{font-size:18px;margin:6px 0 8px}
+.tp-prompt{background:var(--sunk);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.tp-prompt summary{cursor:pointer;font-weight:700;color:var(--muted)}
+.tp-prompt p{margin:8px 0}
+.tp-table{border-collapse:collapse;font-size:13px;margin-top:4px}
+.tp-table th,.tp-table td{border:1px solid var(--line);padding:4px 10px;text-align:left}
+.tp-wrap{position:relative;background:var(--surface);border-radius:16px;padding:18px 16px;box-shadow:var(--shadow);cursor:text}
+.tp-text{font:500 18px/1.75 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--muted);opacity:.55;word-break:break-word;white-space:pre-wrap}
+.tp-text .tp-c.ok{color:var(--ink);opacity:1}
+.tp-text .tp-c.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent);border-radius:2px}
+.tp-text .tp-c.cur{box-shadow:-2px 0 0 0 #f5b400;animation:tpblink 1s step-end infinite}
+.tp-text{opacity:1}
+.tp-text .tp-c{opacity:.45}
+.tp-text .tp-c.ok,.tp-text .tp-c.bad{opacity:1}
+.tp-br{display:block;height:10px}
+@keyframes tpblink{50%{box-shadow:-2px 0 0 0 transparent}}
+.tp-input{position:absolute;inset:0;opacity:0;width:100%;height:100%;resize:none;border:0;font-size:16px;caret-color:transparent;color:transparent;background:transparent}
+.tp-hint{margin-top:8px}
+.tp-res{background:var(--surface);border-radius:16px;padding:16px;box-shadow:var(--shadow);margin-top:12px;display:grid;gap:10px}
+.tp-res h3{margin:0}
+.tp-big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tp-big div{background:var(--sunk);border-radius:12px;padding:10px;display:grid;gap:2px;text-align:center}
+.tp-big b{font-size:24px;font-variant-numeric:tabular-nums}
+.tp-big span{font-size:12px;color:var(--muted)}
+.tp-add{display:grid;gap:8px;margin:10px 0}
+.tp-add input,.tp-add textarea{font:inherit;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.tp-row{display:flex;align-items:center;gap:6px}.tp-row>:first-child{flex:1;min-width:0}

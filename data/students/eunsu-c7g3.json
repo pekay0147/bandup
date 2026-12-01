@@ -2435,8 +2435,9 @@
  "keepMock": true,
  "ai": true,
  "lessonFeedback": true,
-  "p2rec": true,
+ "p2rec": true,
  "grammar": true,
  "noGuide": true,
- "p2save": true
+ "p2save": true,
+ "typing": true
 }
