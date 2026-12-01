@@ -2144,7 +2144,7 @@ function renderTypingRun(app){
   const ta=el("textarea","tp-input"); ta.setAttribute("autocapitalize","off"); ta.setAttribute("autocomplete","off"); ta.setAttribute("autocorrect","off"); ta.spellcheck=false; ta.setAttribute("aria-label","여기에 따라 치세요");
   wrap.append(txt,ta); app.append(wrap);
   const hint=el("p","muted small tp-hint","글자를 누르고 그대로 따라 치세요. 문단이 바뀌는 곳은 스페이스로 넘어가요."); app.append(hint);
-  const acts=el("div","acts"); const rs=el("button","btn","처음부터 다시"); rs.type="button"; acts.append(rs); app.append(acts);
+  const acts=el("div","tp-acts"); const rs=el("button","btn","처음부터 다시"); rs.type="button"; acts.append(rs); app.append(acts);
   const res=el("div","tp-res"); res.hidden=true; app.append(res);
   let t0=null, typed=0, errs=0, prev="", done=false, tick=null;
   const target=T.replace(/\n/g," ");
@@ -2156,7 +2156,7 @@ function renderTypingRun(app){
   const finish=()=>{ done=true; clearInterval(tick); ta.blur(); const s=stat(); const H=tpHist(); const h=H[it.id]||{best:0,n:0}; const isBest=s.wpm>h.best; H[it.id]={best:Math.max(h.best,s.wpm), acc:s.acc, last:s.wpm, n:(h.n||0)+1, at:today()}; store.set(`bandup-tp-${slug}`,H);
     res.hidden=false; res.textContent=""; const g=el("div","tp-big"); for(const [v,l] of [[s.wpm,"WPM"],[s.acc+"%","정확도"],[fmt(s.sec),"시간"]]){ const c=el("div"); c.append(el("b",null,String(v)), el("span",null,l)); g.append(c); }
     res.append(el("h3",null,isBest? "🎉 최고 기록이에요!" : "다 쳤어요!"), g, el("p","muted small",`${tpWords(T)}단어 · 이 글 최고 기록 ${H[it.id].best} WPM · ${H[it.id].n}번째`));
-    const again=el("button","btn primary","한 번 더 치기"); again.type="button"; again.onclick=()=>render(); const bl=el("button","btn","목록으로"); bl.type="button"; bl.onclick=()=>{ tpState=null; render(); }; const ra=el("div","acts"); ra.append(again,bl); res.append(ra); res.scrollIntoView({behavior:"smooth",block:"center"}); };
+    const again=el("button","btn primary","한 번 더 치기"); again.type="button"; again.onclick=()=>render(); const bl=el("button","btn","목록으로"); bl.type="button"; bl.onclick=()=>{ tpState=null; render(); }; const ra=el("div","tp-acts"); ra.append(again,bl); res.append(ra); res.scrollIntoView({behavior:"smooth",block:"center"}); };
   ta.addEventListener("input",()=>{ if(done){ ta.value=prev; return; } let v=ta.value.replace(/\n/g," ").replace(/[‘’]/g,"'").replace(/[“”]/g,'"'); if(v.length>target.length) v=v.slice(0,target.length); ta.value=v;
     if(!t0 && v.length){ t0=Date.now(); tick=setInterval(showLive,500); }
     if(v.length>prev.length){ for(let i=prev.length;i<v.length;i++){ typed++; if(v[i]!==target[i]) errs++; } }

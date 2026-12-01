@@ -1445,3 +1445,6 @@ button.grctr{cursor:pointer}
 .tp-add{display:grid;gap:8px;margin:10px 0}
 .tp-add input,.tp-add textarea{font:inherit;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 .tp-row{display:flex;align-items:center;gap:6px}.tp-row>:first-child{flex:1;min-width:0}
+
+.tp-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tp-acts .btn{flex:1;min-width:140px}
