@@ -11,5 +11,6 @@
  "sessions": [],
  "cards": [],
  "noGuide": true,
- "homePod": true
+ "homePod": true,
+ "keepMock": true
 }
