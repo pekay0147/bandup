@@ -431,7 +431,7 @@ function aiSTT(blob,q){
 }
 function aiFix(part, items){
   if(aiMock()) return new Promise(r=>setTimeout(()=>r({items:items.map(x=>mockFix(x.text)),mock:true}),1200));
-  return aiPost("fix", JSON.stringify(D.p2rec? {s:slug,part,items,v:2} : {s:slug,part,items}), "application/json"); // v:2 = 어색한 표현은 '더 자연스럽게 말하면'의 형광으로 (은수·기현)
+  return aiPost("fix", JSON.stringify(D.p2rec? {s:slug,part,items,v:3} : {s:slug,part,items}), "application/json");
 }
 /* 원래 문장과 고친 문장을 단어 단위로 비교 (머뭇거림 um/uh 는 빼고) */
 const FILLER=/^(um+|uh+|er+|erm+|ah+|hmm+|mm+|uhm+)[.,!?]*$/i;
@@ -459,14 +459,24 @@ function upSpan(to,from){
 /* '더 자연스럽게 말하면' 문장에서 바뀐 표현을 형광으로. 누르면 한국어 뜻 + 내 단어장에 추가 */
 function upText(better,ups){
   const wrap=el("div","aiupwrap"), p=el("p","aitxt"), info=el("div","aiupinfo"); info.hidden=true; const lb=better.toLowerCase(), hits=[];
-  for(const u of ups){ const i=lb.indexOf(String(u.to).toLowerCase()); if(i<0 || hits.some(h=>i<h.e && i+u.to.length>h.i)) continue; const [a,b]=upSpan(u.to,u.from); hits.push({i:i+a,e:i+b,u}); }
+  for(const u of ups){ const i=lb.indexOf(String(u.to).toLowerCase()); if(i<0 || hits.some(h=>i<h.e && i+u.to.length>h.i)) continue; const [a,b]=u.idea? [0,u.to.length] : upSpan(u.to,u.from); hits.push({i:i+a,e:i+b,u}); }
   hits.sort((a,b)=>a.i-b.i); let at=0, open=null;
   for(const h of hits){ if(h.i>at) p.append(document.createTextNode(better.slice(at,h.i)));
     const m=el("button","aiup",better.slice(h.i,h.e)); m.type="button";
     m.onclick=()=>{ if(open===m){ info.hidden=true; m.classList.remove("on"); open=null; return; } if(open) open.classList.remove("on"); open=m; m.classList.add("on"); info.textContent="";
       const w=h.u.to.replace(/[’]/g,"'"); info.append(el("b",null,w)); if(h.u.ko) info.append(el("p","aiupko",h.u.ko)); if(h.u.why) info.append(el("p","aiwhy",h.u.why)); if(h.u.from) info.append(el("p","aiwhy","내가 한 말 · "+h.u.from));
-      const has=()=>vocAll().some(x=>String(x.w).toLowerCase()===w.toLowerCase()); const ab=el("button","addvoc", has()? "✓ 내 단어장에 있어요" : "+ 내 단어장에 추가"); ab.type="button"; ab.disabled=has();
-      ab.onclick=()=>{ if(vocAddKo(w,h.u.ko,better.replace(/[’]/g,"'"))){ ab.textContent="✓ 내 단어장에 담았어요"; ab.disabled=true; } }; info.append(ab); info.hidden=false; };
+      const source=h.u.source;
+      if(source){
+        info.append(el("b","ailab","아이디어 · "+source.topic),
+          el("p","aiupko",source.row[0]), el("b","aiwhy",source.row[1]));
+        if(source.row[2]) info.append(el("p","aiwhy","예문 · "+source.row[2]));
+      }
+      const saved=vocAll().some(x=>String(x.w).toLowerCase()===w.toLowerCase());
+      const ab=el("button","addvoc",saved? "✓ 단어장" : "+ 단어장"); ab.type="button"; ab.disabled=saved;
+      ab.onclick=()=>{ vocAddKo(w,h.u.ko,better.replace(/[’]/g,"'"));
+        if(vocAll().some(x=>String(x.w).toLowerCase()===w.toLowerCase())){ ab.textContent="✓ 단어장"; ab.disabled=true; }
+        else toast("단어장을 저장하지 못했어요.",false); };
+      info.append(ab); info.hidden=false; };
     p.append(m); at=h.e; }
   if(at<better.length) p.append(document.createTextNode(better.slice(at)));
   wrap.append(p,info); return wrap;
@@ -484,7 +494,7 @@ function fixView(text,res){
       li.append(tag,ch); if(f.why) li.append(el("p","aiwhy",f.why)); ul.append(li); }
     fx.append(ul); }
   box.append(fx);
-  if(res.better && res.better!==res.corrected){ const ups=Array.isArray(res.upgrades)? res.upgrades : []; const d=el("details","aibetter"); if(ups.length) d.open=true; const sm=el("summary",null,"더 자연스럽게 말하면"); const row=el("div","aihd"); row.append(ups.length? upText(res.better,ups) : el("p","aitxt",res.better), speakBtn(res.better,"자연스러운 문장 듣기")); d.append(sm,row); if(ups.length) d.append(el("p","muted small","형광 표현을 누르면 뜻을 보고 내 단어장에 담을 수 있어요.")); box.append(d); }
+  if(res.better && (res.better!==res.corrected || res.upgrades?.some(u=>u.idea))){ const ups=Array.isArray(res.upgrades)? res.upgrades : []; const d=el("details","aibetter"); if(ups.length) d.open=true; const sm=el("summary",null,"더 자연스럽게 말하면"); const row=el("div","aihd"); row.append(ups.length? upText(res.better,ups) : el("p","aitxt",res.better), speakBtn(res.better,"자연스러운 문장 듣기")); d.append(sm,row); if(ups.length) d.append(el("p","muted small","형광 표현을 누르면 뜻을 보고 내 단어장에 담을 수 있어요.")); box.append(d); }
   if(res.good) box.append(el("p","aigood","잘한 점 · "+res.good));
   return box;
 }
@@ -540,6 +550,38 @@ function recBox(st,key,timed){ // timed = Part 2: 녹음은 타이머 버튼(바
   w.start=start; draw(); return w;
 }
 const partAnswers=part=>MT.steps.map((st,i)=>({st,i,a:(MT.ai||{})[i]})).filter(x=>x.st.part===part && x.a && x.a.text);
+// 관련 어휘 상자에 쓰이는 자료에서 답변 하나에 필요한 후보만 추려 보낸다.
+function ideaVocabFor(st,text){
+  const topics=P1Q?.topics||[];
+  const stop=new Set(["people","something","describe","think","like","next","often"]);
+  const words=s=>(s.toLowerCase().match(/[a-z]{3,}/g)||[]).filter(w=>!GSTOP.has(w) && !stop.has(w))
+    .map(w=>w.replace(/(\w{3,})ing$/, "$1").replace(/(\w{3,})s$/, "$1"));
+  const terms=new Set(words([st.q,st.topic,text].join(" ")));
+  const related={"집·고향":["Home","Hometown"],"일·공부":st.chosen==="study"? ["Study"] : st.chosen==="work"? ["Work"] : ["Study","Work"]};
+  const candidates=[];
+  for(const tp of topics){
+    const same=st.part===1 && (tp.ko===st.topic || related[st.topic]?.includes(tp.en));
+    if(st.part===1){
+      if(same) for(const row of tp.vocab||[]) candidates.push({topic:tp.ko,row,score:0});
+      continue;
+    }
+    const topicMatch=words(tp.en).some(w=>terms.has(w));
+    for(const row of tp.vocab||[]){
+      const [phrase,,example]=row;
+      const overlap=s=>new Set(words(s).filter(w=>terms.has(w))).size;
+      const phraseHits=overlap(phrase), exampleHits=overlap(example||"");
+      if(topicMatch || phraseHits || exampleHits>=2)
+        candidates.push({row,topic:tp.ko,score:4*phraseHits+2*Number(topicMatch)+exampleHits});
+    }
+  }
+  candidates.sort((a,b)=>b.score-a.score);
+  const sources=new Map();
+  for(const entry of candidates){
+    if(!sources.has(entry.row[0])) sources.set(entry.row[0],entry);
+    if(st.part!==1 && sources.size===8) break;
+  }
+  return sources;
+}
 /* Part 끝: 답한 질문을 한 번에 첨삭 */
 function renderMockReview(app){
   const part=MT.review, S=MT.steps, list=partAnswers(part);
@@ -548,8 +590,15 @@ function renderMockReview(app){
   const head=el("div","mockq"); head.append(el("span","mpart",`Part ${part} 첨삭`), el("p","mq",`답한 ${list.length}개 질문을 한 번에 고쳐요`)); app.append(head);
   MT.fix=MT.fix||{}; const F=MT.fix[part];
   if(!F){ const sent=list.map(x=>x.i); MT.fix[part]={busy:true};
-    aiFix(part, list.map(x=>({q:x.st.q,text:x.a.text})))
-      .then(r=>{ if(MT && MT.fix) MT.fix[part]={keys:sent, items:r.items||[], mock:r.mock}; })
+    const sources=D.p2rec? list.map(({st,a})=>ideaVocabFor(st,a.text)) : [];
+    aiFix(part, list.map(({st,a},i)=>D.p2rec
+      ? {q:st.q,text:a.text,vocab:[...sources[i].keys()]}
+      : {q:st.q,text:a.text}))
+      .then(r=>{
+        const items=r.items||[];
+        items.forEach((item,i)=>{ for(const u of item?.upgrades||[]) u.source=sources[i]?.get(u.idea); });
+        if(MT && MT.fix) MT.fix[part]={keys:sent,items,mock:r.mock};
+      })
       .catch(e=>{ if(MT && MT.fix) MT.fix[part]={err:aiErrMsg(e)}; })
       .finally(()=>{ if(MT && MT.review===part && view.tab==="mock") render(); }); }
   const G=MT.fix[part];
