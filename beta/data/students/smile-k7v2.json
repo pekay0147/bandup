@@ -5,7 +5,13 @@
  "form": {
   "url": "https://docs.google.com/forms/d/e/1FAIpQLSfybbvIl48g133Mx3PdH7rfqGDRy9NCum3SdpUJ3RDpWkdPNA/viewform?usp=pp_url&entry.1747437353=NAME_X&entry.1189878643=SESSION_X&entry.1202580096=RESULT_X"
  },
- "sessions": [],
+ "sessions": [
+  {
+   "no": 1,
+   "date": "2026-11-24",
+   "title": "First class · A place to recommend"
+  }
+ ],
  "types": [
   "주어-동사",
   "동사·시제",
@@ -14,13 +20,164 @@
   "단어 선택",
   "발음·철자"
  ],
- "tips": {},
- "focus": {},
+ "tips": {
+  "주어-동사": "many + 복수명사, 복수면 There are. 단수·복수 확실하게!",
+  "동사·시제": "Did you ~? 로 물으면 과거로 답하기. 나이도 when I was 20.",
+  "관사·전치사": "셀 수 있는 단수 명사 앞에 a / an: an apartment. 계절은 in summer.",
+  "단어 선택": "선택지는 option, 매일 하는 일과는 routine.",
+  "문장 구조": "be close with + 사람. prefer A to B.",
+  "발음·철자": "철자를 또박또박: apartment, colleague."
+ },
+ "focus": {
+  "1": "단수·복수(many museums), 과거 질문엔 과거로 답하기, 관사(an apartment)부터 바로잡기! Home·Study·Work 질문은 완벽하게.",
+  "n": 1
+ },
  "compare": [],
- "cards": [],
+ "cards": [
+  {
+   "id": "hj103",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    1
+   ],
+   "ko": "스무 살 때 저는 서울로 이사했어요.",
+   "en": "When I was 20, I moved to Seoul.",
+   "hint": "When I was 20",
+   "gram": "나이를 말할 때도 동사가 필요해요. ❌ when I 20 → ✅ when I <em>was</em> 20.",
+   "mine": "when I 20"
+  },
+  {
+   "id": "hj104",
+   "kind": "ko",
+   "type": "관사·전치사",
+   "sessions": [
+    1
+   ],
+   "ko": "저는 아파트에 사는 게 더 좋아요.",
+   "en": "I prefer to live in an apartment.",
+   "hint": "an apartment",
+   "gram": "셀 수 있는 단수 명사 앞에는 a / an. apartment는 모음 소리로 시작해서 <em>an</em>.",
+   "mine": "I prefer to live in apartment."
+  },
+  {
+   "id": "hj106",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    1
+   ],
+   "ko": "저희 집 가까이에 한강공원이 세 곳이나 있어요.",
+   "en": "There are three Han River parks near my house.",
+   "hint": "Han River parks",
+   "gram": "<em>There are</em> + 복수명사 = ~가 있어요. 한강은 강 하나라서 '한강이 3개'는 <em>three Han River parks</em>(한강공원 세 곳)로 말해요. '~나'를 강조하려면 as many as three.",
+   "mine": "I can choose 3 routines."
+  },
+  {
+   "id": "hj107",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    1
+   ],
+   "ko": "저는 직장 동료들과 친해요.",
+   "en": "I'm close with my colleagues.",
+   "hint": "close with",
+   "gram": "<em>be close with</em> + 사람 = ~와 친하다. be동사가 꼭 필요하고, colleagues가 이미 '동료'라 friends는 빼요.",
+   "mine": "I close with my colleague friends."
+  },
+  {
+   "id": "hj108",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    1
+   ],
+   "ko": "저는 차를 타는 것보다 걷는 걸 더 좋아해요.",
+   "en": "I prefer walking to riding in a car.",
+   "hint": "prefer walking to",
+   "gram": "<em>prefer</em> A(-ing) <em>to</em> B(-ing) = B보다 A를 더 좋아하다.",
+   "mine": null
+  },
+  {
+   "id": "hj110",
+   "kind": "ko",
+   "type": "관사·전치사",
+   "sessions": [
+    1
+   ],
+   "ko": "저는 예술에 관심이 있어요.",
+   "en": "I'm interested in art.",
+   "hint": "interested in",
+   "gram": "<em>be interested in</em> + 명사 / -ing = ~에 관심이 있다. 비슷한 표현: <em>be fond of</em> (~를 좋아하다, 정이 가다), <em>be into</em> (~에 빠져 있다, 말할 때 자주 씀), <em>be crazy about</em> (~에 푹 빠져 있다, 아주 강함). 예: I'm really into art. / I'm crazy about art.",
+   "mine": null
+  },
+  {
+   "id": "hj111",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    1
+   ],
+   "ko": "예전에는 언니와 서울에서 같이 살았는데, 지금은 혼자 살아요.",
+   "en": "I used to live with my sister in Seoul, but now I live alone.",
+   "hint": "used to",
+   "gram": "<em>used to</em> + 동사원형 = 예전에는 ~했다 (지금은 아님). 지금은 현재형 <em>I live alone</em>. 혼자 = <em>alone</em> / <em>on my own</em>.",
+   "mine": null
+  }
+ ],
  "part1": [],
  "part3": [],
- "words": [],
+ "words": [
+  {
+   "w": "be close with",
+   "ko": "~와 친하다",
+   "ex": "I'm close with my colleagues.",
+   "s": 1
+  },
+  {
+   "w": "prefer A to B",
+   "ko": "B보다 A를 더 좋아하다",
+   "ex": "I prefer walking to riding in a car.",
+   "s": 1
+  },
+  {
+   "w": "option",
+   "ko": "선택지",
+   "ex": "There are three options.",
+   "s": 1
+  },
+  {
+   "w": "if I get a chance",
+   "ko": "기회가 생기면",
+   "ex": "If I get a chance, I'd like to learn about it.",
+   "s": 1
+  },
+  {
+   "w": "be interested in",
+   "ko": "~에 관심이 있다",
+   "ex": "I'm interested in art.",
+   "s": 1
+  },
+  {
+   "w": "be fond of",
+   "ko": "~를 좋아하다, 정이 가다",
+   "ex": "I'm fond of old movies.",
+   "s": 1
+  },
+  {
+   "w": "be into",
+   "ko": "~에 빠져 있다",
+   "ex": "I'm really into art these days.",
+   "s": 1
+  },
+  {
+   "w": "be crazy about",
+   "ko": "~에 푹 빠져 있다",
+   "ex": "She's crazy about K-pop.",
+   "s": 1
+  }
+ ],
  "group": "ielts",
  "podFiles": [
   "groups/other"

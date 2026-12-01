@@ -372,7 +372,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply(429, {"error": "daily_limit"})
             if not bump("fix:total", FIX_TOTAL):
                 return self.reply(503, {"error": "busy"})
-            out, model = correct(part, items, b.get("v") == 2, lesson=b.get("v") == 3)
+            out, model = correct(part, items, b.get("v") == 2, lesson=b.get("lesson") is True and slug in ("kihyun-m4p7", "eunsu-c7g3"))
             return self.reply(200, {"items": out, "llm": model})
         except Busy as e:
             print("busy", e, file=sys.stderr)

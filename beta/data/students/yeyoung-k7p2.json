@@ -80,6 +80,16 @@
    "no": 15,
    "date": "2026-11-21",
    "title": "Housework · Review questions"
+  },
+  {
+   "no": 16,
+   "date": "2026-11-25",
+   "title": "Airports · Winter clothes · Takeaway"
+  },
+  {
+   "no": 17,
+   "date": "2026-11-28",
+   "title": "Embarrassing moments · Black Friday · Days off"
   }
  ],
  "types": [
@@ -108,7 +118,9 @@
   "12": "처음 소개할 땐 There is a ~, 다시 말할 땐 It! 동명사 주어(Drinking water, Having a routine)는 단수 동사.",
   "13": "help + 사람 + 동사원형 (is help ✕)! go to + 장소, similar to. 동사를 꾸밀 땐 부사(more easily).",
   "14": "prefer + -ing, 장소 앞엔 in the (in the countryside)! also는 일반동사 앞, be동사 뒤. unless = ~하지 않으면.",
-  "15": "rich는 형용사(a rich ❌). unless = if ~ not. would rather A than B. 사역동사 make / have / let + 사람 + 동사원형! wear 발음 [웨어]."
+  "15": "rich는 형용사(a rich ❌). unless = if ~ not. would rather A than B. 사역동사 make / have / let + 사람 + 동사원형! wear 발음 [웨어].",
+  "16": "kinds of + 복수! during 뒤엔 명사만 (while + -ing). It's important to be/keep warm. 사역동사 make + 사람 + 동사원형 / get + 사람 + to. hard↔hardly, late↔lately.",
+  "17": "want to + 동사원형 (go hiking, go out)! 간접 의문문은 주어 + 동사 (where the station is). 상황은 embarrassing, 내 기분은 embarrassed."
  },
  "compare": [
   [
@@ -3487,6 +3499,241 @@
    "en": "I wear a T-shirt underneath my padded jacket.",
    "gram": "<em>underneath</em> = ~ 아래에, ~ 안쪽에 (겉옷 안에 받쳐 입을 때). 패딩은 영어로 <em>padded jacket</em> / <em>puffer jacket</em>이에요.",
    "hint": "underneath"
+  },
+  {
+   "id": "r16-m1",
+   "kind": "ko",
+   "sessions": [
+    16
+   ],
+   "type": "동사·시제",
+   "ko": "저는 괜찮은 척했어요.",
+   "en": "I pretended to be okay.",
+   "gram": "<em>pretend to</em> + 동사원형 = ~인 척하다. 과거는 <em>pretended</em>.",
+   "hint": "pretended to"
+  },
+  {
+   "id": "r16-m2",
+   "kind": "ko",
+   "sessions": [
+    16
+   ],
+   "type": "동사·시제",
+   "ko": "우유가 다 떨어졌어요.",
+   "en": "We've run out of milk.",
+   "gram": "<em>have run out of</em> = (지금) 다 떨어진 상태. run-ran-<em>run</em> (p.p.도 run).",
+   "hint": "run out of"
+  },
+  {
+   "id": "r16-m3",
+   "kind": "ko",
+   "sessions": [
+    16
+   ],
+   "type": "문장 구조",
+   "ko": "엄마가 저한테 청소기를 돌리게 했어요.",
+   "en": "My mom made me do the hoovering.",
+   "gram": "사역동사: <em>make / have / let</em> + 사람 + <em>동사원형</em>. get은 <em>get + 사람 + to부정사</em> → My mom got me <em>to</em> do the hoovering.",
+   "hint": "made me do",
+   "mine": "Mom got me do the hoovering"
+  },
+  {
+   "id": "r16-m4",
+   "kind": "ko",
+   "sessions": [
+    16
+   ],
+   "type": "동사·시제",
+   "ko": "혹시 그 책 읽어본 적 있어요?",
+   "en": "Have you ever read the book?",
+   "gram": "경험 묻기: <em>Have you ever</em> + p.p. ~? read-read-<em>read</em>[레드].",
+   "hint": "Have you ever"
+  },
+  {
+   "id": "r16-m5",
+   "kind": "ko",
+   "sessions": [
+    16
+   ],
+   "type": "발음·철자",
+   "ko": "제가 시간이 더 있다면, 매일 바닥을 대걸레질할 텐데요.",
+   "en": "If I had more time, I would mop the floor every day.",
+   "gram": "가정법 과거: <em>If I had</em> ~, I <em>would</em> + 동사원형. mop 철자는 p 하나! (mopping, mopped일 때만 pp)",
+   "hint": "If I had",
+   "mine": "I would mopp the floor"
+  },
+  {
+   "id": "r16-01",
+   "kind": "ko",
+   "sessions": [
+    16
+   ],
+   "type": "단·복수",
+   "ko": "여기엔 수프 종류가 많아요.",
+   "en": "There are many kinds of soup.",
+   "gram": "<em>many kinds of</em> + 명사. many 뒤엔 복수 → kind<em>s</em>. (a kind of / many kinds of)",
+   "hint": "many kinds of",
+   "mine": "many kind of soup"
+  },
+  {
+   "id": "r16-02",
+   "kind": "ko",
+   "sessions": [
+    16
+   ],
+   "type": "문장 구조",
+   "ko": "영어 공부하면서 맛있는 케이크를 먹었어요.",
+   "en": "While I was studying English, I ate a delicious cake.",
+   "gram": "<em>while</em> + 주어 + 동사 / <em>while studying</em>. during 뒤엔 명사만 와요 → during <em>class</em>, during <em>the holiday</em> (during studying ❌).",
+   "hint": "While I was studying",
+   "mine": "studying English, while I ate delicious cake"
+  },
+  {
+   "id": "r16-03",
+   "kind": "ko",
+   "sessions": [
+    16
+   ],
+   "type": "품사",
+   "ko": "저는 열심히 일하지만, 요즘 거의 쉬지 못해요.",
+   "en": "I work hard, but I've hardly rested lately.",
+   "gram": "<em>hard</em> 열심히 ↔ <em>hardly</em> 거의 ~않는 / <em>late</em> 늦게 ↔ <em>lately</em> 최근에 / <em>high</em> 높게 ↔ <em>highly</em> 매우 (highly recommend).",
+   "hint": "hardly"
+  },
+  {
+   "id": "r16-04",
+   "kind": "ko",
+   "sessions": [
+    16
+   ],
+   "type": "문장 구조",
+   "ko": "몸을 따뜻하게 하는 게 중요해요.",
+   "en": "It's important to keep warm.",
+   "gram": "<em>It is important to</em> + 동사원형. warm은 형용사라 바로 못 붙어요 → to <em>be</em> warm / to <em>keep</em> warm / <em>Keeping</em> warm is important.",
+   "hint": "It's important to",
+   "mine": "it is important warm"
+  },
+  {
+   "id": "r17-m1",
+   "kind": "ko",
+   "sessions": [
+    17
+   ],
+   "type": "문장 구조",
+   "ko": "혹시 가장 가까운 지하철역이 어디인지 아세요?",
+   "en": "Do you know where the nearest subway station is?",
+   "gram": "간접 의문문: <em>Do you know</em> + 의문사 + <em>주어 + 동사</em>. ❌ where is the station → ✅ <em>where the station is</em>.",
+   "hint": "where the nearest"
+  },
+  {
+   "id": "r17-m2",
+   "kind": "ko",
+   "sessions": [
+    17
+   ],
+   "type": "동사·시제",
+   "ko": "버스가 원래 7시에 오기로 되어 있었는데, 30분이나 늦게 왔어요.",
+   "en": "The bus was supposed to come at 7, but it came 30 minutes late.",
+   "gram": "<em>was supposed to</em> + 동사원형 = 원래 ~하기로 되어 있었다 (그런데 안 됨). 현재형 is supposed to = 예정·규칙.",
+   "hint": "was supposed to"
+  },
+  {
+   "id": "r17-m3",
+   "kind": "ko",
+   "sessions": [
+    17
+   ],
+   "type": "동사·시제",
+   "ko": "혹시 비행기를 놓쳐 본 적 있어요?",
+   "en": "Have you ever missed a flight?",
+   "gram": "경험 묻기: <em>Have you ever</em> + p.p.? miss-missed-<em>missed</em>. <em>miss a flight</em> = 비행기를 놓치다.",
+   "hint": "Have you ever"
+  },
+  {
+   "id": "r17-m4",
+   "kind": "ko",
+   "sessions": [
+    17
+   ],
+   "type": "품사",
+   "ko": "요즘 너무 바빠서 운동을 거의 못 했어요.",
+   "en": "I've been so busy lately that I've hardly exercised.",
+   "gram": "<em>lately</em> = 최근에 (late = 늦게). <em>hardly</em> = 거의 ~않는 (hard = 열심히). <em>so ~ that</em> = 너무 ~해서 …하다.",
+   "hint": "hardly"
+  },
+  {
+   "id": "r17-m5",
+   "kind": "ko",
+   "sessions": [
+    17
+   ],
+   "type": "품사",
+   "ko": "그 질문이 너무 창피해서 얼굴이 빨개졌어요.",
+   "en": "The question was so embarrassing that I went red.",
+   "gram": "상황·원인은 <em>embarrassing</em>, 내 기분은 <em>embarrassed</em>. <em>go red</em> = 얼굴이 빨개지다 (= blush).",
+   "hint": "embarrassing"
+  },
+  {
+   "id": "r17-m6",
+   "kind": "ko",
+   "sessions": [
+    17
+   ],
+   "type": "단·복수",
+   "ko": "이 카페에는 여러 종류의 케이크가 있어요.",
+   "en": "This café has many kinds of cake.",
+   "gram": "<em>many kinds of</em> + 명사. many 뒤라 kind<em>s</em>.",
+   "hint": "many kinds of"
+  },
+  {
+   "id": "r17-01",
+   "kind": "ko",
+   "sessions": [
+    17
+   ],
+   "type": "단어 선택",
+   "ko": "저 할인 받았어요.",
+   "en": "I got a discount.",
+   "gram": "할인받다 = <em>get a discount</em>. 할인 중 = <em>on sale</em>.",
+   "hint": "got a discount"
+  },
+  {
+   "id": "r17-02",
+   "kind": "ko",
+   "sessions": [
+    17
+   ],
+   "type": "동사·시제",
+   "ko": "저는 하이킹 가고 싶어요.",
+   "en": "I want to go hiking.",
+   "gram": "<em>want to</em> + 동사원형. hiking은 동사가 아니라서 <em>go hiking</em> (go shopping / go swimming).",
+   "hint": "go hiking",
+   "mine": "I want to hiking"
+  },
+  {
+   "id": "r17-03",
+   "kind": "ko",
+   "sessions": [
+    17
+   ],
+   "type": "동사·시제",
+   "ko": "저는 밖에 나가고 싶어요.",
+   "en": "I want to go out.",
+   "gram": "<em>to</em> 뒤에는 동사원형: want to <em>go</em> out (❌ to going).",
+   "hint": "go out",
+   "mine": "I want to going out"
+  },
+  {
+   "id": "r17-04",
+   "kind": "ko",
+   "sessions": [
+    17
+   ],
+   "type": "관사·전치사",
+   "ko": "쉬는 날에는 저는 집에서 쉬어요.",
+   "en": "On my days off, I chill at home.",
+   "gram": "쉬는 날에 = <em>on my day(s) off</em>. 요일·날짜처럼 <em>on</em>을 써요.",
+   "hint": "On my days off"
   }
  ],
  "part1": [
@@ -4885,6 +5132,150 @@
    "ko": "~하게 하다 / 시키다 / 허락하다",
    "ex": "My mum made me clean my room.",
    "s": 15
+  },
+  {
+   "w": "catch a flight",
+   "ko": "비행기를 (제때) 타다",
+   "ex": "I have to catch a flight at 7 a.m.",
+   "s": 16
+  },
+  {
+   "w": "miss a flight",
+   "ko": "비행기를 놓치다",
+   "ex": "I got stuck in traffic and missed my flight.",
+   "s": 16
+  },
+  {
+   "w": "get to the airport on time",
+   "ko": "공항에 제시간에 도착하다",
+   "ex": "I couldn't get to the airport on time.",
+   "s": 16
+  },
+  {
+   "w": "my least favourite thing",
+   "ko": "제일 싫어하는 것",
+   "ex": "Waiting in line is my least favourite thing.",
+   "s": 16
+  },
+  {
+   "w": "be supposed to",
+   "ko": "~하기로 되어 있다",
+   "ex": "The bus was supposed to come at 7.",
+   "s": 16
+  },
+  {
+   "w": "on the plane / in the car",
+   "ko": "비행기에서 / 차 안에서",
+   "ex": "I can't sleep on the plane.",
+   "s": 16
+  },
+  {
+   "w": "have a trip coming up",
+   "ko": "곧 여행이 있다",
+   "ex": "Have you got any trips coming up soon?",
+   "s": 16
+  },
+  {
+   "w": "even if",
+   "ko": "설령 ~하더라도",
+   "ex": "I'll go for a walk even if it rains.",
+   "s": 16
+  },
+  {
+   "w": "the exact opposite",
+   "ko": "정반대",
+   "ex": "I'm the exact opposite of you.",
+   "s": 16
+  },
+  {
+   "w": "hard / hardly",
+   "ko": "열심히 / 거의 ~않는",
+   "ex": "I studied hard, but I hardly slept.",
+   "s": 16
+  },
+  {
+   "w": "late / lately",
+   "ko": "늦게 / 최근에",
+   "ex": "I've been busy lately.",
+   "s": 16
+  },
+  {
+   "w": "high / highly",
+   "ko": "높게 / 매우",
+   "ex": "I highly recommend this café.",
+   "s": 16
+  },
+  {
+   "w": "embarrassed / embarrassing",
+   "ko": "창피한 (내 기분 / 상황)",
+   "ex": "I felt embarrassed. It was so embarrassing.",
+   "s": 17
+  },
+  {
+   "w": "embarrass",
+   "ko": "창피하게 하다",
+   "ex": "Please don't embarrass me in front of my friends.",
+   "s": 17
+  },
+  {
+   "w": "mortified",
+   "ko": "너무 창피해서 죽고 싶은",
+   "ex": "I was mortified when I called my teacher \"Mum\".",
+   "s": 17
+  },
+  {
+   "w": "go red / blush",
+   "ko": "얼굴이 빨개지다",
+   "ex": "I always go red when I speak in public.",
+   "s": 17
+  },
+  {
+   "w": "cringe",
+   "ko": "오글거리다 / 오글거리는",
+   "ex": "I cringe when I watch my old videos.",
+   "s": 17
+  },
+  {
+   "w": "end up -ing",
+   "ko": "결국 ~하게 되다",
+   "ex": "I ended up laughing at myself.",
+   "s": 17
+  },
+  {
+   "w": "there was nowhere to hide",
+   "ko": "숨을 데가 없었다",
+   "ex": "I fell over in the street and there was nowhere to hide.",
+   "s": 17
+  },
+  {
+   "w": "feel small",
+   "ko": "주눅 들다, 작아지는 기분이 들다",
+   "ex": "I felt small when everyone laughed.",
+   "s": 17
+  },
+  {
+   "w": "in case",
+   "ko": "~할까 봐",
+   "ex": "I take an umbrella in case it rains.",
+   "s": 17
+  },
+  {
+   "w": "wave at someone",
+   "ko": "~에게 손을 흔들다",
+   "ex": "I waved at a stranger by mistake.",
+   "s": 17
+  },
+  {
+   "w": "get a discount",
+   "ko": "할인을 받다",
+   "ex": "I got a discount on my new coat.",
+   "s": 17
+  },
+  {
+   "w": "on my days off",
+   "ko": "쉬는 날에",
+   "ex": "On my days off, I walk my dog.",
+   "s": 17
   }
  ],
  "pod": {

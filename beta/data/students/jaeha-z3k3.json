@@ -1,0 +1,155 @@
+{
+ "slug": "jaeha-z3k3",
+ "name": "배재하",
+ "course": "IELTS Speaking",
+ "form": {
+  "url": "https://docs.google.com/forms/d/e/1FAIpQLSfybbvIl48g133Mx3PdH7rfqGDRy9NCum3SdpUJ3RDpWkdPNA/viewform?usp=pp_url&entry.1747437353=NAME_X&entry.1189878643=SESSION_X&entry.1202580096=RESULT_X"
+ },
+ "group": "ielts",
+ "inbox": "4ffdd98f-fa73-4ffd-8b0c-a824a4aa413b",
+ "sessions": [
+  {
+   "no": 1,
+   "date": "2026-11-30",
+   "title": "First class · A place to recommend"
+  }
+ ],
+ "cards": [
+  {
+   "id": "jh101",
+   "kind": "ko",
+   "type": "관사·전치사",
+   "sessions": [
+    1
+   ],
+   "ko": "저는 서울 출신이에요.",
+   "en": "I'm from Seoul.",
+   "gram": "도시·나라 이름 앞에는 <em>the</em>를 안 붙여요. 예외: the US, the UK. 'under China' 같은 설명은 굳이 붙이지 않아도 돼요.",
+   "hint": "from Seoul",
+   "mine": "I'm from the Seoul"
+  },
+  {
+   "id": "jh102",
+   "kind": "ko",
+   "type": "관사·전치사",
+   "sessions": [
+    1
+   ],
+   "ko": "저는 4층에 살아요.",
+   "en": "I live on the fourth floor.",
+   "gram": "층은 <em>on the</em> + 서수(first, second, third, fourth…) + <em>floor</em>. ❌ in the first floor.",
+   "hint": "on the fourth floor",
+   "mine": "I live in the first floor"
+  },
+  {
+   "id": "jh103",
+   "kind": "ko",
+   "type": "주어-동사",
+   "sessions": [
+    1
+   ],
+   "ko": "거기는 제가 가장 좋아하는 공원 중 하나예요.",
+   "en": "It's one of my favourite parks.",
+   "gram": "<em>one of</em> + 복수명사: one of my favourite park<em>s</em>.",
+   "hint": "one of"
+  },
+  {
+   "id": "jh104",
+   "kind": "ko",
+   "type": "주어-동사",
+   "sessions": [
+    1
+   ],
+   "ko": "다른 사람들은 그렇게 생각하지 않을 수도 있어요.",
+   "en": "Other people might not think so.",
+   "gram": "<em>other</em> + 복수명사: other people, other cities. (another + 단수명사)",
+   "hint": "Other people"
+  },
+  {
+   "id": "jh105",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    1
+   ],
+   "ko": "저는 정말 지쳤어요.",
+   "en": "I was really exhausted.",
+   "gram": "내 기분은 <em>-ed</em>: exhausted. 원인은 <em>-ing</em>: The trip was exhausting. ❌ I was exhausting = 내가 남을 지치게 하는 사람.",
+   "hint": "exhausted",
+   "mine": "I was exhausting"
+  },
+  {
+   "id": "jh106",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    1
+   ],
+   "ko": "사실 제 고향 역사는 잘 몰라요. 역사에 별로 관심이 없었거든요.",
+   "en": "To be honest, I don't know much about the history of my hometown, because I wasn't really interested in history.",
+   "gram": "어려운 질문엔 모른다고 하고 <em>이유</em>를 붙이면 돼요: I don't know much about ~, because ~.",
+   "hint": "don't know much about"
+  },
+  {
+   "id": "jh107",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    1
+   ],
+   "ko": "어렸을 때 저는 공원에 가는 걸 좋아했어요.",
+   "en": "When I was a kid, I liked going to parks.",
+   "gram": "과거 질문(Did you…? / when you were a kid)엔 <em>과거형</em>으로: liked, was.",
+   "hint": "When I was a kid"
+  }
+ ],
+ "noGuide": true,
+ "homePod": true,
+ "ai": true,
+ "p2rec": true,
+ "noPodDeck": true,
+ "words": [
+  {
+   "w": "one of + 복수명사",
+   "ko": "~ 중 하나",
+   "ex": "She is one of my best friends.",
+   "s": 1
+  },
+  {
+   "w": "other + 복수명사",
+   "ko": "다른 ~들",
+   "ex": "Other students like it too.",
+   "s": 1
+  },
+  {
+   "w": "on the fourth floor",
+   "ko": "4층에",
+   "ex": "My office is on the fourth floor.",
+   "s": 1
+  },
+  {
+   "w": "exhausted / exhausting",
+   "ko": "지친 (내 기분) / 지치게 하는",
+   "ex": "The trip was exhausting, so I was exhausted.",
+   "s": 1
+  },
+  {
+   "w": "I don't know much about ~",
+   "ko": "~에 대해 잘 몰라요",
+   "ex": "I don't know much about history.",
+   "s": 1
+  }
+ ],
+ "focus": {
+  "n": 1,
+  "1": "도시 앞엔 the ❌ (the Seoul). 층은 on the fourth floor. one of / other + 복수명사. 내 기분은 exhausted. 과거 질문엔 과거형!"
+ },
+ "types": [
+  "주어-동사",
+  "동사·시제",
+  "문장 구조",
+  "관사·전치사",
+  "단어 선택",
+  "발음·철자"
+ ]
+}
