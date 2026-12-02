@@ -370,6 +370,184 @@
    "text": "The table gives information about the number of books borrowed, e-books downloaded and visitors to a library in a town in 2016, 2020 and 2024.\n\nOverall, the number of e-book downloads rose steadily over the period, while borrowing of printed books and visitor numbers fell sharply in 2020 before partly recovering in 2024.\n\nIn 2016, the library had 70,000 visitors and lent out 52,000 printed books. However, in 2020 both figures dropped dramatically, to 28,000 visitors and 31,000 books. This was probably because the library was closed for part of that year. By 2024, visitor numbers had bounced back to 55,000, and book borrowing had increased to 38,000, although both were still lower than in 2016.\n\nIn contrast, e-book downloads grew throughout the period. Only 6,000 e-books were downloaded in 2016, but this figure quadrupled to 24,000 in 2020 and reached 35,000 in 2024, which was almost the same as the number of printed books borrowed.\n\nThis suggests that digital reading has become an important part of the library's service."
   },
   {
+   "id": "t1-11",
+   "task": 1,
+   "title": "Anthropology graduates: jobs and salaries",
+   "prompt": "The charts below show what anthropology graduates from one university did after finishing their degree, and the salaries of anthropologists in different types of employment after five years. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "table": [
+    [
+     "Destination after graduation",
+     "%"
+    ],
+    [
+     "Full-time work",
+     "52%"
+    ],
+    [
+     "Part-time work",
+     "15%"
+    ],
+    [
+     "Unemployed",
+     "12%"
+    ],
+    [
+     "Full-time postgraduate study",
+     "8%"
+    ],
+    [
+     "Part-time work + postgraduate study",
+     "5%"
+    ],
+    [
+     "Salary after 5 years: $100,000+",
+     "Government 50% · Freelance 40% · Private 30%"
+    ],
+    [
+     "Salary after 5 years: $75,000-99,999",
+     "Freelance 40% · Government 30% · Private 25%"
+    ]
+   ],
+   "text": "The charts show what anthropology graduates from one university were doing after graduation, and how much anthropologists working in three different sectors earned after five years.\n\nOverall, full-time employment was by far the most common destination for graduates. In terms of salaries, anthropologists working for the government were the most likely to earn the highest incomes, although freelance consultants also performed well.\n\nJust over half of the graduates, 52%, went straight into full-time work. A much smaller proportion, 15%, found part-time jobs, while 12% were unemployed. Only a minority chose to continue their education: 8% went into full-time postgraduate study, and just 5% combined postgraduate study with part-time work, the lowest figure in the chart.\n\nAs for earnings, half of the anthropologists employed by the government were earning $100,000 or more a year after five years, compared with 40% of freelance consultants and 30% of those in private companies. However, in the next salary band, $75,000 to $99,999, freelance consultants had the largest share, at 40%, ahead of government employees at 30% and private-sector workers at 25%."
+  },
+  {
+   "id": "t1-12",
+   "task": 1,
+   "title": "A college café before and after redesign (map)",
+   "prompt": "The plans below show a college café before and after it was redesigned. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "table": [
+    [
+     "Area",
+     "Before",
+     "After"
+    ],
+    [
+     "West side",
+     "Serving area (all food and drinks)",
+     "Salad bar + hot meals area"
+    ],
+    [
+     "South side",
+     "Staff dining room",
+     "Takeaway counter + coffee bar"
+    ],
+    [
+     "Bins",
+     "One general bin",
+     "Recycling bins"
+    ],
+    [
+     "Outside",
+     "Nothing",
+     "Barbecue area + outdoor seating"
+    ],
+    [
+     "Kitchen, indoor tables, toilets",
+     "Yes",
+     "Unchanged"
+    ]
+   ],
+   "text": "The plans illustrate the layout of a college café before and after it was redesigned.\n\nOverall, the café was transformed into a more varied and modern space, with more food options and a new outdoor area. However, several core facilities, including the kitchen, the indoor seating and the toilets, were left unchanged.\n\nOn the western side of the building, the single serving area, which originally sold all kinds of food and drinks, was divided into two sections. One of these became a salad bar, while the other now serves only hot meals. On the southern side, the staff dining room was removed and replaced with a takeaway counter and a coffee bar, allowing customers to buy food and drinks more quickly. In addition, the general rubbish bin was replaced with a set of recycling bins.\n\nThe most noticeable change took place outside. Before the redesign, there was no outdoor space at all, but afterwards a barbecue area and an outdoor seating zone were added, giving customers the option of eating in the open air."
+  },
+  {
+   "id": "t1-13",
+   "task": 1,
+   "title": "How a rain-shadow desert forms (process)",
+   "prompt": "The diagram below shows how a rain-shadow desert is formed. Summarise the information by selecting and reporting the main features.",
+   "table": [
+    [
+     "Stage",
+     "What happens"
+    ],
+    [
+     "1",
+     "Moist winds blow in from the sea towards the coast"
+    ],
+    [
+     "2",
+     "Mountains force the air to rise"
+    ],
+    [
+     "3",
+     "The air cools as it rises"
+    ],
+    [
+     "4",
+     "Clouds form"
+    ],
+    [
+     "5",
+     "Rain falls on the windward side"
+    ],
+    [
+     "6",
+     "Dry air moves down the leeward side"
+    ],
+    [
+     "7",
+     "Dry winds reach inland areas, creating a desert"
+    ]
+   ],
+   "text": "The diagram illustrates the process by which a rain-shadow desert is formed.\n\nOverall, there are seven main stages, beginning with moist winds blowing in from the sea and ending with dry winds creating a desert inland. The first half of the process takes place on the windward side of the mountains, and the second half on the leeward side.\n\nAt the start of the process, moist air travels from the sea towards the coast. When it reaches the mountains, it is forced to rise, and as it gains height, it cools down. This cooling causes the water vapour in the air to condense, so clouds begin to form. Eventually, the clouds release their moisture as rain, which falls on the windward slopes of the mountains.\n\nBy the time the air passes over the top of the mountains, it has lost most of its moisture. This dry air then moves down the leeward side and continues inland. Because it carries very little water, it brings almost no rain to the area beyond the mountains, and over time this leads to the formation of a rain-shadow desert."
+  },
+  {
+   "id": "t1-14",
+   "task": 1,
+   "title": "University library users and satisfaction (pie chart + table)",
+   "prompt": "The pie chart shows the different types of users of a university library, and the table shows how satisfied users were with different library services. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "table": [
+    [
+     "Library users",
+     "%"
+    ],
+    [
+     "Full-time undergraduates",
+     "44%"
+    ],
+    [
+     "Full-time postgraduates",
+     "25%"
+    ],
+    [
+     "Part-time postgraduates",
+     "16%"
+    ],
+    [
+     "Distance learners",
+     "8%"
+    ],
+    [
+     "Academic staff",
+     "7%"
+    ],
+    [
+     "Service (satisfied / dissatisfied)",
+     ""
+    ],
+    [
+     "Helpfulness of staff",
+     "95% / 0%"
+    ],
+    [
+     "Opening hours",
+     "65% / 0%"
+    ],
+    [
+     "Availability of books",
+     "60% / 10%"
+    ],
+    [
+     "Availability of journals",
+     "45% / 20%"
+    ],
+    [
+     "Wi-Fi reliability",
+     "51% / 19%"
+    ]
+   ],
+   "text": "The pie chart shows the proportions of five types of library users at a university, while the table shows how satisfied users were with five library services.\n\nOverall, full-time undergraduates made up the largest group of users, and the majority of users were happy with most services. Staff helpfulness received the most positive feedback, whereas journals and Wi-Fi were the main sources of dissatisfaction.\n\nFull-time undergraduates accounted for 44% of all library users, which was almost as much as all the other groups combined. Full-time postgraduates were the second largest group, at 25%, followed by part-time postgraduates at 16%. Distance learners and academic staff represented only small shares, at 8% and 7% respectively.\n\nIn terms of satisfaction, 95% of users were pleased with the helpfulness of staff, and nobody was dissatisfied with this service. Opening hours were also viewed positively by 65% of users. However, opinions were more mixed for the other services. One in five users was unhappy with the availability of journals, and almost the same proportion, 19%, complained about the reliability of the Wi-Fi, while 10% were dissatisfied with the availability of books."
+  },
+  {
    "id": "t2-01",
    "task": 2,
    "title": "Should schools ban mobile phones?",
@@ -438,6 +616,34 @@
    "title": "Why are people living longer?",
    "prompt": "In many countries, people are living longer than ever before. What are the reasons for this, and what problems might it cause?",
    "text": "Average life expectancy has risen dramatically in most countries over the past century. This essay will discuss the main reasons for this trend and the problems that an ageing population may create.\n\nThe most important reason why people are living longer is progress in medicine. Diseases that once killed many people, such as tuberculosis, can now be prevented with vaccines or cured with modern treatments. Doctors are also able to detect illnesses like cancer and heart disease at an earlier stage. Another key factor is better living conditions. Clean water, improved sanitation and a more varied diet have reduced infections and improved general health. Finally, people are more aware of healthy habits, such as exercising regularly and not smoking.\n\nHowever, longer lives also bring challenges. As the number of elderly people grows, governments have to spend more on pensions and health care, while there are fewer young workers paying taxes. This puts great pressure on public finances. In addition, many older people need long-term care, which can be expensive and stressful for their families. If there are not enough care workers or care homes, some elderly people may end up lonely or without proper support.\n\nIn conclusion, people are living longer mainly because of medical advances and better living standards, but this creates financial and social problems. To deal with them, governments may need to raise the retirement age, encourage healthy ageing and invest more in care services."
+  },
+  {
+   "id": "t2-11",
+   "task": 2,
+   "title": "Shopping malls vs small local shops",
+   "prompt": "In many places, people now prefer to shop in large shopping centres rather than small local shops. Do the advantages of this development outweigh the disadvantages?",
+   "text": "In many cities, large shopping centres have become the first choice for shoppers, while small local shops are struggling to survive. Although this trend has some negative effects, I believe its advantages are greater.\n\nThe main advantage of large shopping centres is convenience. Most people today have busy working lives, and they want to complete several tasks in one trip. In a shopping centre, they can buy groceries, clothes and electronics, eat at a restaurant and even watch a film without moving their car. This saves a great deal of time, especially at weekends. Moreover, because shopping centres buy goods in large quantities, they can often offer lower prices and a wider choice of products than small shops, which benefits consumers directly.\n\nHowever, there are also clear disadvantages. When a large shopping centre opens, small independent shops nearby often lose customers and are forced to close. As a result, high streets can become empty, and some of the character of a neighbourhood is lost. Local shop owners also tend to know their customers personally, and this sense of community is difficult to find in a crowded mall.\n\nNevertheless, I think these problems can be reduced. Many shopping centres now rent space to local brands and small businesses, giving them a chance to reach far more customers than they could on their own. In addition, a large shopping centre can attract visitors to an area and create many jobs. Overall, I believe that the convenience, choice and economic benefits of shopping centres outweigh the drawbacks."
+  },
+  {
+   "id": "t2-12",
+   "task": 2,
+   "title": "Social media as a source of news",
+   "prompt": "More and more people now get their news from social media rather than from newspapers or television. Is this a positive or negative development?",
+   "text": "Social media has become one of the main ways in which people, especially young people, find out about current events. Some see this as a positive change because news is now more accessible than ever. However, I believe that this development is largely negative, mainly because of the spread of false information and the effect of algorithms.\n\nThe biggest problem is that social media allows unreliable news to spread very quickly. Unlike newspapers and television channels, which have editors and fact-checkers, social media posts can be shared by anyone without any checks. Shocking or emotional stories often attract the most attention, so false news can reach millions of people within hours. For example, during health crises, misleading posts about cures or vaccines have spread widely and caused real harm.\n\nAnother concern is that social media platforms use algorithms to decide what each user sees. These systems are designed to show people content that they are likely to agree with, so users may only be exposed to one side of an argument. Over time, this can make people less tolerant of different opinions and more divided, particularly on political issues.\n\nAdmittedly, social media does have some benefits. It allows people to receive breaking news instantly and gives a voice to ordinary people who witness important events. However, in my view, these advantages do not outweigh the risks of misinformation and one-sided content. Therefore, I believe it is a negative development, and people should continue to rely on trusted news sources as well."
+  },
+  {
+   "id": "t2-13",
+   "task": 2,
+   "title": "Competition or cooperation?",
+   "prompt": "Some people believe that competition at school, at work and in daily life is a good thing. Others think that cooperation is more important. Discuss both views and give your own opinion.",
+   "text": "People have different views about whether competition or cooperation brings better results. While competition can certainly motivate people, I believe that cooperation is more valuable in most areas of life.\n\nSupporters of competition argue that it pushes people to do their best. When students know that their results will be compared with those of their classmates, many of them study harder and set higher goals. Similarly, in the workplace, competition between employees or companies can encourage innovation and efficiency, because no one wants to fall behind. Without any competition, some people might lose their motivation and settle for average performance.\n\nHowever, I believe cooperation has greater benefits. Firstly, when people work together, they can share knowledge and give each other feedback, which helps them identify mistakes and improve their ideas. Very few complex problems, such as developing a new medicine or running a hospital, can be solved by one person working alone. Secondly, cooperation creates a more positive environment. Intense competition can lead to stress, jealousy and even dishonest behaviour, while teamwork builds trust and makes people feel supported. Many successful companies now design their offices and projects around collaboration for this reason.\n\nIn conclusion, although competition can be a useful source of motivation, I think cooperation is more important. Schools and workplaces should encourage people to work together and learn from one another, while keeping a healthy level of competition so that individuals still strive to improve."
+  },
+  {
+   "id": "t2-14",
+   "task": 2,
+   "title": "Instant access to news from around the world",
+   "prompt": "Thanks to the internet, people can now access news from all over the world instantly. Some people think this is a positive development, while others believe it is negative. Discuss both views and give your opinion.",
+   "text": "With the development of the internet, news from any part of the world can now reach our phones within seconds. While some people believe this has more drawbacks than benefits, I think that instant access to global news is mostly positive.\n\nThose who see it as negative point to the problem of information overload. When people open a news app or website, they are faced with hundreds of headlines, and it can be difficult to decide which stories are important. Many people end up reading only short summaries or headlines, which gives them a shallow understanding of events. In addition, because anyone can publish articles online, the quality and reliability of news has become harder to judge, and some readers, particularly older people, may believe false reports.\n\nOn the other hand, there are strong arguments in favour of instant news. Firstly, people can stay informed wherever they are, since they carry smartphones with them all the time. This is extremely useful in emergencies, such as natural disasters, when quick information can help people protect themselves. Secondly, the internet gives access to a much wider range of sources than in the past. Readers can compare how different countries report the same event, which can broaden their perspective. Finally, online comment sections allow people to share their views and see opinions they might not otherwise consider.\n\nIn conclusion, although information overload and unreliable sources are real concerns, I believe that the speed, convenience and variety of online news make this a positive development overall."
   }
  ]
 }
