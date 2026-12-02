@@ -2417,17 +2417,8 @@
    "s": 23
   }
  ],
- "pod": {
-  "name": "Solid Joys Daily Devotional",
-  "url": "https://podcasts.apple.com/nz/podcast/solid-joys-daily-devotional/id1315817340"
- },
  "group": "self",
  "vocReview": true,
- "podFiles": [
-  "groups/other",
-  "groups/church"
- ],
- "podAuto": true,
  "dailyFrom": "sessions",
  "sessTab": "수업 회차별",
  "inbox": "b06499cb-2e25-4d80-9613-0a1400e097ce",
@@ -2435,8 +2426,8 @@
  "keepMock": true,
  "ai": true,
  "p2rec": true,
- "grammar": true,
  "noGuide": true,
  "p2save": true,
- "typing": true
+ "typing": true,
+ "noPod": true
 }
