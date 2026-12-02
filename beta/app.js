@@ -2100,7 +2100,8 @@ function reviewMove(d){ const R=reviewState; if(d<0){ if(R.i>0){ R.i--; flipped=
 let podPickOpen=false;
 let ideaPart="p2", openKey=null, p2Query="", p3Query="";
 /* ---------- 라이팅 필사 타자 (학생 파일 "typing": true) — monkeytype 처럼 모범답안 위에 덮어 치기 ---------- */
-let WR=null, tpTab="t1", tpState=null, tpAdd=false;
+let WR=null, tpTab="t1", tpState=null, tpAdd=false, tpType="all";
+const tpTypeName=it=>{ const L=(WR&&WR.types&&WR.types[String(it.task)])||[]; const f=L.find(x=>x[0]===it.type); return f? f[1] : ""; };
 const tpMine=()=>store.get(`bandup-tpmine-${slug}`,[]), tpHist=()=>store.get(`bandup-tp-${slug}`,{});
 const tpNorm=t=>String(t||"").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/ /g," ").replace(/\r/g,"").split(/\n\s*\n|\n/).map(p=>p.trim().replace(/\s+/g," ")).filter(Boolean).join("\n");
 const tpWords=t=>t.split(/\s+/).filter(Boolean).length;
@@ -2111,9 +2112,12 @@ function renderTyping(app){
   const mine=tpMine(), H=tpHist();
   const seg=el("div","modeseg"); seg.setAttribute("role","tablist");
   for(const [k,l,n] of [["t1","Task 1 · 그래프",WR.items.filter(x=>x.task===1).length],["t2","Task 2 · 에세이",WR.items.filter(x=>x.task===2).length],["mine","내가 넣은 글",mine.length]]){
-    const b=el("button"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(tpTab===k)); b.append(el("b",null,l), el("span",null,`${n}편`)); b.onclick=()=>{ tpTab=k; tpAdd=false; render(); }; seg.append(b); }
+    const b=el("button"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(tpTab===k)); b.append(el("b",null,l), el("span",null,`${n}편`)); b.onclick=()=>{ tpTab=k; tpAdd=false; tpType="all"; render(); }; seg.append(b); }
   app.append(seg);
-  const list= tpTab==="mine"? mine.map(x=>({...x,task:0})) : WR.items.filter(x=>x.task===(tpTab==="t1"?1:2));
+  let list= tpTab==="mine"? mine.map(x=>({...x,task:0})) : WR.items.filter(x=>x.task===(tpTab==="t1"?1:2));
+  if(tpTab!=="mine" && WR.types){ const tk=tpTab==="t1"?"1":"2"; const chips=el("div","pchips tp-types"); const mk=(k,l,n)=>{ const b=el("button",null,l); b.type="button"; b.append(el("small",null,String(n))); b.setAttribute("aria-pressed",String(tpType===k)); b.onclick=()=>{ tpType=k; render(); }; chips.append(b); };
+    mk("all","전체",list.length); WR.types[tk].forEach(([k,l])=>{ const n=list.filter(x=>x.type===k).length; if(n) mk(k,l,n); }); app.append(chips);
+    if(tpType!=="all" && list.some(x=>x.type===tpType)) list=list.filter(x=>x.type===tpType); }
   if(tpTab==="mine"){
     const ab=el("button","btn"+(tpAdd?"":" primary"), tpAdd? "닫기" : "+ 글 직접 넣기"); ab.type="button"; ab.onclick=()=>{ tpAdd=!tpAdd; render(); }; app.append(ab);
     if(tpAdd){ const f=el("form","tp-add"); const ti=el("input"); ti.placeholder="제목 (예: Task 2 · Technology)"; ti.id="tp-title"; const ta=el("textarea"); ta.id="tp-body"; ta.placeholder="따라 칠 영어 글을 붙여 넣으세요. 문단은 줄을 바꿔서 나눠요."; ta.rows=8;
@@ -2123,7 +2127,7 @@ function renderTyping(app){
     if(!list.length && !tpAdd) app.append(el("p","muted small","선생님께 받은 모범답안이나 내가 쓴 글을 붙여 넣으면 여기서 따라 칠 수 있어요. 이 폰에만 저장돼요."));
   }
   const box=el("div","box list2");
-  list.forEach(it=>{ const h=H[it.id]; const sub=`${tpWords(tpNorm(it.text))}단어`+(h? ` · 최고 ${h.best} WPM · ${h.acc}% · ${h.n}번`:" · 아직 안 침");
+  list.forEach(it=>{ const h=H[it.id]; const sub=(it.type? tpTypeName(it)+" · " : "")+`${tpWords(tpNorm(it.text))}단어`+(h? ` · 최고 ${h.best} WPM · ${h.acc}% · ${h.n}번`:" · 아직 안 침");
     const r=listRow(LIC.mock, it.title, sub, ()=>{ tpState={item:it}; render(); window.scrollTo(0,0); });
     if(it.task===0){ const x=el("button","btn small danger","삭제"); x.type="button"; x.onclick=e=>{ e.stopPropagation(); if(x.dataset.c!=="1"){ x.dataset.c="1"; x.textContent="정말 삭제"; setTimeout(()=>{x.dataset.c="";x.textContent="삭제";},3000); return; } store.set(`bandup-tpmine-${slug}`,tpMine().filter(y=>y.id!==it.id)); render(); }; const w=el("div","tp-row"); w.append(r,x); box.append(w); }
     else box.append(r); });
@@ -2144,6 +2148,16 @@ function wrBar(c){ const W=340,H=230,L=40,B=50,T=10,R=8; const n=c.cats.length, 
   s.append(wrSvg("line",{x1:L,x2:W-R,y1:T+ph,y2:T+ph,stroke:"#555"}));
   if(m>1){ let x=L; c.series.forEach((sr,j)=>{ s.append(wrSvg("rect",{x,y:H+4,width:10,height:10,fill:WR_PAL[j%WR_PAL.length]})); s.append(wrTxt(x+14,H+13,sr.name,{"font-size":10})); x+=24+sr.name.length*6; }); }
   return s; }
+function wrLine(c){ const W=340,H=220,L=40,B=34,T=10,R=12; const n=c.cats.length, m=c.series.length; const all=c.series.flatMap(x=>x.vals); const max=Math.max(...all); const step= max>60?20: max>20?10: max>8?2:1; const top=Math.ceil(max/step)*step||1;
+  const s=wrSvg("svg",{viewBox:`0 0 ${W} ${H+(m>1?18*Math.ceil(m/2):0)}`,class:"wr-svg",role:"img","aria-label":c.title}); const ph=H-B-T, pw=W-L-R;
+  for(let v=0; v<=top+1e-9; v+=step){ const y=T+ph-(v/top)*ph; s.append(wrSvg("line",{x1:L,x2:W-R,y1:y,y2:y,stroke:"#ddd"})); s.append(wrTxt(L-4,y+3,String(+v.toFixed(1))+(c.unit||""),{"text-anchor":"end","font-size":9,fill:"#555"})); }
+  const X=i=> n>1? L+12+i*(pw-24)/(n-1) : L+pw/2;
+  c.cats.forEach((cat,i)=>s.append(wrTxt(X(i),T+ph+14,cat,{"text-anchor":"middle","font-size":10})));
+  s.append(wrSvg("line",{x1:L,x2:W-R,y1:T+ph,y2:T+ph,stroke:"#555"}));
+  // 선은 시리즈별, x축은 연도(cats가 연도일 때) — 여기선 행=시리즈, 열=연도
+  c.series.forEach((sr,j)=>{ const pts=sr.vals.map((v,i)=>[X(i),T+ph-(v/top)*ph]); s.append(wrSvg("polyline",{points:pts.map(p=>p.join(",")).join(" "),fill:"none",stroke:WR_PAL[j%WR_PAL.length],"stroke-width":2.2})); pts.forEach(p=>s.append(wrSvg("circle",{cx:p[0],cy:p[1],r:3,fill:WR_PAL[j%WR_PAL.length]}))); });
+  if(m>1){ c.series.forEach((sr,j)=>{ const x=L+(j%2)*150, y=H+4+Math.floor(j/2)*18; s.append(wrSvg("rect",{x,y,width:10,height:10,fill:WR_PAL[j%WR_PAL.length]})); s.append(wrTxt(x+14,y+9,sr.name,{"font-size":10})); }); }
+  return s; }
 function wrPie(c){ const s=wrSvg("svg",{viewBox:"0 0 340 200",class:"wr-svg",role:"img","aria-label":c.title}); const cx=78,cy=100,r=72; const tot=c.vals.reduce((a,b)=>a+b,0); let a0=-Math.PI/2;
   c.vals.forEach((v,i)=>{ const a1=a0+v/tot*2*Math.PI; const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1); s.append(wrSvg("path",{d:`M${cx},${cy} L${x0},${y0} A${r},${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1},${y1} Z`,fill:WR_PAL[i%WR_PAL.length],stroke:"#fff","stroke-width":1.5}));
     const am=(a0+a1)/2; s.append(wrTxt(cx+r*0.62*Math.cos(am),cy+r*0.62*Math.sin(am)+4,(c.unit===""? String(v) : v+"%"),{"text-anchor":"middle","font-size":10,fill:i<2?"#fff":"#222","font-weight":700})); a0=a1; });
@@ -2152,9 +2166,9 @@ function wrPie(c){ const s=wrSvg("svg",{viewBox:"0 0 340 200",class:"wr-svg",rol
 function wrTable(rows){ const tb=el("table","tp-table"); rows.forEach((row,i)=>{ const tr=el("tr"); row.forEach(x=>tr.append(el(i?"td":"th",null,x))); tb.append(tr); }); return tb; }
 function wrChart(it){ const c=it.chart; const box=el("div","wr-chart");
   const one=(p)=>{ const f=el("figure","wr-fig"); if(p.title) f.append(el("figcaption",null,p.title));
-    if(p.type==="bar") f.append(wrBar(p)); else if(p.type==="pie") f.append(wrPie(p)); else if(p.type==="process"){ const ol=el("ol","wr-steps"); p.steps.forEach(x=>ol.append(el("li",null,x))); f.append(ol); } else f.append(wrTable(p.rows||it.table)); return f; };
+    if(p.type==="bar") f.append(wrBar(p)); else if(p.type==="line") f.append(wrLine({title:p.title,unit:p.unit,cats:p.series.map(x=>x.name),series:p.cats.map((cat,i)=>({name:cat,vals:p.series.map(x=>x.vals[i])}))})); else if(p.type==="pie") f.append(wrPie(p)); else if(p.type==="process"){ const ol=el("ol","wr-steps"); p.steps.forEach(x=>ol.append(el("li",null,x))); f.append(ol); } else f.append(wrTable(p.rows||it.table)); return f; };
   if(!c){ if(it.table) box.append(wrTable(it.table)); return box; }
-  (c.type==="multi"? c.parts : [c]).forEach(p=>box.append(one(p))); return box; }
+  if(c.row) box.classList.add("row2"); (c.type==="multi"? c.parts : [c]).forEach(p=>box.append(one(p))); return box; }
 function wrExamBox(it){ const b=el("div","wr-exam notranslate"); b.setAttribute("translate","no");
   b.append(el("h3",null, it.task===1? "WRITING TASK 1" : "WRITING TASK 2"), el("p",null, it.task===1? "You should spend about 20 minutes on this task." : "You should spend about 40 minutes on this task."));
   if(it.task===1){ const m=it.prompt.split(/(?=Summarise the information)/); b.append(el("p","wr-q",m[0].trim())); if(m[1]) b.append(el("p",null,m[1].trim())); b.append(el("p",null,"Write at least 150 words.")); b.append(wrChart(it)); }
@@ -2167,6 +2181,7 @@ function renderTypingRun(app){
   live.append(el("span",null,"WPM "),lw,el("span",null," · 정확도 "),la,el("span",null," · "),lt);
   top.append(back,live); app.append(top);
   app.append(el("h2","tp-title",it.title));
+  if(WR && WR.templates && it.task){ const tp= it.task===1? WR.templates.t1 : WR.templates[it.type]; if(tp){ const tb=el("div","tp-tpl notranslate"); tb.setAttribute("translate","no"); tb.append(el("b",null,(tpTypeName(it)||"")+" · 구조 템플릿"), el("p",null,tp)); app.append(tb); } }
   if(it.prompt){ const d=el("details","tp-prompt"); d.open=!tpState.hideQ; d.ontoggle=()=>{ tpState.hideQ=!d.open; }; d.append(el("summary",null,"문제 (시험지)"), wrExamBox(it)); app.append(d); }
   const wrap=el("div","tp-wrap notranslate"); wrap.setAttribute("translate","no");
   const txt=el("div","tp-text"); const spans=[];
