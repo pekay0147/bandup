@@ -2,59 +2,442 @@
  "note": "Model answers written for Bandup (around Band 7-7.5). Original texts, not copied from any book or website.",
  "items": [
   {
-   "id": "t1-01", "task": 1, "title": "Smartphone ownership by age group",
+   "id": "t1-01",
+   "task": 1,
+   "title": "Smartphone ownership by age group",
    "prompt": "The table below shows the percentage of people in one country who owned a smartphone in 2015 and 2025, by age group. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
-   "table": [["Age", "2015", "2025"], ["18-29", "78%", "97%"], ["30-49", "61%", "93%"], ["50-64", "34%", "82%"], ["65+", "12%", "61%"]],
+   "table": [
+    [
+     "Age",
+     "2015",
+     "2025"
+    ],
+    [
+     "18-29",
+     "78%",
+     "97%"
+    ],
+    [
+     "30-49",
+     "61%",
+     "93%"
+    ],
+    [
+     "50-64",
+     "34%",
+     "82%"
+    ],
+    [
+     "65+",
+     "12%",
+     "61%"
+    ]
+   ],
    "text": "The table compares the proportion of people in four age groups who owned a smartphone in one country in 2015 and 2025.\n\nOverall, smartphone ownership rose in every age group over the ten-year period. Younger people were the most likely to own a smartphone in both years, but the gap between the youngest and oldest groups narrowed considerably.\n\nIn 2015, 78% of people aged 18 to 29 had a smartphone, and this figure climbed to almost everyone, at 97%, by 2025. The 30 to 49 age group saw a larger increase, going from 61% to 93%, so by the end of the period it was only slightly behind the youngest group.\n\nThe most dramatic changes were seen among older people. Ownership among those aged 50 to 64 more than doubled, from 34% to 82%. Similarly, only 12% of people aged 65 and over owned a smartphone in 2015, but this had risen to 61% ten years later, which is roughly five times higher. Despite this rapid growth, the oldest group still had the lowest rate of ownership in 2025."
   },
   {
-   "id": "t1-02", "task": 1, "title": "How people travelled to work in a city",
+   "id": "t1-02",
+   "task": 1,
+   "title": "How people travelled to work in a city",
    "prompt": "The table below shows how commuters travelled to work in a city in 2000 and 2020. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
-   "table": [["Transport", "2000", "2020"], ["Car", "52%", "38%"], ["Bus", "21%", "17%"], ["Train / subway", "15%", "26%"], ["Bicycle", "4%", "11%"], ["Walking", "8%", "8%"]],
+   "table": [
+    [
+     "Transport",
+     "2000",
+     "2020"
+    ],
+    [
+     "Car",
+     "52%",
+     "38%"
+    ],
+    [
+     "Bus",
+     "21%",
+     "17%"
+    ],
+    [
+     "Train / subway",
+     "15%",
+     "26%"
+    ],
+    [
+     "Bicycle",
+     "4%",
+     "11%"
+    ],
+    [
+     "Walking",
+     "8%",
+     "8%"
+    ]
+   ],
    "text": "The table illustrates the ways in which commuters in a city got to work in 2000 and 2020.\n\nOverall, the car remained the most common way of commuting in both years, although its share fell noticeably. In contrast, rail travel and cycling became much more popular over the twenty-year period.\n\nIn 2000, just over half of all commuters, 52%, drove to work. By 2020, this figure had dropped to 38%. The bus also became less popular, falling slightly from 21% to 17%.\n\nOn the other hand, the proportion of people who took the train or subway rose from 15% to 26%, making it the second most popular option by 2020. Cycling saw the biggest relative increase, almost tripling from 4% to 11%. Meanwhile, the percentage of people who walked to work stayed exactly the same, at 8%, in both years.\n\nThese figures suggest that commuters in the city gradually moved away from cars and buses towards faster or healthier ways of travelling."
   },
   {
-   "id": "t1-03", "task": 1, "title": "Average hours of sleep by age",
+   "id": "t1-03",
+   "task": 1,
+   "title": "Average hours of sleep by age",
    "prompt": "The table below shows the average number of hours people of different ages slept per night on weekdays and at weekends. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
-   "table": [["Age", "Weekdays", "Weekends"], ["Teenagers (13-19)", "6.8", "9.1"], ["20-39", "6.5", "8.0"], ["40-59", "6.7", "7.4"], ["60+", "7.2", "7.3"]],
+   "table": [
+    [
+     "Age",
+     "Weekdays",
+     "Weekends"
+    ],
+    [
+     "Teenagers (13-19)",
+     "6.8",
+     "9.1"
+    ],
+    [
+     "20-39",
+     "6.5",
+     "8.0"
+    ],
+    [
+     "40-59",
+     "6.7",
+     "7.4"
+    ],
+    [
+     "60+",
+     "7.2",
+     "7.3"
+    ]
+   ],
    "text": "The table shows how many hours people in four age groups slept per night on average, comparing weekdays with weekends.\n\nOverall, every age group slept longer at weekends than on weekdays. However, the difference between the two was largest for teenagers and became smaller with age, almost disappearing for people over 60.\n\nTeenagers slept 6.8 hours a night during the week, but this jumped to 9.1 hours at weekends, a difference of more than two hours. People aged 20 to 39 had the least sleep on weekdays, at only 6.5 hours, while they slept for 8 hours at weekends.\n\nFor those aged 40 to 59, the figures were 6.7 and 7.4 hours respectively, so the weekend gap was much smaller. The oldest group, people aged 60 and over, slept the most on weekdays, at 7.2 hours, and their weekend figure was almost identical, at 7.3 hours.\n\nThis suggests that younger people tend to catch up on sleep at weekends, whereas older people keep a more regular sleeping pattern throughout the week."
   },
   {
-   "id": "t1-04", "task": 1, "title": "Household spending in two years",
+   "id": "t1-04",
+   "task": 1,
+   "title": "Household spending in two years",
    "prompt": "The table below shows how an average household in one country spent its money in 2005 and 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
-   "table": [["Category", "2005", "2025"], ["Housing", "24%", "33%"], ["Food", "22%", "16%"], ["Transport", "14%", "13%"], ["Leisure", "12%", "15%"], ["Clothing", "9%", "5%"], ["Other", "19%", "18%"]],
+   "table": [
+    [
+     "Category",
+     "2005",
+     "2025"
+    ],
+    [
+     "Housing",
+     "24%",
+     "33%"
+    ],
+    [
+     "Food",
+     "22%",
+     "16%"
+    ],
+    [
+     "Transport",
+     "14%",
+     "13%"
+    ],
+    [
+     "Leisure",
+     "12%",
+     "15%"
+    ],
+    [
+     "Clothing",
+     "9%",
+     "5%"
+    ],
+    [
+     "Other",
+     "19%",
+     "18%"
+    ]
+   ],
    "text": "The table compares the proportion of income that an average household in one country spent on different categories in 2005 and 2025.\n\nOverall, housing was the biggest expense in both years and its share grew significantly. By contrast, households spent a smaller proportion of their money on food and clothing in 2025 than they had twenty years earlier.\n\nIn 2005, housing accounted for 24% of household spending, closely followed by food at 22%. By 2025, however, the share spent on housing had risen to a third of the total, while food had fallen to 16%.\n\nSpending on clothing almost halved, dropping from 9% to 5%. In contrast, leisure activities took up a slightly larger part of the budget, increasing from 12% to 15%. The figures for transport and other items remained fairly stable, at around 13% to 14% and 18% to 19% respectively.\n\nIn short, rising housing costs appear to have taken up a larger part of household budgets, leaving less money for basic goods such as food and clothes."
   },
   {
-   "id": "t1-05", "task": 1, "title": "Visitors to a museum by month",
+   "id": "t1-05",
+   "task": 1,
+   "title": "Visitors to a museum by month",
    "prompt": "The table below shows the number of visitors to a science museum in four selected months in 2019 and 2024. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
-   "table": [["Month", "2019", "2024"], ["January", "12,000", "15,500"], ["April", "18,000", "21,000"], ["July", "35,000", "31,000"], ["October", "16,000", "24,000"]],
+   "table": [
+    [
+     "Month",
+     "2019",
+     "2024"
+    ],
+    [
+     "January",
+     "12,000",
+     "15,500"
+    ],
+    [
+     "April",
+     "18,000",
+     "21,000"
+    ],
+    [
+     "July",
+     "35,000",
+     "31,000"
+    ],
+    [
+     "October",
+     "16,000",
+     "24,000"
+    ]
+   ],
    "text": "The table gives information about how many people visited a science museum in January, April, July and October in 2019 and 2024.\n\nOverall, visitor numbers increased in three of the four months between the two years. July was by far the busiest month in both years, although it was also the only month in which the number of visitors fell.\n\nIn 2019, the museum received 35,000 visitors in July, which was around twice as many as in April and October. By 2024, the July figure had decreased to 31,000, but it was still the highest of all the months shown.\n\nThe other months all saw growth. January, the quietest month, rose from 12,000 to 15,500 visitors, and April increased from 18,000 to 21,000. The most significant change happened in October, when visitor numbers jumped by 50%, from 16,000 to 24,000.\n\nAs a result, the museum's visitors were spread more evenly across the year in 2024 than they had been in 2019."
   },
   {
-   "id": "t2-01", "task": 2, "title": "Should schools ban mobile phones?",
+   "id": "t1-06",
+   "task": 1,
+   "title": "Internet use by activity",
+   "prompt": "The table below shows the percentage of adults in one country who used the internet for different activities in 2012 and 2022. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "table": [
+    [
+     "Activity",
+     "2012",
+     "2022"
+    ],
+    [
+     "Email",
+     "81%",
+     "86%"
+    ],
+    [
+     "Online shopping",
+     "38%",
+     "74%"
+    ],
+    [
+     "Online banking",
+     "29%",
+     "69%"
+    ],
+    [
+     "Watching videos",
+     "35%",
+     "78%"
+    ],
+    [
+     "Video calls",
+     "12%",
+     "58%"
+    ]
+   ],
+   "text": "The table shows the proportion of adults in one country who used the internet for five different purposes in 2012 and 2022.\n\nOverall, all five activities became more common over the ten-year period. Email was the most popular use in both years, but the gap between email and the other activities became much smaller by 2022.\n\nIn 2012, 81% of adults used the internet for email, far more than for any other activity. This figure rose only slightly to 86% in 2022. By contrast, online shopping and watching videos saw large increases, from 38% to 74% and from 35% to 78% respectively, so that by 2022 they were almost as popular as email.\n\nOnline banking also grew significantly, more than doubling from 29% to 69%. The most dramatic change, however, was in video calls. Only 12% of adults made video calls online in 2012, but this proportion had risen to 58% ten years later, which is almost five times higher.\n\nIn short, the internet was used for a much wider range of daily activities in 2022 than it had been in 2012."
+  },
+  {
+   "id": "t1-07",
+   "task": 1,
+   "title": "Coffee shops in a city",
+   "prompt": "The table below shows the number of coffee shops of different types in a city in 2010, 2016 and 2022. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "table": [
+    [
+     "Type",
+     "2010",
+     "2016",
+     "2022"
+    ],
+    [
+     "Chain coffee shops",
+     "45",
+     "90",
+     "120"
+    ],
+    [
+     "Independent cafés",
+     "80",
+     "95",
+     "70"
+    ],
+    [
+     "Coffee kiosks",
+     "10",
+     "25",
+     "60"
+    ]
+   ],
+   "text": "The table compares the number of chain coffee shops, independent cafés and coffee kiosks in a city in 2010, 2016 and 2022.\n\nOverall, the total number of coffee outlets in the city increased considerably. Chain coffee shops and kiosks grew steadily throughout the period, whereas the number of independent cafés rose at first but then fell.\n\nIn 2010, independent cafés were the most common type, with 80 shops, compared with 45 chain coffee shops and only 10 kiosks. By 2016, however, the number of chain coffee shops had doubled to 90, almost equal to the 95 independent cafés.\n\nIn the following six years, the pattern changed further. Chain coffee shops continued to expand, reaching 120 in 2022, which made them clearly the largest group. Meanwhile, independent cafés dropped to 70, ten fewer than in 2010. Coffee kiosks showed the fastest growth, increasing sixfold from 10 to 60 over the whole period.\n\nThese figures suggest that large chains and small, convenient kiosks have gradually taken customers away from independent cafés."
+  },
+  {
+   "id": "t1-08",
+   "task": 1,
+   "title": "Average daily screen time",
+   "prompt": "The table below shows the average number of hours per day that children and adults in one country spent looking at screens in 2014, 2019 and 2024. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "table": [
+    [
+     "Group",
+     "2014",
+     "2019",
+     "2024"
+    ],
+    [
+     "Children (8-12)",
+     "2.1",
+     "3.4",
+     "4.6"
+    ],
+    [
+     "Teenagers (13-18)",
+     "4.0",
+     "5.6",
+     "6.9"
+    ],
+    [
+     "Adults (19-64)",
+     "3.5",
+     "4.4",
+     "5.2"
+    ],
+    [
+     "Seniors (65+)",
+     "2.8",
+     "3.1",
+     "3.9"
+    ]
+   ],
+   "text": "The table illustrates how many hours per day four age groups in one country spent in front of screens in 2014, 2019 and 2024.\n\nOverall, screen time increased for every group over the ten years. Teenagers spent the most time on screens throughout the period, while children saw the fastest growth.\n\nIn 2014, teenagers already spent 4 hours a day looking at screens, compared with 3.5 hours for adults. By 2024, their screen time had risen to almost 7 hours a day, the highest figure in the table. Adults also spent longer on screens, but the increase was more gradual, reaching 5.2 hours in 2024.\n\nChildren aged 8 to 12 started with the lowest figure, at 2.1 hours, but this more than doubled to 4.6 hours by the end of the period. As a result, they overtook seniors, whose screen time rose only slightly, from 2.8 to 3.1 hours between 2014 and 2019, before increasing to 3.9 hours in 2024.\n\nIn general, screens have become a much bigger part of daily life for all ages, especially for younger people."
+  },
+  {
+   "id": "t1-09",
+   "task": 1,
+   "title": "Electricity sources in one country",
+   "prompt": "The table below shows the sources of electricity in one country in 2000 and 2025, as a percentage of the total. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "table": [
+    [
+     "Source",
+     "2000",
+     "2025"
+    ],
+    [
+     "Coal",
+     "48%",
+     "18%"
+    ],
+    [
+     "Natural gas",
+     "22%",
+     "30%"
+    ],
+    [
+     "Nuclear",
+     "20%",
+     "17%"
+    ],
+    [
+     "Wind and solar",
+     "2%",
+     "29%"
+    ],
+    [
+     "Hydro",
+     "8%",
+     "6%"
+    ]
+   ],
+   "text": "The table shows the proportion of electricity that one country produced from five different sources in 2000 and 2025.\n\nOverall, the country moved away from coal and towards renewable energy over the period. While coal was the main source in 2000, natural gas, wind and solar power produced the largest shares in 2025.\n\nIn 2000, almost half of the country's electricity, 48%, came from coal. Natural gas and nuclear power provided 22% and 20% respectively, while hydro power accounted for 8%. Wind and solar energy played only a very small role, at just 2%.\n\nBy 2025, the situation had changed dramatically. The share of coal fell sharply to 18%, and wind and solar power rose to 29%, making them the second largest source after natural gas, which increased to 30%. In contrast, the proportions from nuclear and hydro power declined slightly, to 17% and 6%.\n\nIn short, electricity production in this country became much cleaner and more varied over the twenty-five years."
+  },
+  {
+   "id": "t1-10",
+   "task": 1,
+   "title": "Library use in a town",
+   "prompt": "The table below shows the number of books borrowed, e-books downloaded and visitors to a town library in 2016, 2020 and 2024. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "table": [
+    [
+     "",
+     "2016",
+     "2020",
+     "2024"
+    ],
+    [
+     "Books borrowed",
+     "52,000",
+     "31,000",
+     "38,000"
+    ],
+    [
+     "E-books downloaded",
+     "6,000",
+     "24,000",
+     "35,000"
+    ],
+    [
+     "Library visitors",
+     "70,000",
+     "28,000",
+     "55,000"
+    ]
+   ],
+   "text": "The table gives information about the number of books borrowed, e-books downloaded and visitors to a library in a town in 2016, 2020 and 2024.\n\nOverall, the number of e-book downloads rose steadily over the period, while borrowing of printed books and visitor numbers fell sharply in 2020 before partly recovering in 2024.\n\nIn 2016, the library had 70,000 visitors and lent out 52,000 printed books. However, in 2020 both figures dropped dramatically, to 28,000 visitors and 31,000 books. This was probably because the library was closed for part of that year. By 2024, visitor numbers had bounced back to 55,000, and book borrowing had increased to 38,000, although both were still lower than in 2016.\n\nIn contrast, e-book downloads grew throughout the period. Only 6,000 e-books were downloaded in 2016, but this figure quadrupled to 24,000 in 2020 and reached 35,000 in 2024, which was almost the same as the number of printed books borrowed.\n\nThis suggests that digital reading has become an important part of the library's service."
+  },
+  {
+   "id": "t2-01",
+   "task": 2,
+   "title": "Should schools ban mobile phones?",
    "prompt": "Some people believe that mobile phones should be completely banned in schools. To what extent do you agree or disagree?",
    "text": "In recent years, more and more schools have introduced strict rules about mobile phones, and some people argue that phones should be banned completely. While I agree that phones can be a serious distraction in the classroom, I believe a complete ban goes too far.\n\nOn the one hand, there are clear reasons to limit the use of phones at school. Many students find it hard to concentrate when their phones are close by, because notifications from social media and games constantly compete for their attention. As a result, they may miss important information in lessons and fall behind. In addition, phones can make bullying easier, since hurtful messages or photos can be shared with the whole class in seconds. For these reasons, it makes sense for teachers to control when and how phones are used.\n\nOn the other hand, banning phones completely ignores the benefits they can bring. Phones allow parents to contact their children in an emergency, which gives many families peace of mind. Moreover, when used properly, a phone can be a useful learning tool. Students can look up information quickly, use dictionary apps or record notes during a lesson. Learning how to use technology responsibly is also an important skill for their future studies and careers, and a total ban removes the chance to practise this.\n\nIn conclusion, although phones can disrupt learning, I disagree that they should be banned altogether. A more sensible approach would be clear rules, such as keeping phones switched off during lessons, while still allowing students to use them when they are genuinely helpful."
   },
   {
-   "id": "t2-02", "task": 2, "title": "Working from home: advantages and disadvantages",
+   "id": "t2-02",
+   "task": 2,
+   "title": "Working from home: advantages and disadvantages",
    "prompt": "More and more people are working from home instead of going to an office. Do the advantages of this trend outweigh the disadvantages?",
    "text": "Since the pandemic, working from home has become normal for millions of employees around the world. Although this trend has some drawbacks, I believe that its advantages are greater.\n\nThe main benefit of working from home is that it saves time and money. Many office workers spend one or two hours a day commuting, often in crowded trains or heavy traffic. When they work from home, this time can be used for rest, exercise or family, which can improve both their health and their happiness. Employees also save money on transport and lunches. Furthermore, companies can reduce their costs by renting smaller offices, and they are able to hire talented people who live far away from the city.\n\nHowever, working from home is not suitable for everyone. Some people feel lonely and isolated when they do not see their colleagues in person, and this can have a negative impact on their motivation. It can also be more difficult to communicate clearly, as small problems that could be solved with a quick conversation in the office may turn into long chains of emails. In addition, it is easy for the line between work and home life to become blurred, so some employees end up working longer hours than before.\n\nNevertheless, I think most of these problems can be managed. For example, many companies now offer a hybrid model, where staff come to the office two or three days a week to meet their team. In my opinion, the flexibility and freedom that working from home provides clearly outweigh its disadvantages, especially when it is combined with some time in the office."
   },
   {
-   "id": "t2-03", "task": 2, "title": "Why do young people move to cities?",
+   "id": "t2-03",
+   "task": 2,
+   "title": "Why do young people move to cities?",
    "prompt": "In many countries, young people are leaving rural areas to live in big cities. What are the reasons for this, and what problems does it cause?",
    "text": "In many parts of the world, villages and small towns are getting older and emptier as young people move to large cities. This essay will explain the main reasons for this trend and discuss the problems it creates.\n\nThe most important reason is employment. Big cities usually offer a much wider range of jobs, particularly in areas such as technology, finance and the media, and salaries tend to be higher. For a young person who wants to build a career, staying in the countryside can mean having very few options. Education is another key factor. The best universities are often located in cities, and many students who move there to study decide to stay after they graduate. Finally, cities are attractive because of their lifestyle, with more entertainment, shopping and opportunities to meet new people.\n\nHowever, this movement causes problems for both rural areas and cities. In the countryside, the population is ageing quickly, and there are not enough young workers to keep local businesses running. As a result, schools, shops and even hospitals may close, which makes these areas even less attractive and creates a vicious circle. At the same time, cities can become overcrowded. The demand for housing pushes rents up, and public transport and other services come under great pressure.\n\nIn conclusion, young people move to cities mainly for jobs, education and a more exciting lifestyle, but this leads to declining rural communities and overcrowded cities. Governments should therefore invest in jobs and services in rural areas so that young people have a real choice about where to live."
   },
   {
-   "id": "t2-04", "task": 2, "title": "Is online learning as good as classroom learning?",
+   "id": "t2-04",
+   "task": 2,
+   "title": "Is online learning as good as classroom learning?",
    "prompt": "Some people think that online courses are just as effective as traditional classroom lessons. Others believe that learning in a classroom is better. Discuss both views and give your own opinion.",
    "text": "With the rapid development of the internet, online courses have become a popular alternative to traditional lessons. Some people argue that they are equally effective, while others believe that nothing can replace a real classroom. In my view, both have value, but classroom learning is still more effective for most students.\n\nThose who support online learning point out its flexibility. Learners can watch lessons at any time and from any place, which is ideal for people who work full time or live far from a school. They can also pause and replay difficult parts as many times as they need, which is not possible in a normal lecture. In addition, online courses are often cheaper, and they give people access to teachers and universities from all over the world.\n\nOn the other hand, many people believe that classroom lessons lead to better results. In a classroom, students can ask questions immediately and receive instant feedback from the teacher. They can also discuss ideas with classmates, which helps them understand the topic more deeply and develop communication skills. Perhaps most importantly, a fixed timetable and the presence of a teacher help students stay motivated. When studying online, it is easy to put off lessons or become distracted by other things on the screen.\n\nOverall, I believe that online courses are a useful option, especially for adults with busy lives. However, for most learners, and particularly for younger students, the interaction and discipline of a classroom make it the more effective way to learn."
   },
   {
-   "id": "t2-05", "task": 2, "title": "Should governments tax unhealthy food?",
+   "id": "t2-05",
+   "task": 2,
+   "title": "Should governments tax unhealthy food?",
    "prompt": "Rates of obesity are rising in many countries. Some people think the government should put a higher tax on unhealthy food and drinks. To what extent do you agree or disagree?",
    "text": "Obesity has become a major health problem in many countries, and one solution that is often suggested is a special tax on unhealthy food and drinks. I largely agree with this idea, although I believe it should be combined with other measures.\n\nThe strongest argument for this kind of tax is that price has a powerful influence on what people buy. If sugary drinks and fast food become more expensive, many consumers, especially young people, will choose cheaper and healthier alternatives such as water or fresh fruit. Some countries that have introduced a tax on sugary drinks have already seen a fall in sales. Moreover, the money raised from the tax could be spent on health services or on campaigns that teach people about healthy eating, which would bring further benefits.\n\nHowever, a tax alone is unlikely to solve the problem. Critics argue that it is unfair to people on low incomes, who spend a larger share of their money on food and may have fewer healthy options nearby. In addition, obesity is not only caused by diet but also by a lack of exercise and busy modern lifestyles. If people continue to sit at desks all day and rarely do physical activity, simply making snacks more expensive will not make a dramatic difference.\n\nIn conclusion, I agree that governments should increase taxes on unhealthy food and drinks, as this can change people's habits and raise money for health care. Nevertheless, it should be part of a wider strategy that also makes healthy food more affordable and encourages people to be more active."
+  },
+  {
+   "id": "t2-06",
+   "task": 2,
+   "title": "Should university education be free?",
+   "prompt": "Some people think that university education should be free for all students. Others believe students should pay for their own studies. Discuss both views and give your own opinion.",
+   "text": "In many countries, the cost of university education has risen sharply, and there is a debate about whether it should be free for everyone. While there are good arguments on both sides, I believe that university should be free or at least very affordable.\n\nThose who believe students should pay argue that a degree mainly benefits the individual. Graduates usually earn higher salaries throughout their lives, so it seems fair that they should cover the cost of their own education. In addition, free education is extremely expensive for governments, and the money has to come from taxes paid by everyone, including people who never go to university. Some also claim that when students pay fees, they take their studies more seriously.\n\nOn the other hand, supporters of free education point out that society as a whole benefits from having well-educated citizens. Doctors, teachers and engineers trained at university provide essential services to everyone. Furthermore, high tuition fees can prevent talented young people from poorer families from going to university at all, which is both unfair and a waste of potential. Many students who do pay finish their studies with huge debts, which can affect their lives for many years.\n\nIn my opinion, education is an investment in the future of a country rather than a luxury. Although making university completely free may be difficult for some governments, I believe fees should be kept low and financial support should be available, so that a person's ability, not their family's wealth, decides whether they can study."
+  },
+  {
+   "id": "t2-07",
+   "task": 2,
+   "title": "Are people too dependent on technology?",
+   "prompt": "Nowadays people rely too much on technology in their daily lives. To what extent do you agree or disagree?",
+   "text": "From the moment we wake up to the moment we go to sleep, many of us are surrounded by technology. Some people argue that we have become too dependent on it. I partly agree with this view, as technology brings huge benefits, but our reliance on it also creates some worrying problems.\n\nThere is no doubt that technology has made life easier in many ways. Smartphones allow us to communicate instantly with people all over the world, find information in seconds and manage our money without visiting a bank. In medicine, new technology has helped doctors to diagnose diseases earlier and save countless lives. It would be unrealistic, and even harmful, to try to go back to a world without these tools.\n\nHowever, our heavy dependence on technology does have negative effects. Many people now struggle to concentrate for long periods because they constantly check their phones. Basic skills such as reading maps, remembering phone numbers or doing simple calculations are slowly disappearing because devices do these tasks for us. In addition, spending hours on screens can reduce face-to-face contact, which may lead to loneliness, especially among young people. When systems fail, for example during a power cut, many people feel completely lost.\n\nIn conclusion, I agree that many people rely on technology more than they should, although technology itself is not the problem. The key is to use it in a balanced way, for instance by setting limits on screen time and continuing to practise skills that do not depend on devices."
+  },
+  {
+   "id": "t2-08",
+   "task": 2,
+   "title": "Should children do housework?",
+   "prompt": "Some people think children should be required to help with household tasks as soon as they are old enough. Others think they should spend their time on schoolwork and other activities. Discuss both views and give your opinion.",
+   "text": "Parents have different opinions about whether children should help with housework. Some believe it is an important part of growing up, while others feel children should focus on their studies and hobbies. In my view, children should do some housework, as long as it does not affect their schoolwork.\n\nOn the one hand, there are reasons why some parents prefer their children not to do household tasks. Students today often have long school days, followed by homework and extra classes. These parents argue that children already have enough pressure and that their free time should be used for rest, sport or creative activities. They believe that doing well at school is more important for their children's future than washing dishes or cleaning their rooms.\n\nOn the other hand, many people think that helping at home teaches children valuable life skills. By doing simple tasks such as cooking, tidying and doing laundry, children learn how to look after themselves, which will be essential when they leave home. Housework can also teach responsibility and teamwork, because children understand that everyone in the family has to contribute. Moreover, sharing the work makes life easier for busy parents.\n\nOverall, I believe that the benefits of children doing housework outweigh the disadvantages. Tasks should be suitable for the child's age and should not take up too much time, but even fifteen minutes a day can help children become more independent and responsible adults."
+  },
+  {
+   "id": "t2-09",
+   "task": 2,
+   "title": "Tourism: good or bad for local people?",
+   "prompt": "International tourism has brought enormous benefits to many places. At the same time, there is concern about its impact on local people and the environment. Do the disadvantages of international tourism outweigh the advantages?",
+   "text": "International tourism has grown rapidly in recent decades, and many cities and islands now depend on visitors from abroad. Although tourism can cause serious problems, I believe that its advantages are greater than its disadvantages, provided it is managed carefully.\n\nThe most obvious benefit of tourism is economic. Tourists spend money on hotels, restaurants, transport and souvenirs, which creates jobs for local people and supports small businesses. In some developing countries, tourism is one of the main sources of income, and the money it brings can be used to build roads, schools and hospitals. Tourism can also encourage cultural exchange, as visitors learn about local traditions and local people meet others from different backgrounds.\n\nHowever, there are also significant drawbacks. In popular destinations, large numbers of tourists can cause overcrowding and pollution, and natural areas such as beaches and forests may be damaged. Housing can become more expensive when apartments are rented out to visitors, which forces some residents to move away. In addition, traditional culture can sometimes be changed or simplified just to entertain tourists.\n\nIn my opinion, these problems are real, but they can be reduced with sensible policies. For example, governments can limit the number of visitors to fragile areas, introduce tourist taxes to pay for environmental protection and control short-term rentals. If tourism is managed in this way, I believe its benefits clearly outweigh its disadvantages."
+  },
+  {
+   "id": "t2-10",
+   "task": 2,
+   "title": "Why are people living longer?",
+   "prompt": "In many countries, people are living longer than ever before. What are the reasons for this, and what problems might it cause?",
+   "text": "Average life expectancy has risen dramatically in most countries over the past century. This essay will discuss the main reasons for this trend and the problems that an ageing population may create.\n\nThe most important reason why people are living longer is progress in medicine. Diseases that once killed many people, such as tuberculosis, can now be prevented with vaccines or cured with modern treatments. Doctors are also able to detect illnesses like cancer and heart disease at an earlier stage. Another key factor is better living conditions. Clean water, improved sanitation and a more varied diet have reduced infections and improved general health. Finally, people are more aware of healthy habits, such as exercising regularly and not smoking.\n\nHowever, longer lives also bring challenges. As the number of elderly people grows, governments have to spend more on pensions and health care, while there are fewer young workers paying taxes. This puts great pressure on public finances. In addition, many older people need long-term care, which can be expensive and stressful for their families. If there are not enough care workers or care homes, some elderly people may end up lonely or without proper support.\n\nIn conclusion, people are living longer mainly because of medical advances and better living standards, but this creates financial and social problems. To deal with them, governments may need to raise the retirement age, encourage healthy ageing and invest more in care services."
   }
  ]
 }
