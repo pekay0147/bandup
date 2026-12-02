@@ -456,12 +456,8 @@ function renderHome(app){
   if(D.homePod){ const sp=el("section","sec"); sp.append(secHead("오늘의 팟캐스트")); const bx=el("div","box list2"); bx.append(podBlock()); sp.append(bx); app.append(sp); }
   if(D.homeMock){ const sm=el("section","sec"); sm.append(secHead("오늘의 모의고사"));
     const md=store.get(`bandup-mockday-${slug}`,{}); const nm= md.d===today()? (md.n||0) : 0;
-    const rv=el("div","box rv"); const n=el("div","rv-n"); n.append(document.createTextNode(String(Math.min(nm,1))), el("small",null," / 1"));
-    rv.append(n, el("div","rv-l","Part 1 → 2 → 3 · 약 12분"));
-    const bar=el("div","bar"); const bi=el("i"); bi.style.width=(nm?100:0)+"%"; bar.append(bi); rv.append(bar);
-    if(nm) rv.append(el("p","muted small",`오늘 ${nm}번 봤어요 ✓`));
-    const b=el("button","btn primary", nm? "한 번 더 보기" : "모의고사 시작하기"); b.type="button"; b.onclick=()=>{ MT=null; go("mock"); }; rv.append(b);
-    sm.append(rv); app.append(sm); }
+    const b=el("button","btn primary", nm? "✓ 오늘 완료 · 한 번 더" : "모의고사 시작하기  ›"); b.type="button"; b.onclick=()=>{ MT=null; go("mock"); };
+    sm.append(b); app.append(sm); }
   // 오늘의 복습
   if(!D.homePod && !D.noteCards && !D.homeMock){
   const s1=el("section","sec"); s1.append(secHead("오늘의 복습"));
