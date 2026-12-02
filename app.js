@@ -40,6 +40,7 @@ async function boot(){
     if(s.group==="church" && s.sessions){ const td=today(); const hide=new Set(s.sessions.filter(x=>x.date && x.date>td).map(x=>x.no)); if(hide.size){ s.sessions=s.sessions.filter(x=>!hide.has(x.no)); s.cards=(s.cards||[]).filter(c=>!(c.sessions||[]).length || (c.sessions||[]).some(n=>!hide.has(n))); } }
     D=s; G=g||{};
     if(s.enUI) enUIStart(s.nameEn);
+    if(s.release) s.cloud=true;
     D.podSessions=[];
     if(s.rvCards) D.cards.push(...s.rvCards);
     if(!s.common && !s.demo && !s.enUI){ const TR=store.get("bandup-tr",{}); for(const w of store.get(`bandup-myvoc-${s.slug}`,[])){ if(!w.ex || !/[A-Za-z]/.test(w.ex)) continue; D.cards.push({id:"rvm-"+w.t, kind:"ko", type:"표현", sessions:[], plabel:"단어장 복습 · "+w.w, en:w.ex, hint:w.w, ko: TR[w.ex] || `'${w.ko||w.w}' 표현을 넣어 영어로 말해 보세요`, gram:`<em>${String(w.w).replace(/[<>&]/g,"")}</em> = ${String(w.ko||"").replace(/[<>&]/g,"")}`}); }
@@ -162,8 +163,10 @@ function render(){ try{ renderInner(); renderFails=0; }
     const r=el("button","btn","새로고침"); r.type="button"; r.onclick=()=>location.reload(); p.append(h,r); app.append(p); } }
 function renderInner(){
   const app=$("#app"); app.textContent="";
+  const needLogin = D.release && !cloudSess();
   const needOnboard = D.common && !(PROFILE && PROFILE.name);
-  document.body.classList.toggle("onboard", needOnboard || view.tab==="profile");
+  document.body.classList.toggle("onboard", needLogin || needOnboard || view.tab==="profile");
+  if(needLogin){ renderGate(app); updateTabs(); return; }
   if(needOnboard || view.tab==="profile"){ renderProfile(app, !needOnboard); updateTabs(); return; }
   if(view.tab==="home") renderHome(app);
   if(view.tab==="cards") (view.deck!=null? renderDeck(app) : renderDecks(app));
@@ -1576,6 +1579,12 @@ function renderCloud(app){
     del.disabled=true; try{ await sbRest("rpc/delete_my_account",{method:"POST",body:"{}"}); try{ localStorage.removeItem(SB_AUTH); }catch(_){ } st.textContent="계정을 삭제했어요. 이 폰의 기록은 그대로 남아 있어요."; setTimeout(render,1500); }
     catch(e){ st.textContent="삭제하지 못했어요. 잠시 후 다시 시도해 주세요."; del.disabled=false; } };
   p.append(del); app.append(p);
+}
+function renderGate(app){
+  const w=el("div","gate");
+    w.append(el("h1","gate-t","로그인하고 시작해요"), el("p","gate-s","단어장, 복습, 모의고사 기록이 계정에 저장돼서 폰을 바꿔도 그대로 이어져요."));
+  app.append(w); renderCloud(app);
+  const bx=app.querySelector(".txbox"); if(bx){ bx.querySelector("b")?.remove(); bx.querySelector("p.small.muted")?.remove(); }
 }
 /* ---------- 어디서든 저장 (inbox) ---------- */
 let inboxBusy=false, inboxLast=0;

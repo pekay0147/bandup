@@ -1477,3 +1477,9 @@ button.grctr{cursor:pointer}
 .tp-live b.ok{color:var(--mint)} .tp-live b.over{color:var(--bad)}
 .tp-model{background:var(--surface);border-radius:14px;padding:14px 16px;margin-top:10px;box-shadow:var(--shadow);font:15px/1.7 Georgia,"Times New Roman",serif}
 .tp-model p{margin:0 0 10px}
+
+.gate{padding:56px 4px 8px;text-align:center}
+.gate-logo{font-weight:800;font-size:34px;letter-spacing:-.02em;color:var(--ink,#1c1d2b)}
+.gate-logo sup{color:var(--pri,#4a56e2);font-size:.6em}
+.gate-t{font-size:22px;margin:22px 0 8px}
+.gate-s{color:var(--muted,#6b6f80);font-size:14px;line-height:1.55;margin:0 auto 18px;max-width:320px}
