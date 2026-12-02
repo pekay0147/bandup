@@ -167,9 +167,9 @@
    ],
    "id": "jh205",
    "type": "관사·전치사",
-   "ko": "어렸을 때 저는 수영을 배웠어요.",
-   "en": "When I was a child, I learned to swim.",
-   "gram": "child는 셀 수 있는 명사라 <em>a</em>가 필요해요: when I was <em>a</em> child / a kid.",
+   "ko": "어렸을 때 저는 수영을 배우곤 했어요.",
+   "en": "When I was a child, I used to learn swimming.",
+   "gram": "child는 셀 수 있는 명사라 <em>a</em>가 필요해요: when I was <em>a</em> child. 과거에 꾸준히 하던 일은 <em>used to</em> + 동사원형.",
    "hint": "When I was a child",
    "mine": "When I was child"
   },
