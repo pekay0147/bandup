@@ -11,7 +11,14 @@
   {
    "no": 1,
    "date": "2026-11-30",
-   "title": "First class · A place to recommend"
+   "title": "First class · A place to recommend",
+   "label": "체험"
+  },
+  {
+   "no": 2,
+   "date": "2026-12-02",
+   "title": "1회차 · A person who often helps others",
+   "label": "1회"
   }
  ],
  "cards": [
@@ -101,6 +108,108 @@
    "en": "When I was a kid, I liked going to parks.",
    "gram": "과거 질문(Did you…? / when you were a kid)엔 <em>과거형</em>으로: liked, was.",
    "hint": "When I was a kid"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    2
+   ],
+   "id": "jh201",
+   "type": "품사",
+   "ko": "제주는 맛있는 음식으로 유명해요.",
+   "en": "Jeju is well known for its delicious food.",
+   "gram": "be well <em>known</em> for + 명사 / -ing. know가 아니라 과거분사 <em>known</em>! 예: Jeju is well known for having beautiful beaches.",
+   "hint": "well known for",
+   "mine": "It is well know for delicious food"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    2
+   ],
+   "id": "jh202",
+   "type": "동사·시제",
+   "ko": "저는 주말마다 카페에서 공부해요.",
+   "en": "I study at a café on weekends.",
+   "gram": "'할 수 있다'는 뜻이 아니면 <em>can</em>을 빼요. 습관은 그냥 현재형으로: I study, I go.",
+   "hint": "I study",
+   "mine": "I can study at a café on weekends"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    2
+   ],
+   "id": "jh203",
+   "type": "문장 구조",
+   "ko": "그것 때문에 저는 좀 불편했어요.",
+   "en": "I felt a bit uncomfortable because of it.",
+   "gram": "사물(it)을 주어로 하다 막히면 <em>I</em>를 주어로! I felt uncomfortable. (it을 쓰려면 It made <em>me</em> feel uncomfortable.)",
+   "hint": "I felt",
+   "mine": "It made uncomfortable for me"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    2
+   ],
+   "id": "jh204",
+   "type": "단어 선택",
+   "ko": "저는 몸매를 유지하려고 일주일에 세 번 운동해요.",
+   "en": "I work out three times a week to stay in shape.",
+   "gram": "<em>stay in shape</em> = stay fit (몸매를 유지하다). <em>get in shape</em> = 몸을 만들다. ❌ stay in fit",
+   "hint": "stay in shape"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    2
+   ],
+   "id": "jh205",
+   "type": "관사·전치사",
+   "ko": "어렸을 때 저는 수영을 배웠어요.",
+   "en": "When I was a child, I learned to swim.",
+   "gram": "child는 셀 수 있는 명사라 <em>a</em>가 필요해요: when I was <em>a</em> child / a kid.",
+   "hint": "When I was a child",
+   "mine": "When I was child"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    2
+   ],
+   "id": "jh206",
+   "type": "동사·시제",
+   "ko": "그 카페에 간 지 꽤 됐어요.",
+   "en": "It's been a while since I went to that café.",
+   "gram": "<em>It's been</em> a while / a month / a week <em>since</em> + 과거. 오래간만이에요 = It's been a while.",
+   "hint": "It's been a while"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    2
+   ],
+   "id": "jh207",
+   "type": "관사·전치사",
+   "ko": "제 생일에 친구들이 깜짝 파티를 해 줬어요.",
+   "en": "My friends threw me a surprise party on my birthday.",
+   "gram": "특정한 날은 <em>on</em> (on my birthday, on Monday), 달·연도·계절은 <em>in</em> (in May, in 2025, in winter).",
+   "hint": "on my birthday",
+   "mine": "in my birthday"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    2
+   ],
+   "id": "jh208",
+   "type": "문장 구조",
+   "ko": "가방에서 책을 꺼냈어요. 그것들을 책상 위에 놨어요.",
+   "en": "I took the books out of my bag and put them on the desk.",
+   "gram": "구동사: take out books / take books out 둘 다 OK. 대명사는 <em>가운데</em>: take <em>them</em> out (❌ take out them). 예외: look for it 같은 동사는 안 떨어져요.",
+   "hint": "took them out",
+   "mine": "I took out them"
   }
  ],
  "noGuide": true,
@@ -138,17 +247,73 @@
    "ko": "~에 대해 잘 몰라요",
    "ex": "I don't know much about history.",
    "s": 1
+  },
+  {
+   "w": "be well known for + 명사/-ing",
+   "ko": "~로 유명하다",
+   "ex": "Busan is well known for its beaches.",
+   "s": 2
+  },
+  {
+   "w": "stay in shape / get in shape",
+   "ko": "몸매를 유지하다 / 몸을 만들다",
+   "ex": "I go swimming to stay in shape.",
+   "s": 2
+  },
+  {
+   "w": "It's been a while",
+   "ko": "오랜만이다, 꽤 됐다",
+   "ex": "It's been a while since I last saw her.",
+   "s": 2
+  },
+  {
+   "w": "from time to time",
+   "ko": "가끔, 때때로",
+   "ex": "I go to the cinema from time to time.",
+   "s": 2
+  },
+  {
+   "w": "on and off",
+   "ko": "했다 안 했다, 띄엄띄엄",
+   "ex": "I've been learning the guitar on and off for years.",
+   "s": 2
+  },
+  {
+   "w": "every now and then",
+   "ko": "가끔씩",
+   "ex": "Every now and then, I cook for my family.",
+   "s": 2
+  },
+  {
+   "w": "every single day",
+   "ko": "하루도 빠짐없이",
+   "ex": "I drink coffee every single day.",
+   "s": 2
+  },
+  {
+   "w": "more often than not",
+   "ko": "대개, 십중팔구",
+   "ex": "More often than not, I take the subway to work.",
+   "s": 2
+  },
+  {
+   "w": "fascinating",
+   "ko": "매우 흥미로운 (발음 /ˈfæsɪneɪtɪŋ/ 패-서-네이-팅)",
+   "ex": "The museum was fascinating.",
+   "s": 2
   }
  ],
  "focus": {
-  "n": 1,
-  "1": "도시 앞엔 the ❌ (the Seoul). 층은 on the fourth floor. one of / other + 복수명사. 내 기분은 exhausted. 과거 질문엔 과거형!"
+  "n": 2,
+  "1": "도시 앞엔 the ❌ (the Seoul). 층은 on the fourth floor. one of / other + 복수명사. 내 기분은 exhausted. 과거 질문엔 과거형!",
+  "2": "be well known for (know ❌). 필요 없는 can 빼기. 사물 주어로 막히면 I로! a child, on my birthday, take them out. Part 2는 1·2·3으로 나눠서 말하기."
  },
  "types": [
   "주어-동사",
   "동사·시제",
   "문장 구조",
   "관사·전치사",
+  "품사",
   "단어 선택",
   "발음·철자"
  ]
