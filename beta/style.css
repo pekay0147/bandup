@@ -1469,3 +1469,11 @@ button.grctr{cursor:pointer}
 .tp-tpl b{font-size:12px;color:var(--blue)}
 .tp-tpl p{margin:4px 0 0}
 @media (min-width:640px){.wr-chart.row2{grid-template-columns:1fr 1fr;gap:6px}}
+
+.tp-modes{display:flex;gap:8px;margin:0 0 10px}
+.tp-modes .btn{flex:1;min-height:44px;font-size:15px}
+.tp-modes .btn:disabled{opacity:1;cursor:default}
+.tp-blank{width:100%;min-height:340px;box-sizing:border-box;margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:16px/1.7 Georgia,"Times New Roman",serif;resize:vertical}
+.tp-live b.ok{color:var(--mint)} .tp-live b.over{color:var(--bad)}
+.tp-model{background:var(--surface);border-radius:14px;padding:14px 16px;margin-top:10px;box-shadow:var(--shadow);font:15px/1.7 Georgia,"Times New Roman",serif}
+.tp-model p{margin:0 0 10px}

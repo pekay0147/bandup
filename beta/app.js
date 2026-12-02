@@ -2174,13 +2174,38 @@ function wrExamBox(it){ const b=el("div","wr-exam notranslate"); b.setAttribute(
   if(it.task===1){ const m=it.prompt.split(/(?=Summarise the information)/); b.append(el("p","wr-q",m[0].trim())); if(m[1]) b.append(el("p",null,m[1].trim())); b.append(el("p",null,"Write at least 150 words.")); b.append(wrChart(it)); }
   else { b.append(el("p",null,"Write about the following topic:")); b.append(el("p","wr-q",it.prompt)); b.append(el("p",null,"Give reasons for your answer and include any relevant examples from your own knowledge or experience.")); b.append(el("p",null,"Write at least 250 words.")); }
   return b; }
+function renderTypingBlank(app){ // 백지 연습: 문제 보고 내 답안 직접 쓰기 (기본 화면)
+  const it=tpState.item; const key=`bandup-tpdraft-${slug}-${it.id}`;
+  const top=el("div","tp-top"); const back=el("button","linkbtn","‹ 목록"); back.type="button"; back.onclick=()=>{ tpState=null; render(); };
+  const live=el("div","tp-live"); const lw=el("b",null,"0"), lt=el("b",null,"0:00"); const goal= it.task===1? 150 : it.task===2? 250 : 0; const lim= it.task===1? 20 : it.task===2? 40 : 0;
+  live.append(lw, el("span",null, goal? ` / ${goal} words · ` : " words · "), lt, el("span",null, lim? ` / ${lim}:00` : ""));
+  top.append(back,live); app.append(top);
+  app.append(el("h2","tp-title",it.title));
+  const modes=el("div","tp-modes"); const b1=el("button","btn primary","✍️ 백지 연습"); b1.type="button"; b1.disabled=true; const b2=el("button","btn","⌨️ 필사하기"); b2.type="button"; b2.onclick=()=>{ tpState.copy=true; render(); window.scrollTo(0,0); }; modes.append(b1,b2); app.append(modes);
+  if(WR && WR.templates && it.task){ const tp= it.task===1? WR.templates.t1 : WR.templates[it.type]; if(tp){ const tb=el("div","tp-tpl notranslate"); tb.setAttribute("translate","no"); tb.append(el("b",null,(tpTypeName(it)||"")+" · 구조 템플릿"), el("p",null,tp)); app.append(tb); } }
+  if(it.prompt){ const d=el("details","tp-prompt"); d.open=!tpState.hideQ; d.ontoggle=()=>{ tpState.hideQ=!d.open; }; d.append(el("summary",null,"문제 (시험지)"), wrExamBox(it)); app.append(d); }
+  const ta=el("textarea","tp-blank notranslate"); ta.setAttribute("translate","no"); ta.spellcheck=false; ta.setAttribute("autocorrect","off"); ta.setAttribute("autocapitalize","sentences"); ta.placeholder="여기에 내 답안을 영어로 써 보세요. 쓴 내용은 이 폰에 자동 저장돼요.";
+  const dr=store.get(key,null); if(dr){ ta.value=dr.t||""; } app.append(ta);
+  let t0=dr&&dr.sec? Date.now()-dr.sec*1000 : null, tick=null;
+  const fmt=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,"0")}`;
+  const upd=()=>{ const n=tpWords(ta.value); lw.textContent=n; lw.classList.toggle("ok", goal && n>=goal); const sec=t0? (Date.now()-t0)/1000 : 0; lt.textContent=fmt(sec); lt.classList.toggle("over", lim && sec>lim*60); };
+  ta.addEventListener("input",()=>{ if(!t0 && ta.value){ t0=Date.now(); } if(!tick && t0) tick=setInterval(()=>{ if(!document.body.contains(ta)){ clearInterval(tick); return; } upd(); },1000); upd(); store.set(key,{t:ta.value, sec:t0? Math.round((Date.now()-t0)/1000):0, at:today()}); });
+  upd(); if(t0 && !tick) tick=setInterval(()=>{ if(!document.body.contains(ta)){ clearInterval(tick); return; } upd(); },1000);
+  const acts=el("div","tp-acts"); const show=el("button","btn","모범답안 보기"); show.type="button"; const clr=el("button","btn","지우고 새로 쓰기"); clr.type="button"; acts.append(show,clr); app.append(acts);
+  const model=el("div","tp-model notranslate"); model.setAttribute("translate","no"); model.hidden=true; T_SPLIT(tpNorm(it.text)).forEach(pp=>model.append(el("p",null,pp))); app.append(model);
+  show.onclick=()=>{ model.hidden=!model.hidden; show.textContent= model.hidden? "모범답안 보기" : "모범답안 숨기기"; if(!model.hidden) model.scrollIntoView({behavior:"smooth",block:"start"}); };
+  clr.onclick=()=>{ if(clr.dataset.c!=="1"){ clr.dataset.c="1"; clr.textContent="정말 지울까요?"; setTimeout(()=>{ clr.dataset.c=""; clr.textContent="지우고 새로 쓰기"; },3000); return; } store.set(key,null); clearInterval(tick); render(); };
+}
+const T_SPLIT=t=>t.split("\n");
 function renderTypingRun(app){
+  if(!tpState.copy) return renderTypingBlank(app);
   const it=tpState.item, T=tpNorm(it.text);
   const top=el("div","tp-top"); const back=el("button","linkbtn","‹ 목록"); back.type="button"; back.onclick=()=>{ tpState=null; render(); };
   const live=el("div","tp-live"); const lw=el("b","tp-wpm","0"), la=el("b","tp-acc","100%"), lt=el("b","tp-time","0:00");
   live.append(el("span",null,"WPM "),lw,el("span",null," · 정확도 "),la,el("span",null," · "),lt);
   top.append(back,live); app.append(top);
   app.append(el("h2","tp-title",it.title));
+  { const modes=el("div","tp-modes"); const b1=el("button","btn","✍️ 백지 연습"); b1.type="button"; b1.onclick=()=>{ tpState.copy=false; render(); window.scrollTo(0,0); }; const b2=el("button","btn primary","⌨️ 필사하기"); b2.type="button"; b2.disabled=true; modes.append(b1,b2); app.append(modes); }
   if(WR && WR.templates && it.task){ const tp= it.task===1? WR.templates.t1 : WR.templates[it.type]; if(tp){ const tb=el("div","tp-tpl notranslate"); tb.setAttribute("translate","no"); tb.append(el("b",null,(tpTypeName(it)||"")+" · 구조 템플릿"), el("p",null,tp)); app.append(tb); } }
   if(it.prompt){ const d=el("details","tp-prompt"); d.open=!tpState.hideQ; d.ontoggle=()=>{ tpState.hideQ=!d.open; }; d.append(el("summary",null,"문제 (시험지)"), wrExamBox(it)); app.append(d); }
   const wrap=el("div","tp-wrap notranslate"); wrap.setAttribute("translate","no");
