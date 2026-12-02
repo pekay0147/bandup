@@ -430,7 +430,7 @@ let deferredInstall=null;
 window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferredInstall=e; const h=document.querySelector(".instbar"); if(!h && typeof render==="function" && document.querySelector(".guidelink")) render(); });
 window.addEventListener("appinstalled",()=>{ deferredInstall=null; const h=document.querySelector(".instbar"); if(h) h.remove(); });
 function installBar(app){
-  if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches) || navigator.standalone || D.demo) return;
+  if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches) || navigator.standalone || D.demo || D.noInstall) return;
   const ua=navigator.userAgent||"";
   if(/KAKAOTALK/i.test(ua)){ const b=el("div","instbar"); b.append(el("span",null,"카카오톡 안에서는 앱 설치가 안 돼요. 브라우저로 열어서 설치해 주세요."));
     const a=el("a","instbtn","브라우저로 열기"); a.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href); b.append(a); app.append(b); return; }

@@ -2430,5 +2430,6 @@
  "p2save": true,
  "typing": true,
  "noPod": true,
- "homeMock": true
+ "homeMock": true,
+ "noInstall": true
 }
