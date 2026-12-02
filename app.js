@@ -454,8 +454,16 @@ function renderHome(app){
   studyGuide(app);
   const podBlock=()=>{ const P=podSel(); const TP=todayPod(); const pr=TP? listRow(LIC.pod,"오늘의 팟캐스트",`${String(TP.link.src||"6 Minute English").replace(/^BBC /,"")} · ${TP.link.date} · ${TP.link.title}`,null,TP.link.url) : listRow(LIC.pod,"오늘의 팟캐스트",P.name,null,podUrl(P)); pr.classList.add("podrow"); const pw=el("div","podwrap"); const cb= (D.podAuto && TP)? el("button","podchg","✓ 다 들었어요") : el("button","podchg","바꾸기"); cb.type="button"; cb.onclick= (D.podAuto && TP)? (e=>{ e.preventDefault(); e.stopPropagation(); podDone(TP); render(); }) : (()=>go("podpick")); pw.append(pr,cb); return pw; };
   if(D.homePod){ const sp=el("section","sec"); sp.append(secHead("오늘의 팟캐스트")); const bx=el("div","box list2"); bx.append(podBlock()); sp.append(bx); app.append(sp); }
+  if(D.homeMock){ const sm=el("section","sec"); sm.append(secHead("오늘의 모의고사"));
+    const md=store.get(`bandup-mockday-${slug}`,{}); const nm= md.d===today()? (md.n||0) : 0;
+    const rv=el("div","box rv"); const n=el("div","rv-n"); n.append(document.createTextNode(String(Math.min(nm,1))), el("small",null," / 1"));
+    rv.append(n, el("div","rv-l","Part 1 → 2 → 3 · 약 12분"));
+    const bar=el("div","bar"); const bi=el("i"); bi.style.width=(nm?100:0)+"%"; bar.append(bi); rv.append(bar);
+    if(nm) rv.append(el("p","muted small",`오늘 ${nm}번 봤어요 ✓`));
+    const b=el("button","btn primary", nm? "한 번 더 보기" : "모의고사 시작하기"); b.type="button"; b.onclick=()=>{ MT=null; go("mock"); }; rv.append(b);
+    sm.append(rv); app.append(sm); }
   // 오늘의 복습
-  if(!D.homePod && !D.noteCards){
+  if(!D.homePod && !D.noteCards && !D.homeMock){
   const s1=el("section","sec"); s1.append(secHead("오늘의 복습"));
   const rv=el("div","box rv"); const n=el("div","rv-n"); n.append(document.createTextNode(String(Math.min(doneToday,DAILY))), el("small",null,` / ${DAILY}`));
   rv.append(n, el("div","rv-l","오늘 목표"));
@@ -472,7 +480,7 @@ function renderHome(app){
   const list=el("div","box list2");
   if(!D.homePod && !D.noPod) list.append(podBlock());
   if(LS && !D.enUI){ const st=dailySpell(); const r=listRow(LIC.spell,"오늘의 철자", st.ok? `오늘 ${st.cnt}개 완료 ✓ · 다음 5개 하기` : `5개씩 듣고 쓰기 · ${st.done.length}/${spAll().length} 완료`,()=>startDaily(true)); if(st.ok) r.classList.add("spdone"); list.prepend(r); }
-  if(D.group==="ielts" || D.group==="common" || D.demo || D.keepMock) list.append(listRow(LIC.mock,"모의고사","Part 1·2·3 랜덤 · 약 12분",()=>{ MT=null; go("mock"); }));
+  if(!D.homeMock && (D.group==="ielts" || D.group==="common" || D.demo || D.keepMock)) list.append(listRow(LIC.mock,"모의고사","Part 1·2·3 랜덤 · 약 12분",()=>{ MT=null; go("mock"); }));
   if(D.grammar) list.append(listRow(LIC.gram,"문법 지도","문장 성분 다섯 개로 보는 문법 한 장",()=>{ grAt={c:null,g:null,h:null,l:null,i:null}; go("grammar"); }));
   { const n=vocAll().length; list.append(listRow(LIC.voc,"내 단어장", n? `단어 ${n}개` : "모르는 단어를 모아 보세요",()=>{ vcState=null; vcAdd=false; vcOcr=null; go("vocab"); })); }
   if(D.inbox){ const sc=store.get(`bandup-screens-${slug}`,[]); if(sc.length) list.append(listRow(LIC.voc,"📸 캡쳐한 글",`${sc.length}개 · 모르는 단어를 눌러 담아요`,()=>go("screens"))); else if((D.capLink || D.capOn) && /iPhone|iPad/i.test(navigator.userAgent||"")) list.append(listRow(LIC.voc,"📸 뒷면 톡톡 캡쳐","보던 화면의 단어를 바로 담기 · 설정 1분",()=>go("inbox"))); }
@@ -798,6 +806,7 @@ function renderMock(app){
   const S=MT.steps, st=S[MT.i];
   if(MT.review){ renderMockReview(app); return; }
   if(!st){
+    { const md=store.get(`bandup-mockday-${slug}`,{}); if(md.d!==today()) { md.d=today(); md.n=0; } if(!MT.counted){ md.n=(md.n||0)+1; MT.counted=1; } store.set(`bandup-mockday-${slug}`,md); }
     const e=el("div","empty"); e.append(el("div","big","✓"), el("h2",null,"모의고사 끝!"), el("p",null,`Part 1 ${S.filter(x=>x.part===1).length}문제 · Part 2 1문제 · Part 3 ${S.filter(x=>x.part===3).length}문제를 풀었어요.`));
     const again=el("button","btn primary","새 모의고사 보기"); again.type="button"; again.onclick=()=>{ MT=buildMock(); render(); window.scrollTo(0,0); };
     const bm=el("button","btn",`모아둔 질문 보기 (${qbmList().length}개)`); bm.type="button"; bm.onclick=()=>{ MT=null; render(); };
