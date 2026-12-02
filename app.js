@@ -2130,6 +2130,36 @@ function renderTyping(app){
   if(list.length) app.append(box);
   if(tpTab!=="mine") app.append(el("p","muted small",WR.note||""));
 }
+/* IELTS 시험지 형식 문제 박스 + 그래프(SVG) */
+const WR_PAL=["#2f3a4f","#7d8aa3","#c3cad8","#5b8c85","#d9a441","#9e6b8f"];
+function wrSvg(tag,attrs,kids){ const e=document.createElementNS("http://www.w3.org/2000/svg",tag); for(const k in attrs) e.setAttribute(k,attrs[k]); (kids||[]).forEach(c=>e.append(c)); return e; }
+function wrTxt(x,y,t,a){ const e=wrSvg("text",Object.assign({x,y,"font-size":11,fill:"#222"},a||{})); e.textContent=t; return e; }
+function wrBar(c){ const W=340,H=230,L=40,B=50,T=10,R=8; const n=c.cats.length, m=c.series.length; const max=Math.max(...c.series.flatMap(s=>s.vals)); const step=max>1000? Math.pow(10,Math.floor(Math.log10(max)))/2 : max>20? (max>60?20:10) : (max>8?2:1); const top=Math.ceil(max/step)*step||1;
+  const s=wrSvg("svg",{viewBox:`0 0 ${W} ${H+ (m>1?18:0)}`,class:"wr-svg",role:"img","aria-label":c.title});
+  const ph=H-B-T, pw=W-L-R;
+  for(let v=0; v<=top+1e-9; v+=step){ const y=T+ph-(v/top)*ph; s.append(wrSvg("line",{x1:L,x2:W-R,y1:y,y2:y,stroke:"#ddd"})); s.append(wrTxt(L-4,y+3,(v>=1000? (v/1000)+"k" : String(+v.toFixed(1)))+(c.unit||""),{"text-anchor":"end","font-size":9,fill:"#555"})); }
+  const gw=pw/n, bw=Math.min(22,(gw-8)/m);
+  c.cats.forEach((cat,i)=>{ const gx=L+i*gw+(gw-bw*m)/2; c.series.forEach((sr,j)=>{ const v=sr.vals[i]; const h=(v/top)*ph; s.append(wrSvg("rect",{x:gx+j*bw,y:T+ph-h,width:bw-1.5,height:h,fill:WR_PAL[j%WR_PAL.length]})); });
+    const lab=wrTxt(L+i*gw+gw/2,T+ph+12,cat,{"text-anchor":"middle","font-size":9}); if(cat.length>10){ lab.setAttribute("transform",`rotate(-28 ${L+i*gw+gw/2} ${T+ph+12})`); lab.setAttribute("text-anchor","end"); } s.append(lab); });
+  s.append(wrSvg("line",{x1:L,x2:W-R,y1:T+ph,y2:T+ph,stroke:"#555"}));
+  if(m>1){ let x=L; c.series.forEach((sr,j)=>{ s.append(wrSvg("rect",{x,y:H+4,width:10,height:10,fill:WR_PAL[j%WR_PAL.length]})); s.append(wrTxt(x+14,H+13,sr.name,{"font-size":10})); x+=24+sr.name.length*6; }); }
+  return s; }
+function wrPie(c){ const s=wrSvg("svg",{viewBox:"0 0 340 200",class:"wr-svg",role:"img","aria-label":c.title}); const cx=78,cy=100,r=72; const tot=c.vals.reduce((a,b)=>a+b,0); let a0=-Math.PI/2;
+  c.vals.forEach((v,i)=>{ const a1=a0+v/tot*2*Math.PI; const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1); s.append(wrSvg("path",{d:`M${cx},${cy} L${x0},${y0} A${r},${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1},${y1} Z`,fill:WR_PAL[i%WR_PAL.length],stroke:"#fff","stroke-width":1.5}));
+    const am=(a0+a1)/2; s.append(wrTxt(cx+r*0.62*Math.cos(am),cy+r*0.62*Math.sin(am)+4,(c.unit===""? String(v) : v+"%"),{"text-anchor":"middle","font-size":10,fill:i<2?"#fff":"#222","font-weight":700})); a0=a1; });
+  c.cats.forEach((cat,i)=>{ const y=40+i*22; s.append(wrSvg("rect",{x:160,y:y-9,width:11,height:11,fill:WR_PAL[i%WR_PAL.length]})); s.append(wrTxt(175,y,cat.length>30? cat.slice(0,29)+"…" : cat,{"font-size":9.5})); });
+  return s; }
+function wrTable(rows){ const tb=el("table","tp-table"); rows.forEach((row,i)=>{ const tr=el("tr"); row.forEach(x=>tr.append(el(i?"td":"th",null,x))); tb.append(tr); }); return tb; }
+function wrChart(it){ const c=it.chart; const box=el("div","wr-chart");
+  const one=(p)=>{ const f=el("figure","wr-fig"); if(p.title) f.append(el("figcaption",null,p.title));
+    if(p.type==="bar") f.append(wrBar(p)); else if(p.type==="pie") f.append(wrPie(p)); else if(p.type==="process"){ const ol=el("ol","wr-steps"); p.steps.forEach(x=>ol.append(el("li",null,x))); f.append(ol); } else f.append(wrTable(p.rows||it.table)); return f; };
+  if(!c){ if(it.table) box.append(wrTable(it.table)); return box; }
+  (c.type==="multi"? c.parts : [c]).forEach(p=>box.append(one(p))); return box; }
+function wrExamBox(it){ const b=el("div","wr-exam notranslate"); b.setAttribute("translate","no");
+  b.append(el("h3",null, it.task===1? "WRITING TASK 1" : "WRITING TASK 2"), el("p",null, it.task===1? "You should spend about 20 minutes on this task." : "You should spend about 40 minutes on this task."));
+  if(it.task===1){ const m=it.prompt.split(/(?=Summarise the information)/); b.append(el("p","wr-q",m[0].trim())); if(m[1]) b.append(el("p",null,m[1].trim())); b.append(el("p",null,"Write at least 150 words.")); b.append(wrChart(it)); }
+  else { b.append(el("p",null,"Write about the following topic:")); b.append(el("p","wr-q",it.prompt)); b.append(el("p",null,"Give reasons for your answer and include any relevant examples from your own knowledge or experience.")); b.append(el("p",null,"Write at least 250 words.")); }
+  return b; }
 function renderTypingRun(app){
   const it=tpState.item, T=tpNorm(it.text);
   const top=el("div","tp-top"); const back=el("button","linkbtn","‹ 목록"); back.type="button"; back.onclick=()=>{ tpState=null; render(); };
@@ -2137,8 +2167,7 @@ function renderTypingRun(app){
   live.append(el("span",null,"WPM "),lw,el("span",null," · 정확도 "),la,el("span",null," · "),lt);
   top.append(back,live); app.append(top);
   app.append(el("h2","tp-title",it.title));
-  if(it.prompt){ const d=el("details","tp-prompt"); d.append(el("summary",null,it.task===1?"Task 1 문제 보기":"Task 2 문제 보기"), el("p",null,it.prompt));
-    if(it.table){ const tb=el("table","tp-table"); it.table.forEach((row,i)=>{ const tr=el("tr"); row.forEach(c=>tr.append(el(i?"td":"th",null,c))); tb.append(tr); }); d.append(tb); } app.append(d); }
+  if(it.prompt){ const d=el("details","tp-prompt"); d.open=!tpState.hideQ; d.ontoggle=()=>{ tpState.hideQ=!d.open; }; d.append(el("summary",null,"문제 (시험지)"), wrExamBox(it)); app.append(d); }
   const wrap=el("div","tp-wrap notranslate"); wrap.setAttribute("translate","no");
   const txt=el("div","tp-text"); const spans=[];
   for(const ch of T){ if(ch==="\n"){ const s=el("span","tp-c tp-nl"," "); spans.push(s); txt.append(s, el("span","tp-br")); } else { const s=el("span","tp-c",ch); spans.push(s); txt.append(s); } }

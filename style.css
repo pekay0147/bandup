@@ -1449,3 +1449,17 @@ button.grctr{cursor:pointer}
 .tp-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .tp-acts .btn{flex:1;min-width:140px}
 .tabs nav.five{grid-template-columns:repeat(5,1fr)}
+
+/* 라이팅 시험지 형식 */
+.wr-exam{background:#fff;color:#111;border:1px solid #d6d6d6;border-radius:6px;padding:16px 16px 18px;margin-top:8px;font:15px/1.7 Arial,Helvetica,sans-serif}
+.wr-exam h3{font:700 16px Arial,Helvetica,sans-serif;margin:0 0 8px;letter-spacing:.02em}
+.wr-exam p{margin:0 0 10px}
+.wr-exam .wr-q{font-weight:600}
+.wr-chart{display:grid;gap:14px;margin-top:6px}
+.wr-fig{margin:0;display:grid;gap:4px}
+.wr-fig figcaption{text-align:center;font-weight:700;font-size:13px}
+.wr-svg{width:100%;height:auto;background:#fff}
+.wr-exam .tp-table{background:#fff;color:#111;margin:0 auto}
+.wr-exam .tp-table th,.wr-exam .tp-table td{border-color:#999}
+.wr-steps{margin:0;padding-left:22px;display:grid;gap:6px}
+.wr-steps li{border:1px solid #999;border-radius:6px;padding:6px 10px;list-style-position:outside}

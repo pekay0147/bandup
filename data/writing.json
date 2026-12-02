@@ -5,7 +5,7 @@
    "id": "t1-01",
    "task": 1,
    "title": "Smartphone ownership by age group",
-   "prompt": "The table below shows the percentage of people in one country who owned a smartphone in 2015 and 2025, by age group. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "prompt": "The bar chart below shows the percentage of people in one country who owned a smartphone in 2015 and 2025, by age group. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
    "table": [
     [
      "Age",
@@ -33,13 +33,44 @@
      "61%"
     ]
    ],
-   "text": "The table compares the proportion of people in four age groups who owned a smartphone in one country in 2015 and 2025.\n\nOverall, smartphone ownership rose in every age group over the ten-year period. Younger people were the most likely to own a smartphone in both years, but the gap between the youngest and oldest groups narrowed considerably.\n\nIn 2015, 78% of people aged 18 to 29 had a smartphone, and this figure climbed to almost everyone, at 97%, by 2025. The 30 to 49 age group saw a larger increase, going from 61% to 93%, so by the end of the period it was only slightly behind the youngest group.\n\nThe most dramatic changes were seen among older people. Ownership among those aged 50 to 64 more than doubled, from 34% to 82%. Similarly, only 12% of people aged 65 and over owned a smartphone in 2015, but this had risen to 61% ten years later, which is roughly five times higher. Despite this rapid growth, the oldest group still had the lowest rate of ownership in 2025."
+   "text": "The bar chart compares the proportion of people in four age groups who owned a smartphone in one country in 2015 and 2025.\n\nOverall, smartphone ownership rose in every age group over the ten-year period. Younger people were the most likely to own a smartphone in both years, but the gap between the youngest and oldest groups narrowed considerably.\n\nIn 2015, 78% of people aged 18 to 29 had a smartphone, and this figure climbed to almost everyone, at 97%, by 2025. The 30 to 49 age group saw a larger increase, going from 61% to 93%, so by the end of the period it was only slightly behind the youngest group.\n\nThe most dramatic changes were seen among older people. Ownership among those aged 50 to 64 more than doubled, from 34% to 82%. Similarly, only 12% of people aged 65 and over owned a smartphone in 2015, but this had risen to 61% ten years later, which is roughly five times higher. Despite this rapid growth, the oldest group still had the lowest rate of ownership in 2025.",
+   "chart": {
+    "type": "bar",
+    "title": "Smartphone ownership by age group (%)",
+    "cats": [
+     "18-29",
+     "30-49",
+     "50-64",
+     "65+"
+    ],
+    "series": [
+     {
+      "name": "2015",
+      "vals": [
+       78.0,
+       61.0,
+       34.0,
+       12.0
+      ]
+     },
+     {
+      "name": "2025",
+      "vals": [
+       97.0,
+       93.0,
+       82.0,
+       61.0
+      ]
+     }
+    ],
+    "unit": "%"
+   }
   },
   {
    "id": "t1-02",
    "task": 1,
    "title": "How people travelled to work in a city",
-   "prompt": "The table below shows how commuters travelled to work in a city in 2000 and 2020. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "prompt": "The bar chart below shows how commuters travelled to work in a city in 2000 and 2020. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
    "table": [
     [
      "Transport",
@@ -72,13 +103,47 @@
      "8%"
     ]
    ],
-   "text": "The table illustrates the ways in which commuters in a city got to work in 2000 and 2020.\n\nOverall, the car remained the most common way of commuting in both years, although its share fell noticeably. In contrast, rail travel and cycling became much more popular over the twenty-year period.\n\nIn 2000, just over half of all commuters, 52%, drove to work. By 2020, this figure had dropped to 38%. The bus also became less popular, falling slightly from 21% to 17%.\n\nOn the other hand, the proportion of people who took the train or subway rose from 15% to 26%, making it the second most popular option by 2020. Cycling saw the biggest relative increase, almost tripling from 4% to 11%. Meanwhile, the percentage of people who walked to work stayed exactly the same, at 8%, in both years.\n\nThese figures suggest that commuters in the city gradually moved away from cars and buses towards faster or healthier ways of travelling."
+   "text": "The bar chart illustrates the ways in which commuters in a city got to work in 2000 and 2020.\n\nOverall, the car remained the most common way of commuting in both years, although its share fell noticeably. In contrast, rail travel and cycling became much more popular over the twenty-year period.\n\nIn 2000, just over half of all commuters, 52%, drove to work. By 2020, this figure had dropped to 38%. The bus also became less popular, falling slightly from 21% to 17%.\n\nOn the other hand, the proportion of people who took the train or subway rose from 15% to 26%, making it the second most popular option by 2020. Cycling saw the biggest relative increase, almost tripling from 4% to 11%. Meanwhile, the percentage of people who walked to work stayed exactly the same, at 8%, in both years.\n\nThese figures suggest that commuters in the city gradually moved away from cars and buses towards faster or healthier ways of travelling.",
+   "chart": {
+    "type": "bar",
+    "title": "Ways of commuting to work (%)",
+    "cats": [
+     "Car",
+     "Bus",
+     "Train / subway",
+     "Bicycle",
+     "Walking"
+    ],
+    "series": [
+     {
+      "name": "2000",
+      "vals": [
+       52.0,
+       21.0,
+       15.0,
+       4.0,
+       8.0
+      ]
+     },
+     {
+      "name": "2020",
+      "vals": [
+       38.0,
+       17.0,
+       26.0,
+       11.0,
+       8.0
+      ]
+     }
+    ],
+    "unit": "%"
+   }
   },
   {
    "id": "t1-03",
    "task": 1,
    "title": "Average hours of sleep by age",
-   "prompt": "The table below shows the average number of hours people of different ages slept per night on weekdays and at weekends. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "prompt": "The bar chart below shows the average number of hours people of different ages slept per night on weekdays and at weekends. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
    "table": [
     [
      "Age",
@@ -106,13 +171,44 @@
      "7.3"
     ]
    ],
-   "text": "The table shows how many hours people in four age groups slept per night on average, comparing weekdays with weekends.\n\nOverall, every age group slept longer at weekends than on weekdays. However, the difference between the two was largest for teenagers and became smaller with age, almost disappearing for people over 60.\n\nTeenagers slept 6.8 hours a night during the week, but this jumped to 9.1 hours at weekends, a difference of more than two hours. People aged 20 to 39 had the least sleep on weekdays, at only 6.5 hours, while they slept for 8 hours at weekends.\n\nFor those aged 40 to 59, the figures were 6.7 and 7.4 hours respectively, so the weekend gap was much smaller. The oldest group, people aged 60 and over, slept the most on weekdays, at 7.2 hours, and their weekend figure was almost identical, at 7.3 hours.\n\nThis suggests that younger people tend to catch up on sleep at weekends, whereas older people keep a more regular sleeping pattern throughout the week."
+   "text": "The bar chart shows how many hours people in four age groups slept per night on average, comparing weekdays with weekends.\n\nOverall, every age group slept longer at weekends than on weekdays. However, the difference between the two was largest for teenagers and became smaller with age, almost disappearing for people over 60.\n\nTeenagers slept 6.8 hours a night during the week, but this jumped to 9.1 hours at weekends, a difference of more than two hours. People aged 20 to 39 had the least sleep on weekdays, at only 6.5 hours, while they slept for 8 hours at weekends.\n\nFor those aged 40 to 59, the figures were 6.7 and 7.4 hours respectively, so the weekend gap was much smaller. The oldest group, people aged 60 and over, slept the most on weekdays, at 7.2 hours, and their weekend figure was almost identical, at 7.3 hours.\n\nThis suggests that younger people tend to catch up on sleep at weekends, whereas older people keep a more regular sleeping pattern throughout the week.",
+   "chart": {
+    "type": "bar",
+    "title": "Average hours of sleep per night",
+    "cats": [
+     "Teenagers (13-19)",
+     "20-39",
+     "40-59",
+     "60+"
+    ],
+    "series": [
+     {
+      "name": "Weekdays",
+      "vals": [
+       6.8,
+       6.5,
+       6.7,
+       7.2
+      ]
+     },
+     {
+      "name": "Weekends",
+      "vals": [
+       9.1,
+       8.0,
+       7.4,
+       7.3
+      ]
+     }
+    ],
+    "unit": ""
+   }
   },
   {
    "id": "t1-04",
    "task": 1,
    "title": "Household spending in two years",
-   "prompt": "The table below shows how an average household in one country spent its money in 2005 and 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "prompt": "The bar chart below shows how an average household in one country spent its money in 2005 and 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
    "table": [
     [
      "Category",
@@ -150,13 +246,50 @@
      "18%"
     ]
    ],
-   "text": "The table compares the proportion of income that an average household in one country spent on different categories in 2005 and 2025.\n\nOverall, housing was the biggest expense in both years and its share grew significantly. By contrast, households spent a smaller proportion of their money on food and clothing in 2025 than they had twenty years earlier.\n\nIn 2005, housing accounted for 24% of household spending, closely followed by food at 22%. By 2025, however, the share spent on housing had risen to a third of the total, while food had fallen to 16%.\n\nSpending on clothing almost halved, dropping from 9% to 5%. In contrast, leisure activities took up a slightly larger part of the budget, increasing from 12% to 15%. The figures for transport and other items remained fairly stable, at around 13% to 14% and 18% to 19% respectively.\n\nIn short, rising housing costs appear to have taken up a larger part of household budgets, leaving less money for basic goods such as food and clothes."
+   "text": "The bar chart compares the proportion of income that an average household in one country spent on different categories in 2005 and 2025.\n\nOverall, housing was the biggest expense in both years and its share grew significantly. By contrast, households spent a smaller proportion of their money on food and clothing in 2025 than they had twenty years earlier.\n\nIn 2005, housing accounted for 24% of household spending, closely followed by food at 22%. By 2025, however, the share spent on housing had risen to a third of the total, while food had fallen to 16%.\n\nSpending on clothing almost halved, dropping from 9% to 5%. In contrast, leisure activities took up a slightly larger part of the budget, increasing from 12% to 15%. The figures for transport and other items remained fairly stable, at around 13% to 14% and 18% to 19% respectively.\n\nIn short, rising housing costs appear to have taken up a larger part of household budgets, leaving less money for basic goods such as food and clothes.",
+   "chart": {
+    "type": "bar",
+    "title": "Household spending (% of total)",
+    "cats": [
+     "Housing",
+     "Food",
+     "Transport",
+     "Leisure",
+     "Clothing",
+     "Other"
+    ],
+    "series": [
+     {
+      "name": "2005",
+      "vals": [
+       24.0,
+       22.0,
+       14.0,
+       12.0,
+       9.0,
+       19.0
+      ]
+     },
+     {
+      "name": "2025",
+      "vals": [
+       33.0,
+       16.0,
+       13.0,
+       15.0,
+       5.0,
+       18.0
+      ]
+     }
+    ],
+    "unit": "%"
+   }
   },
   {
    "id": "t1-05",
    "task": 1,
    "title": "Visitors to a museum by month",
-   "prompt": "The table below shows the number of visitors to a science museum in four selected months in 2019 and 2024. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "prompt": "The bar chart below shows the number of visitors to a science museum in four selected months in 2019 and 2024. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
    "table": [
     [
      "Month",
@@ -184,13 +317,44 @@
      "24,000"
     ]
    ],
-   "text": "The table gives information about how many people visited a science museum in January, April, July and October in 2019 and 2024.\n\nOverall, visitor numbers increased in three of the four months between the two years. July was by far the busiest month in both years, although it was also the only month in which the number of visitors fell.\n\nIn 2019, the museum received 35,000 visitors in July, which was around twice as many as in April and October. By 2024, the July figure had decreased to 31,000, but it was still the highest of all the months shown.\n\nThe other months all saw growth. January, the quietest month, rose from 12,000 to 15,500 visitors, and April increased from 18,000 to 21,000. The most significant change happened in October, when visitor numbers jumped by 50%, from 16,000 to 24,000.\n\nAs a result, the museum's visitors were spread more evenly across the year in 2024 than they had been in 2019."
+   "text": "The bar chart gives information about how many people visited a science museum in January, April, July and October in 2019 and 2024.\n\nOverall, visitor numbers increased in three of the four months between the two years. July was by far the busiest month in both years, although it was also the only month in which the number of visitors fell.\n\nIn 2019, the museum received 35,000 visitors in July, which was around twice as many as in April and October. By 2024, the July figure had decreased to 31,000, but it was still the highest of all the months shown.\n\nThe other months all saw growth. January, the quietest month, rose from 12,000 to 15,500 visitors, and April increased from 18,000 to 21,000. The most significant change happened in October, when visitor numbers jumped by 50%, from 16,000 to 24,000.\n\nAs a result, the museum's visitors were spread more evenly across the year in 2024 than they had been in 2019.",
+   "chart": {
+    "type": "bar",
+    "title": "Museum visitors",
+    "cats": [
+     "January",
+     "April",
+     "July",
+     "October"
+    ],
+    "series": [
+     {
+      "name": "2019",
+      "vals": [
+       12000.0,
+       18000.0,
+       35000.0,
+       16000.0
+      ]
+     },
+     {
+      "name": "2024",
+      "vals": [
+       15500.0,
+       21000.0,
+       31000.0,
+       24000.0
+      ]
+     }
+    ],
+    "unit": ""
+   }
   },
   {
    "id": "t1-06",
    "task": 1,
    "title": "Internet use by activity",
-   "prompt": "The table below shows the percentage of adults in one country who used the internet for different activities in 2012 and 2022. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "prompt": "The bar chart below shows the percentage of adults in one country who used the internet for different activities in 2012 and 2022. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
    "table": [
     [
      "Activity",
@@ -223,13 +387,47 @@
      "58%"
     ]
    ],
-   "text": "The table shows the proportion of adults in one country who used the internet for five different purposes in 2012 and 2022.\n\nOverall, all five activities became more common over the ten-year period. Email was the most popular use in both years, but the gap between email and the other activities became much smaller by 2022.\n\nIn 2012, 81% of adults used the internet for email, far more than for any other activity. This figure rose only slightly to 86% in 2022. By contrast, online shopping and watching videos saw large increases, from 38% to 74% and from 35% to 78% respectively, so that by 2022 they were almost as popular as email.\n\nOnline banking also grew significantly, more than doubling from 29% to 69%. The most dramatic change, however, was in video calls. Only 12% of adults made video calls online in 2012, but this proportion had risen to 58% ten years later, which is almost five times higher.\n\nIn short, the internet was used for a much wider range of daily activities in 2022 than it had been in 2012."
+   "text": "The bar chart shows the proportion of adults in one country who used the internet for five different purposes in 2012 and 2022.\n\nOverall, all five activities became more common over the ten-year period. Email was the most popular use in both years, but the gap between email and the other activities became much smaller by 2022.\n\nIn 2012, 81% of adults used the internet for email, far more than for any other activity. This figure rose only slightly to 86% in 2022. By contrast, online shopping and watching videos saw large increases, from 38% to 74% and from 35% to 78% respectively, so that by 2022 they were almost as popular as email.\n\nOnline banking also grew significantly, more than doubling from 29% to 69%. The most dramatic change, however, was in video calls. Only 12% of adults made video calls online in 2012, but this proportion had risen to 58% ten years later, which is almost five times higher.\n\nIn short, the internet was used for a much wider range of daily activities in 2022 than it had been in 2012.",
+   "chart": {
+    "type": "bar",
+    "title": "Internet use by activity (% of adults)",
+    "cats": [
+     "Email",
+     "Online shopping",
+     "Online banking",
+     "Watching videos",
+     "Video calls"
+    ],
+    "series": [
+     {
+      "name": "2012",
+      "vals": [
+       81.0,
+       38.0,
+       29.0,
+       35.0,
+       12.0
+      ]
+     },
+     {
+      "name": "2022",
+      "vals": [
+       86.0,
+       74.0,
+       69.0,
+       78.0,
+       58.0
+      ]
+     }
+    ],
+    "unit": "%"
+   }
   },
   {
    "id": "t1-07",
    "task": 1,
    "title": "Coffee shops in a city",
-   "prompt": "The table below shows the number of coffee shops of different types in a city in 2010, 2016 and 2022. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "prompt": "The bar chart below shows the number of coffee shops of different types in a city in 2010, 2016 and 2022. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
    "table": [
     [
      "Type",
@@ -256,13 +454,49 @@
      "60"
     ]
    ],
-   "text": "The table compares the number of chain coffee shops, independent cafés and coffee kiosks in a city in 2010, 2016 and 2022.\n\nOverall, the total number of coffee outlets in the city increased considerably. Chain coffee shops and kiosks grew steadily throughout the period, whereas the number of independent cafés rose at first but then fell.\n\nIn 2010, independent cafés were the most common type, with 80 shops, compared with 45 chain coffee shops and only 10 kiosks. By 2016, however, the number of chain coffee shops had doubled to 90, almost equal to the 95 independent cafés.\n\nIn the following six years, the pattern changed further. Chain coffee shops continued to expand, reaching 120 in 2022, which made them clearly the largest group. Meanwhile, independent cafés dropped to 70, ten fewer than in 2010. Coffee kiosks showed the fastest growth, increasing sixfold from 10 to 60 over the whole period.\n\nThese figures suggest that large chains and small, convenient kiosks have gradually taken customers away from independent cafés."
+   "text": "The bar chart compares the number of chain coffee shops, independent cafés and coffee kiosks in a city in 2010, 2016 and 2022.\n\nOverall, the total number of coffee outlets in the city increased considerably. Chain coffee shops and kiosks grew steadily throughout the period, whereas the number of independent cafés rose at first but then fell.\n\nIn 2010, independent cafés were the most common type, with 80 shops, compared with 45 chain coffee shops and only 10 kiosks. By 2016, however, the number of chain coffee shops had doubled to 90, almost equal to the 95 independent cafés.\n\nIn the following six years, the pattern changed further. Chain coffee shops continued to expand, reaching 120 in 2022, which made them clearly the largest group. Meanwhile, independent cafés dropped to 70, ten fewer than in 2010. Coffee kiosks showed the fastest growth, increasing sixfold from 10 to 60 over the whole period.\n\nThese figures suggest that large chains and small, convenient kiosks have gradually taken customers away from independent cafés.",
+   "chart": {
+    "type": "bar",
+    "title": "Number of coffee shops",
+    "cats": [
+     "Chain coffee shops",
+     "Independent cafés",
+     "Coffee kiosks"
+    ],
+    "series": [
+     {
+      "name": "2010",
+      "vals": [
+       45.0,
+       80.0,
+       10.0
+      ]
+     },
+     {
+      "name": "2016",
+      "vals": [
+       90.0,
+       95.0,
+       25.0
+      ]
+     },
+     {
+      "name": "2022",
+      "vals": [
+       120.0,
+       70.0,
+       60.0
+      ]
+     }
+    ],
+    "unit": ""
+   }
   },
   {
    "id": "t1-08",
    "task": 1,
    "title": "Average daily screen time",
-   "prompt": "The table below shows the average number of hours per day that children and adults in one country spent looking at screens in 2014, 2019 and 2024. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "prompt": "The bar chart below shows the average number of hours per day that children and adults in one country spent looking at screens in 2014, 2019 and 2024. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
    "table": [
     [
      "Group",
@@ -295,13 +529,53 @@
      "3.9"
     ]
    ],
-   "text": "The table illustrates how many hours per day four age groups in one country spent in front of screens in 2014, 2019 and 2024.\n\nOverall, screen time increased for every group over the ten years. Teenagers spent the most time on screens throughout the period, while children saw the fastest growth.\n\nIn 2014, teenagers already spent 4 hours a day looking at screens, compared with 3.5 hours for adults. By 2024, their screen time had risen to almost 7 hours a day, the highest figure in the table. Adults also spent longer on screens, but the increase was more gradual, reaching 5.2 hours in 2024.\n\nChildren aged 8 to 12 started with the lowest figure, at 2.1 hours, but this more than doubled to 4.6 hours by the end of the period. As a result, they overtook seniors, whose screen time rose only slightly, from 2.8 to 3.1 hours between 2014 and 2019, before increasing to 3.9 hours in 2024.\n\nIn general, screens have become a much bigger part of daily life for all ages, especially for younger people."
+   "text": "The bar chart illustrates how many hours per day four age groups in one country spent in front of screens in 2014, 2019 and 2024.\n\nOverall, screen time increased for every group over the ten years. Teenagers spent the most time on screens throughout the period, while children saw the fastest growth.\n\nIn 2014, teenagers already spent 4 hours a day looking at screens, compared with 3.5 hours for adults. By 2024, their screen time had risen to almost 7 hours a day, the highest figure in the table. Adults also spent longer on screens, but the increase was more gradual, reaching 5.2 hours in 2024.\n\nChildren aged 8 to 12 started with the lowest figure, at 2.1 hours, but this more than doubled to 4.6 hours by the end of the period. As a result, they overtook seniors, whose screen time rose only slightly, from 2.8 to 3.1 hours between 2014 and 2019, before increasing to 3.9 hours in 2024.\n\nIn general, screens have become a much bigger part of daily life for all ages, especially for younger people.",
+   "chart": {
+    "type": "bar",
+    "title": "Average daily screen time (hours)",
+    "cats": [
+     "Children (8-12)",
+     "Teenagers (13-18)",
+     "Adults (19-64)",
+     "Seniors (65+)"
+    ],
+    "series": [
+     {
+      "name": "2014",
+      "vals": [
+       2.1,
+       4.0,
+       3.5,
+       2.8
+      ]
+     },
+     {
+      "name": "2019",
+      "vals": [
+       3.4,
+       5.6,
+       4.4,
+       3.1
+      ]
+     },
+     {
+      "name": "2024",
+      "vals": [
+       4.6,
+       6.9,
+       5.2,
+       3.9
+      ]
+     }
+    ],
+    "unit": ""
+   }
   },
   {
    "id": "t1-09",
    "task": 1,
    "title": "Electricity sources in one country",
-   "prompt": "The table below shows the sources of electricity in one country in 2000 and 2025, as a percentage of the total. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "prompt": "The bar chart below shows the sources of electricity in one country in 2000 and 2025, as a percentage of the total. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
    "table": [
     [
      "Source",
@@ -334,13 +608,47 @@
      "6%"
     ]
    ],
-   "text": "The table shows the proportion of electricity that one country produced from five different sources in 2000 and 2025.\n\nOverall, the country moved away from coal and towards renewable energy over the period. While coal was the main source in 2000, natural gas, wind and solar power produced the largest shares in 2025.\n\nIn 2000, almost half of the country's electricity, 48%, came from coal. Natural gas and nuclear power provided 22% and 20% respectively, while hydro power accounted for 8%. Wind and solar energy played only a very small role, at just 2%.\n\nBy 2025, the situation had changed dramatically. The share of coal fell sharply to 18%, and wind and solar power rose to 29%, making them the second largest source after natural gas, which increased to 30%. In contrast, the proportions from nuclear and hydro power declined slightly, to 17% and 6%.\n\nIn short, electricity production in this country became much cleaner and more varied over the twenty-five years."
+   "text": "The bar chart shows the proportion of electricity that one country produced from five different sources in 2000 and 2025.\n\nOverall, the country moved away from coal and towards renewable energy over the period. While coal was the main source in 2000, natural gas, wind and solar power produced the largest shares in 2025.\n\nIn 2000, almost half of the country's electricity, 48%, came from coal. Natural gas and nuclear power provided 22% and 20% respectively, while hydro power accounted for 8%. Wind and solar energy played only a very small role, at just 2%.\n\nBy 2025, the situation had changed dramatically. The share of coal fell sharply to 18%, and wind and solar power rose to 29%, making them the second largest source after natural gas, which increased to 30%. In contrast, the proportions from nuclear and hydro power declined slightly, to 17% and 6%.\n\nIn short, electricity production in this country became much cleaner and more varied over the twenty-five years.",
+   "chart": {
+    "type": "bar",
+    "title": "Sources of electricity (%)",
+    "cats": [
+     "Coal",
+     "Natural gas",
+     "Nuclear",
+     "Wind and solar",
+     "Hydro"
+    ],
+    "series": [
+     {
+      "name": "2000",
+      "vals": [
+       48.0,
+       22.0,
+       20.0,
+       2.0,
+       8.0
+      ]
+     },
+     {
+      "name": "2025",
+      "vals": [
+       18.0,
+       30.0,
+       17.0,
+       29.0,
+       6.0
+      ]
+     }
+    ],
+    "unit": "%"
+   }
   },
   {
    "id": "t1-10",
    "task": 1,
    "title": "Library use in a town",
-   "prompt": "The table below shows the number of books borrowed, e-books downloaded and visitors to a town library in 2016, 2020 and 2024. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "prompt": "The bar chart below shows the number of books borrowed, e-books downloaded and visitors to a town library in 2016, 2020 and 2024. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
    "table": [
     [
      "",
@@ -367,13 +675,49 @@
      "55,000"
     ]
    ],
-   "text": "The table gives information about the number of books borrowed, e-books downloaded and visitors to a library in a town in 2016, 2020 and 2024.\n\nOverall, the number of e-book downloads rose steadily over the period, while borrowing of printed books and visitor numbers fell sharply in 2020 before partly recovering in 2024.\n\nIn 2016, the library had 70,000 visitors and lent out 52,000 printed books. However, in 2020 both figures dropped dramatically, to 28,000 visitors and 31,000 books. This was probably because the library was closed for part of that year. By 2024, visitor numbers had bounced back to 55,000, and book borrowing had increased to 38,000, although both were still lower than in 2016.\n\nIn contrast, e-book downloads grew throughout the period. Only 6,000 e-books were downloaded in 2016, but this figure quadrupled to 24,000 in 2020 and reached 35,000 in 2024, which was almost the same as the number of printed books borrowed.\n\nThis suggests that digital reading has become an important part of the library's service."
+   "text": "The bar chart gives information about the number of books borrowed, e-books downloaded and visitors to a library in a town in 2016, 2020 and 2024.\n\nOverall, the number of e-book downloads rose steadily over the period, while borrowing of printed books and visitor numbers fell sharply in 2020 before partly recovering in 2024.\n\nIn 2016, the library had 70,000 visitors and lent out 52,000 printed books. However, in 2020 both figures dropped dramatically, to 28,000 visitors and 31,000 books. This was probably because the library was closed for part of that year. By 2024, visitor numbers had bounced back to 55,000, and book borrowing had increased to 38,000, although both were still lower than in 2016.\n\nIn contrast, e-book downloads grew throughout the period. Only 6,000 e-books were downloaded in 2016, but this figure quadrupled to 24,000 in 2020 and reached 35,000 in 2024, which was almost the same as the number of printed books borrowed.\n\nThis suggests that digital reading has become an important part of the library's service.",
+   "chart": {
+    "type": "bar",
+    "title": "Library use",
+    "cats": [
+     "Books borrowed",
+     "E-books downloaded",
+     "Library visitors"
+    ],
+    "series": [
+     {
+      "name": "2016",
+      "vals": [
+       52000.0,
+       6000.0,
+       70000.0
+      ]
+     },
+     {
+      "name": "2020",
+      "vals": [
+       31000.0,
+       24000.0,
+       28000.0
+      ]
+     },
+     {
+      "name": "2024",
+      "vals": [
+       38000.0,
+       35000.0,
+       55000.0
+      ]
+     }
+    ],
+    "unit": ""
+   }
   },
   {
    "id": "t1-11",
    "task": 1,
    "title": "Anthropology graduates: jobs and salaries",
-   "prompt": "The charts below show what anthropology graduates from one university did after finishing their degree, and the salaries of anthropologists in different types of employment after five years. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "prompt": "The pie chart below shows what anthropology graduates from one university did after finishing their degree, and the bar chart shows the salaries of anthropologists in different types of employment after five years. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
    "table": [
     [
      "Destination after graduation",
@@ -408,7 +752,64 @@
      "Freelance 40% · Government 30% · Private 25%"
     ]
    ],
-   "text": "The charts show what anthropology graduates from one university were doing after graduation, and how much anthropologists working in three different sectors earned after five years.\n\nOverall, full-time employment was by far the most common destination for graduates. In terms of salaries, anthropologists working for the government were the most likely to earn the highest incomes, although freelance consultants also performed well.\n\nJust over half of the graduates, 52%, went straight into full-time work. A much smaller proportion, 15%, found part-time jobs, while 12% were unemployed. Only a minority chose to continue their education: 8% went into full-time postgraduate study, and just 5% combined postgraduate study with part-time work, the lowest figure in the chart.\n\nAs for earnings, half of the anthropologists employed by the government were earning $100,000 or more a year after five years, compared with 40% of freelance consultants and 30% of those in private companies. However, in the next salary band, $75,000 to $99,999, freelance consultants had the largest share, at 40%, ahead of government employees at 30% and private-sector workers at 25%."
+   "text": "The charts show what anthropology graduates from one university were doing after graduation, and how much anthropologists working in three different sectors earned after five years.\n\nOverall, full-time employment was by far the most common destination for graduates. In terms of salaries, anthropologists working for the government were the most likely to earn the highest incomes, although freelance consultants also performed well.\n\nJust over half of the graduates, 52%, went straight into full-time work. A much smaller proportion, 15%, found part-time jobs, while 12% were unemployed. Only a minority chose to continue their education: 8% went into full-time postgraduate study, and just 5% combined postgraduate study with part-time work, the lowest figure in the chart.\n\nAs for earnings, half of the anthropologists employed by the government were earning $100,000 or more a year after five years, compared with 40% of freelance consultants and 30% of those in private companies. However, in the next salary band, $75,000 to $99,999, freelance consultants had the largest share, at 40%, ahead of government employees at 30% and private-sector workers at 25%.",
+   "chart": {
+    "type": "multi",
+    "parts": [
+     {
+      "type": "pie",
+      "title": "Destinations of anthropology graduates",
+      "cats": [
+       "Full-time work",
+       "Part-time work",
+       "Unemployed",
+       "Full-time postgrad study",
+       "Part-time work + postgrad",
+       "Other"
+      ],
+      "vals": [
+       52,
+       15,
+       12,
+       8,
+       5,
+       8
+      ]
+     },
+     {
+      "type": "bar",
+      "title": "Salaries after 5 years (% of anthropologists)",
+      "cats": [
+       "$100,000+",
+       "$75,000-99,999"
+      ],
+      "series": [
+       {
+        "name": "Government",
+        "vals": [
+         50,
+         30
+        ]
+       },
+       {
+        "name": "Freelance",
+        "vals": [
+         40,
+         40
+        ]
+       },
+       {
+        "name": "Private",
+        "vals": [
+         30,
+         25
+        ]
+       }
+      ],
+      "unit": "%"
+     }
+    ]
+   }
   },
   {
    "id": "t1-12",
@@ -447,7 +848,11 @@
      "Unchanged"
     ]
    ],
-   "text": "The plans illustrate the layout of a college café before and after it was redesigned.\n\nOverall, the café was transformed into a more varied and modern space, with more food options and a new outdoor area. However, several core facilities, including the kitchen, the indoor seating and the toilets, were left unchanged.\n\nOn the western side of the building, the single serving area, which originally sold all kinds of food and drinks, was divided into two sections. One of these became a salad bar, while the other now serves only hot meals. On the southern side, the staff dining room was removed and replaced with a takeaway counter and a coffee bar, allowing customers to buy food and drinks more quickly. In addition, the general rubbish bin was replaced with a set of recycling bins.\n\nThe most noticeable change took place outside. Before the redesign, there was no outdoor space at all, but afterwards a barbecue area and an outdoor seating zone were added, giving customers the option of eating in the open air."
+   "text": "The plans illustrate the layout of a college café before and after it was redesigned.\n\nOverall, the café was transformed into a more varied and modern space, with more food options and a new outdoor area. However, several core facilities, including the kitchen, the indoor seating and the toilets, were left unchanged.\n\nOn the western side of the building, the single serving area, which originally sold all kinds of food and drinks, was divided into two sections. One of these became a salad bar, while the other now serves only hot meals. On the southern side, the staff dining room was removed and replaced with a takeaway counter and a coffee bar, allowing customers to buy food and drinks more quickly. In addition, the general rubbish bin was replaced with a set of recycling bins.\n\nThe most noticeable change took place outside. Before the redesign, there was no outdoor space at all, but afterwards a barbecue area and an outdoor seating zone were added, giving customers the option of eating in the open air.",
+   "chart": {
+    "type": "table",
+    "title": "Café plan: before and after redesign"
+   }
   },
   {
    "id": "t1-13",
@@ -488,13 +893,26 @@
      "Dry winds reach inland areas, creating a desert"
     ]
    ],
-   "text": "The diagram illustrates the process by which a rain-shadow desert is formed.\n\nOverall, there are seven main stages, beginning with moist winds blowing in from the sea and ending with dry winds creating a desert inland. The first half of the process takes place on the windward side of the mountains, and the second half on the leeward side.\n\nAt the start of the process, moist air travels from the sea towards the coast. When it reaches the mountains, it is forced to rise, and as it gains height, it cools down. This cooling causes the water vapour in the air to condense, so clouds begin to form. Eventually, the clouds release their moisture as rain, which falls on the windward slopes of the mountains.\n\nBy the time the air passes over the top of the mountains, it has lost most of its moisture. This dry air then moves down the leeward side and continues inland. Because it carries very little water, it brings almost no rain to the area beyond the mountains, and over time this leads to the formation of a rain-shadow desert."
+   "text": "The diagram illustrates the process by which a rain-shadow desert is formed.\n\nOverall, there are seven main stages, beginning with moist winds blowing in from the sea and ending with dry winds creating a desert inland. The first half of the process takes place on the windward side of the mountains, and the second half on the leeward side.\n\nAt the start of the process, moist air travels from the sea towards the coast. When it reaches the mountains, it is forced to rise, and as it gains height, it cools down. This cooling causes the water vapour in the air to condense, so clouds begin to form. Eventually, the clouds release their moisture as rain, which falls on the windward slopes of the mountains.\n\nBy the time the air passes over the top of the mountains, it has lost most of its moisture. This dry air then moves down the leeward side and continues inland. Because it carries very little water, it brings almost no rain to the area beyond the mountains, and over time this leads to the formation of a rain-shadow desert.",
+   "chart": {
+    "type": "process",
+    "title": "Formation of a rain-shadow desert",
+    "steps": [
+     "Moist winds blow in from the sea towards the coast",
+     "Mountains force the air to rise",
+     "The air cools as it rises",
+     "Clouds form",
+     "Rain falls on the windward side",
+     "Dry air moves down the leeward side",
+     "Dry winds reach inland areas, creating a desert"
+    ]
+   }
   },
   {
    "id": "t1-14",
    "task": 1,
    "title": "University library users and satisfaction (pie chart + table)",
-   "prompt": "The pie chart shows the different types of users of a university library, and the table shows how satisfied users were with different library services. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+   "prompt": "The chart and table below show the results of a survey of library users at a university. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
    "table": [
     [
      "Library users",
@@ -545,7 +963,66 @@
      "51% / 19%"
     ]
    ],
-   "text": "The pie chart shows the proportions of five types of library users at a university, while the table shows how satisfied users were with five library services.\n\nOverall, full-time undergraduates made up the largest group of users, and the majority of users were happy with most services. Staff helpfulness received the most positive feedback, whereas journals and Wi-Fi were the main sources of dissatisfaction.\n\nFull-time undergraduates accounted for 44% of all library users, which was almost as much as all the other groups combined. Full-time postgraduates were the second largest group, at 25%, followed by part-time postgraduates at 16%. Distance learners and academic staff represented only small shares, at 8% and 7% respectively.\n\nIn terms of satisfaction, 95% of users were pleased with the helpfulness of staff, and nobody was dissatisfied with this service. Opening hours were also viewed positively by 65% of users. However, opinions were more mixed for the other services. One in five users was unhappy with the availability of journals, and almost the same proportion, 19%, complained about the reliability of the Wi-Fi, while 10% were dissatisfied with the availability of books."
+   "text": "The pie chart shows the proportions of five types of library users at a university, while the table shows how satisfied users were with five library services.\n\nOverall, full-time undergraduates made up the largest group of users, and the majority of users were happy with most services. Staff helpfulness received the most positive feedback, whereas journals and Wi-Fi were the main sources of dissatisfaction.\n\nFull-time undergraduates accounted for 44% of all library users, which was almost as much as all the other groups combined. Full-time postgraduates were the second largest group, at 25%, followed by part-time postgraduates at 16%. Distance learners and academic staff represented only small shares, at 8% and 7% respectively.\n\nIn terms of satisfaction, 95% of users were pleased with the helpfulness of staff, and nobody was dissatisfied with this service. Opening hours were also viewed positively by 65% of users. However, opinions were more mixed for the other services. One in five users was unhappy with the availability of journals, and almost the same proportion, 19%, complained about the reliability of the Wi-Fi, while 10% were dissatisfied with the availability of books.",
+   "chart": {
+    "type": "multi",
+    "parts": [
+     {
+      "type": "pie",
+      "title": "Categories of library users",
+      "cats": [
+       "Full-time undergraduates",
+       "Full-time postgraduates",
+       "Part-time postgraduates",
+       "Distance learners",
+       "Academic staff"
+      ],
+      "vals": [
+       44.0,
+       25.0,
+       16.0,
+       8.0,
+       7.0
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Library user satisfaction (%)",
+      "rows": [
+       [
+        "Service",
+        "Satisfied",
+        "Dissatisfied"
+       ],
+       [
+        "Helpfulness of staff",
+        "95%",
+        "0%"
+       ],
+       [
+        "Opening hours",
+        "65%",
+        "0%"
+       ],
+       [
+        "Availability of books",
+        "60%",
+        "10%"
+       ],
+       [
+        "Availability of journals",
+        "45%",
+        "20%"
+       ],
+       [
+        "Wi-Fi reliability",
+        "51%",
+        "19%"
+       ]
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "t2-01",
