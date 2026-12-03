@@ -10,6 +10,11 @@
    "no": 1,
    "date": "2026-11-24",
    "title": "First class · A place to recommend"
+  },
+  {
+   "no": 2,
+   "date": "2026-12-03",
+   "title": "Helping others · Microplastics · Gen Z"
   }
  ],
  "types": [
@@ -30,7 +35,8 @@
  },
  "focus": {
   "1": "단수·복수(many museums), 과거 질문엔 과거로 답하기, 관사(an apartment)부터 바로잡기! Home·Study·Work 질문은 완벽하게.",
-  "n": 1
+  "n": 2,
+  "2": "Since I was a child (since + 주어+동사). many art museums (복수!). get inspired, three times a week, tend to. 어려운 질문엔 I have never thought about it before."
  },
  "compare": [],
  "cards": [
@@ -124,6 +130,104 @@
    "hint": "used to",
    "gram": "<em>used to</em> + 동사원형 = 예전에는 ~했다 (지금은 아님). 지금은 현재형 <em>I live alone</em>. 혼자 = <em>alone</em> / <em>on my own</em>.",
    "mine": null
+  },
+  {
+   "id": "hj201",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    2
+   ],
+   "ko": "어렸을 때부터 저는 그림 그리는 걸 좋아했어요.",
+   "en": "Since I was a child, I've loved drawing.",
+   "hint": "Since I was a child",
+   "gram": "since 뒤에는 <em>주어 + 동사</em>: Since I <em>was</em> a child. ❌ Since as a child",
+   "mine": "Since as a child, I loved drawing."
+  },
+  {
+   "id": "hj202",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    2
+   ],
+   "ko": "저는 미술관에 가면 영감을 받아요.",
+   "en": "I get inspired when I go to art galleries.",
+   "hint": "get inspired",
+   "gram": "<em>get + p.p.</em>도 수동태로 많이 써요: get inspired, get tired, get lost."
+  },
+  {
+   "id": "hj203",
+   "kind": "ko",
+   "type": "주어-동사",
+   "sessions": [
+    2
+   ],
+   "ko": "서울에는 미술관이 많아요.",
+   "en": "There are many art museums in Seoul.",
+   "hint": "many art museums",
+   "gram": "many + <em>복수명사</em>: art museum<em>s</em>. 복수면 There <em>are</em>.",
+   "mine": "There are many art museum in Seoul."
+  },
+  {
+   "id": "hj204",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    2
+   ],
+   "ko": "저는 일주일에 세 번 운동해요.",
+   "en": "I work out three times a week.",
+   "hint": "three times a week",
+   "gram": "횟수: <em>once</em> a week, <em>twice</em> a week, three <em>times</em> a week, four times a week."
+  },
+  {
+   "id": "hj205",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    2
+   ],
+   "ko": "커피 마시는 게 잠을 깨는 가장 좋은 방법이에요.",
+   "en": "Drinking coffee is the best way to wake myself up.",
+   "hint": "Drinking coffee",
+   "gram": "'~하는 것'이 주어면 <em>-ing</em>(동명사) + 단수 동사 is. the best way <em>to</em> + 동사원형."
+  },
+  {
+   "id": "hj206",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    2
+   ],
+   "ko": "저는 살 빼는 데 도움이 되는 제품을 사는 편이에요.",
+   "en": "I tend to buy products which help me lose weight.",
+   "hint": "tend to",
+   "gram": "<em>tend to</em> + 동사원형 = ~하는 편이다. help + 사람 + 동사원형: help me lose weight."
+  },
+  {
+   "id": "hj207",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    2
+   ],
+   "ko": "제가 기억하는 한, 첫 수업은 정말 재미있었어요.",
+   "en": "As far as I remember, my first class was really fun.",
+   "hint": "As far as I remember",
+   "gram": "<em>as far as I remember</em> = 내가 기억하는 한. 옛날 이야기 시작할 때 좋아요. 과거 이야기는 과거형 was."
+  },
+  {
+   "id": "hj208",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    2
+   ],
+   "ko": "그건 전에 한 번도 생각해 본 적이 없어요.",
+   "en": "I have never thought about it before.",
+   "hint": "I have never thought",
+   "gram": "처음 듣는 어려운 질문엔 이렇게 시간 벌기! <em>have never + p.p.</em> = 한 번도 ~한 적 없다."
   }
  ],
  "part1": [],
@@ -176,6 +280,78 @@
    "ko": "~에 푹 빠져 있다",
    "ex": "She's crazy about K-pop.",
    "s": 1
+  },
+  {
+   "w": "do makeup / put on makeup",
+   "ko": "화장하다",
+   "ex": "I usually put on makeup before work.",
+   "s": 2
+  },
+  {
+   "w": "emerging",
+   "ko": "새로 드러나는",
+   "ex": "There was emerging evidence.",
+   "s": 2
+  },
+  {
+   "w": "correlation",
+   "ko": "상관관계",
+   "ex": "There may be a correlation between this and diseases.",
+   "s": 2
+  },
+  {
+   "w": "spike",
+   "ko": "급증",
+   "ex": "We'd have seen a spike by now.",
+   "s": 2
+  },
+  {
+   "w": "quantified",
+   "ko": "수치로 나타낸",
+   "ex": "This is not a quantified measure.",
+   "s": 2
+  },
+  {
+   "w": "disruption",
+   "ko": "방해, 차질",
+   "ex": "The strike caused a lot of disruption at the hospital.",
+   "s": 2
+  },
+  {
+   "w": "the elephant in the room",
+   "ko": "다 아는데 아무도 안 꺼내는 문제",
+   "ex": "Staff shortages are the elephant in the room.",
+   "s": 2
+  },
+  {
+   "w": "deteriorate",
+   "ko": "나빠지다",
+   "ex": "The patient's condition deteriorated overnight.",
+   "s": 2
+  },
+  {
+   "w": "doomscrolling",
+   "ko": "나쁜 뉴스만 계속 스크롤하기",
+   "ex": "I stopped doomscrolling before bed.",
+   "s": 2
+  },
+  {
+   "w": "blanket ban",
+   "ko": "전면 금지",
+   "ex": "Some schools have a blanket ban on phones.",
+   "s": 2
+  },
+  {
+   "w": "How do you find ~?",
+   "ko": "~는 어때요?",
+   "ex": "How do you find your new job?",
+   "s": 2
+  },
+  {
+   "w": "memorise",
+   "ko": "암기하다",
+   "ex": "I memorise new words every morning.",
+   "s": 2
   }
  ],
  "group": "ielts",
