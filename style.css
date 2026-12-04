@@ -1483,3 +1483,5 @@ button.grctr{cursor:pointer}
 .gate-logo sup{color:var(--pri,#4a56e2);font-size:.6em}
 .gate-t{font-size:22px;margin:22px 0 8px}
 .gate-s{color:var(--muted,#6b6f80);font-size:14px;line-height:1.55;margin:0 auto 18px;max-width:320px}
+
+.idexko{display:block;margin-top:4px;color:var(--muted,#6b6f80);font-size:13px}

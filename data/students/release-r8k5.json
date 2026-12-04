@@ -32,5 +32,6 @@
  "tpLite": true,
  "noP2Search": true,
  "idiom3": true,
- "noIdCard": true
+ "noIdCard": true,
+ "noMonth": true
 }
