@@ -2399,7 +2399,7 @@ function renderP2(app){
   const hay=it=>(it.topic+" "+it.answer+" "+it.points.join(" ")+" "+(it.alts||[]).join(" ")).toLowerCase();
   const list=P2.items;
   const shown=list.filter(it=>!q || hay(it).includes(q)).length;
-  const cnt=el("p","muted small",`9~12월 예상 기출 ${shown}개`); cnt.id="p2count"; app.append(cnt);
+  const cnt=el("p","muted small",`9~12월 예상 기출 ${shown}개`); cnt.id="p2count"; if(D.noP2Count) cnt.hidden=true; app.append(cnt);
   if(D.p3Cat) catChips(app,"p2",list,".idea.p2main",cnt,n=>`9~12월 예상 기출 ${n}개`);
   if(D.p2save){ const seen=p2Seen(), n=list.filter(it=>seen.includes(it.no)).length; const pr=el("div","p2prog"); const t=el("div","p2prog-t"); t.append(el("b",null,`${n} / ${list.length} 봤어요`)); const nx=list.find(it=>!seen.includes(it.no));
     if(nx){ const go=el("button","linkbtn",`이어서 보기 › #${nx.no}`); go.type="button"; go.onclick=()=>{ openKey="p2-"+nx.no; p2Query=""; render(); setTimeout(()=>{ const c=document.getElementById("p2c-"+nx.no); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },50); }; t.append(go); }
