@@ -1326,21 +1326,29 @@ function quoteBox(){
   const line=el("span","n-line"); line.append(el("span","n-tag","오늘의 idiom"), el("b","n-idiom",idiom));
   const more=el("span","n-more"); more.append(el("span","n-mean",ko), el("span","n-ex",ex)); more.hidden=true;
   x.append(line, el("span","n-next","›"));
-  x.onclick=()=>{ stopIdiomTimer(); idState=null; idMode="list"; go("idioms",{start:i}); };
+  x.onclick=()=>{ stopIdiomTimer(); idState=null; idMode="list"; idAll=false; go("idioms",{start:i}); };
   return x;
 }
 
 /* ---------- idiom study page ---------- */
-let idMode="list", idState=null, idOpen=new Set(), idQuery="";
+let idMode="list", idState=null, idOpen=new Set(), idQuery="", idAll=false;
 function idiomToday(){ const d=new Date(); const dayNo=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000); return D.idiom3? ((dayNo*3+(idiomShift%3))%IDIOMS.length+IDIOMS.length)%IDIOMS.length : ((dayNo+idiomShift)%IDIOMS.length+IDIOMS.length)%IDIOMS.length; }
 function renderIdioms(app){
   const back=el("button","back","‹ 홈"); back.type="button"; back.onclick=()=>go("home"); app.append(back);
-  pageHead(app,"Idiom",`${IDIOMS.length}개 · 누르면 예시가 나와요`);
+  pageHead(app,"Idiom", D.idiom3&&!idAll? "오늘 외울 idiom 3개예요" : `${IDIOMS.length}개 · 누르면 예시가 나와요`);
   if(D.noIdCard) idMode="list";
   const seg=el("div","modeseg two"); seg.setAttribute("role","tablist");
   if(!D.noIdCard) for(const [k,label] of [["list","전체 보기"],["card","카드로 공부"]]){ const b=el("button"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(idMode===k)); b.append(el("b",null,label)); b.onclick=()=>{ idMode=k; render(); }; seg.append(b); }
   if(!D.noIdCard) app.append(seg);
   const start=view.start!=null? view.start : idiomToday();
+  if(idMode==="list" && D.idiom3 && !idAll){
+    const d0=new Date(); const dayNo=Math.floor(Date.UTC(d0.getFullYear(),d0.getMonth(),d0.getDate())/86400000);
+    const box=el("div","idlist");
+    [0,1,2].forEach(k=>{ const i=((dayNo*3+k)%IDIOMS.length+IDIOMS.length)%IDIOMS.length; const [en,ko,ex]=IDIOMS[i];
+      const r=el("div","idrow today"); const t=el("div","idt"); t.append(el("span","idtag",`오늘의 idiom ${k+1}`), el("b",null,en), el("span","idko",ko), el("p","idex",ex)); r.append(t); box.append(r); });
+    const more=el("button","btn",`전체 idiom 보기 (${IDIOMS.length}개)`); more.type="button"; more.style.marginTop="14px"; more.onclick=()=>{ idAll=true; render(); };
+    app.append(box, more); return;
+  }
   if(idMode==="list"){
     const sq=el("input","idsearch"); sq.id="idsearch"; sq.type="search"; sq.placeholder="영어나 한국어로 검색 (예: rain, 기회)"; sq.value=idQuery; sq.autocomplete="off"; sq.setAttribute("aria-label","idiom 검색");
     const none=el("p","muted small idnone","찾는 idiom이 없어요."); none.hidden=true;
