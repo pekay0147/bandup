@@ -1319,7 +1319,7 @@ function stopIdiomTimer(){ if(idiomTimer){ clearInterval(idiomTimer); idiomTimer
 function startIdiomTimer(){ if(idiomTimer) clearInterval(idiomTimer); idiomTimer=setInterval(()=>{ const x=document.querySelector(".quote.notice"); if(!x){ clearInterval(idiomTimer); idiomTimer=null; return; } if(document.hidden) return; nextIdiom(x); },5000); }
 function quoteBox(){
   const d=new Date(); const dayNo=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
-  const i=((dayNo+idiomShift)%IDIOMS.length+IDIOMS.length)%IDIOMS.length;
+  const i= D.idiom3? ((dayNo*3+(idiomShift%3))%IDIOMS.length+IDIOMS.length)%IDIOMS.length : ((dayNo+idiomShift)%IDIOMS.length+IDIOMS.length)%IDIOMS.length; // idiom3: 하루 3개만 돌아가며
   const [idiom,ko,ex]=IDIOMS[i];
   const x=el("button","quote notice"); x.type="button"; x.setAttribute("aria-label",`오늘의 아이엘츠 idiom: ${idiom}. 누르면 전체 idiom 보기`);
   const top=el("span","q-top"); top.append(el("span","q-lab",idiomShift? "아이엘츠 idiom" : "오늘의 아이엘츠 idiom"), el("span","q-next","터치하면 다음 ›"));
@@ -1332,13 +1332,14 @@ function quoteBox(){
 
 /* ---------- idiom study page ---------- */
 let idMode="list", idState=null, idOpen=new Set(), idQuery="";
-function idiomToday(){ const d=new Date(); const dayNo=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000); return ((dayNo+idiomShift)%IDIOMS.length+IDIOMS.length)%IDIOMS.length; }
+function idiomToday(){ const d=new Date(); const dayNo=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000); return D.idiom3? ((dayNo*3+(idiomShift%3))%IDIOMS.length+IDIOMS.length)%IDIOMS.length : ((dayNo+idiomShift)%IDIOMS.length+IDIOMS.length)%IDIOMS.length; }
 function renderIdioms(app){
   const back=el("button","back","‹ 홈"); back.type="button"; back.onclick=()=>go("home"); app.append(back);
   pageHead(app,"Idiom",`${IDIOMS.length}개 · 누르면 예시가 나와요`);
+  if(D.noIdCard) idMode="list";
   const seg=el("div","modeseg two"); seg.setAttribute("role","tablist");
-  for(const [k,label] of [["list","전체 보기"],["card","카드로 공부"]]){ const b=el("button"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(idMode===k)); b.append(el("b",null,label)); b.onclick=()=>{ idMode=k; render(); }; seg.append(b); }
-  app.append(seg);
+  if(!D.noIdCard) for(const [k,label] of [["list","전체 보기"],["card","카드로 공부"]]){ const b=el("button"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(idMode===k)); b.append(el("b",null,label)); b.onclick=()=>{ idMode=k; render(); }; seg.append(b); }
+  if(!D.noIdCard) app.append(seg);
   const start=view.start!=null? view.start : idiomToday();
   if(idMode==="list"){
     const sq=el("input","idsearch"); sq.id="idsearch"; sq.type="search"; sq.placeholder="영어나 한국어로 검색 (예: rain, 기회)"; sq.value=idQuery; sq.autocomplete="off"; sq.setAttribute("aria-label","idiom 검색");

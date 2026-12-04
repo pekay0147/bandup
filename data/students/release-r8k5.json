@@ -30,5 +30,7 @@
  "noInstall": true,
  "noCards": true,
  "tpLite": true,
- "noP2Search": true
+ "noP2Search": true,
+ "idiom3": true,
+ "noIdCard": true
 }
