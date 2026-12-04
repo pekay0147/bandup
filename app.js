@@ -2311,10 +2311,19 @@ function renderP1(app){
   });
   app.append(el("p","muted small","참고: "+P1Q.source));
 }
+const CAT5=[["all","전체"],["p","사람"],["pl","장소·여행"],["o","물건·미디어"],["e","경험·사건"],["x","기타"]];
+let catSel={p2:"all",p2x:"all",p3:"all"};
+function catChips(app,key,items,sel,cnt,label){ // 주제 카테고리 칩 (출시용 p3Cat)
+  const row=el("div","pchips");
+  const apply=()=>{ let n=0; document.querySelectorAll(sel).forEach(c=>{ const ok=catSel[key]==="all"||c.dataset.cat===catSel[key]; c.hidden=!ok; if(ok) n++; }); if(cnt) cnt.textContent=label(n); row.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===catSel[key]))); };
+  CAT5.forEach(([k,l])=>{ const b=el("button",null,l); b.type="button"; b.dataset.k=k; b.append(el("small",null,String(k==="all"?items.length:items.filter(x=>x.cat===k).length))); b.onclick=()=>{ catSel[key]=k; apply(); }; row.append(b); });
+  app.append(row); setTimeout(apply,0);
+}
 function renderP2X(app){
-  app.append(el("p","muted small",`추가 주제 ${P2X.items.length}개 · Part 3 탭에 심화 질문도 있어요.`));
+  const xc=el("p","muted small",`추가 주제 ${P2X.items.length}개 · Part 3 탭에 심화 질문도 있어요.`); app.append(xc);
+  if(D.p3Cat) catChips(app,"p2x",P2X.items,".p2xsec",xc,n=>`추가 주제 ${n}개 · Part 3 탭에 심화 질문도 있어요.`);
   for(const it of P2X.items){
-    const sec=el("div","panel p3sec");
+    const sec=el("div","panel p3sec p2xsec"); sec.dataset.cat=it.cat||"x";
     sec.append(el("span","from2",`#${it.no}`), el("b","p3t",it.topic), el("span","idea-lab","You should say"));
     const ul=el("ul","say"); it.say.forEach(x=>ul.append(el("li",null,x))); sec.append(ul);
     app.append(sec);
@@ -2391,11 +2400,12 @@ function renderP2(app){
   const list=P2.items;
   const shown=list.filter(it=>!q || hay(it).includes(q)).length;
   const cnt=el("p","muted small",`9~12월 예상 기출 ${shown}개`); cnt.id="p2count"; app.append(cnt);
+  if(D.p3Cat) catChips(app,"p2",list,".idea.p2main",cnt,n=>`9~12월 예상 기출 ${n}개`);
   if(D.p2save){ const seen=p2Seen(), n=list.filter(it=>seen.includes(it.no)).length; const pr=el("div","p2prog"); const t=el("div","p2prog-t"); t.append(el("b",null,`${n} / ${list.length} 봤어요`)); const nx=list.find(it=>!seen.includes(it.no));
     if(nx){ const go=el("button","linkbtn",`이어서 보기 › #${nx.no}`); go.type="button"; go.onclick=()=>{ openKey="p2-"+nx.no; p2Query=""; render(); setTimeout(()=>{ const c=document.getElementById("p2c-"+nx.no); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },50); }; t.append(go); }
     const bar=el("div","bar"); const bi=el("i"); bi.style.width=(n/Math.max(1,list.length)*100)+"%"; bar.append(bi); pr.append(t,bar); app.append(pr); }
   for(const it of list){
-    const card=p2Card(it);
+    const card=p2Card(it); card.classList.add("p2main"); card.dataset.cat=it.cat||"x";
     card.dataset.search=hay(it); card.hidden = !!q && !hay(it).includes(q);
     app.append(card);
   }
