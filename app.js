@@ -2465,7 +2465,7 @@ function renderListen(app){
   const sAll=el("button","btn",`전체 ${all.length}개`); sAll.type="button"; sAll.onclick=()=>startDictation([...all].sort(()=>Math.random()-.5),`전체 ${all.length}개`);
   row.append(s20); app.append(row);
   const p=el("div","panel"); const h=el("div","ghead"); h.append(el("b",null,"단어 목록"), el("span",null,`${all.length}개 · 눌러서 듣기`)); p.append(h);
-  if(D.spLite && !spListOpen){ h.remove(); const ob=el("button","btn",`단어 목록 보기 (${all.length}개)`); ob.type="button"; ob.style.marginTop="14px"; ob.onclick=()=>{ spListOpen=true; render(); }; app.append(ob); return; }
+  if(D.spLite){ h.remove(); const ob=el("button","btn",spListOpen? "단어 목록 접기 ▴" : `단어 목록 보기 (${all.length}개) ▾`); ob.type="button"; ob.style.marginTop="14px"; ob.setAttribute("aria-expanded",String(spListOpen)); ob.onclick=()=>{ spListOpen=!spListOpen; render(); if(!spListOpen) setTimeout(()=>{ const b=[...document.querySelectorAll("button")].find(x=>x.textContent.startsWith("단어 목록 보기")); if(b) b.scrollIntoView({block:"center"}); },30); }; app.append(ob); if(!spListOpen) return; }
   for(const [w,ko,tip] of all){
     const r=el("div","lrow"); r.append(speakBtn(w));
     const t2=el("div"); const top=el("div","vtop"); top.append(el("b",null,w), el("span",null,ko)); t2.append(top); if(tip) t2.append(el("p","ltip",tip));
