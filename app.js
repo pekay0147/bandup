@@ -2123,7 +2123,7 @@ function reviewMove(d){ const R=reviewState; if(d<0){ if(R.i>0){ R.i--; flipped=
 
 /* ---------- ideas: Part 1 / Part 2 / Part 3 ---------- */
 let podPickOpen=false;
-let ideaPart="p2", openKey=null, p2Query="", p3Query="";
+let ideaPart="p2", openKey=null, p2Query="", p3Query="", p3CatSel="all";
 /* ---------- 라이팅 필사 타자 (학생 파일 "typing": true) — monkeytype 처럼 모범답안 위에 덮어 치기 ---------- */
 let WR=null, tpTab="t1", tpState=null, tpAdd=false, tpType="all";
 const tpTypeName=it=>{ const L=(WR&&WR.types&&WR.types[String(it.task)])||[]; const f=L.find(x=>x[0]===it.type); return f? f[1] : ""; };
@@ -2331,9 +2331,13 @@ function renderP3(app){
   const apply=()=>{ p3Query=inp.value; const q=inp.value.trim().toLowerCase(); let n=0; document.querySelectorAll(".p3sec").forEach(c=>{ const ok=!q||c.dataset.search.includes(q); c.hidden=!ok; if(ok) n++; }); cnt.textContent=`${n}개 주제`; };
   inp.addEventListener("input",e=>{ if(e.isComposing) return; apply(); }); inp.addEventListener("compositionend",apply);
   cnt.textContent=`Part 2 주제 ${P3.items.length}개 · 주제마다 심화 질문`; if(D.noP3Search){ p3Query=""; app.append(cnt); } else app.append(inp, cnt);
+  if(D.p3Cat){ const CATS=[["all","전체"],["p","사람"],["pl","장소·여행"],["o","물건·미디어"],["e","경험·사건"],["x","기타"]]; const row=el("div","pchips");
+    const applyCat=()=>{ let n=0; document.querySelectorAll(".p3sec").forEach(c=>{ const ok=p3CatSel==="all"||c.dataset.cat===p3CatSel; c.hidden=!ok; if(ok) n++; }); cnt.textContent=`${n}개 주제 · 주제마다 심화 질문`; row.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===p3CatSel))); };
+    CATS.forEach(([k,l])=>{ const b=el("button",null,l); b.type="button"; b.dataset.k=k; b.append(el("small",null,String(k==="all"?P3.items.length:P3.items.filter(x=>x.cat===k).length))); b.onclick=()=>{ p3CatSel=k; applyCat(); }; row.append(b); });
+    app.append(row); setTimeout(applyCat,0); }
   for(const it of P3.items){
     const p2=P2&&P2.items.find(x=>x.no===it.no);
-    const sec=el("div","panel p3sec"); sec.dataset.search=(it.topic+" "+(p2? p2.answer+" "+p2.points.join(" "):"")+" "+it.qs.join(" ")).toLowerCase();
+    const sec=el("div","panel p3sec"); sec.dataset.cat=it.cat||"x"; sec.dataset.search=(it.topic+" "+(p2? p2.answer+" "+p2.points.join(" "):"")+" "+it.qs.join(" ")).toLowerCase();
     sec.append(el("span","from2",(it.no>=70? `Part 2 추가 #${it.no}` : `Part 2 #${it.no}`)), el("b","p3t",it.topic)); // 'N회차 수업' 표시는 공용 데이터라 학생마다 맞지 않아 숨겨요
     const ol=el("ol","p1q"); it.qs.forEach(q=>ol.append(el("li",null,q))); sec.append(ol);
     app.append(sec);

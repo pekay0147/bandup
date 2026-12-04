@@ -33,5 +33,6 @@
  "idiom3": true,
  "noIdCard": true,
  "noMonth": true,
- "noP3Search": true
+ "noP3Search": true,
+ "p3Cat": true
 }
