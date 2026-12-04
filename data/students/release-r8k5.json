@@ -29,5 +29,6 @@
  "homeMock": true,
  "noInstall": true,
  "noCards": true,
- "tpLite": true
+ "tpLite": true,
+ "noP2Search": true
 }

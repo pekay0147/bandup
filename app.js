@@ -2371,7 +2371,7 @@ function renderP2(app){
     const em=document.getElementById("p2empty"); if(em) em.hidden = n>0; };
   inp.addEventListener("input",e=>{ if(e.isComposing) return; applyFilter(); });
   inp.addEventListener("compositionend",applyFilter);
-  tools.append(inp); app.append(tools);
+  if(D.noP2Search) p2Query=""; else { tools.append(inp); app.append(tools); }
   const q=p2Query.trim().toLowerCase();
   const hay=it=>(it.topic+" "+it.answer+" "+it.points.join(" ")+" "+(it.alts||[]).join(" ")).toLowerCase();
   const list=P2.items;
