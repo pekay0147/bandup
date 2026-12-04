@@ -133,6 +133,7 @@ const ICONS={
 function buildTabs(){
   const nav=$("#tabs nav"); nav.textContent="";
   const TABS= (typeof D!=="undefined" && D && D.jelly)? [["home","홈"],["jelly","젤리"],["cards","큐카드"]] : [["home","홈"],["cards","큐카드"],["ideas","아이디어"],["words","철자"]];
+  if(typeof D!=="undefined" && D && D.noCards){ const i=TABS.findIndex(t=>t[0]==="cards"); if(i>=0) TABS.splice(i,1); }
   if(typeof D!=="undefined" && D && D.typing) TABS.push(["typing","필사"]);
   nav.classList.toggle("three", TABS.length===3); nav.classList.toggle("five", TABS.length===5);
   for(const [k,label] of TABS){
