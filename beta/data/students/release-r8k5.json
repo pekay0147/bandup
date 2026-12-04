@@ -27,5 +27,6 @@
  "noPod": true,
  "homeMock": true,
  "noInstall": true,
- "noCards": true
+ "noCards": true,
+ "tpLite": true
 }

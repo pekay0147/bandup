@@ -2125,8 +2125,9 @@ function renderTyping(app){
   pageHead(app,"라이팅 필사","IELTS 모범답안을 그대로 따라 치면서 문장 구조와 표현을 손에 익혀요.");
   if(!WR){ fetch("data/writing.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})).then(j=>{ WR=j; if(view.tab==="typing") render(); }); app.append(el("p","muted","불러오는 중…")); return; }
   const mine=tpMine(), H=tpHist();
-  const seg=el("div","modeseg"); seg.setAttribute("role","tablist");
-  for(const [k,l,n] of [["t1","Task 1 · 그래프",WR.items.filter(x=>x.task===1).length],["t2","Task 2 · 에세이",WR.items.filter(x=>x.task===2).length],["mine","내가 넣은 글",mine.length]]){
+  const seg=el("div","modeseg"); seg.setAttribute("role","tablist"); if(D.tpLite) seg.style.gridTemplateColumns="repeat(2,1fr)";
+  if(D.tpLite && tpTab==="mine") tpTab="t1";
+  for(const [k,l,n] of [["t1",D.tpLite?"Task 1":"Task 1 · 그래프",WR.items.filter(x=>x.task===1).length],["t2",D.tpLite?"Task 2":"Task 2 · 에세이",WR.items.filter(x=>x.task===2).length],...(D.tpLite?[]:[["mine","내가 넣은 글",mine.length]])]){
     const b=el("button"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(tpTab===k)); b.append(el("b",null,l), el("span",null,`${n}편`)); b.onclick=()=>{ tpTab=k; tpAdd=false; tpType="all"; render(); }; seg.append(b); }
   app.append(seg);
   let list= tpTab==="mine"? mine.map(x=>({...x,task:0})) : WR.items.filter(x=>x.task===(tpTab==="t1"?1:2));
