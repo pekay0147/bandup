@@ -34,5 +34,6 @@
  "noIdCard": true,
  "noMonth": true,
  "noP3Search": true,
- "p3Cat": true
+ "p3Cat": true,
+ "noP3Tips": true
 }

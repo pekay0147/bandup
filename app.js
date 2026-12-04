@@ -2324,7 +2324,7 @@ function renderP3(app){
   const t=el("div","focus p3tips"); t.append(el("b",null,"Part 3 답변 요령"));
   const ol=el("ol","steps4");
   for(const [n,k,ex] of [["1","명확한 대답","I think… / In my view, …"],["2","근거","That's because…"],["3","예시","For example, …"],["4","마무리","So that's why…"]]){ const li=el("li"); li.append(el("b",null,`${n}. ${k}`), el("span",null,ex)); ol.append(li); }
-  t.append(ol); app.append(t);
+  t.append(ol); if(!D.noP3Tips) app.append(t);
   if(!P3) return;
   const inp=el("input"); inp.type="search"; inp.placeholder="주제 검색 (예: friend, technology)"; inp.setAttribute("aria-label","Part 3 주제 검색"); inp.className="p3search"; inp.value=p3Query;
   const cnt=el("p","muted small",`Part 2 주제 ${P3.items.length}개 · 주제마다 심화 질문`);
