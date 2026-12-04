@@ -35,5 +35,6 @@
  "noMonth": true,
  "noP3Search": true,
  "p3Cat": true,
- "noP3Tips": true
+ "noP3Tips": true,
+ "spLite": true
 }

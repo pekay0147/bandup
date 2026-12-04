@@ -2453,7 +2453,7 @@ function speakBtn(word, label){ const b=el("button","spk"); b.type="button"; b.i
 function renderListen(app){
   if(!LS){ const e=el("div","empty"); e.append(el("p",null,"자료를 불러오지 못했어요.")); app.append(e); return; }
   const all=LS.categories.flatMap(c=>c.words);
-  const t=el("div","focus"); t.append(el("b",null,"철자 하나 틀려도 오답이에요"), document.createTextNode("리스닝에서 철자 때문에 자주 틀리는 단어예요. 듣고 직접 써 보세요. 영국식·미국식 철자는 둘 다 정답이에요.")); app.append(t);
+  const t=el("div","focus"); t.append(el("b",null,"철자 하나 틀려도 오답이에요"), document.createTextNode("리스닝에서 철자 때문에 자주 틀리는 단어예요. 듣고 직접 써 보세요. 영국식·미국식 철자는 둘 다 정답이에요.")); if(!D.spLite) app.append(t);
   { const st=dailySpell(), tot=all.length, dn=st.done.length;
     const c=el("div","spday"); const h=el("div","spday-h"); h.append(el("b",null,"오늘의 철자"), el("span",null,`${dn} / ${tot}개 완료`)); c.append(h);
     const bar=el("div","bar"); const bi=el("i"); bi.style.width=Math.min(100,dn/tot*100)+"%"; bar.append(bi); c.append(bar);
@@ -2465,6 +2465,7 @@ function renderListen(app){
   const sAll=el("button","btn",`전체 ${all.length}개`); sAll.type="button"; sAll.onclick=()=>startDictation([...all].sort(()=>Math.random()-.5),`전체 ${all.length}개`);
   row.append(s20); app.append(row);
   const p=el("div","panel"); const h=el("div","ghead"); h.append(el("b",null,"단어 목록"), el("span",null,`${all.length}개 · 눌러서 듣기`)); p.append(h);
+  if(D.spLite && !spListOpen){ h.remove(); const ob=el("button","btn",`단어 목록 보기 (${all.length}개)`); ob.type="button"; ob.style.marginTop="14px"; ob.onclick=()=>{ spListOpen=true; render(); }; app.append(ob); return; }
   for(const [w,ko,tip] of all){
     const r=el("div","lrow"); r.append(speakBtn(w));
     const t2=el("div"); const top=el("div","vtop"); top.append(el("b",null,w), el("span",null,ko)); t2.append(top); if(tip) t2.append(el("p","ltip",tip));
@@ -2472,6 +2473,7 @@ function renderListen(app){
   }
   app.append(p);
 }
+let spListOpen=false;
 function spAll(){ return LS? LS.categories.flatMap(c=>c.words) : []; }
 function spBuild(st){
   const all=spAll(), names=new Set(all.map(w=>w[0]));
