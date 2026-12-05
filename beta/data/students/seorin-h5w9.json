@@ -40,6 +40,11 @@
    "no": 7,
    "date": "2026-12-01",
    "title": "Gen Z & phones · Smells · Indirect questions"
+  },
+  {
+   "no": 8,
+   "date": "2026-12-05",
+   "title": "Head injury in sport · Garlic · Sports"
   }
  ],
  "types": [
@@ -64,8 +69,9 @@
   "4": "Part 3는 주어를 '나'보다 People / Many people로! Part 2는 직접화법 대신 told me (that) / suggested (that). 과거 이야기는 hung처럼 과거형으로.",
   "5": "비교급 앞에 to 없음: try harder (try to harder ❌). It is better to + 동사. the way + 주어 + 동사 문장 연습하기!",
   "6": "at outside ✕ → outside! forget to(할 일) vs forget -ing(한 일). 간접의문문은 주어 + 동사 순서.",
-  "n": 6,
-  "7": "간접 의문문은 주어 + 동사 (what time the bus leaves). 비는 it's raining (a rain ❌). 버스·지하철은 get on/off, 택시는 get in/out. 시험 준비는 prepare for."
+  "n": 8,
+  "7": "간접 의문문은 주어 + 동사 (what time the bus leaves). 비는 it's raining (a rain ❌). 버스·지하철은 get on/off, 택시는 get in/out. 시험 준비는 prepare for.",
+  "8": "I don't have time (a ❌). When I type (typing ❌). when it comes to, stay in shape. Part 2 서론은 20초 안으로!"
  },
  "compare": [
   [
@@ -1547,6 +1553,92 @@
    "hint": "preparing for",
    "gram": "~을 준비하다 = <em>prepare for</em> + 시험. I'm ready to take = 이제 볼 준비가 다 됐다는 뜻이라 의미가 달라요.",
    "mine": "I'm ready to take IELTS"
+  },
+  {
+   "id": "s801",
+   "kind": "ko",
+   "type": "관사·전치사",
+   "sessions": [
+    8
+   ],
+   "ko": "요즘 운동할 시간이 없어요.",
+   "en": "I don't have time to exercise these days.",
+   "hint": "I don't have time",
+   "gram": "시간(time)은 보통 셀 수 없어서 <em>a</em> 없이: I don't have time. '~번'이라는 횟수일 때만 셀 수 있어요: several <em>times</em>.",
+   "mine": "I don't have a time"
+  },
+  {
+   "id": "s802",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    8
+   ],
+   "ko": "저는 타이핑할 때 자주 오타가 나요.",
+   "en": "When I type, I often make typos.",
+   "hint": "When I type",
+   "gram": "'타이핑하다'의 동사는 <em>type</em>. When I + 동사: When I <em>type</em> (❌ When I typing).",
+   "mine": "When I typing"
+  },
+  {
+   "id": "s803",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    8
+   ],
+   "ko": "저는 해야 할 일을 자꾸 미뤄요.",
+   "en": "I tend to procrastinate.",
+   "hint": "procrastinate",
+   "gram": "<em>procrastinate</em> 미루다(동사) / <em>procrastination</em> 미루기(명사) / <em>procrastinator</em> 미루는 사람."
+  },
+  {
+   "id": "s804",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    8
+   ],
+   "ko": "운동에 관해서라면, 저는 수영을 제일 좋아해요.",
+   "en": "When it comes to exercise, I like swimming the most.",
+   "hint": "When it comes to",
+   "gram": "<em>When it comes to</em> + 명사/-ing = ~에 관해서라면. 주제를 꺼낼 때 좋아요."
+  },
+  {
+   "id": "s805",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    8
+   ],
+   "ko": "저는 몸매를 유지하려고 퇴근 후에 걸어요.",
+   "en": "I walk after work to stay in shape.",
+   "hint": "stay in shape",
+   "gram": "몸매 유지 = <em>stay in shape</em> / <em>stay fit</em> (❌ stay in fit). 체력 기르기 = build stamina, 근육 만들기 = build muscle."
+  },
+  {
+   "id": "s806",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    8
+   ],
+   "ko": "첫 야간 근무를 한 지 3년이 지난 지금, 이제 익숙해요.",
+   "en": "Three years on from my first night shift, I'm used to it.",
+   "hint": "Three years on from",
+   "gram": "<em>(기간) on from</em> ~ = ~로부터 그만큼 지난 지금. be used to + 명사/-ing = ~에 익숙하다."
+  },
+  {
+   "id": "s807",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    8
+   ],
+   "ko": "저는 야간 근무 전에는 카페인을 삼가요.",
+   "en": "I abstain from caffeine before night shifts.",
+   "hint": "abstain from",
+   "gram": "<em>abstain from</em> + 명사/-ing = ~을 삼가다 (choose not to do it)."
   }
  ],
  "part1": [
@@ -2100,6 +2192,78 @@
    "ko": "건성으로",
    "ex": "Don't do your homework half-heartedly.",
    "s": 7
+  },
+  {
+   "w": "concussion",
+   "ko": "뇌진탕",
+   "ex": "He was taken to hospital with a concussion.",
+   "s": 8
+  },
+  {
+   "w": "warped",
+   "ko": "이상하고 뒤틀린",
+   "ex": "After the night shift, everything felt warped.",
+   "s": 8
+  },
+  {
+   "w": "pick up the pieces",
+   "ko": "무너진 뒤 다시 추스르다",
+   "ex": "After the accident, she had to pick up the pieces.",
+   "s": 8
+  },
+  {
+   "w": "reserve",
+   "ko": "비축분, 여유분",
+   "ex": "I don't have any energy in reserve after three night shifts.",
+   "s": 8
+  },
+  {
+   "w": "as bright as a button",
+   "ko": "쌩쌩하고 활기찬",
+   "ex": "I feel as bright as a button after a good sleep.",
+   "s": 8
+  },
+  {
+   "w": "when it comes to ~",
+   "ko": "~에 관해서라면",
+   "ex": "When it comes to sport, I prefer watching.",
+   "s": 8
+  },
+  {
+   "w": "ailment",
+   "ko": "가벼운 병, 질환",
+   "ex": "Garlic was used to treat many ailments.",
+   "s": 8
+  },
+  {
+   "w": "abstain from",
+   "ko": "~을 삼가다",
+   "ex": "I abstain from caffeine before bed.",
+   "s": 8
+  },
+  {
+   "w": "specialise in",
+   "ko": "~을 전문으로 하다",
+   "ex": "This hospital specialises in heart surgery.",
+   "s": 8
+  },
+  {
+   "w": "versatile",
+   "ko": "쓰임새가 많은",
+   "ex": "Garlic is a versatile ingredient.",
+   "s": 8
+  },
+  {
+   "w": "altogether",
+   "ko": "완전히, 전적으로",
+   "ex": "I stopped drinking coffee altogether.",
+   "s": 8
+  },
+  {
+   "w": "procrastinate",
+   "ko": "미루다, 꾸물거리다",
+   "ex": "I tend to procrastinate when I'm tired.",
+   "s": 8
   }
  ],
  "podFiles": [
