@@ -1617,28 +1617,66 @@
    "gram": "몸매 유지 = <em>stay in shape</em> / <em>stay fit</em> (❌ stay in fit). 체력 기르기 = build stamina, 근육 만들기 = build muscle."
   },
   {
-   "id": "s806",
+   "id": "s8y1",
    "kind": "ko",
-   "type": "문장 구조",
+   "type": "동사·시제",
    "sessions": [
     8
    ],
-   "ko": "첫 야간 근무를 한 지 3년이 지난 지금, 이제 익숙해요.",
-   "en": "Three years on from my first night shift, I'm used to it.",
-   "hint": "Three years on from",
-   "gram": "<em>(기간) on from</em> ~ = ~로부터 그만큼 지난 지금. be used to + 명사/-ing = ~에 익숙하다."
+   "ko": "지금 밖에 비가 오고 있어요.",
+   "en": "It's raining outside.",
+   "hint": "It's raining",
+   "gram": "지금 오는 중 = <em>it's raining</em> / 평소에 = it rains a lot in summer. rain을 명사로 써서 a rain ❌.",
+   "mine": "It's a rain"
   },
   {
-   "id": "s807",
+   "id": "s8y2",
    "kind": "ko",
    "type": "단어 선택",
    "sessions": [
     8
    ],
-   "ko": "저는 야간 근무 전에는 카페인을 삼가요.",
-   "en": "I abstain from caffeine before night shifts.",
-   "hint": "abstain from",
-   "gram": "<em>abstain from</em> + 명사/-ing = ~을 삼가다 (choose not to do it)."
+   "ko": "환자 말을 건성으로 들으면 안 돼요.",
+   "en": "We shouldn't listen to patients half-heartedly.",
+   "hint": "half-heartedly",
+   "gram": "<em>half-heartedly</em> = 건성으로. listen <em>to</em> + 사람."
+  },
+  {
+   "id": "s8y3",
+   "kind": "ko",
+   "type": "관사·전치사",
+   "sessions": [
+    8
+   ],
+   "ko": "저는 버스에서 내려서 병원까지 걸어가요.",
+   "en": "I get off the bus and walk to the hospital.",
+   "hint": "get off",
+   "gram": "버스·지하철은 <em>get on / get off</em>."
+  },
+  {
+   "id": "s8y4",
+   "kind": "ko",
+   "type": "관사·전치사",
+   "sessions": [
+    8
+   ],
+   "ko": "택시에 타자마자 잠들었어요.",
+   "en": "I fell asleep as soon as I got in the taxi.",
+   "hint": "got in",
+   "gram": "택시·자동차는 <em>get in / get out of</em>. as soon as = ~하자마자."
+  },
+  {
+   "id": "s8y5",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    8
+   ],
+   "ko": "저는 요즘 아이엘츠 시험을 준비하고 있어요.",
+   "en": "I'm preparing for the IELTS test these days.",
+   "hint": "preparing for",
+   "gram": "~을 준비하다 = <em>prepare for</em>. I'm ready to take = 볼 준비가 다 됐다는 뜻이라 달라요.",
+   "mine": "I'm ready to take IELTS"
   }
  ],
  "part1": [
