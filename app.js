@@ -461,7 +461,9 @@ function renderHome(app){
   if(D.homeMock){ const sm=el("section","sec"); sm.append(secHead("오늘의 모의고사"));
     const md=store.get(`bandup-mockday-${slug}`,{}); const nm= md.d===today()? (md.n||0) : 0;
     const b=el("button","btn primary", nm? "✓ 오늘 완료 · 한 번 더" : "모의고사 시작하기  ›"); b.type="button"; b.onclick=()=>{ MT=null; go("mock"); };
-    sm.append(b); app.append(sm); }
+    sm.append(b);
+    if(D.sendRec){ const n=newComments(); if(n){ const c=el("button","btn","💬 선생님 코멘트가 도착했어요 ("+n+")"); c.type="button"; c.style.marginTop="8px"; c.onclick=()=>{ MT=null; MYREC_OPEN=null; go("mock"); }; sm.append(c); } else if(!MYREC) loadMyRec().then(()=>{ if(newComments() && view.tab==="home") render(); }); }
+    app.append(sm); }
   // 오늘의 복습
   if(!D.homePod && !D.noteCards && !D.homeMock){
   const s1=el("section","sec"); s1.append(secHead("오늘의 복습"));
@@ -564,7 +566,8 @@ function buildMock(){
   const p2=[...(P2?P2.items:[]),...(P2X?P2X.items:[])]; const c=p2[Math.floor(Math.random()*p2.length)];
   if(c){ steps.push({part:2,topic:"Part 2",q:c.topic,say:c.say||[],no:c.no});
     const p3=P3&&P3.items.find(x=>x.no===c.no); if(p3) p3.qs.slice(0,5).forEach(q=>steps.push({part:3,topic:c.topic,q})); }
-  return {steps,i:0,phase:null,left:0};
+  const k=new Date(Date.now()+9*3600e3).toISOString(); // 한국 시간 = 모의고사 ID (녹음 묶음)
+  return {steps,i:0,phase:null,left:0,id:k.slice(0,10).replace(/-/g,"")+"-"+k.slice(11,19).replace(/:/g,"")};
 }
 function stopMockTimer(){ if(mtTimer){ clearInterval(mtTimer); mtTimer=null; } }
 function endMock(){ stopMockTimer(); stopRec(); } // 질문을 떠날 때: 타이머 + 녹음 모두 정리 (녹음은 보내지 않고 버림)
@@ -605,11 +608,11 @@ const mockFix=t=>{ const bad=/as fast you/i.test(t); return {corrected:t.replace
   better: bad? "Yes, you can run as fast as you like." : "", upgrades: bad? [{from:"as fast as you can",to:"as fast as you like",ko:"원하는 만큼 빠르게",why:"테스트용 가짜 설명이에요."}] : [], good:"질문에 바로 답했어요."}; };
 function aiSTT(blob,q){
   if(aiMock()) return new Promise(r=>setTimeout(()=>r({transcript:"Yes, um, you can run as fast you can.",duration:5}),700));
-  return aiPost("stt?s="+encodeURIComponent(slug)+"&q="+encodeURIComponent(String(q||"").slice(0,300))+(D.sendRec?"&keep=1":""), blob, (blob.type||"audio/webm").split(";")[0]);
+  return aiPost("stt?s="+encodeURIComponent(slug)+"&q="+encodeURIComponent(String(q||"").slice(0,300))+(D.sendRec&&MT? `&keep=1&m=${MT.id||""}&p=${(MT.steps[MT.i]||{}).part||0}&i=${MT.i}` : ""), blob, (blob.type||"audio/webm").split(";")[0]);
 }
 function aiFix(part, items){
   if(aiMock()) return new Promise(r=>setTimeout(()=>r({items:items.map(x=>mockFix(x.text)),mock:true}),1200));
-  return aiPost("fix", JSON.stringify(Object.assign(D.p2rec? {s:slug,part,items,v:2,...(D.lessonFeedback? {lesson:true} : {})} : {s:slug,part,items}, D.enUI? {lang:"en"} : {})), "application/json"); // v:2 = 어색한 표현은 '더 자연스럽게 말하면'의 형광으로 (은수·기현)
+  return aiPost("fix", JSON.stringify(Object.assign(D.p2rec? {s:slug,part,items,v:2,...(D.lessonFeedback? {lesson:true} : {})} : {s:slug,part,items}, D.enUI? {lang:"en"} : {}, D.sendRec&&MT&&MT.id? {keep:true,m:MT.id} : {})), "application/json"); // v:2 = 어색한 표현은 '더 자연스럽게 말하면'의 형광으로 (은수·기현)
 }
 /* 원래 문장과 고친 문장을 단어 단위로 비교 (머뭇거림 um/uh 는 빼고) */
 const FILLER=/^(um+|uh+|er+|erm+|ah+|hmm+|mm+|uhm+)[.,!?]*$/i;
@@ -794,8 +797,46 @@ function renderMockReview(app){
   nx.onclick=()=>{ MT.review=null; MT.i=lastI+1; MT.phase=null; MT.left=0; render(); window.scrollTo(0,0); const n=MT.steps[MT.i]; if(n && canSpeak()) setTimeout(()=>speak(n.q),250); };
   app.append(nx);
 }
+
+/* ---------- 내 모의고사 기록 (sendRec 학생): 녹음 다시 듣기 + 선생님 코멘트 ---------- */
+let MYREC=null, MYREC_OPEN=null, MYREC_LOADING=false;
+const recSeenKey=()=>`bandup-recseen-${slug}`;
+async function loadMyRec(force){
+  if(MYREC_LOADING || (MYREC && !force)) return MYREC;
+  MYREC_LOADING=true;
+  try{ const r=await fetch(SB_URL+"/functions/v1/speak-fix/mine?s="+encodeURIComponent(slug)+"&days=60",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}}); const j=await r.json(); MYREC= r.ok? (j.mocks||[]) : []; }
+  catch(_){ MYREC=MYREC||[]; }
+  MYREC_LOADING=false; return MYREC;
+}
+const recFmt=m=>{ const a=String(m.at||""); return a? `${+a.slice(5,7)}/${+a.slice(8,10)} ${a.slice(11,16)}` : m.m; };
+function newComments(){ if(!MYREC) return 0; const seen=store.get(recSeenKey(),""); return MYREC.filter(m=>m.review&&m.review.comment&&String(m.review.at)>seen).length; }
+function myRecPanel(app){
+  const p=el("div","panel"); const h=el("div","ghead"); h.append(el("b",null,"내 모의고사 기록"), el("span",null, MYREC? `${MYREC.length}회` : "")); p.append(h);
+  if(!MYREC){ p.append(el("p","gtip","불러오는 중…")); loadMyRec().then(()=>{ if(document.body.contains(p)) render(); }); app.append(p); return; }
+  if(!MYREC.length){ p.append(el("p","gtip","모의고사를 보면 내 녹음과 선생님 코멘트가 여기 모여요. 지난번 답과 비교해 보세요.")); app.append(p); return; }
+  for(const m of MYREC){ const r=el("button","qbmrow recrow"); r.type="button";
+    const t=el("div"); const parts=[1,2,3].map(n=>[n,m.answers.filter(a=>a.part===n).length]).filter(x=>x[1]).map(([n,c])=>`P${n} ${c}`).join(" · ");
+    t.append(el("span","from2",recFmt(m)+(m.review&&m.review.checked? " · ✓ 선생님 확인":"")), el("p",null, m.review&&m.review.comment? "💬 "+m.review.comment : `답변 ${m.answers.length}개 · ${parts}`));
+    r.append(t, el("span","go","›")); r.onclick=()=>{ MYREC_OPEN=m.m; render(); window.scrollTo(0,0); }; p.append(r); }
+  app.append(p);
+}
+function renderMyRec(app,m){
+  const back=el("button","back","‹ 모의고사"); back.type="button"; back.onclick=()=>{ MYREC_OPEN=null; render(); }; app.append(back);
+  pageHead(app,`${recFmt(m)} 모의고사`,`답변 ${m.answers.length}개 · 내 목소리로 다시 들어 보세요`);
+  if(m.review&&(m.review.comment||m.review.checked)){ const c=el("div","focus"); c.append(el("b",null, m.review.checked? "✓ 선생님이 확인했어요" : "선생님 코멘트")); if(m.review.comment) c.append(el("p",null,m.review.comment)); app.append(c);
+    if(m.review.comment){ const seen=store.get(recSeenKey(),""); if(String(m.review.at)>seen) store.set(recSeenKey(),String(m.review.at)); } }
+  for(const n of [1,2,3]){ const list=m.answers.filter(a=>a.part===n); if(!list.length) continue;
+    const fx=(m.fixes&&m.fixes[n]&&m.fixes[n].items)||[];
+    app.append(el("h3","rech",`Part ${n}`));
+    for(const a of list){ const box=el("div","panel recans"); box.append(el("b",null,a.q||""));
+      if(a.url){ const au=document.createElement("audio"); au.controls=true; au.preload="none"; au.src=a.url; box.append(au); }
+      if(a.transcript) box.append(el("p","rectr","내가 한 말 · "+a.transcript));
+      const f=fx.find(x=>x.q===a.q); if(f&&f.corrected) box.append(el("p","recfix","고친 문장 · "+f.corrected));
+      app.append(box); } }
+}
 function renderMock(app){
   endMock();
+  if(!MT && MYREC_OPEN && MYREC){ const m=MYREC.find(x=>x.m===MYREC_OPEN); if(m){ renderMyRec(app,m); return; } MYREC_OPEN=null; }
   if(!MT){
     const back=el("button","back","‹ 홈"); back.type="button"; back.onclick=()=>go("home"); app.append(back);
     pageHead(app,"아이엘츠 모의고사","실제 시험처럼 Part 1 → 2 → 3 순서로 랜덤 질문이 나와요.");
@@ -808,7 +849,7 @@ function renderMock(app){
     if(!bms.length) bp.append(el("p","gtip","모의고사를 보다가 다시 연습하고 싶은 질문에 ☆를 누르면 여기 모여요."));
     for(const part of [1,2,3]){ const list=bms.filter(x=>x.part===part); if(!list.length) continue; bp.append(el("span","idea-lab",`Part ${part}`));
       for(const it of list){ const r=el("div","qbmrow"); const t=el("div"); t.append(el("span","from2",it.topic), el("p",null,it.q)); r.append(t, qbmBtn(it,()=>render())); bp.append(r); } }
-    app.append(bp); return;
+    app.append(bp); if(D.sendRec) myRecPanel(app); return;
   }
   const S=MT.steps, st=S[MT.i];
   if(MT.review){ renderMockReview(app); return; }

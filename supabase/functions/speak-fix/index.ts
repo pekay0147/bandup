@@ -7,8 +7,9 @@
 //        → {"items": [{"corrected", "fixes", "better", "good"} | null, ...]}   Part 하나를 한 번에 첨삭
 //
 //   (학생 파일에 "sendRec": true 이고 ?keep=1 이면) 녹음 파일을 Storage "recordings" 버킷에 보관해요.
-//   GET  .../functions/v1/speak-fix/recs?key=<REC_ADMIN_KEY>&s=<학생코드>&days=14
-//        → {"items": [{"slug","date","at","q","transcript","url"}]}   선생님용 녹음 목록 (rec.html)
+//   GET  .../recs?s=<학생코드>&days=30   (헤더 x-rec-key)  → {"mocks": [...]}  선생님용 모의고사별 녹음 (rec.html)
+//   POST .../review  (헤더 x-rec-key) body={"s","m","checked","comment"}       선생님 확인함·코멘트
+//   GET  .../mine?s=<학생코드>                       → {"mocks": [...]}  학생이 내 녹음·코멘트 다시 보기
 //
 // 배포 방법은 supabase/README.md 를 보세요.
 // 비밀값(Edge Functions → Secrets): GROQ_API_KEY
@@ -110,7 +111,7 @@ class Busy extends Error {}
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-rec-key",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 const reply = (status: number, obj: unknown) =>
@@ -272,54 +273,94 @@ const sbHead = (ct?: string) => ({ Authorization: `Bearer ${SB_SERVICE}`, apikey
 async function putObject(path: string, body: Blob | string, ct: string): Promise<Response> {
   return await fetch(`${SB_URL}/storage/v1/object/${REC_BUCKET}/${path}`, { method: "POST", headers: { ...sbHead(ct), "x-upsert": "true" }, body });
 }
-async function keepRecording(slug: string, audio: Blob, ctype: string, q: string, transcript: string) {
+const KST = () => new Date(Date.now() + 9 * 3600_000);
+const safeId = (x: string) => /^[0-9]{8}-[0-9]{6}$/.test(x) ? x : "";
+// 녹음 하나: <학생>/<모의고사ID>/<순서>-p<Part>-<시각>.webm  + 같은 이름 .json (질문·받아쓰기)
+async function keepRecording(slug: string, audio: Blob, ctype: string, meta: { q: string; transcript: string; m: string; part: number; idx: number }) {
   if (!SB_URL || !SB_SERVICE) return;
-  const now = new Date(Date.now() + 9 * 3600_000); // 한국 시간
-  const date = now.toISOString().slice(0, 10);
+  const now = KST();
+  const m = safeId(meta.m) || now.toISOString().slice(0, 10).replace(/-/g, "") + "-000000";
   const ext = ctype.includes("mp4") || ctype.includes("m4a") ? "m4a" : ctype.includes("ogg") ? "ogg" : ctype.includes("wav") ? "wav" : "webm";
-  const base = `${slug}/${date}/${Date.now()}`;
+  const base = `${slug}/${m}/${String(meta.idx).padStart(2, "0")}-p${meta.part || 0}-${Date.now()}`;
   let r = await putObject(`${base}.${ext}`, audio, ctype || "audio/webm");
   if (r.status === 404 || r.status === 400) { // 버킷이 없으면 만들고 다시
     await fetch(`${SB_URL}/storage/v1/bucket`, { method: "POST", headers: sbHead("application/json"), body: JSON.stringify({ id: REC_BUCKET, name: REC_BUCKET, public: false }) });
     r = await putObject(`${base}.${ext}`, audio, ctype || "audio/webm");
   }
   if (!r.ok) { console.error("rec upload", r.status, await r.text()); return; }
-  await putObject(`${base}.json`, JSON.stringify({ slug, q, transcript, at: now.toISOString().slice(0, 19), audio: `${base}.${ext}` }), "application/json");
+  await putObject(`${base}.json`, JSON.stringify({ slug, m, part: meta.part, idx: meta.idx, q: meta.q, transcript: meta.transcript, at: now.toISOString().slice(0, 19), audio: `${base}.${ext}` }), "application/json");
 }
-async function listRecs(slugFilter: string, days: number) {
-  const list = async (prefix: string) => {
-    const r = await fetch(`${SB_URL}/storage/v1/object/list/${REC_BUCKET}`, { method: "POST", headers: sbHead("application/json"), body: JSON.stringify({ prefix, limit: 1000, sortBy: { column: "name", order: "desc" } }) });
-    return r.ok ? (await r.json() as { name: string; id: string | null }[]) : [];
-  };
-  const since = new Date(Date.now() + 9 * 3600_000 - days * 864e5).toISOString().slice(0, 10);
-  const slugs = slugFilter ? [slugFilter] : (await list("")).filter((x) => x.id === null).map((x) => x.name);
-  const metas: string[] = [];
-  for (const s of slugs) for (const d of (await list(s + "/")).filter((x) => x.id === null && x.name >= since)) for (const f of await list(`${s}/${d.name}/`)) if (f.name.endsWith(".json")) metas.push(`${s}/${d.name}/${f.name}`);
-  const items: Record<string, unknown>[] = [];
-  for (const m of metas.slice(0, 300)) {
-    const r = await fetch(`${SB_URL}/storage/v1/object/${REC_BUCKET}/${m}`, { headers: sbHead() });
-    if (r.ok) items.push(await r.json());
+async function keepFix(slug: string, m: string, part: number, items: { q: string; text: string }[], out: Record<string, unknown>) {
+  if (!SB_URL || !SB_SERVICE || !safeId(m)) return;
+  const res = Array.isArray(out.items) ? out.items : [];
+  await putObject(`${slug}/${m}/fix-p${part}.json`, JSON.stringify({ part, at: KST().toISOString().slice(0, 19), items: items.map((x, i) => ({ q: x.q, text: x.text, ...(res[i] ?? {}) })) }), "application/json");
+}
+async function sbList(prefix: string) {
+  const r = await fetch(`${SB_URL}/storage/v1/object/list/${REC_BUCKET}`, { method: "POST", headers: sbHead("application/json"), body: JSON.stringify({ prefix, limit: 1000, sortBy: { column: "name", order: "desc" } }) });
+  return r.ok ? (await r.json() as { name: string; id: string | null }[]) : [];
+}
+async function sbJson(path: string) {
+  const r = await fetch(`${SB_URL}/storage/v1/object/${REC_BUCKET}/${path}`, { headers: sbHead() });
+  return r.ok ? await r.json() : null;
+}
+// 모의고사 단위 목록: [{slug, m, at, answers:[{part,idx,q,transcript,url}], fixes:{1:{items}}, review:{checked,comment,at}}]
+async function listMocks(slugs: string[], days: number, maxMocks = 40) {
+  const since = KST(); since.setUTCDate(since.getUTCDate() - days);
+  const sinceKey = since.toISOString().slice(0, 10).replace(/-/g, "");
+  const mocks: Record<string, unknown>[] = [];
+  for (const s of slugs) {
+    const folders = (await sbList(s)).filter((x) => x.id === null && x.name.replace(/-/g, "").slice(0, 8) >= sinceKey).slice(0, maxMocks);
+    for (const f of folders) {
+      const files = (await sbList(`${s}/${f.name}`)).filter((x) => x.id !== null && x.name.endsWith(".json"));
+      const answers: Record<string, unknown>[] = [], fixes: Record<string, unknown> = {}; let review: unknown = null;
+      await Promise.all(files.map(async (x) => {
+        const j = await sbJson(`${s}/${f.name}/${x.name}`); if (!j) return;
+        if (x.name === "review.json") review = j;
+        else if (x.name.startsWith("fix-p")) fixes[String(j.part)] = j;
+        else answers.push(j);
+      }));
+      if (!answers.length) continue;
+      answers.sort((a, b) => (Number(a.idx) || 0) - (Number(b.idx) || 0) || String(a.at).localeCompare(String(b.at)));
+      mocks.push({ slug: s, m: f.name, at: answers[0].at, answers, fixes, review });
+    }
   }
-  const paths = items.map((x) => String(x.audio));
-  if (paths.length) {
-    const r = await fetch(`${SB_URL}/storage/v1/object/sign/${REC_BUCKET}`, { method: "POST", headers: sbHead("application/json"), body: JSON.stringify({ expiresIn: 3600 * 6, paths }) });
+  const paths = mocks.flatMap((m) => (m.answers as Record<string, unknown>[]).map((a) => String(a.audio)));
+  for (let i = 0; i < paths.length; i += 100) {
+    const r = await fetch(`${SB_URL}/storage/v1/object/sign/${REC_BUCKET}`, { method: "POST", headers: sbHead("application/json"), body: JSON.stringify({ expiresIn: 3600 * 6, paths: paths.slice(i, i + 100) }) });
     const signed = r.ok ? (await r.json() as { path: string; signedURL: string }[]) : [];
-    const m = new Map(signed.map((x) => [x.path, x.signedURL]));
-    for (const it of items) { const u = m.get(String(it.audio)); if (u) it.url = `${SB_URL}/storage/v1${u}`; }
+    const map = new Map(signed.map((x) => [x.path, x.signedURL]));
+    for (const m of mocks) for (const a of m.answers as Record<string, unknown>[]) { const u = map.get(String(a.audio)); if (u) a.url = `${SB_URL}/storage/v1${u}`; }
   }
-  items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  return items;
+  mocks.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  return mocks;
 }
+async function recSlugs(only: string) { return only ? [only] : (await sbList("")).filter((x) => x.id === null).map((x) => x.name); }
+const adminOk = (req: Request, url: URL) => !!REC_KEY && (req.headers.get("x-rec-key") ?? url.searchParams.get("key")) === REC_KEY;
 
 // ---------- HTTP ----------
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "");
-  if (req.method === "GET" && path.endsWith("/recs")) {
-    if (!REC_KEY || url.searchParams.get("key") !== REC_KEY) return reply(401, { error: "bad_key" });
-    try { return reply(200, { items: await listRecs((url.searchParams.get("s") ?? "").replace(/[^a-z0-9-]/g, ""), Math.min(60, Number(url.searchParams.get("days")) || 14)) }); }
+  const onlySlug = (url.searchParams.get("s") ?? "").replace(/[^a-z0-9-]/g, "");
+  const days = Math.min(90, Number(url.searchParams.get("days")) || 30);
+  if (req.method === "GET" && path.endsWith("/recs")) { // 선생님: 학생별 모의고사 녹음
+    if (!adminOk(req, url)) return reply(401, { error: "bad_key" });
+    try { return reply(200, { mocks: await listMocks(await recSlugs(onlySlug), days) }); }
     catch (e) { console.error("recs", e); return reply(500, { error: "failed" }); }
+  }
+  if (req.method === "GET" && path.endsWith("/mine")) { // 학생: 내 모의고사 녹음 + 선생님 코멘트
+    if (!onlySlug || !(await isStudent(onlySlug)) || !(await wantsRec(onlySlug))) return reply(403, { error: "not_allowed" });
+    try { return reply(200, { mocks: await listMocks([onlySlug], days, 20) }); }
+    catch (e) { console.error("mine", e); return reply(500, { error: "failed" }); }
+  }
+  if (req.method === "POST" && path.endsWith("/review")) { // 선생님: 확인함 · 코멘트
+    if (!adminOk(req, url)) return reply(401, { error: "bad_key" });
+    const b = await req.json().catch(() => ({}));
+    const s2 = String(b.s ?? "").replace(/[^a-z0-9-]/g, ""), m2 = String(b.m ?? "").replace(/[^0-9-]/g, "");
+    if (!s2 || !m2) return reply(400, { error: "bad_request" });
+    const r = await putObject(`${s2}/${m2}/review.json`, JSON.stringify({ checked: b.checked === true, comment: String(b.comment ?? "").slice(0, 2000), at: KST().toISOString().slice(0, 19) }), "application/json");
+    return r.ok ? reply(200, { ok: true }) : reply(500, { error: "failed" });
   }
   if (req.method !== "POST") return reply(405, { error: "POST only" });
   const isStt = path.endsWith("/stt"), isFix = path.endsWith("/fix");
@@ -339,7 +380,7 @@ Deno.serve(async (req) => {
       const r: Record<string, unknown> = await transcribe(audio, ctype, url.searchParams.get("q") ?? "");
       if (String(r.transcript).split(" ").filter(Boolean).length < 2) r.error = "no_speech";
       if (url.searchParams.get("keep") === "1" && await wantsRec(slug)) {
-        try { await keepRecording(slug, audio, ctype, url.searchParams.get("q") ?? "", String(r.transcript ?? "")); } catch (e) { console.error("keep", e); }
+        try { await keepRecording(slug, audio, ctype, { q: url.searchParams.get("q") ?? "", transcript: String(r.transcript ?? ""), m: url.searchParams.get("m") ?? "", part: Number(url.searchParams.get("p")) || 0, idx: Number(url.searchParams.get("i")) || 0 }); } catch (e) { console.error("keep", e); }
       }
       return reply(200, r);
     }
@@ -357,7 +398,9 @@ Deno.serve(async (req) => {
     if (!(await isStudent(slug))) return reply(403, { error: "not_student" });
     if (!(await bump(`fix:${slug}`, FIX_DAILY))) return reply(429, { error: "daily_limit" });
     if (!(await bump("fix:total", FIX_TOTAL))) return reply(503, { error: "busy" });
-    return reply(200, await correct(part, items, b.lesson === true && ["kihyun-m4p7", "eunsu-c7g3"].includes(slug) ? 3 : b.v === 2 ? 2 : 1, b.lang === "en"));
+    const out = await correct(part, items, b.lesson === true && ["kihyun-m4p7", "eunsu-c7g3"].includes(slug) ? 3 : b.v === 2 ? 2 : 1, b.lang === "en");
+    if (b.keep === true && await wantsRec(slug)) { try { await keepFix(slug, String(b.m ?? ""), part, items, out as Record<string, unknown>); } catch (e) { console.error("keepfix", e); } }
+    return reply(200, out);
   } catch (e) {
     console.error("failed", e);
     return e instanceof Busy ? reply(503, { error: "busy" }) : reply(500, { error: "failed" });

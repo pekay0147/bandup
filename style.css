@@ -1485,3 +1485,11 @@ button.grctr{cursor:pointer}
 .gate-s{color:var(--muted,#6b6f80);font-size:14px;line-height:1.55;margin:0 auto 18px;max-width:320px}
 
 .idexko{display:block;margin-top:4px;color:var(--muted,#6b6f80);font-size:13px}
+
+.recrow{width:100%;text-align:left;border:0;background:none;cursor:pointer;color:inherit;font:inherit}
+.recrow .go{color:var(--muted);font-size:20px}
+.rech{margin:18px 0 6px;font-size:15px}
+.recans{display:grid;gap:8px}
+.recans audio{width:100%}
+.rectr{margin:0;font-size:14px;color:var(--muted)}
+.recfix{margin:0;font-size:14px;color:var(--pri,#4a56e2)}

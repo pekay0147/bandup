@@ -53,3 +53,8 @@
 2. `speak-fix` 함수 코드를 이 저장소의 최신 `supabase/functions/speak-fix/index.ts` 로 다시 붙여 넣고 **Deploy**
 3. 녹음 듣기: https://pekay0147.github.io/bandup/rec.html → 관리자 키 입력 → 불러오기
    (Supabase 대시보드 **Storage → recordings** 에서도 바로 들을 수 있어요)
+
+### 모의고사 묶음 · 확인함/코멘트 · 학생 다시 듣기 (2026-12-07)
+`speak-fix` 코드를 최신으로 한 번 더 붙여 넣고 **Deploy** 하면 켜져요. (Secrets·버킷은 그대로)
+- 녹음이 모의고사 1회 단위로 묶이고, Part별 AI 첨삭 결과도 같이 저장돼요.
+- 녹음함에서 '확인함' 체크와 코멘트를 저장하면 학생 앱(모의고사 화면 → 내 모의고사 기록)에 보여요.
