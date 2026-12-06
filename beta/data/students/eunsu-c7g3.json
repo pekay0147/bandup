@@ -2428,7 +2428,6 @@
  "p2rec": true,
  "noGuide": true,
  "p2save": true,
- "typing": true,
  "noPod": true,
  "homeMock": true,
  "noInstall": true,
