@@ -836,7 +836,7 @@ function mockHistPanel(app){
   if(!LIST.length){ p.append(el("p","gtip","모의고사에서 답하면 여기에 기록이 남아요. 내 녹음과 내가 한 말을 다시 볼 수 있어요.")); return; }
   for(const m of LIST){ const r=el("button","qbmrow recrow"); r.type="button"; const t=el("div");
     const parts=[1,2,3].map(n=>[n,m.answers.filter(a=>a.part===n).length]).filter(x=>x[1]).map(([n,c])=>`Part ${n} · ${c}`).join("  ");
-    const cm=mhComment(m); t.append(el("span","from2",mhFmt(m)+" 모의고사"), el("p",null, cm? "💬 "+cm.comment : parts));
+    const cm=mhComment(m); t.append(el("span","from2",mhFmt(m)+" 모의고사"), el("p",null, cm? "💬 "+cm.comment : (parts||`답변 ${m.answers.length}개`)));
     r.append(t, el("span","go","›")); r.onclick=()=>{ MH_OPEN=m.id; render(); window.scrollTo(0,0); }; p.append(r); }
 }
 function renderMockHist(app){
@@ -846,8 +846,8 @@ function renderMockHist(app){
   const back=el("button","back","‹ 모의고사"); back.type="button"; back.onclick=()=>{ MH_OPEN=null; render(); }; app.append(back);
   pageHead(app,`${mhFmt(m)} 모의고사`,`답변 ${m.answers.length}개 · 내 녹음과 내가 한 말이에요`);
   const cm=mhComment(m); if(cm){ const c=el("div","focus"); c.append(el("b",null,"선생님 코멘트"), el("p",null,cm.comment)); app.append(c); if(String(cm.at)>store.get(recSeenKey(),"")) store.set(recSeenKey(),String(cm.at)); }
-  for(const n of [1,2,3]){ const list=m.answers.filter(a=>a.part===n); if(!list.length) continue;
-    app.append(el("h3","rech",`Part ${n}`));
+  for(const n of [1,2,3,0]){ const list=m.answers.filter(a=>n? a.part===n : ![1,2,3].includes(a.part)); if(!list.length) continue;
+    app.append(el("h3","rech",n? `Part ${n}` : "답변"));
     for(const a of list){ const box=el("div","panel recans"); box.append(el("b",null,a.q||""));
       if(a.blob||a.url){ const au=document.createElement("audio"); au.controls=true; au.preload="none"; au.src=a.blob? URL.createObjectURL(a.blob) : a.url; box.append(au); }
       box.append(el("p","rectr", a.text? "내가 한 말 · "+a.text : "답변을 받아쓰지 못했어요"));
