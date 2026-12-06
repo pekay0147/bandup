@@ -22,14 +22,14 @@ audio{width:100%}.err{color:var(--red);font-size:14px}
   <div><h1>밴드업 녹음함</h1><p class="sub">녹음 전송이 켜진 학생의 모의고사 녹음이에요. 최근 14일치, 링크는 6시간 동안 들을 수 있어요.</p></div>
   <form class="bar" id="f">
     <input id="key" type="password" placeholder="관리자 키 (REC_ADMIN_KEY)" autocomplete="current-password" aria-label="관리자 키">
-    <select id="who" aria-label="학생"><option value="">전체 학생</option><option value="seorin-h5w9">서린</option></select>
+    <select id="who" aria-label="학생"><option value="">전체 학생</option><option value="seorin-h5w9">서린</option><option value="eunsu-c7g3">강은수</option></select>
     <button type="submit">불러오기</button>
   </form>
   <div id="out"><p class="sub">관리자 키를 넣고 불러오기를 눌러 주세요.</p></div>
 </main>
 <script>
 const API="https://qbqttaqipapmeutdrvdc.supabase.co/functions/v1/speak-fix/recs";
-const NAMES={"seorin-h5w9":"서린"};
+const NAMES={"seorin-h5w9":"서린","eunsu-c7g3":"강은수"};
 const $=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e;};
 try{ $("#key").value=localStorage.getItem("bandup-reckey")||""; }catch(_){}

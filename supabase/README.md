@@ -45,7 +45,7 @@
 하루는 한국 시간 오전 9시(UTC 0시)에 새로 시작돼요.
 
 ## 녹음 전송 (선생님 녹음함)
-학생 파일에 `"sendRec": true` 가 있는 학생(지금은 서린님)만, 모의고사 녹음 파일이 Storage `recordings` 버킷에 보관돼요.
+학생 파일에 `"sendRec": true` 가 있는 학생(지금은 서린님, 강은수님)만, 모의고사 녹음 파일이 Storage `recordings` 버킷에 보관돼요.
 버킷은 첫 녹음 때 함수가 자동으로 만들어요(비공개).
 1. **Edge Functions → Secrets → Add new secret**
    - Name: `REC_ADMIN_KEY`

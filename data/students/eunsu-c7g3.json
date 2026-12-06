@@ -2433,5 +2433,6 @@
  "noPod": true,
  "homeMock": true,
  "noInstall": true,
- "noP3Count": true
+ "noP3Count": true,
+ "sendRec": true
 }
