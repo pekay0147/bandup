@@ -814,7 +814,7 @@ function newComments(){ if(!MYREC) return 0; const seen=store.get(recSeenKey(),"
 let MH=null, MH_OPEN=null; const MH_MAX=30;
 function mhDB(){ return new Promise((res,rej)=>{ const r=indexedDB.open(`bandup-mock-${slug}`,1); r.onupgradeneeded=()=>r.result.createObjectStore("mocks",{keyPath:"id"}); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
 async function mhAll(){ try{ const db=await mhDB(); return await new Promise(res=>{ const q=db.transaction("mocks").objectStore("mocks").getAll(); q.onsuccess=()=>res((q.result||[]).sort((a,b)=>String(b.id).localeCompare(String(a.id)))); q.onerror=()=>res([]); }); }catch(_){ return []; } }
-let mhTimer=null; function mhSaveSoon(){ const mt=MT; if(!mt) return; clearTimeout(mhTimer); mhTimer=setTimeout(()=>saveMockHist(mt),400); } // 답할 때마다 바로 저장 (끝까지 안 봐도 남음)
+let mhTimer=null; function mhSaveSoon(){ const mt=MT; if(!mt) return; touchDay(); clearTimeout(mhTimer); mhTimer=setTimeout(()=>saveMockHist(mt),400); } // 답할 때마다 바로 저장 (끝까지 안 봐도 남음)
 async function saveMockHist(mt){
   const answers=mt.steps.map((x,i)=>{ const a=(mt.ai||{})[i]||{}; return {i,part:x.part,topic:x.topic,q:x.q,text:a.text||"",blob:a.blob||null}; }).filter(a=>a.text||a.blob);
   if(!answers.length) return;
@@ -1409,7 +1409,7 @@ function quoteBox(){
 /* ---------- idiom study page ---------- */
 let idMode="list", idState=null, idOpen=new Set(), idQuery="", idAll=false;
 function idiomToday(){ const d=new Date(); const dayNo=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000); return D.idiom3? ((dayNo*3+(idiomShift%3))%IDIOMS.length+IDIOMS.length)%IDIOMS.length : ((dayNo+idiomShift)%IDIOMS.length+IDIOMS.length)%IDIOMS.length; }
-function renderIdioms(app){
+function renderIdioms(app){ touchDay();
   const back=el("button","back","‹ 홈"); back.type="button"; back.onclick=()=>go("home"); app.append(back);
   if(D.idiom3&&!idAll&&idMode==="list") pageHead(app,"오늘의 idiom 3개","뜻과 예문을 같이 외워 보세요"); else pageHead(app,"Idiom",`${IDIOMS.length}개 · 누르면 예시가 나와요`);
   if(D.noIdCard) idMode="list";
@@ -1533,7 +1533,7 @@ function vocForm(app){
     if(vocAll().some(x=>x.w.toLowerCase()===w.toLowerCase())){ msg.textContent="이미 단어장에 있는 단어예요."; return; }
     save.disabled=true; iw.disabled=true; msg.textContent="뜻과 예문을 찾는 중…";
     const r=await vocLookup(w);
-    const mine=store.get(`bandup-myvoc-${slug}`,[]); const it={w,ko:r.ko||"",ex:r.ex||"",t:Date.now(),tried:1}; if(r.base){ it.base=r.base; it.form=r.form; } if(r.src==="d") it.src="d"; if(!r.ko) it.lk=0; mine.push(it); store.set(`bandup-myvoc-${slug}`,mine);
+    touchDay(); const mine=store.get(`bandup-myvoc-${slug}`,[]); const it={w,ko:r.ko||"",ex:r.ex||"",t:Date.now(),tried:1}; if(r.base){ it.base=r.base; it.form=r.form; } if(r.src==="d") it.src="d"; if(!r.ko) it.lk=0; mine.push(it); store.set(`bandup-myvoc-${slug}`,mine);
     vcAdd=false; vcState=null; vcQuery=""; render(); };
   save.onclick=go; iw.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); go(); } };
   row.append(cancel,save); f.append(msg,row); app.append(f);
@@ -2358,7 +2358,7 @@ function fold(key, head, bodyFn){
   const card=el("div","idea"+(open?" open":""));
   const h=el("button","idea-h"); h.type="button"; h.setAttribute("aria-expanded",String(open));
   h.append(head, el("span","chev",open?"−":"+"));
-  h.onclick=()=>{ openKey= open? null : key; render(); };
+  h.onclick=()=>{ openKey= open? null : key; if(!open) touchDay(); render(); };
   card.append(h); if(open){ const b=el("div","idea-b"); bodyFn(b); card.append(b); }
   return card;
 }
@@ -2613,7 +2613,7 @@ function renderDictation(app){
   const inp=el("input","dinput"); inp.id="dinput"; inp.type="text"; inp.value=L.typed; inp.placeholder="철자 입력";
   ["autocomplete","autocorrect","autocapitalize"].forEach(k=>inp.setAttribute(k,"off")); inp.spellcheck=false; inp.setAttribute("aria-label","들은 단어 철자"); inp.readOnly=L.checked;
   inp.oninput=()=>{ L.typed=inp.value; };
-  const check=()=>{ if(L.checked) return next(); L.checked=true; const ok=isRight(w,L.typed); L.res.push({w:L.words[L.i], typed:L.typed, ok}); statSpell(w,L.typed,ok); render(); };
+  const check=()=>{ if(L.checked) return next(); L.checked=true; const ok=isRight(w,L.typed); L.res.push({w:L.words[L.i], typed:L.typed, ok}); statSpell(w,L.typed,ok); touchDay(); render(); };
   const next=()=>{ L.i++; L.checked=false; L.typed=""; render(); if(L.i<L.words.length) setTimeout(()=>speak(L.words[L.i][0]),200); };
   inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); check(); } };
   card.append(inp);
