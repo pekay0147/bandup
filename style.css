@@ -1492,10 +1492,10 @@ button.grctr{cursor:pointer}
 .recans{display:grid;gap:8px}
 .recans audio{width:100%}
 .rectr{margin:0;font-size:14px;color:var(--muted)}
-.recfix{margin:0;font-size:14px;color:var(--pri,#4a56e2)}
+.recfix{margin:0;font-size:14px;color:var(--blue,#4a56e2)}
 
 .recfixes{margin:0;padding-left:18px;font-size:13px;color:var(--muted)}
 
-.recnote{background:var(--soft,#eef0fd);border-radius:10px;padding:10px 12px}
-.recnote b{font-size:13px;color:var(--pri,#4a56e2)}
-.recnote p{margin:4px 0 0;font-size:14px}
+.recnote{background:var(--blue-soft,#eef0fd);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.recnote b{font-size:13px;color:var(--blue,#4a56e2)}
+.recnote p{margin:4px 0 0;font-size:15px;color:var(--ink);white-space:pre-wrap}
