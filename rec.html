@@ -29,15 +29,16 @@ audio{width:100%}.err{color:var(--red);font-size:14px}
 </main>
 <script>
 const API="https://qbqttaqipapmeutdrvdc.supabase.co/functions/v1/speak-fix/recs";
+const ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFicXR0YXFpcGFwbWV1dGRydmRjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyNjEyNTEsImV4cCI6MjEwOTgzNzI1MX0.5Cd_ytAu7Vz4PNCEoXxkXkEL_aOmvrBYcLm5uYxgRwU"; // Supabase 공개 키 (app.js와 같음, 비밀 아님)
 const NAMES={"seorin-h5w9":"서린","eunsu-c7g3":"강은수"};
 const $=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e;};
 try{ $("#key").value=localStorage.getItem("bandup-reckey")||""; }catch(_){}
 $("#f").onsubmit=async e=>{ e.preventDefault(); const out=$("#out"); out.textContent=""; out.append(el("p","sub","불러오는 중…"));
   const key=$("#key").value.trim(); try{ localStorage.setItem("bandup-reckey",key); }catch(_){}
-  try{ const r=await fetch(`${API}?key=${encodeURIComponent(key)}&s=${encodeURIComponent($("#who").value)}&days=14`);
-    const j=await r.json(); out.textContent="";
-    if(!r.ok){ out.append(el("p","err", j.error==="bad_key"? "관리자 키가 맞지 않아요." : "불러오지 못했어요. 잠시 후 다시 해 주세요.")); return; }
+  try{ const r=await fetch(`${API}?key=${encodeURIComponent(key)}&s=${encodeURIComponent($("#who").value)}&days=14`,{headers:{apikey:ANON,Authorization:"Bearer "+ANON}});
+    const j=await r.json().catch(()=>({})); out.textContent="";
+    if(!r.ok){ out.append(el("p","err", j.error==="bad_key"? "관리자 키가 맞지 않아요." : `불러오지 못했어요 (${r.status} ${j.error||j.msg||j.message||""}). 화면을 캡처해서 보내 주세요.`)); return; }
     if(!j.items.length){ out.append(el("p","sub","최근 14일 동안 녹음이 없어요.")); return; }
     let day="";
     for(const it of j.items){ const d=(it.at||"").slice(0,10); if(d!==day){ day=d; out.append(el("div","day",d)); }
