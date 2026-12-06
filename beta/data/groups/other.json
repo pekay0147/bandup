@@ -1148,7 +1148,7 @@
    "title": "6 Minute English · 세대 간 교류",
    "link": {
     "title": "Learning from different generations",
-    "url": "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english_2026/ep-261122",
+    "url": "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english_2026/ep-261112",
     "date": "12 Nov",
     "src": "BBC 6 Minute English"
    },
@@ -1223,6 +1223,228 @@
      "w": "big characters",
      "ko": "개성이 강한 사람들",
      "ex": "My uncles are big characters at family parties."
+    }
+   ]
+  },
+  {
+   "no": 16,
+   "date": "2026-11-19",
+   "title": "6 Minute English · 미세플라스틱",
+   "link": {
+    "title": "Are microplastics harming us?",
+    "url": "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english_2026/ep-261119",
+    "date": "19 Nov",
+    "src": "BBC 6 Minute English"
+   },
+   "label": "19 Nov",
+   "vocab": [
+    {
+     "w": "microplastics",
+     "ko": "미세플라스틱",
+     "ex": "Scientists have found microplastics in our food and water."
+    },
+    {
+     "w": "on a daily basis",
+     "ko": "매일, 일상적으로",
+     "ex": "I use plastic bags on a daily basis."
+    },
+    {
+     "w": "invisible to the naked eye",
+     "ko": "맨눈으로는 안 보이는",
+     "ex": "These particles are invisible to the naked eye."
+    },
+    {
+     "w": "packaging",
+     "ko": "포장재",
+     "ex": "Most of the packaging I throw away is plastic."
+    },
+    {
+     "w": "increasingly concerned",
+     "ko": "점점 더 걱정하는",
+     "ex": "People are increasingly concerned about their health."
+    },
+    {
+     "w": "long-term effects",
+     "ko": "장기적인 영향",
+     "ex": "We don't know the long-term effects yet."
+    },
+    {
+     "w": "cut down on",
+     "ko": "~을 줄이다",
+     "ex": "I'm trying to cut down on single-use plastic."
+    },
+    {
+     "w": "single-use",
+     "ko": "일회용의",
+     "ex": "Many cafés no longer give out single-use cups."
+    },
+    {
+     "w": "end up",
+     "ko": "결국 ~하게 되다",
+     "ex": "A lot of plastic ends up in the sea."
+    },
+    {
+     "w": "it's hard to avoid",
+     "ko": "피하기 어렵다",
+     "ex": "Plastic is everywhere, so it's hard to avoid."
+    },
+    {
+     "w": "raise awareness",
+     "ko": "인식을 높이다",
+     "ex": "The campaign aims to raise awareness of plastic waste."
+    },
+    {
+     "w": "be on the safe side",
+     "ko": "만일을 위해, 조심해서",
+     "ex": "To be on the safe side, I don't microwave food in plastic."
+    }
+   ]
+  },
+  {
+   "no": 17,
+   "date": "2026-11-26",
+   "title": "6 Minute English · Z세대와 시험 점수",
+   "link": {
+    "title": "Is Gen Z getting less intelligent?",
+    "url": "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english_2026/ep-261126",
+    "date": "26 Nov",
+    "src": "BBC 6 Minute English"
+   },
+   "label": "26 Nov",
+   "vocab": [
+    {
+     "w": "disruption",
+     "ko": "방해, 지장",
+     "ex": "COVID was a huge disruption to my studies."
+    },
+    {
+     "w": "the elephant in the room",
+     "ko": "모두 알지만 말하지 않는 문제",
+     "ex": "Phones are the elephant in the room in our classroom."
+    },
+    {
+     "w": "a steep drop",
+     "ko": "급격한 하락",
+     "ex": "There was a steep drop in reading scores."
+    },
+    {
+     "w": "deteriorate",
+     "ko": "악화되다, 나빠지다",
+     "ex": "My eyesight has deteriorated since I started working on a computer."
+    },
+    {
+     "w": "a bit of a nerd",
+     "ko": "좀 공부벌레",
+     "ex": "I was a bit of a nerd at school, so I liked exams."
+    },
+    {
+     "w": "it's been a while since",
+     "ko": "~한 지 오래됐다",
+     "ex": "It's been a while since I read a physical book."
+    },
+    {
+     "w": "physical book",
+     "ko": "종이책",
+     "ex": "I prefer physical books to e-books."
+    },
+    {
+     "w": "be replaced with",
+     "ko": "~로 대체되다",
+     "ex": "Textbooks have been replaced with tablets."
+    },
+    {
+     "w": "test scores",
+     "ko": "시험 점수",
+     "ex": "Test scores have got worse since 2012."
+    },
+    {
+     "w": "screen time",
+     "ko": "화면 보는 시간",
+     "ex": "I'm trying to reduce my screen time."
+    },
+    {
+     "w": "attention span",
+     "ko": "집중력 (지속 시간)",
+     "ex": "My attention span is shorter than it used to be."
+    },
+    {
+     "w": "have a positive impact on",
+     "ko": "~에 긍정적인 영향을 주다",
+     "ex": "Reading every day has a positive impact on your vocabulary."
+    }
+   ]
+  },
+  {
+   "no": 18,
+   "date": "2026-12-03",
+   "title": "6 Minute English · 고스팅",
+   "link": {
+    "title": "Is ignoring someone ever OK?",
+    "url": "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english_2026/ep-261203",
+    "date": "3 Dec",
+    "src": "BBC 6 Minute English"
+   },
+   "label": "3 Dec",
+   "vocab": [
+    {
+     "w": "ghost (someone)",
+     "ko": "연락을 갑자기 끊다",
+     "ex": "He ghosted me after our first date."
+    },
+    {
+     "w": "arrange",
+     "ko": "(약속을) 잡다",
+     "ex": "I sent a message to arrange a second date."
+    },
+    {
+     "w": "hear back from",
+     "ko": "~에게서 답을 받다",
+     "ex": "I never heard back from the company."
+    },
+    {
+     "w": "leave someone on read",
+     "ko": "읽씹하다",
+     "ex": "My friend left me on read all day."
+    },
+    {
+     "w": "it went quite well",
+     "ko": "꽤 잘 됐다",
+     "ex": "I thought the interview went quite well."
+    },
+    {
+     "w": "cut off contact",
+     "ko": "연락을 끊다",
+     "ex": "She cut off contact with her old friends."
+    },
+    {
+     "w": "out of the blue",
+     "ko": "갑자기, 난데없이",
+     "ex": "He messaged me out of the blue after two years."
+    },
+    {
+     "w": "hurtful",
+     "ko": "상처를 주는",
+     "ex": "Being ignored can be really hurtful."
+    },
+    {
+     "w": "closure",
+     "ko": "마음의 정리",
+     "ex": "A short reply gives the other person closure."
+    },
+    {
+     "w": "awkward",
+     "ko": "어색한, 곤란한",
+     "ex": "It felt awkward to say no, so I just didn't reply."
+    },
+    {
+     "w": "drift apart",
+     "ko": "(사이가) 멀어지다",
+     "ex": "We drifted apart after university."
+    },
+    {
+     "w": "get back to someone",
+     "ko": "나중에 답을 주다",
+     "ex": "Sorry, I'll get back to you tomorrow."
     }
    ]
   }
@@ -4257,6 +4479,438 @@
    "en": "I'm afraid the answer was B.",
    "hint": "afraid",
    "gram": "<em>I'm afraid</em> ~ = 유감스럽지만 ~. 안 좋은 소식을 부드럽게 전할 때."
+  },
+  {
+   "id": "6mm01",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    16
+   ],
+   "ko": "과학자들이 음식과 물에서 미세플라스틱을 발견했어요.",
+   "en": "Scientists have found microplastics in our food and water.",
+   "hint": "microplastics",
+   "gram": "<em>microplastics</em> = 미세플라스틱."
+  },
+  {
+   "id": "6mm02",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    16
+   ],
+   "ko": "저는 매일 비닐봉지를 써요.",
+   "en": "I use plastic bags on a daily basis.",
+   "hint": "basis",
+   "gram": "<em>on a daily basis</em> = 매일, 일상적으로."
+  },
+  {
+   "id": "6mm03",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    16
+   ],
+   "ko": "이 입자들은 맨눈으로는 안 보여요.",
+   "en": "These particles are invisible to the naked eye.",
+   "hint": "eye",
+   "gram": "<em>invisible to the naked eye</em> = 맨눈으로는 안 보이는."
+  },
+  {
+   "id": "6mm04",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    16
+   ],
+   "ko": "제가 버리는 포장재는 대부분 플라스틱이에요.",
+   "en": "Most of the packaging I throw away is plastic.",
+   "hint": "packaging",
+   "gram": "<em>packaging</em> = 포장재."
+  },
+  {
+   "id": "6mm05",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    16
+   ],
+   "ko": "사람들이 건강을 점점 더 걱정하고 있어요.",
+   "en": "People are increasingly concerned about their health.",
+   "hint": "concerned",
+   "gram": "<em>increasingly concerned</em> = 점점 더 걱정하는."
+  },
+  {
+   "id": "6mm06",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    16
+   ],
+   "ko": "아직 장기적인 영향은 몰라요.",
+   "en": "We don't know the long-term effects yet.",
+   "hint": "effects",
+   "gram": "<em>long-term effects</em> = 장기적인 영향."
+  },
+  {
+   "id": "6mm07",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    16
+   ],
+   "ko": "일회용 플라스틱을 줄이려고 노력 중이에요.",
+   "en": "I'm trying to cut down on single-use plastic.",
+   "hint": "on",
+   "gram": "<em>cut down on</em> = ~을 줄이다."
+  },
+  {
+   "id": "6mm08",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    16
+   ],
+   "ko": "많은 카페가 더 이상 일회용 컵을 안 줘요.",
+   "en": "Many cafés no longer give out single-use cups.",
+   "hint": "single-use",
+   "gram": "<em>single-use</em> = 일회용의."
+  },
+  {
+   "id": "6mm09",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    16
+   ],
+   "ko": "많은 플라스틱이 결국 바다로 가요.",
+   "en": "A lot of plastic ends up in the sea.",
+   "hint": "up",
+   "gram": "<em>end up</em> = 결국 ~하게 되다."
+  },
+  {
+   "id": "6mm10",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    16
+   ],
+   "ko": "플라스틱은 어디에나 있어서 피하기 어려워요.",
+   "en": "Plastic is everywhere, so it's hard to avoid.",
+   "hint": "avoid",
+   "gram": "<em>it's hard to avoid</em> = 피하기 어렵다."
+  },
+  {
+   "id": "6mm11",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    16
+   ],
+   "ko": "그 캠페인은 플라스틱 쓰레기에 대한 인식을 높이려는 거예요.",
+   "en": "The campaign aims to raise awareness of plastic waste.",
+   "hint": "awareness",
+   "gram": "<em>raise awareness</em> = 인식을 높이다."
+  },
+  {
+   "id": "6mm12",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    16
+   ],
+   "ko": "만일을 위해 플라스틱 용기에 음식을 데우지 않아요.",
+   "en": "To be on the safe side, I don't microwave food in plastic.",
+   "hint": "side",
+   "gram": "<em>be on the safe side</em> = 만일을 위해, 조심해서."
+  },
+  {
+   "id": "6mz01",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    17
+   ],
+   "ko": "코로나 때문에 공부에 큰 지장이 있었어요.",
+   "en": "COVID was a huge disruption to my studies.",
+   "hint": "disruption",
+   "gram": "<em>disruption</em> = 방해, 지장."
+  },
+  {
+   "id": "6mz02",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    17
+   ],
+   "ko": "우리 교실에서 휴대폰은 다들 알지만 말 안 하는 문제예요.",
+   "en": "Phones are the elephant in the room in our classroom.",
+   "hint": "room",
+   "gram": "<em>the elephant in the room</em> = 모두 알지만 말하지 않는 문제."
+  },
+  {
+   "id": "6mz03",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    17
+   ],
+   "ko": "읽기 점수가 급격히 떨어졌어요.",
+   "en": "There was a steep drop in reading scores.",
+   "hint": "drop",
+   "gram": "<em>a steep drop</em> = 급격한 하락."
+  },
+  {
+   "id": "6mz04",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    17
+   ],
+   "ko": "컴퓨터로 일하고 나서 시력이 나빠졌어요.",
+   "en": "My eyesight has deteriorated since I started working on a computer.",
+   "hint": "deteriorate",
+   "gram": "<em>deteriorate</em> = 악화되다, 나빠지다."
+  },
+  {
+   "id": "6mz05",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    17
+   ],
+   "ko": "학교 다닐 때 좀 공부벌레라서 시험을 좋아했어요.",
+   "en": "I was a bit of a nerd at school, so I liked exams.",
+   "hint": "nerd",
+   "gram": "<em>a bit of a nerd</em> = 좀 공부벌레."
+  },
+  {
+   "id": "6mz06",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    17
+   ],
+   "ko": "종이책을 읽은 지 오래됐어요.",
+   "en": "It's been a while since I read a physical book.",
+   "hint": "since",
+   "gram": "<em>it's been a while since</em> = ~한 지 오래됐다."
+  },
+  {
+   "id": "6mz07",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    17
+   ],
+   "ko": "저는 전자책보다 종이책이 좋아요.",
+   "en": "I prefer physical books to e-books.",
+   "hint": "book",
+   "gram": "<em>physical book</em> = 종이책."
+  },
+  {
+   "id": "6mz08",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    17
+   ],
+   "ko": "교과서가 태블릿으로 대체됐어요.",
+   "en": "Textbooks have been replaced with tablets.",
+   "hint": "with",
+   "gram": "<em>be replaced with</em> = ~로 대체되다."
+  },
+  {
+   "id": "6mz09",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    17
+   ],
+   "ko": "2012년 이후로 시험 점수가 나빠졌어요.",
+   "en": "Test scores have got worse since 2012.",
+   "hint": "scores",
+   "gram": "<em>test scores</em> = 시험 점수."
+  },
+  {
+   "id": "6mz10",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    17
+   ],
+   "ko": "화면 보는 시간을 줄이려고 해요.",
+   "en": "I'm trying to reduce my screen time.",
+   "hint": "time",
+   "gram": "<em>screen time</em> = 화면 보는 시간."
+  },
+  {
+   "id": "6mz11",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    17
+   ],
+   "ko": "제 집중력이 예전보다 짧아졌어요.",
+   "en": "My attention span is shorter than it used to be.",
+   "hint": "span",
+   "gram": "<em>attention span</em> = 집중력 (지속 시간)."
+  },
+  {
+   "id": "6mz12",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    17
+   ],
+   "ko": "매일 읽으면 어휘에 긍정적인 영향을 줘요.",
+   "en": "Reading every day has a positive impact on your vocabulary.",
+   "hint": "on",
+   "gram": "<em>have a positive impact on</em> = ~에 긍정적인 영향을 주다."
+  },
+  {
+   "id": "6mq01",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    18
+   ],
+   "ko": "첫 데이트 후에 그가 연락을 끊었어요.",
+   "en": "He ghosted me after our first date.",
+   "hint": "ghost",
+   "gram": "<em>ghost (someone)</em> = 연락을 갑자기 끊다."
+  },
+  {
+   "id": "6mq02",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    18
+   ],
+   "ko": "두 번째 데이트를 잡으려고 메시지를 보냈어요.",
+   "en": "I sent a message to arrange a second date.",
+   "hint": "arrange",
+   "gram": "<em>arrange</em> = (약속을) 잡다."
+  },
+  {
+   "id": "6mq03",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    18
+   ],
+   "ko": "그 회사에서 끝내 답을 못 받았어요.",
+   "en": "I never heard back from the company.",
+   "hint": "from",
+   "gram": "<em>hear back from</em> = ~에게서 답을 받다."
+  },
+  {
+   "id": "6mq04",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    18
+   ],
+   "ko": "친구가 하루 종일 읽씹했어요.",
+   "en": "My friend left me on read all day.",
+   "hint": "read",
+   "gram": "<em>leave someone on read</em> = 읽씹하다."
+  },
+  {
+   "id": "6mq05",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    18
+   ],
+   "ko": "면접이 꽤 잘 된 줄 알았어요.",
+   "en": "I thought the interview went quite well.",
+   "hint": "well",
+   "gram": "<em>it went quite well</em> = 꽤 잘 됐다."
+  },
+  {
+   "id": "6mq06",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    18
+   ],
+   "ko": "그녀는 옛 친구들과 연락을 끊었어요.",
+   "en": "She cut off contact with her old friends.",
+   "hint": "contact",
+   "gram": "<em>cut off contact</em> = 연락을 끊다."
+  },
+  {
+   "id": "6mq07",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    18
+   ],
+   "ko": "2년 만에 갑자기 그에게서 연락이 왔어요.",
+   "en": "He messaged me out of the blue after two years.",
+   "hint": "blue",
+   "gram": "<em>out of the blue</em> = 갑자기, 난데없이."
+  },
+  {
+   "id": "6mq08",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    18
+   ],
+   "ko": "무시당하는 건 정말 상처가 될 수 있어요.",
+   "en": "Being ignored can be really hurtful.",
+   "hint": "hurtful",
+   "gram": "<em>hurtful</em> = 상처를 주는."
+  },
+  {
+   "id": "6mq09",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    18
+   ],
+   "ko": "짧게라도 답하면 상대가 마음을 정리할 수 있어요.",
+   "en": "A short reply gives the other person closure.",
+   "hint": "closure",
+   "gram": "<em>closure</em> = 마음의 정리."
+  },
+  {
+   "id": "6mq10",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    18
+   ],
+   "ko": "거절하기 어색해서 그냥 답을 안 했어요.",
+   "en": "It felt awkward to say no, so I just didn't reply.",
+   "hint": "awkward",
+   "gram": "<em>awkward</em> = 어색한, 곤란한."
+  },
+  {
+   "id": "6mq11",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    18
+   ],
+   "ko": "대학 졸업 후에 우리는 멀어졌어요.",
+   "en": "We drifted apart after university.",
+   "hint": "apart",
+   "gram": "<em>drift apart</em> = (사이가) 멀어지다."
+  },
+  {
+   "id": "6mq12",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    18
+   ],
+   "ko": "미안, 내일 답 줄게.",
+   "en": "Sorry, I'll get back to you tomorrow.",
+   "hint": "someone",
+   "gram": "<em>get back to someone</em> = 나중에 답을 주다."
   }
  ],
  "part1": [],
@@ -4280,7 +4934,10 @@
    10,
    9,
    8,
-   7
+   7,
+   16,
+   17,
+   18
   ]
  }
 }
