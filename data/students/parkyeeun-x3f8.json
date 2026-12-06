@@ -50,6 +50,11 @@
    "no": 9,
    "date": "2026-11-22",
    "title": "Stranger Things · Review questions"
+  },
+  {
+   "no": 10,
+   "date": "2026-12-06",
+   "title": "Smiling · Christmas · Review"
   }
  ],
  "types": [
@@ -73,8 +78,9 @@
  "focus": {
   "7": "prefer·like 같은 일반동사 앞에 I'm 붙이지 않기! used to + 동사원형(예전에) vs be used to + -ing(익숙하다).",
   "8": "일반동사 앞에 I'm 붙이지 않기 (I usually order)! call + 사람 (with ✕).",
-  "n": 9,
-  "9": "fit + 사람 (to ✕)! keep 사람 from -ing, should have p.p.(후회) 다시 확인."
+  "n": 10,
+  "9": "fit + 사람 (to ✕)! keep 사람 from -ing, should have p.p.(후회) 다시 확인.",
+  "10": "they smile more (부사는 동사 뒤). Australian ≠ Austrian. when I was a teenager (a!). harmful, in depth."
  },
  "compare": [
   [
@@ -2013,6 +2019,93 @@
    "en": "I prioritise my tasks. My top priority is my health.",
    "hint": "prioritise",
    "gram": "<em>prioritise</em>(동사) 우선순위를 정하다 / <em>priority</em>(명사) 우선순위."
+  },
+  {
+   "id": "p10-01",
+   "kind": "ko",
+   "sessions": [
+    10
+   ],
+   "type": "문장 구조",
+   "ko": "호주 사람들이 한국 사람들보다 더 많이 웃어요.",
+   "en": "Australians smile more than Koreans.",
+   "hint": "smile more",
+   "gram": "부사 more는 동사 <em>뒤</em>에: they smile <em>more</em> (❌ they more smile).",
+   "mine": "They more smile than Koreans."
+  },
+  {
+   "id": "p10-02",
+   "kind": "ko",
+   "sessions": [
+    10
+   ],
+   "type": "발음·철자",
+   "ko": "저는 호주 친구가 많아요.",
+   "en": "I have a lot of Australian friends.",
+   "hint": "Australian",
+   "gram": "호주 사람 = <em>Australian</em> / 오스트리아 사람 = Austrian. 발음과 철자 헷갈리지 않기!",
+   "mine": "I have a lot of Austrian friends."
+  },
+  {
+   "id": "p10-03",
+   "kind": "ko",
+   "sessions": [
+    10
+   ],
+   "type": "관사·전치사",
+   "ko": "저는 십대였을 때 노래방에 자주 갔어요.",
+   "en": "When I was a teenager, I often went to karaoke.",
+   "hint": "When I was a teenager",
+   "gram": "teenager는 셀 수 있는 명사라 <em>a</em>가 필요해요: when I was <em>a</em> teenager / a child / a student.",
+   "mine": "When I was teenager"
+  },
+  {
+   "id": "p10-04",
+   "kind": "ko",
+   "sessions": [
+    10
+   ],
+   "type": "단어 선택",
+   "ko": "게임을 너무 많이 하는 건 아이들에게 해로워요.",
+   "en": "Playing too many games is harmful to children.",
+   "hint": "harmful",
+   "gram": "<em>harmful</em> (to) = ~에 해로운. 반대는 harmless(무해한)."
+  },
+  {
+   "id": "p10-05",
+   "kind": "ko",
+   "sessions": [
+    10
+   ],
+   "type": "단어 선택",
+   "ko": "그 주제에 대해 깊이 생각해 본 적은 없어요.",
+   "en": "I've never thought about that topic in depth.",
+   "hint": "in depth",
+   "gram": "<em>in depth</em> = 깊이, 자세히. in-depth (형용사): an in-depth interview."
+  },
+  {
+   "id": "p10-06",
+   "kind": "ko",
+   "sessions": [
+    10
+   ],
+   "type": "단어 선택",
+   "ko": "그는 실수를 하고도 태연했어요.",
+   "en": "He was nonchalant even after making a mistake.",
+   "hint": "nonchalant",
+   "gram": "<em>nonchalant</em> = 태연한, 아무렇지 않은 듯한. (철자 주의: non-cha-lant)"
+  },
+  {
+   "id": "p10-07",
+   "kind": "ko",
+   "sessions": [
+    10
+   ],
+   "type": "문장 구조",
+   "ko": "저는 한국에서 재활용을 해야 할 필요성을 별로 못 느껴요.",
+   "en": "I don't really feel the need to recycle in Korea.",
+   "hint": "feel the need to",
+   "gram": "<em>feel the need to</em> + 동사원형 = ~할 필요를 느끼다."
   }
  ],
  "part1": [
@@ -2802,6 +2895,36 @@
    "ko": "중요하다",
    "ex": "It didn't matter that you were an ass.",
    "s": 9
+  },
+  {
+   "w": "harmful",
+   "ko": "해로운",
+   "ex": "Too much sugar is harmful to your health.",
+   "s": 10
+  },
+  {
+   "w": "in depth",
+   "ko": "깊이, 자세히",
+   "ex": "We talked about it in depth.",
+   "s": 10
+  },
+  {
+   "w": "nonchalant",
+   "ko": "태연한",
+   "ex": "She looked nonchalant before the exam.",
+   "s": 10
+  },
+  {
+   "w": "advertisement (advert, ad)",
+   "ko": "광고",
+   "ex": "I saw an advertisement on YouTube.",
+   "s": 10
+  },
+  {
+   "w": "feel the need to ~",
+   "ko": "~할 필요를 느끼다",
+   "ex": "I don't feel the need to buy a new phone.",
+   "s": 10
   }
  ],
  "group": "ielts",
