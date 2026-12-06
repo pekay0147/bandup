@@ -65,13 +65,13 @@ function mockCard(m){
       const f=fx.find(x=>x.q===a.q); if(f){ if(f.corrected) b.append(el("p","fix","AI 첨삭 · "+f.corrected)); if(Array.isArray(f.fixes)&&f.fixes.length){ const ul=el("ul","fixes"); f.fixes.slice(0,6).forEach(x=>ul.append(el("li","",`${x.from||""} → ${x.to||""}${x.why? " ("+x.why+")":""}`))); b.append(ul); } }
       const nt=el("textarea","note"); nt.placeholder="이 답변 피드백 (선택)"; nt.value=(rv.notes&&rv.notes[a.audio])||""; nt.dataset.k=a.audio||""; b.append(nt);
       body.append(b); } }
-  const rev=el("div","rev"); const ta=el("textarea"); ta.placeholder="전체 코멘트 (예: Part 2 구조 좋아요! 과거형만 조심해요)"; ta.value=rv.comment||"";
-  const sv=el("button","pri","저장 · 학생에게 보내기 (질문별 피드백 포함)"); sv.type="button"; const msg=el("span","saved","");
+  const rev=el("div","rev"); const ta=el("textarea"); ta.value=rv.comment||""; // 전체 코멘트 칸은 숨김 (예전 코멘트는 그대로 유지)
+  const sv=el("button","pri","저장 · 학생에게 보내기"); sv.type="button"; const msg=el("span","saved","");
   sv.onclick=async()=>{ sv.disabled=true; msg.textContent="저장 중…"; msg.className="saved";
     try{ const r=await fetch(BASE+"review",{method:"POST",headers:{...hdr(),"Content-Type":"application/json"},body:JSON.stringify({s:m.slug,m:m.m,checked:false,comment:ta.value.trim(),notes:Object.fromEntries([...body.querySelectorAll("textarea.note")].filter(x=>x.dataset.k&&x.value.trim()).map(x=>[x.dataset.k,x.value.trim()]))})});
       if(!r.ok) throw 0; msg.textContent="저장했어요 · 학생 앱에 보여요"; const has=!!ta.value.trim()||[...body.querySelectorAll("textarea.note")].some(x=>x.value.trim()); tag.textContent=has? "💬 코멘트 보냄" : "새 녹음"; tag.className="tag"+(has?" ok":""); }
     catch(_){ msg.textContent="저장하지 못했어요"; msg.className="err"; } sv.disabled=false; };
-  rev.append(ta,sv,msg); body.append(rev); d.append(body); return d;
+  rev.append(sv,msg); body.append(rev); d.append(body); return d;
 }
 $("#f").onsubmit=async e=>{ e.preventDefault(); const out=$("#out"); out.textContent=""; out.append(el("p","sub","불러오는 중…"));
   try{ localStorage.setItem("bandup-reckey",$("#key").value.trim()); }catch(_){}
