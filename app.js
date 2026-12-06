@@ -542,11 +542,17 @@ function introPool(kind){
   const qs=[...(P1Q? P1Q.topics.filter(t=>names.includes(t.en)).flatMap(t=>t.qs) : []), ...INTRO_EXTRA[kind]];
   const seen=new Set(); return qs.filter(q=>{ const k=q.toLowerCase().replace(/[^a-z ]/g,"").trim(); if(seen.has(k)) return false; seen.add(k); return true; });
 }
-function chooseIntro(kind){
+function introKind(text){ // 답변 내용으로 학생/직장인 판단 (둘 다·모름 → 랜덤)
+  const t=" "+String(text||"").toLowerCase().replace(/[^a-z' ]/g," ")+" ";
+  const st=/ (student|studying|study|studies|university|uni|college|school|major|majoring|degree|semester|graduate|freshman|sophomore) /.test(t);
+  const wk=/ (work|working|works|job|jobs|company|office|employee|employed|career|colleague|colleagues|boss|nurse|teacher|tutor|engineer|developer|designer|manager|salary|part time|part-time|intern|internship) /.test(t);
+  return st&&!wk? "study" : wk&&!st? "work" : (Math.random()<.5? "study" : "work");
+}
+function chooseIntro(kind,noRender){
   const st=MT.steps[MT.i]; if(st.chosen) return; st.chosen=kind;
   const open=kind==="work"? ["What do you do?","Where do you work?"] : ["What do you study?","What are you studying?"]; const o=open[Math.floor(Math.random()*open.length)];
   const qs=[o,...introPool(kind).filter(q=>!open.includes(q)).sort(()=>Math.random()-.5).slice(0,2)].map(q=>({part:1,topic:kind==="work"?"일":"공부",q}));
-  MT.steps.splice(MT.i+1,0,...qs); render();
+  MT.steps.splice(MT.i+1,0,...qs); if(!noRender) render();
 }
 function buildMock(){
   const pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
@@ -840,12 +846,13 @@ function renderMock(app){
   }
   if(rb) box.append(rb);
   app.append(box);
-  if(st.choose){ const ch=el("div","introch"); for(const [k,lab,en] of [["study","학생이에요","I'm a student."],["work","일해요","I work."]]){ const b=el("button","btn"+(st.chosen===k?" on":"")); b.type="button"; b.append(el("b",null,lab), el("span",null,en)); b.disabled=!!st.chosen; b.onclick=()=>chooseIntro(k); ch.append(b); } app.append(ch); if(!st.chosen){ app.append(el("p","muted small introhint","답하고 나서 해당하는 쪽을 누르면 그에 맞는 질문이 이어져요.")); return; } }
+  if(st.choose && !st.chosen) app.append(el("p","muted small introhint","학생인지 일하는지 영어로 답하면, 거기에 맞는 질문이 이어져요."));
   const partEnd=!S[MT.i+1] || S[MT.i+1].part!==st.part, live=()=>partEnd && aiOn() && partAnswers(st.part).length>0, first=live(), review=()=> D.p2rec? live() : first; // p2rec 학생(은수·기현): 받아쓰기가 끝나면 다시 판단 (Part 2 는 답이 이 질문 하나뿐)
   const label=()=> review()? `Part ${st.part} 첨삭 받기` : MT.i+1<S.length? (S[MT.i+1].part!==st.part? `Part ${S[MT.i+1].part}로 넘어가기` : "다음 질문") : "모의고사 끝내기";
   const nx=el("button","btn primary vstart", label()); nx.type="button";
   MT.onAns= D.p2rec? ()=>{ if(document.body.contains(nx)) nx.textContent=label(); } : null;
-  nx.onclick=()=>{ if(review()){ endMock(); MT.review=st.part; render(); window.scrollTo(0,0); return; }
+  nx.onclick=()=>{ if(st.choose && !st.chosen) chooseIntro(introKind(MT.ai&&MT.ai[MT.i]&&MT.ai[MT.i].text),true);
+    if(review()){ endMock(); MT.review=st.part; render(); window.scrollTo(0,0); return; }
     endMock(); MT.i++; MT.phase=null; MT.left=0; render(); window.scrollTo(0,0); const n=MT.steps[MT.i]; if(n && canSpeak()) setTimeout(()=>speak(n.q),250); };
   app.append(nx);
 }
