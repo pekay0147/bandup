@@ -1,2438 +1,2444 @@
 {
- "slug": "eunsu-c7g3",
- "name": "강은수",
- "course": "English",
- "sessions": [
-  {
-   "no": 9,
-   "date": "2026-11-06",
-   "title": "Speaking Matrix",
-   "label": "스피킹 매트릭스 9회"
-  },
-  {
-   "no": 10,
-   "date": "2026-11-07",
-   "title": "Speaking Matrix",
-   "label": "스피킹 매트릭스 10회"
-  },
-  {
-   "no": 11,
-   "date": "2026-11-10",
-   "title": "Speaking Matrix",
-   "label": "스피킹 매트릭스 11회"
-  },
-  {
-   "no": 12,
-   "date": "2026-11-10",
-   "title": "Speaking Matrix",
-   "label": "스피킹 매트릭스 12회"
-  },
-  {
-   "no": 16,
-   "date": "2026-11-11",
-   "title": "Speaking Matrix",
-   "label": "스피킹 매트릭스 13회"
-  },
-  {
-   "no": 17,
-   "date": "2026-11-12",
-   "title": "Speaking Matrix",
-   "label": "스피킹 매트릭스 14회"
-  },
-  {
-   "no": 18,
-   "date": "2026-11-14",
-   "title": "Speaking Matrix",
-   "label": "스피킹 매트릭스 15회"
-  },
-  {
-   "no": 19,
-   "date": "2026-11-17",
-   "title": "Speaking Matrix",
-   "label": "스피킹 매트릭스 16회"
-  },
-  {
-   "no": 20,
-   "date": "2026-11-18",
-   "title": "Speaking Matrix",
-   "label": "스피킹 매트릭스 17회"
-  },
-  {
-   "no": 21,
-   "date": "2026-11-19",
-   "title": "Speaking Matrix",
-   "label": "스피킹 매트릭스 18회"
-  },
-  {
-   "no": 22,
-   "date": "2026-11-21",
-   "title": "Speaking Matrix",
-   "label": "스피킹 매트릭스 19회"
-  },
-  {
-   "no": 23,
-   "date": "2026-11-24",
-   "title": "Speaking Matrix",
-   "label": "스피킹 매트릭스 20회"
-  },
-  {
-   "no": 24,
-   "date": "2026-11-26",
-   "title": "Speaking Matrix",
-   "label": "스피킹 매트릭스 21회"
-  }
- ],
- "types": [
-  "표현"
- ],
- "tips": {},
- "focus": {},
- "compare": [],
- "cards": [
-  {
-   "id": "sm09-05",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    9
-   ],
-   "ko": "최근까지만 해도, 저는 운동, 독서, 영어 공부를 한꺼번에 다 하려고 했어요.",
-   "en": "Until recently, I was trying to exercise, read, and study English all at the same time.",
-   "hint": "recently",
-   "gram": "<em>Until recently,</em> = 최근까지만 해도(지금은 아님). <em>was trying to</em> + 동사 = ~하려고 하고 있었다. <em>all at the same time</em> = 한꺼번에, 동시에."
-  },
-  {
-   "id": "sm09-06",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    9
-   ],
-   "ko": "하지만 어느 것도 제대로 즐기지 못했고, 곧 세 가지 모두 흐지부지되기 시작했어요.",
-   "en": "But I could not fully enjoy any of them, and soon all three started to fall by the wayside.",
-   "hint": "wayside",
-   "gram": "<em>not ~ any of them</em> = 그중 어느 것도 ~ 못하다. <em>fall by the wayside</em> = 흐지부지되다, 중간에 포기되다. <em>start to</em> + 동사 = ~하기 시작하다."
-  },
-  {
-   "id": "sm09-01",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    9
-   ],
-   "ko": "제 계획은 서류상으로는 좋아 보였어요. 하지만 실제로는 시간도 에너지도 충분하지 않았어요.",
-   "en": "My plan looked great on paper, but in reality, I didn't have enough time or energy.",
-   "hint": "paper",
-   "gram": "<em>look great on paper</em> = 계획·이론상으로는 좋아 보이다. <em>but in reality</em> = 하지만 실제로는. 부정문에서 '둘 다 없다'는 <em>not enough A or B</em>."
-  },
-  {
-   "id": "sm09-02",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    9
-   ],
-   "ko": "그렇게 발전이 쌓이면서, 저는 계속하고 싶은 동기가 더 생겼어요.",
-   "en": "As that progress built up, I became more motivated to keep going.",
-   "hint": "built",
-   "gram": "<em>as</em> + 문장 = ~하면서(점점). <em>build up</em> = 쌓이다(과거 built up). <em>become motivated to</em> + 동사 = ~할 동기가 생기다. <em>keep going</em> = 계속해 나가다."
-  },
-  {
-   "id": "sm09-03",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    9
-   ],
-   "ko": "결과적으로, 한 가지에 깊이 집중한 것이 다른 부분에서도 더 좋은 습관을 만드는 데 도움이 됐어요.",
-   "en": "Consequently, focusing deeply on one thing also helped me build better habits in other areas.",
-   "hint": "Consequently",
-   "gram": "<em>Consequently</em> = 그 결과로(문장 맨 앞, 쉼표). 동명사 주어 <em>focusing deeply on</em> ~ + 동사 helped. <em>help</em> + 사람 + 동사원형: helped me <em>build</em>. <em>in other areas</em> = 다른 부분에서도."
-  },
-  {
-   "id": "sm09-04",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    9
-   ],
-   "ko": "돌이켜 보면, 한 가지에 집중한 건 제 성장을 위해 내린 최고의 결정 중 하나였어요.",
-   "en": "Looking back, focusing on one thing was one of the best decisions I made for my growth.",
-   "hint": "Looking",
-   "gram": "<em>Looking back,</em> = 돌이켜 보면(문장 맨 앞). <em>one of the best</em> + 복수명사(decisions). <em>the best decision(s) I made</em> = 내가 내린 최고의 결정."
-  },
-  {
-   "id": "sm10-01",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    10
-   ],
-   "ko": "처음 한 일은 옷 정리였어요. 50벌이 넘던 옷을 딱 10벌로 줄였어요.",
-   "en": "The first thing I did was sort through my clothes. I went from over 50 items down to just 10.",
-   "hint": "sort",
-   "gram": "<em>The first thing I did was</em> + 동사원형 = 처음 한 일은 ~였다. <em>sort through</em> = (하나하나 보며) 정리하다, 추려내다. <em>go from A down to B</em> = A에서 B로 줄이다. <em>over 50</em> = 50개 넘게."
-  },
-  {
-   "id": "sm10-02",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    10
-   ],
-   "ko": "처음에는 옷이 적어지면 뭘 입어야 할지 모를까 봐 걱정했어요.",
-   "en": "At first, I was afraid that with fewer clothes, I would not know what to wear.",
-   "hint": "afraid",
-   "gram": "<em>At first,</em> = 처음에는(나중엔 달라짐). <em>be afraid that</em> + 문장 = ~할까 봐 걱정하다. <em>with fewer clothes</em> = 옷이 더 적으면(셀 수 있는 명사라 fewer). <em>what to wear</em> = 무엇을 입을지."
-  },
-  {
-   "id": "sm10-03",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    10
-   ],
-   "ko": "저는 가진 건 적어졌지만, 더 자유로워진 느낌이었어요.",
-   "en": "I owned less but felt freer.",
-   "hint": "owned",
-   "gram": "<em>own less</em> = 덜 소유하다. 과거 이야기라 owned / felt 둘 다 과거형으로 맞춰요. <em>feel freer</em> = 더 자유롭게 느끼다(free → freer)."
-  },
-  {
-   "id": "sm10-04",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    10
-   ],
-   "ko": "어떤 사람들은 더 많이 가지면 더 부유해진 느낌이 든다고 생각하는 것도 이해가 돼요.",
-   "en": "It is understandable that some people feel owning more can make them feel richer.",
-   "hint": "understandable",
-   "gram": "<em>It is understandable that</em> + 문장 = ~하는 것도 이해가 된다. 동명사 주어 <em>owning more</em> = 더 많이 가지는 것(owing = 빚지는 것과 구분!). <em>make</em> + 사람 + 동사원형: make <em>them feel</em> richer."
-  },
-  {
-   "id": "sm10-05",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    10
-   ],
-   "ko": "나중에 깨달았는데, 물건을 줄이니 공간이 더 생겼을 뿐 아니라 마음도 훨씬 편안해졌어요.",
-   "en": "Later, I realized that reducing things not only created more space but also led to more peace of mind.",
-   "hint": "realized",
-   "gram": "<em>Later, I realized that</em> ~ = 나중에 ~라는 걸 깨달았다. 동명사 주어 <em>reducing things</em>는 단수, 과거라 created. <em>not only A but also B</em> = A뿐만 아니라 B도(A·B 모두 동사 과거형으로). <em>lead to</em> = ~로 이어지다(과거 led). <em>peace of mind</em> = 마음의 평화."
-  },
-  {
-   "id": "sm10-06",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    10
-   ],
-   "ko": "적게 가지는 것이 결국 훨씬 더 만족스러운 삶의 방식이었어요.",
-   "en": "Having less turned out to be a much more satisfying way to live.",
-   "hint": "turned",
-   "gram": "동명사 주어 <em>Having less</em> = 적게 가지는 것. <em>turn out to be</em> = 결국 ~인 것으로 드러나다. 비교급 강조는 <em>much</em> more. <em>a way to live</em> = 사는 방식."
-  },
-  {
-   "id": "sm10-07",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    10
-   ],
-   "ko": "결론적으로, 미니멀 라이프는 단순히 정리정돈에 관한 게 아니었어요. 제가 사는 방식을 바꿔 놓았어요.",
-   "en": "All in all, minimalist living was not just about tidying up. It changed the way I live.",
-   "hint": "All in all",
-   "gram": "<em>All in all,</em> = 대체로, 결론적으로(마무리 표현). <em>not just about</em> ~ = 단순히 ~에 관한 게 아니다. <em>tidy up</em> = 정리정돈하다. <em>the way I live</em> = 내가 사는 방식."
-  },
-  {
-   "id": "sm10-08",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    10
-   ],
-   "ko": "취향과 생활 방식에 따라, 어떤 사람들에게는 물건을 더 많이 갖는 게 맞는 선택일 수도 있어요.",
-   "en": "Depending on their taste and lifestyle, owning more things may be the right choice for some people.",
-   "hint": "Depending",
-   "gram": "<em>Depending on</em> ~ = ~에 따라(문장 맨 앞, 쉼표). 동명사 주어 <em>owning more things</em>. <em>may be</em> = ~일 수도 있다. <em>the right choice for</em> 사람 = ~에게 맞는 선택."
-  },
-  {
-   "id": "sm10-09",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    10
-   ],
-   "ko": "꼭 필요한 것만 남기기 시작하자, 소비 습관도 바뀌기 시작했어요.",
-   "en": "Once I began keeping only what I needed, my spending habits also started to change.",
-   "hint": "Once",
-   "gram": "<em>Once</em> + 문장 = 일단 ~하자, ~하기 시작하자. <em>begin</em> + -ing: began <em>keeping</em> = 남기기 시작했다. <em>only what I needed</em> = 내가 필요한 것만. <em>spending habits</em> = 소비 습관. <em>start to</em> + 동사 = ~하기 시작하다."
-  },
-  {
-   "id": "rv-01",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · anxiety",
-   "ko": "시험 전에는 불안이 커져서 잠을 잘 못 자요.",
-   "en": "My anxiety gets worse before exams, so I can't sleep well.",
-   "hint": "anxiety",
-   "gram": "<em>anxiety</em> = 불안, 걱정. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-02",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · inadequate",
-   "ko": "제 영어 실력이 아직 부족하다고 느껴요.",
-   "en": "I feel my English is still inadequate.",
-   "hint": "inadequate",
-   "gram": "<em>inadequate</em> = 부족한, 불충분한. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-03",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · disposition",
-   "ko": "제 동생은 차분한 성격이에요.",
-   "en": "My brother has a calm disposition.",
-   "hint": "disposition",
-   "gram": "<em>disposition</em> = 기질, 성향. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-04",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · anxious",
-   "ko": "면접 전에 정말 불안했어요.",
-   "en": "I was really anxious before the interview.",
-   "hint": "anxious",
-   "gram": "<em>anxious</em> = 불안해하는, 걱정하는. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-05",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · discouraging",
-   "ko": "점수가 안 올라서 좀 맥이 빠졌어요.",
-   "en": "It was discouraging that my score didn't go up.",
-   "hint": "discouraging",
-   "gram": "<em>discouraging</em> = 낙담하게 하는. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-06",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · mere",
-   "ko": "그건 단순한 실수에 불과했어요.",
-   "en": "It was a mere mistake.",
-   "hint": "mere",
-   "gram": "<em>mere</em> = 단순한, ~에 불과한. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-07",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · struggle",
-   "ko": "저는 아침에 일찍 일어나는 게 힘들어요.",
-   "en": "I struggle to get up early in the morning.",
-   "hint": "struggle",
-   "gram": "<em>struggle</em> = 애씀, 싸움 / 힘겹게 애쓰다. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-08",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · emphatically",
-   "ko": "그는 그 소문이 사실이 아니라고 단호하게 말했어요.",
-   "en": "He emphatically said the rumour wasn't true.",
-   "hint": "emphatically",
-   "gram": "<em>emphatically</em> = 단호하게, 힘주어. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-09",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · routine visit",
-   "ko": "다음 주에 치과 정기 검진이 있어요.",
-   "en": "I have a routine visit to the dentist next week.",
-   "hint": "routine visit",
-   "gram": "<em>routine visit</em> = 정기 방문(검진). 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-10",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · intestine",
-   "ko": "매운 음식을 많이 먹으면 장이 아파요.",
-   "en": "My intestines hurt when I eat too much spicy food.",
-   "hint": "intestine",
-   "gram": "<em>intestine</em> = 창자, 장 (small intestine = 소장). 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-11",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · treatable",
-   "ko": "의사가 이 병은 치료할 수 있다고 했어요.",
-   "en": "The doctor said this illness is treatable.",
-   "hint": "treatable",
-   "gram": "<em>treatable</em> = 치료할 수 있는. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-12",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · to no avail",
-   "ko": "열쇠를 한참 찾았지만 소용없었어요.",
-   "en": "I looked for my keys for ages, but to no avail.",
-   "hint": "to no avail",
-   "gram": "<em>to no avail</em> = 소용없이, 헛되이. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-13",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · cry out",
-   "ko": "그는 아파서 소리를 질렀어요.",
-   "en": "He cried out in pain.",
-   "hint": "cry out",
-   "gram": "<em>cry out</em> = 부르짖다, 외치다. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-14",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · unbelief",
-   "ko": "그 소식을 듣고 처음엔 믿을 수가 없었어요.",
-   "en": "At first, I heard the news with unbelief.",
-   "hint": "unbelief",
-   "gram": "<em>unbelief</em> = 불신, 믿음 없음. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-15",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · future grace",
-   "ko": "저는 앞으로 받을 은혜를 믿고 걱정을 내려놓으려 해요.",
-   "en": "I try to let go of worry and trust in future grace.",
-   "hint": "future grace",
-   "gram": "<em>future grace</em> = 앞으로 받을 은혜. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-16",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · greatness",
-   "ko": "그 산의 웅장함에 감동했어요.",
-   "en": "I was moved by the greatness of the mountain.",
-   "hint": "greatness",
-   "gram": "<em>greatness</em> = 위대함. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-17",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · salvation",
-   "ko": "그 책은 구원에 관한 이야기예요.",
-   "en": "That book is a story about salvation.",
-   "hint": "salvation",
-   "gram": "<em>salvation</em> = 구원. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-18",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · neglect",
-   "ko": "바쁘다고 건강을 소홀히 하면 안 돼요.",
-   "en": "You shouldn't neglect your health just because you're busy.",
-   "hint": "neglect",
-   "gram": "<em>neglect</em> = 소홀히 하다, 방치하다. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-19",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · last will and testament",
-   "ko": "할아버지는 유언장을 미리 써 두셨어요.",
-   "en": "My grandfather wrote his last will and testament in advance.",
-   "hint": "last will and testament",
-   "gram": "<em>last will and testament</em> = 유언장. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-20",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · deed",
-   "ko": "집을 사면 집 증서를 받아요.",
-   "en": "When you buy a house, you get the deed.",
-   "hint": "deed",
-   "gram": "<em>deed</em> = (부동산) 증서. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-21",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · file drawer",
-   "ko": "그 서류는 서류 서랍 맨 아래에 있어요.",
-   "en": "The document is at the bottom of the file drawer.",
-   "hint": "file drawer",
-   "gram": "<em>file drawer</em> = 서류 서랍. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-22",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · forgiven",
-   "ko": "저는 그 일로 이미 그 친구를 용서했어요.",
-   "en": "I've already forgiven my friend for that.",
-   "hint": "forgiven",
-   "gram": "<em>forgiven</em> = 용서받은. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-23",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · almighty",
-   "ko": "그들은 전능하신 하나님께 기도했어요.",
-   "en": "They prayed to Almighty God.",
-   "hint": "almighty",
-   "gram": "<em>almighty</em> = 전능한. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-24",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · righteousness",
-   "ko": "그는 정의와 올바름을 위해 싸웠어요.",
-   "en": "He fought for justice and righteousness.",
-   "hint": "righteousness",
-   "gram": "<em>righteousness</em> = 의, 올바름. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-25",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · impute",
-   "ko": "그들은 그 실패를 나에게 돌렸어요.",
-   "en": "They imputed the failure to me.",
-   "hint": "impute",
-   "gram": "<em>impute</em> = (~에게) 돌리다, 전가하다. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-26",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · wrath",
-   "ko": "그는 상사의 분노를 피하려고 일찍 출근했어요.",
-   "en": "He came to work early to avoid his boss's wrath.",
-   "hint": "wrath",
-   "gram": "<em>wrath</em> = 진노, 분노. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-27",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · reconciled",
-   "ko": "오랜 다툼 끝에 두 형제는 화해했어요.",
-   "en": "After a long fight, the two brothers were reconciled.",
-   "hint": "reconciled",
-   "gram": "<em>reconciled</em> = 화해한. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-28",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · indwelling",
-   "ko": "그는 마음속에 머무는 평안을 느꼈어요.",
-   "en": "He felt an indwelling peace in his heart.",
-   "hint": "indwelling",
-   "gram": "<em>indwelling</em> = 내주하는, 안에 머무는. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-29",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · radiance",
-   "ko": "아기의 웃음에서 빛이 나는 것 같았어요.",
-   "en": "The baby's smile had a real radiance.",
-   "hint": "radiance",
-   "gram": "<em>radiance</em> = 광채, 빛남. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-30",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · throne",
-   "ko": "왕이 왕좌에 앉았어요.",
-   "en": "The king sat on the throne.",
-   "hint": "throne",
-   "gram": "<em>throne</em> = 왕좌, 보좌. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-31",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · inexhaustible",
-   "ko": "아이들의 에너지는 끝이 없는 것 같아요.",
-   "en": "Children seem to have inexhaustible energy.",
-   "hint": "inexhaustible",
-   "gram": "<em>inexhaustible</em> = 무궁무진한. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-32",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · escape",
-   "ko": "주말에는 도시를 벗어나 바다로 가요.",
-   "en": "At the weekend, I escape the city and go to the sea.",
-   "hint": "escape",
-   "gram": "<em>escape</em> = 벗어나다, 피하다. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-33",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · judgment",
-   "ko": "급할 때는 판단을 잘못하기 쉬워요.",
-   "en": "It's easy to make poor judgments when you're in a hurry.",
-   "hint": "judgment",
-   "gram": "<em>judgment</em> = 심판, 판단. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-34",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · sour",
-   "ko": "그는 아침부터 기분이 언짢아 보였어요.",
-   "en": "He seemed to be in a sour mood all morning.",
-   "hint": "sour",
-   "gram": "<em>sour</em> = 언짢은, 시큰둥한 / 신. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-35",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · blood-earnest",
-   "ko": "그는 영어 공부에 목숨 걸 만큼 진지해요.",
-   "en": "He is blood-earnest about studying English.",
-   "hint": "blood-earnest",
-   "gram": "<em>blood-earnest</em> = 목숨 걸 만큼 진지한. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-36",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · deflect",
-   "ko": "그는 질문을 농담으로 넘겼어요.",
-   "en": "He deflected the question with a joke.",
-   "hint": "deflect",
-   "gram": "<em>deflect</em> = 빗나가게 하다, 벗어나게 하다. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-37",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · fleeting",
-   "ko": "행복은 가끔 순식간에 지나가요.",
-   "en": "Happiness can be fleeting sometimes.",
-   "hint": "fleeting",
-   "gram": "<em>fleeting</em> = 순식간에 지나가는. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-38",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · gouge out",
-   "ko": "그 영화에는 눈을 도려내는 끔찍한 장면이 있어요.",
-   "en": "The film has a horrible scene where someone's eyes are gouged out.",
-   "hint": "gouge out",
-   "gram": "<em>gouge out</em> = 도려내다. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-39",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · lure away",
-   "ko": "더 높은 연봉에 끌려 그는 회사를 떠났어요.",
-   "en": "A higher salary lured him away from the company.",
-   "hint": "lure away",
-   "gram": "<em>lure away</em> = 꾀어 끌어내다. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-40",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · malicious",
-   "ko": "그건 악의적인 소문이었어요.",
-   "en": "It was a malicious rumour.",
-   "hint": "malicious",
-   "gram": "<em>malicious</em> = 악의적인, 악성의. 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "rv-41",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [],
-   "plabel": "단어장 복습 · defrost",
-   "ko": "요리하기 전에 고기를 해동하세요.",
-   "en": "Defrost the meat before you cook it.",
-   "hint": "defrost",
-   "gram": "<em>defrost</em> = 해동하다, 성에를 제거하다 (defrosting = 해동). 내 단어장 단어로 만든 새 문장이에요."
-  },
-  {
-   "id": "sm11-01",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    11
-   ],
-   "ko": "하루는 점점 짧게 느껴졌고, 아침에 일어나기는 점점 힘들어졌어요.",
-   "en": "My days felt shorter and my mornings were getting harder.",
-   "hint": "shorter",
-   "gram": "<em>feel</em> + 비교급 = 더 ~하게 느껴지다. <em>be getting</em> + 비교급 = 점점 더 ~해지고 있었다(변화 진행)."
-  },
-  {
-   "id": "sm11-02",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    11
-   ],
-   "ko": "그러다 이 모든 게 자기 전에 몇 시간씩 휴대폰을 보기 시작하면서부터라는 걸 알게 됐어요.",
-   "en": "Then I noticed that it all started when I began spending hours on my phone before bed.",
-   "hint": "noticed",
-   "gram": "<em>notice that</em> + 문장 = ~라는 걸 알아차리다. <em>it all started when</em> ~ = 모든 건 ~할 때부터 시작됐다. <em>spend</em> 시간 <em>on</em> ~ = ~에 시간을 쓰다."
-  },
-  {
-   "id": "sm11-03",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    11
-   ],
-   "ko": "가장 큰 문제는 밤에 짧은 영상을 넘겨 보는 걸 멈출 수 없었다는 거예요.",
-   "en": "The main problem was that I couldn't stop scrolling through short videos at night.",
-   "hint": "scrolling",
-   "gram": "<em>The main problem was that</em> + 문장 = 가장 큰 문제는 ~였다. <em>stop</em> + -ing = ~하던 걸 멈추다. <em>scroll through</em> = 쭉 넘겨 보다."
-  },
-  {
-   "id": "sm11-04",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    11
-   ],
-   "ko": "그런데 나도 모르는 사이에 매일 밤 한두 시간씩 잠을 못 자고 있었어요.",
-   "en": "But before I knew it, I was losing one to two hours of sleep every night.",
-   "hint": "knew",
-   "gram": "<em>before I knew it</em> = 나도 모르는 사이에, 어느새. <em>lose sleep</em> = 잠을 설치다, 잠이 줄다. <em>one to two hours</em> = 한두 시간."
-  },
-  {
-   "id": "sm11-05",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    11
-   ],
-   "ko": "아침에 일어나면 기운이 하나도 없었고 제시간에 준비를 못 했어요.",
-   "en": "I started waking up feeling drained, and I could not get ready in time.",
-   "hint": "drained",
-   "gram": "<em>wake up feeling</em> + 형용사 = ~한 상태로 깨다. <em>drained</em> = 진이 빠진. <em>in time</em> = 제시간에(늦지 않게). waking ⭕ / walking ❌"
-  },
-  {
-   "id": "sm11-06",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    11
-   ],
-   "ko": "알림이 계속 일에 대한 제 집중을 빼앗았어요.",
-   "en": "Notifications kept pulling my attention away from work.",
-   "hint": "pulling",
-   "gram": "<em>keep</em> + -ing = 계속 ~하다. <em>pull</em> 사람's <em>attention away from</em> ~ = ~에서 주의를 빼앗다. 알림은 보통 복수 notifications."
-  },
-  {
-   "id": "sm11-07",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    11
-   ],
-   "ko": "휴대폰 덕분에 사람들과 연락하고, 정보를 바로 찾고, 일을 더 빨리 끝낼 수 있어요.",
-   "en": "They help us stay in touch with people, access information instantly, and get things done faster.",
-   "hint": "touch",
-   "gram": "<em>help</em> 사람 + 동사원형 = ~가 …하도록 돕다. <em>stay in touch with</em> = ~와 연락하고 지내다. <em>get things done</em> = 일을 해내다."
-  },
-  {
-   "id": "sm11-08",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    11
-   ],
-   "ko": "그때 뭔가 바뀌어야 하고, 이 문제를 진지하게 받아들여야 한다는 걸 알았어요.",
-   "en": "I knew then that something had to change and that I had to take the problem seriously.",
-   "hint": "seriously",
-   "gram": "<em>I knew then that</em> ~ = 그때 ~라는 걸 알았다. <em>had to</em> = ~해야 했다. <em>take</em> ~ <em>seriously</em> = ~을 진지하게 받아들이다."
-  },
-  {
-   "id": "sm11-09",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    11
-   ],
-   "ko": "문제는 분명했어요. 제가 아니라 휴대폰이 저를 조종하고 있었어요.",
-   "en": "The problem was clear: my phone was in control, not me.",
-   "hint": "control",
-   "gram": "<em>be in control</em> = 주도권을 쥐고 있다. <em>A, not B</em> = B가 아니라 A. 콜론(:) 뒤에 이유를 설명."
-  },
-  {
-   "id": "sm12-01",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    12
-   ],
-   "ko": "한꺼번에 다 바꾸려고 하기보다는 작게 시작하기로 했어요.",
-   "en": "I decided to start small rather than trying to change everything at once.",
-   "hint": "small",
-   "gram": "<em>decide to</em> + 동사 = ~하기로 결심하다. <em>start small</em> = 작게 시작하다. <em>rather than</em> -ing = ~하기보다는. <em>at once</em> = 한꺼번에."
-  },
-  {
-   "id": "sm12-02",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    12
-   ],
-   "ko": "제 목표는 휴대폰이 제가 잘 시간을 정하게 두지 않는 거였어요.",
-   "en": "My goal was to stop letting my phone decide when I went to bed.",
-   "hint": "letting",
-   "gram": "<em>My goal was to</em> + 동사 = 내 목표는 ~하는 것이었다. <em>stop</em> -ing = ~하는 것을 그만두다. <em>let</em> + 목적어 + 동사원형 = ~가 …하게 두다."
-  },
-  {
-   "id": "sm12-03",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    12
-   ],
-   "ko": "먼저 침대에서 휴대폰에 손이 가지 않도록 거실에 두는 것부터 시작했어요.",
-   "en": "I started by leaving it in the living room so I would not reach for my phone in bed.",
-   "hint": "leaving",
-   "gram": "<em>start by</em> -ing = ~하는 것부터 시작하다. <em>so</em> (that) + 주어 + would not = ~하지 않도록. <em>reach for</em> = ~에 손을 뻗다."
-  },
-  {
-   "id": "sm12-04",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    12
-   ],
-   "ko": "SNS 사용 시간 제한을 하루 30분으로 설정했어요.",
-   "en": "I set my social media screen time limit to 30 minutes a day.",
-   "hint": "limit",
-   "gram": "<em>set</em> A <em>to</em> B = A를 B로 설정하다(set-set-set, 과거도 set). <em>screen time limit</em> = 화면 사용 시간 제한. <em>a day</em> = 하루에."
-  },
-  {
-   "id": "sm12-05",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    12
-   ],
-   "ko": "어떤 사람들이 휴대폰과 떨어져 있는 걸 불안해하는 건 이해할 만해요.",
-   "en": "It is understandable that some people feel anxious about being away from their phones.",
-   "hint": "understandable",
-   "gram": "<em>It is understandable that</em> + 문장 = ~하는 건 이해할 만하다. <em>feel anxious about</em> -ing = ~하는 게 불안하다. <em>be away from</em> = ~와 떨어져 있다."
-  },
-  {
-   "id": "sm12-06",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    12
-   ],
-   "ko": "작은 변화들 덕분에 제가 올바른 방향으로 가고 있다는 걸 알 수 있었어요.",
-   "en": "The small changes showed me I was moving in the right direction.",
-   "hint": "direction",
-   "gram": "<em>show</em> 사람 + (that) 문장 = ~에게 …라는 걸 보여 주다. <em>move in the right direction</em> = 올바른 방향으로 나아가다."
-  },
-  {
-   "id": "sm13-01",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "이런 변화를 몇 주 동안 실천하고 나니, 일상에서 실제로 달라진 점들이 눈에 띄기 시작했어요.",
-   "en": "After a few weeks of making these changes, I started to notice real differences in my daily life.",
-   "hint": "notice",
-   "gram": "<em>after a few weeks of</em> -ing = ~한 지 몇 주 후에. <em>start to</em> + 동사 = ~하기 시작하다. <em>notice</em> = 알아차리다. <em>difference</em>의 복수형 <em>differences</em>."
-  },
-  {
-   "id": "sm13-02",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "생각했던 것보다 빨리 상황이 나아지기 시작했어요.",
-   "en": "Things started to improve sooner than I expected.",
-   "hint": "sooner",
-   "gram": "<em>things</em> = 상황, 일들. <em>improve</em> = 나아지다. <em>sooner than I expected</em> = 예상보다 빨리 (soon의 비교급 sooner)."
-  },
-  {
-   "id": "sm13-03",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "잠도 더 잘 자고, 하루하루 덜 버겁게 느껴졌어요.",
-   "en": "I was sleeping better and feeling less overwhelmed each day.",
-   "hint": "overwhelmed",
-   "gram": "<em>was</em> -ing = ~하고 있었다(과거진행, 그 시기의 변화). <em>less</em> + 형용사 = 덜 ~한. <em>overwhelmed</em> = 압도된, 버거운. <em>each day</em> = 매일."
-  },
-  {
-   "id": "sm13-04",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "여전히 습관적으로 휴대폰을 집어 들었다가 시간 가는 줄 모르는 밤도 있었어요.",
-   "en": "There were still nights when I picked up my phone out of habit and lost track of time.",
-   "hint": "habit",
-   "gram": "<em>There were nights when</em> + 문장 = ~하는 밤들이 있었다(when = 관계부사). <em>out of habit</em> = 습관적으로. <em>lose track of time</em> = 시간 가는 줄 모르다(lose-lost-lost)."
-  },
-  {
-   "id": "sm13-05",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "휴대폰을 다시 내려놓는 게 조금 더 쉬워졌어요.",
-   "en": "It became a little easier to put my phone back down.",
-   "hint": "easier",
-   "gram": "<em>It became</em> + 형용사 + <em>to</em> 동사 = ~하는 게 …해졌다(It = 가주어). <em>a little easier</em> = 조금 더 쉬운. <em>put</em> A <em>back down</em> = A를 다시 내려놓다."
-  },
-  {
-   "id": "sm13-06",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "변화가 하룻밤 사이에 일어나지 않고 결과도 사람마다 다르다는 건 사실이에요.",
-   "en": "It is true that change does not happen overnight and results vary from person to person.",
-   "hint": "overnight",
-   "gram": "<em>It is true that</em> + 문장 = ~라는 건 사실이다. <em>overnight</em> = 하룻밤 사이에. <em>vary</em> = 다르다. <em>from person to person</em> = 사람마다."
-  },
-  {
-   "id": "sm13-07",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "저도 좌절할 때가 있었고, 아무것도 달라지지 않은 것 같은 날들도 있었어요.",
-   "en": "I also had setbacks and days when nothing seemed different.",
-   "hint": "setbacks",
-   "gram": "<em>setback</em> = 좌절, 후퇴. <em>days when</em> + 문장 = ~한 날들. <em>nothing seemed</em> + 형용사 = 아무것도 ~해 보이지 않았다."
-  },
-  {
-   "id": "sm13-08",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "차분한 아침이 하루의 나머지 분위기를 더 좋게 만들어 줬어요.",
-   "en": "A calmer morning set a better tone for the rest of my day.",
-   "hint": "tone",
-   "gram": "<em>calmer</em> = 더 차분한(calm의 비교급). <em>set the tone for</em> = ~의 분위기를 정하다(set-set-set). <em>the rest of</em> = ~의 나머지."
-  },
-  {
-   "id": "sm13-09",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "저를 놀라게 한 건 상황이 얼마나 빨리 나아졌는지였어요.",
-   "en": "What surprised me was how quickly things improved.",
-   "hint": "surprised",
-   "gram": "<b>what/how 절</b> <em>What</em> + 동사 = ~한 것(주어 자리). <em>how</em> + 부사 + 주어 + 동사 = 얼마나 ~하게 …했는지. 의문문 순서(did things…)가 아니라 평서문 순서!"
-  },
-  {
-   "id": "sm13-10",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "가장 도움이 된 건 휴대폰을 거실에 두는 거였어요.",
-   "en": "What helped me most was leaving my phone in the living room.",
-   "hint": "helped",
-   "gram": "<b>what 절</b> <em>What helped me most</em> = 나에게 가장 도움이 된 것. what 절이 주어면 동사는 단수(<em>was</em>)."
-  },
-  {
-   "id": "sm13-11",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "제가 휴대폰에 얼마나 많은 시간을 쓰고 있는지 몰랐어요.",
-   "en": "I didn't realize how much time I was spending on my phone.",
-   "hint": "realize",
-   "gram": "<b>how 절</b> <em>how much time</em> + 주어 + 동사 = 얼마나 많은 시간을 ~하는지. <em>spend</em> 시간 <em>on</em> ~ = ~에 시간을 쓰다."
-  },
-  {
-   "id": "sm13-12",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "아침에 제가 얼마나 더 차분해졌는지 느낄 수 있었어요.",
-   "en": "I could feel how much calmer I was in the morning.",
-   "hint": "calmer",
-   "gram": "<b>how 절</b> <em>how much</em> + 비교급 + 주어 + 동사 = 얼마나 더 ~한지. (X) how much calmer was I"
-  },
-  {
-   "id": "sm13-13",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "휴대폰으로 뭘 보고 있었는지 기억도 안 나요.",
-   "en": "I can't even remember what I was looking at on my phone.",
-   "hint": "remember",
-   "gram": "<b>what 절</b> <em>what</em> + 주어 + 동사 = 무엇을 ~하는지(목적어 자리). <em>look at</em>의 at이 끝에 남아요. (X) what was I looking at"
-  },
-  {
-   "id": "sm13-14",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "자기가 시간을 어떻게 쓰는지 생각해 보는 게 중요해요.",
-   "en": "It is important to think about how you use your time.",
-   "hint": "important",
-   "gram": "<b>how 절</b> <em>how</em> + 주어 + 동사 = 어떻게 ~하는지. 전치사(<em>about</em>) 뒤에도 how 절이 올 수 있어요."
-  },
-  {
-   "id": "sm13-15",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "결과는 매일 무엇을 하느냐에 달려 있어요.",
-   "en": "Results depend on what you do every day.",
-   "hint": "depend",
-   "gram": "<b>what 절</b> <em>depend on</em> + what 절 = 무엇을 ~하느냐에 달려 있다. (X) what do you do"
-  },
-  {
-   "id": "sm13-16",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "작은 변화가 하루하루 기분에 영향을 줄 수 있어요.",
-   "en": "Small changes can affect how you feel each day.",
-   "hint": "affect",
-   "gram": "<b>how 절</b> <em>how you feel</em> = 네가 어떻게 느끼는지 → 기분. <em>affect</em> = ~에 영향을 주다."
-  },
-  {
-   "id": "sm13-17",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "중요한 건 얼마나 빨리 바뀌느냐가 아니라 계속하는 거예요.",
-   "en": "What matters is not how fast you change but that you keep going.",
-   "hint": "matters",
-   "gram": "<b>what/how 절</b> <em>What matters</em> = 중요한 것. <em>not A but B</em> = A가 아니라 B. <em>how fast you change</em> = 얼마나 빨리 바뀌는지. <em>keep going</em> = 계속하다."
-  },
-  {
-   "id": "sm13-18",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    16
-   ],
-   "ko": "이번 경험에서 배운 것을 나누고 싶어요.",
-   "en": "I want to share what I learned from this experience.",
-   "hint": "share",
-   "gram": "<b>what 절</b> <em>what I learned</em> = 내가 배운 것(목적어 자리). <em>learn from</em> = ~에서 배우다."
-  },
-  {
-   "id": "sm14-01",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    17
-   ],
-   "ko": "그 습관 때문에 저는 많은 시간과 좋은 기회들을 여러 번 놓쳤어요.",
-   "en": "That habit cost me a lot of time and several good opportunities.",
-   "hint": "cost",
-   "gram": "<em>cost</em> + 사람 + 대가 = ~에게 …을 잃게 하다 (cost-cost-cost, 과거도 cost). <em>several</em> = 몇몇의, 여러."
-  },
-  {
-   "id": "sm14-02",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    17
-   ],
-   "ko": "완벽을 기다리다 보면 시작조차 못 할 수 있어요.",
-   "en": "Waiting for perfection can stop us from starting.",
-   "hint": "perfection",
-   "gram": "동명사 주어 <em>Waiting for perfection</em> + can. <em>stop</em> A <em>from</em> -ing = A가 ~하지 못하게 막다."
-  },
-  {
-   "id": "sm14-03",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    17
-   ],
-   "ko": "모든 문장을 미리 계획하는 대신, 초안을 빠르게 쓰기 시작했어요.",
-   "en": "I began writing first drafts quickly instead of planning every sentence in advance.",
-   "hint": "drafts",
-   "gram": "<em>begin</em> -ing = ~하기 시작하다(begin-began-begun). <em>instead of</em> -ing = ~하는 대신. <em>in advance</em> = 미리. draft는 셀 수 있어서 drafts / my first draft."
-  },
-  {
-   "id": "sm14-04",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    17
-   ],
-   "ko": "저는 일을 계속 미루지 않으려고 작은 개인 마감일을 정해요.",
-   "en": "I usually set small personal deadlines so that I don't keep putting things off.",
-   "hint": "deadlines",
-   "gram": "<em>so that</em> + 주어 + 동사 = ~하도록. <em>keep</em> -ing = 계속 ~하다. <em>put off</em> = 미루다 (putting things off)."
-  },
-  {
-   "id": "sm14-05",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    17
-   ],
-   "ko": "그들은 서두르면 실수와 헛수고로 이어진다고 생각해요.",
-   "en": "They believe rushing into things leads to mistakes and wasted effort.",
-   "hint": "rushing",
-   "gram": "동명사 주어 <em>rushing into things</em>(성급하게 덤비는 것) + leads(단수). <em>lead to</em> = ~로 이어지다. <em>wasted effort</em> = 헛수고."
-  },
-  {
-   "id": "sm14-06",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    17
-   ],
-   "ko": "이제 저는 모든 첫걸음을 더 나은 결과로 가는 꼭 필요한 단계로 여겨요.",
-   "en": "I now treat every first step as a necessary step toward a better result.",
-   "hint": "treat",
-   "gram": "<em>treat</em> A <em>as</em> B = A를 B로 여기다/대하다. <em>toward</em> = ~을 향한."
-  },
-  {
-   "id": "sm14-07",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    17
-   ],
-   "ko": "불완전하게라도 시작하는 게 아예 시작하지 않는 것보다 항상 나아요.",
-   "en": "Starting imperfectly is always better than not starting at all.",
-   "hint": "imperfectly",
-   "gram": "동명사 주어 <em>Starting imperfectly</em> + is. <em>better than</em> -ing. <em>not</em> ~ <em>at all</em> = 전혀 ~않다."
-  },
-  {
-   "id": "sm14-08",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    17
-   ],
-   "ko": "휴대폰은 우리가 공부에 집중하는 걸 방해할 수 있어요.",
-   "en": "Phones can stop us from focusing on our studies.",
-   "hint": "focusing",
-   "gram": "<em>stop</em> + 사람 + <em>from</em> -ing = ~가 …하는 걸 막다/방해하다. from 뒤엔 동사 -ing!"
-  },
-  {
-   "id": "sm14-09",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    17
-   ],
-   "ko": "두려움 때문에 사람들은 새로운 걸 시도하지 못할 수 있어요.",
-   "en": "Fear can stop people from trying new things.",
-   "hint": "trying",
-   "gram": "<em>stop people from trying</em> = 사람들이 시도하지 못하게 막다."
-  },
-  {
-   "id": "sm14-10",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    17
-   ],
-   "ko": "소음 때문에 저는 밤에 잠을 잘 못 자요.",
-   "en": "The noise stops me from sleeping well at night.",
-   "hint": "sleeping",
-   "gram": "주어(The noise)가 원인 → <em>stops me from sleeping</em>. 3인칭 단수라 stop<em>s</em>."
-  },
-  {
-   "id": "sm14-11",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    17
-   ],
-   "ko": "바쁜 일정 때문에 친구들을 자주 못 만나요.",
-   "en": "My busy schedule keeps me from seeing my friends often.",
-   "hint": "keeps",
-   "gram": "<em>keep</em> + 사람 + <em>from</em> -ing도 같은 뜻(~못 하게 하다). <em>prevent</em> + 사람 + from -ing는 조금 더 딱딱한 표현."
-  },
-  {
-   "id": "sm14-12",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    17
-   ],
-   "ko": "눈이 너무 높아서 연애를 못 하는 거예요.",
-   "en": "Your high standards are keeping you from seeing someone.",
-   "hint": "standards",
-   "gram": "<em>keep</em> + 사람 + <em>from</em> -ing = ~ 때문에 …를 못 하다 (지금 그렇다는 느낌이라 are keeping). <em>high standards</em> = 높은 기준, 눈이 높음. <em>see someone</em> = 누군가를 만나다, 사귀다."
-  },
-  {
-   "id": "sm15-01",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    18
-   ],
-   "ko": "제 일과 건강에 대한 생각을 바꿔 놓은 이야기를 하나 나누고 싶어요.",
-   "en": "I want to share a story that changed the way I think about work and health.",
-   "hint": "the way",
-   "gram": "<em>the way</em> + 주어 + 동사 = ~하는 방식. <em>a story that</em> changed ~ = ~를 바꾼 이야기 (that = 관계대명사)."
-  },
-  {
-   "id": "sm15-02",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    18
-   ],
-   "ko": "작년에 저는 번아웃을 겪고 있었는데, 이유를 몰랐어요.",
-   "en": "Last year, I was dealing with burnout and didn't understand why.",
-   "hint": "dealing",
-   "gram": "<em>deal with</em> = (힘든 일을) 겪다, 대처하다. 과거진행 <em>was dealing</em> = 한동안 계속 겪고 있었다. <em>burnout</em>은 셀 수 없는 명사라 a 없이."
-  },
-  {
-   "id": "sm15-03",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    18
-   ],
-   "ko": "아무리 오래 자도 매일 아침 진이 빠진 채로 일어났어요.",
-   "en": "I was waking up feeling drained every morning, no matter how long I slept.",
-   "hint": "drained",
-   "gram": "<em>wake up feeling</em> + 형용사 = ~한 기분으로 일어나다. <em>drained</em> = 진이 빠진. <em>no matter how</em> + 형용사/부사 + 주어 + 동사 = 아무리 ~해도."
-  },
-  {
-   "id": "sm15-04",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    18
-   ],
-   "ko": "저는 밤늦게까지 휴대폰 스크롤을 하고 있었어요.",
-   "en": "I had been scrolling late into the night.",
-   "hint": "into",
-   "gram": "과거완료진행 <em>had been</em> -ing = (그 전부터) 계속 ~하고 있었다. <em>late into the night</em> = 밤늦게까지."
-  },
-  {
-   "id": "sm15-05",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    18
-   ],
-   "ko": "밤늦게 스크롤하던 걸 독서와 가벼운 스트레칭으로 바꾸기 시작했어요.",
-   "en": "I started replacing late-night scrolling with reading and light stretching.",
-   "hint": "replacing",
-   "gram": "<em>replace</em> A <em>with</em> B = A를 B로 바꾸다. <em>start</em> -ing = ~하기 시작하다. <em>late-night</em>(형용사) 하이픈 주의."
-  },
-  {
-   "id": "sm15-06",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    18
-   ],
-   "ko": "오래 지속할 수 있고 저에게 맞는 하루 리듬을 찾았어요.",
-   "en": "I found a daily rhythm that felt sustainable and right for me.",
-   "hint": "sustainable",
-   "gram": "<em>a daily rhythm that felt</em> ~ = ~하게 느껴지는 하루 리듬. <em>feel</em> + 형용사. <em>sustainable</em> = 지속 가능한, 무리 없이 계속할 수 있는."
-  },
-  {
-   "id": "sm15-07",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    18
-   ],
-   "ko": "저는 힘들어도 밀고 나가는 게 진짜 강함을 만든다고 믿어요.",
-   "en": "I believe pushing through builds real strength.",
-   "hint": "pushing",
-   "gram": "동명사 주어 <em>pushing through</em>(힘들어도 버티고 해내는 것) + builds(단수 동사). <em>build strength</em> = 힘을 기르다."
-  },
-  {
-   "id": "sm15-08",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    18
-   ],
-   "ko": "그들은 절대 속도를 늦추지 않고 늘 계속 나아갈 방법을 찾는 사람들을 존경해요.",
-   "en": "They admire those who never slow down and always find a way to keep going.",
-   "hint": "those",
-   "gram": "<em>those who</em> + 동사 = ~하는 사람들. <em>slow down</em> = 속도를 늦추다. <em>find a way to</em> + 동사 = ~할 방법을 찾다. <em>keep going</em> = 계속 나아가다."
-  },
-  {
-   "id": "sm15-09",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    18
-   ],
-   "ko": "제가 일하는 방식은 더 지속 가능해졌고, 예전보다 제 일을 더 즐겨요.",
-   "en": "The way I work has become more sustainable, and I enjoy what I do more than before.",
-   "hint": "has become",
-   "gram": "<em>The way I work</em>(내가 일하는 방식)가 주어 → 단수라 <em>has</em> become. 현재완료 <em>has become</em> = (그동안 변해서 지금) ~해졌다. <em>what I do</em> = 내가 하는 일. <em>more than before</em> = 예전보다 더."
-  },
-  {
-   "id": "sm16-01",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    19
-   ],
-   "ko": "정말 필요할 때조차 도움을 청하는 게 저는 아주 어려웠어요.",
-   "en": "I found it very hard to ask for help even when I really needed it.",
-   "hint": "found it",
-   "gram": "<em>find it</em> + 형용사 + <em>to</em> 동사 = ~하는 게 …하다고 느끼다. <em>ask for help</em> = 도움을 청하다. <em>even when</em> = ~할 때조차."
-  },
-  {
-   "id": "sm16-02",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    19
-   ],
-   "ko": "한번은 회사에서 한 프로젝트에 막혀서 어떻게 진행해야 할지 몰랐어요.",
-   "en": "One time at work, I was stuck on a project and did not know how to move forward.",
-   "hint": "stuck",
-   "gram": "<em>be stuck on</em> ~ = ~에 막혀 있다. <em>how to</em> + 동사 = 어떻게 ~할지. <em>move forward</em> = 앞으로 나아가다, 진행하다."
-  },
-  {
-   "id": "sm16-03",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    19
-   ],
-   "ko": "저는 사흘 동안 혼자서 제자리만 맴돌았어요.",
-   "en": "I spent three days going in circles on my own.",
-   "hint": "circles",
-   "gram": "<em>spend</em> + 시간 + -ing = ~하면서 시간을 보내다. <em>go in circles</em> = 제자리를 맴돌다, 진전이 없다. <em>on my own</em> = 혼자서."
-  },
-  {
-   "id": "sm16-04",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    19
-   ],
-   "ko": "일은 늦어졌고, 저는 필요 이상으로 스트레스를 받게 됐어요.",
-   "en": "The work got delayed, and I ended up more stressed than I needed to be.",
-   "hint": "ended up",
-   "gram": "<em>get delayed</em> = 지연되다. <em>end up</em> + 형용사/-ing = 결국 ~하게 되다. <em>more</em> ~ <em>than I needed to be</em> = 필요 이상으로 ~한."
-  },
-  {
-   "id": "sm16-05",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    19
-   ],
-   "ko": "동료는 바로 좋다고 했고, 우리는 한 시간도 안 돼서 문제를 해결했어요.",
-   "en": "My colleague said yes immediately, and we solved the problem in under an hour.",
-   "hint": "under",
-   "gram": "<em>say yes</em> = 좋다고 하다, 승낙하다. <em>in under an hour</em> = 한 시간도 안 돼서."
-  },
-  {
-   "id": "sm16-06",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    19
-   ],
-   "ko": "그들은 도움을 청하는 걸 약함의 표시나 준비 부족으로 봐요.",
-   "en": "They see asking for help as a sign of weakness or a lack of preparation.",
-   "hint": "sign",
-   "gram": "<em>see</em> A <em>as</em> B = A를 B로 여기다. <em>a sign of weakness</em> = 약함의 표시. <em>a lack of</em> ~ = ~의 부족."
-  },
-  {
-   "id": "sm16-07",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    19
-   ],
-   "ko": "기꺼이 물어보려는 자세는 사람들을 더 가깝게 하고 일이 더 순조롭게 진행되게 해 줘요.",
-   "en": "Being willing to ask often brings people closer and helps work go more smoothly.",
-   "hint": "willing",
-   "gram": "동명사 주어 <em>Being willing to ask</em> + 단수 동사(brings, helps). <em>be willing to</em> = 기꺼이 ~하다. <em>bring people closer</em> = 사람들을 더 가깝게 하다. <em>help</em> + 목적어 + 동사원형."
-  },
-  {
-   "id": "sm17-01",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    20
-   ],
-   "ko": "몇 달 전에, 저는 문자 메시지 하나로 친한 친구를 본의 아니게 속상하게 했어요.",
-   "en": "A few months ago, I accidentally upset a close friend with a text message.",
-   "hint": "accidentally",
-   "gram": "<em>a few months ago</em> (months 복수!). <em>accidentally</em> = 본의 아니게, 실수로. <em>upset</em> + 사람 = ~를 속상하게 하다 (upset-upset-upset)."
-  },
-  {
-   "id": "sm17-02",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    20
-   ],
-   "ko": "어떻게 된 거냐면, 제가 급해서 친구의 긴 메시지에 한 줄짜리 답장을 보냈어요.",
-   "en": "What happened was I was in a rush and sent a one-line reply to a long message from my friend.",
-   "hint": "in a rush",
-   "gram": "<em>What happened was</em> ~ = 어떻게 된 거냐면 ~. <em>be in a rush</em> = 급하다, 서두르다. <em>a one-line reply</em> = 한 줄짜리 답장 (하이픈 + 단수 line)."
-  },
-  {
-   "id": "sm17-03",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    20
-   ],
-   "ko": "문제는, 문자 메시지는 맥락이나 말투가 없으면 쉽게 오해받을 수 있다는 거예요.",
-   "en": "The thing is, text messages can easily be misread when there is no context or tone of voice.",
-   "hint": "misread",
-   "gram": "<em>The thing is,</em> ~ = 문제는 ~, 중요한 건 ~. <em>be misread</em> = 잘못 읽히다, 오해받다 (수동태). <em>tone of voice</em> = 말투, 어조."
-  },
-  {
-   "id": "sm17-04",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    20
-   ],
-   "ko": "친구는 제 짧은 답장을 제가 화났거나 대화에 관심이 없다는 신호로 받아들였어요.",
-   "en": "My friend took my short reply as a sign that I was upset or not interested in the conversation.",
-   "hint": "took",
-   "gram": "<em>take</em> A <em>as</em> B = A를 B로 받아들이다. <em>a sign that</em> + 문장 = ~라는 신호. <em>be interested in</em> = ~에 관심이 있다."
-  },
-  {
-   "id": "sm17-05",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    20
-   ],
-   "ko": "다음 날 제가 먼저 연락해서 \"제가 분명하게 설명할게요\"라고 말했어요.",
-   "en": "I reached out the next day and said, \"Let me clarify.\"",
-   "hint": "reached out",
-   "gram": "<em>reach out</em> = (먼저) 연락하다, 손을 내밀다. <em>Let me clarify.</em> = 제가 분명하게 설명할게요. <em>clarify</em> = 명확히 하다."
-  },
-  {
-   "id": "sm17-06",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    20
-   ],
-   "ko": "물론, 어떤 사람들은 충분히 오래 기다리면 오해가 저절로 풀릴 수 있다고 말해요.",
-   "en": "Admittedly, some people say misunderstandings can clear themselves up if we wait long enough.",
-   "hint": "Admittedly",
-   "gram": "<em>Admittedly,</em> = 물론, 인정하건대 (반대 의견을 먼저 인정할 때). <em>clear up</em> = (오해가) 풀리다. <em>long enough</em> = 충분히 오래 (enough는 형용사·부사 뒤)."
-  },
-  {
-   "id": "sm17-07",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    20
-   ],
-   "ko": "하지만 저는 오래 기다릴수록 그 얘기를 꺼내기가 더 어려워진다는 걸 알게 됐어요.",
-   "en": "However, I have found that the longer I wait, the harder it becomes to bring it up.",
-   "hint": "the longer",
-   "gram": "<em>the</em> + 비교급, <em>the</em> + 비교급 = ~할수록 더 …하다. <em>I have found that</em> ~ = (경험상) ~라는 걸 알게 됐다. <em>bring it up</em> = (얘기를) 꺼내다."
-  },
-  {
-   "id": "sm17-08",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    20
-   ],
-   "ko": "한참 동안 후진해야 할 수도 있어요.",
-   "en": "You might have to reverse for ages.",
-   "hint": "reverse",
-   "gram": "<em>might have to</em> + 동사원형 = ~해야 할 수도 있다. <em>reverse</em> = (차를) 후진하다. <em>for ages</em> = 한참 동안, 아주 오래."
-  },
-  {
-   "id": "sm18-01",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    21
-   ],
-   "ko": "명절에 저희 가족과 배우자 가족을 방문하는 계획이 서로 겹쳤어요.",
-   "en": "There was a conflict between our plans to visit my family and my spouse's family over the holiday.",
-   "hint": "conflict",
-   "gram": "<em>there is a conflict between</em> A <em>and</em> B = A와 B가 충돌하다(겹치다). <em>spouse</em> = 배우자. <em>over the holiday</em> = 명절 동안."
-  },
-  {
-   "id": "sm18-02",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    21
-   ],
-   "ko": "저는 어느 쪽도 실망시키고 싶지 않았어요.",
-   "en": "I didn't want to disappoint either side.",
-   "hint": "either side",
-   "gram": "<em>disappoint</em> + 사람 = ~를 실망시키다. 부정문에서 <em>either side</em> = 어느 쪽도 (~않다)."
-  },
-  {
-   "id": "sm18-03",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    21
-   ],
-   "ko": "저희 가족도 저희가 늦은 오전까지는 도착하길 기대했어요.",
-   "en": "Our family also expected us to arrive by late morning.",
-   "hint": "expected us to",
-   "gram": "<em>expect</em> + 사람 + <em>to</em> 동사원형 = ~가 …하길 기대하다. <em>by late morning</em> = 늦은 오전까지. also는 일반동사 앞!"
-  },
-  {
-   "id": "sm18-04",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    21
-   ],
-   "ko": "대신 명절 전날 저녁에 그분과 저녁을 먹으면 어떨까요?",
-   "en": "What if we had dinner with him the evening before the holiday instead?",
-   "hint": "What if",
-   "gram": "<em>What if</em> + 과거형 ~? = ~하면 어떨까요? (부드러운 제안). <em>the evening before</em> ~ = ~ 전날 저녁."
-  },
-  {
-   "id": "sm18-05",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    21
-   ],
-   "ko": "공평하게 하려고 다음 명절에는 순서를 바꾸는 것도 합의할 수 있을까요?",
-   "en": "Could we also agree to switch the order next holiday to keep things fair?",
-   "hint": "switch the order",
-   "gram": "<em>agree to</em> + 동사원형 = ~하기로 합의하다. <em>switch the order</em> = 순서를 바꾸다. <em>keep things fair</em> = 공평하게 하다."
-  },
-  {
-   "id": "sm18-06",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    21
-   ],
-   "ko": "양가 모두 그 방식에 만족했어요.",
-   "en": "Both families were happy with the arrangement.",
-   "hint": "arrangement",
-   "gram": "<em>be happy with</em> ~ = ~에 만족하다. <em>arrangement</em> = (합의한) 방식, 계획."
-  },
-  {
-   "id": "sm18-07",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    21
-   ],
-   "ko": "일찍 함께 이야기해서 푸는 게 대화를 피하는 것보다 나아요.",
-   "en": "Talking it through together early is better than avoiding the conversation.",
-   "hint": "Talking it through",
-   "gram": "<em>talk</em> something <em>through</em> = ~에 대해 충분히 이야기하다. 동명사 주어(Talking ~)는 단수 → <em>is</em>. <em>better than</em> -ing."
-  },
-  {
-   "id": "sm18-08",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    21
-   ],
-   "ko": "결국 저는 양쪽 모두에게 맞는 계획을 생각해 냈어요.",
-   "en": "I eventually came up with a plan that worked for both sides.",
-   "hint": "came up with",
-   "gram": "<em>eventually</em> = 결국. <em>come up with</em> = (생각을) 떠올리다, 생각해 내다. <em>work for</em> ~ = ~에게 잘 맞다."
-  },
-  {
-   "id": "sm19-01",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    22
-   ],
-   "ko": "몇 주 전에, 제가 준비하던 보고서가 일정보다 늦어지기 시작했어요.",
-   "en": "A few weeks ago, the report I was preparing started to fall behind schedule.",
-   "hint": "fall behind schedule",
-   "gram": "<em>fall behind schedule</em> = 일정보다 늦어지다. <em>the report I was preparing</em> = 내가 준비하던 보고서 (관계대명사 생략)."
-  },
-  {
-   "id": "sm19-02",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    22
-   ],
-   "ko": "저는 아직 남은 일이 너무 많아요.",
-   "en": "I still have too much work left.",
-   "hint": "left",
-   "gram": "<em>have</em> + 명사 + <em>left</em> = ~이 남아 있다. work는 셀 수 없어서 <em>too much</em> work."
-  },
-  {
-   "id": "sm19-03",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    22
-   ],
-   "ko": "저는 아직 수업이 두 번 더 남았어요.",
-   "en": "I still have two more classes left.",
-   "hint": "two more",
-   "gram": "<em>two more</em> + 복수명사 = ~가 두 개 더. <em>have ~ left</em> = ~이 남아 있다."
-  },
-  {
-   "id": "sm19-04",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    22
-   ],
-   "ko": "그는 제 열정적인 수업에 대해 고마워했어요.",
-   "en": "He thanked me for my enthusiastic teaching.",
-   "hint": "thanked me for",
-   "gram": "<em>thank</em> 사람 <em>for</em> ~ = ~에 대해 …에게 감사하다. <em>enthusiastic</em> = 열정적인."
-  },
-  {
-   "id": "sm19-05",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    22
-   ],
-   "ko": "그렇긴 하지만, 너무 오래 기다리면 선택지가 줄어들어요.",
-   "en": "That said, waiting too long leaves people with fewer options.",
-   "hint": "That said",
-   "gram": "<em>That said,</em> = 그렇긴 하지만. <em>leave</em> 사람 <em>with</em> ~ = ~에게 …을 남기다. <em>fewer</em> + 복수명사 = 더 적은."
-  },
-  {
-   "id": "sm19-06",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    22
-   ],
-   "ko": "우리는 부주의하거나 준비가 안 돼 보일까 봐 걱정해요.",
-   "en": "We worry that we might look careless or unprepared.",
-   "hint": "might look",
-   "gram": "<em>worry that</em> + 문장 = ~할까 봐 걱정하다. <em>look</em> + 형용사 = ~해 보이다. careless = 부주의한, unprepared = 준비가 안 된."
-  },
-  {
-   "id": "sm19-07",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    22
-   ],
-   "ko": "그 여행은 저에게 좋은 추억을 남겼어요.",
-   "en": "The trip left me with good memories.",
-   "hint": "left me with",
-   "gram": "<em>leave</em> 사람 <em>with</em> ~ = (어떤 일이) ~에게 …을 남기다. leave-<em>left</em>-left. memory의 복수는 <em>memories</em>."
-  },
-  {
-   "id": "sm20-01",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    23
-   ],
-   "ko": "최종 마감은 금요일 정오까지예요.",
-   "en": "The final deadline is due by noon on Friday.",
-   "hint": "due by",
-   "gram": "<em>be due by</em> + 시간 = ~까지 마감이다. <em>by</em> = ~까지 (그때까지 끝내야 함). <em>at noon</em> 대신 '정오까지'는 <em>by noon</em>, 요일은 <em>on</em> Friday."
-  },
-  {
-   "id": "sm20-02",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    23
-   ],
-   "ko": "출시 시간이 오후 3시로 바뀌었다고 제가 제대로 이해한 게 맞나요?",
-   "en": "Did I understand correctly that the launch time has been changed to three in the afternoon?",
-   "hint": "understand correctly",
-   "gram": "<em>Did I understand correctly that</em> + 문장? = ~라고 제가 맞게 이해했나요? (확인할 때 정중한 표현). <em>has been changed to</em> = ~로 바뀌었다 (현재완료 수동태). <em>three in the afternoon</em> = 오후 3시."
-  },
-  {
-   "id": "sm20-03",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    23
-   ],
-   "ko": "그건 스레드에 편하게 추가해 주세요.",
-   "en": "Feel free to add it to the thread.",
-   "hint": "Feel free to",
-   "gram": "<em>Feel free to</em> + 동사원형 = 편하게 ~하세요, 얼마든지 ~해도 돼요. <em>add</em> A <em>to</em> B = A를 B에 추가하다. <em>thread</em> = (메신저·메일의) 대화 스레드."
-  },
-  {
-   "id": "sm20-04",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    23
-   ],
-   "ko": "앞으로는 팀 회의가 끝날 때마다 간단한 요약을 보내 드릴게요.",
-   "en": "Going forward, I'll send a brief summary after each team meeting.",
-   "hint": "Going forward",
-   "gram": "<em>Going forward,</em> = 앞으로는 (회사에서 자주 쓰는 말). <em>a brief summary</em> = 간단한 요약. <em>after each</em> + 단수명사 = ~할 때마다, 매 ~ 후에."
-  },
-  {
-   "id": "sm20-05",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    23
-   ],
-   "ko": "어떤 사람들은 회의에서 말로 한 합의면 충분하다고 생각해요.",
-   "en": "Some people feel that a verbal agreement in a meeting is enough.",
-   "hint": "verbal agreement",
-   "gram": "<em>Some people feel that</em> + 문장 = 어떤 사람들은 ~라고 생각해요 (반대 의견을 꺼낼 때). <em>a verbal agreement</em> = 구두 합의, 말로 한 약속. 주어가 agreement(단수)라 <em>is</em>."
-  },
-  {
-   "id": "sm20-06",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    23
-   ],
-   "ko": "마감일이 하루 잘못돼 있었는데, 제때 고쳤어요.",
-   "en": "The deadline was off by a day, and we fixed it in time.",
-   "hint": "off by a day",
-   "gram": "<em>be off by</em> + 차이 = ~만큼 틀리다, 어긋나다. <em>in time</em> = 늦지 않게, 제때 (<em>on time</em> = 정시에)."
-  },
-  {
-   "id": "sm20-07",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    23
-   ],
-   "ko": "그들은 후속 메시지가 지나치게 격식적이거나, 심지어 상대를 못 믿는 것처럼 보일 수 있다고 생각해요.",
-   "en": "They think a follow-up message can come across as overly formal or even distrustful.",
-   "hint": "come across as",
-   "gram": "<em>come across as</em> + 형용사 = (남에게) ~하게 보이다, ~한 인상을 주다. <em>a follow-up message</em> = 후속 메시지. <em>overly</em> = 지나치게. <em>distrustful</em> = 불신하는, 못 믿는."
-  },
-  {
-   "id": "sm21-01",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    24
-   ],
-   "ko": "예전엔 너무 적게 말하거나, 한꺼번에 다 말하려고 하곤 했어요.",
-   "en": "I would either say too little or try to say everything at once.",
-   "hint": "either A or B",
-   "gram": "<em>would</em> + 동사원형 = (과거에) ~하곤 했다 (used to와 비슷). <em>either A or B</em> = A 아니면 B. <em>at once</em> = 한꺼번에, 동시에."
-  },
-  {
-   "id": "sm21-02",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    24
-   ],
-   "ko": "시간이 지나면서, 저는 솔직하고 자연스럽게 느껴지는 방법을 찾았어요.",
-   "en": "Over time, I found a way that felt honest and natural.",
-   "hint": "Over time",
-   "gram": "<em>over time</em> = 시간이 지나면서 (서서히). <em>a way that</em> + 동사 = ~한 방법 (that = 관계대명사). <em>feel</em> + 형용사 = ~하게 느껴지다."
-  },
-  {
-   "id": "sm21-03",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    24
-   ],
-   "ko": "저는 저 자신을 차분하고 사려 깊지만, 여러 가지에 호기심도 많은 사람이라고 표현할 것 같아요.",
-   "en": "I would describe myself as calm and thoughtful, but also curious about many different things.",
-   "hint": "describe myself as",
-   "gram": "<em>describe A as B</em> = A를 B라고 묘사하다. <em>I would describe myself as</em> ~ = 저는 저를 ~라고 말하겠어요 (성격 질문 단골 시작). <em>curious about</em> + 명사 = ~에 호기심이 많은."
-  },
-  {
-   "id": "sm21-04",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    24
-   ],
-   "ko": "어떤 사람들은 자기 얘기를 하면 자랑하는 것처럼 들릴까 봐 걱정해요.",
-   "en": "Some people worry that talking about themselves may sound boastful.",
-   "hint": "sound boastful",
-   "gram": "<em>worry that</em> + 문장 = ~할까 봐 걱정하다. <em>talking about themselves</em> = 동명사 주어 (자기 자신에 대해 말하는 것). <em>sound</em> + 형용사 = ~하게 들리다. <em>boastful</em> = 자랑하는 듯한."
-  },
-  {
-   "id": "sm21-05",
-   "kind": "ko",
-   "type": "표현",
-   "sessions": [
-    24
-   ],
-   "ko": "그건 외운 것 같지 않고 자연스럽게 들려요.",
-   "en": "It sounds natural instead of rehearsed.",
-   "hint": "instead of",
-   "gram": "<em>instead of</em> = ~대신에, ~이 아니라. <em>rehearsed</em> = 미리 연습한, 외운 듯한 (말이 딱딱할 때). <em>sound natural</em> = 자연스럽게 들리다."
-  }
- ],
- "part1": [],
- "part3": [],
- "words": [
-  {
-   "w": "anxiety",
-   "ko": "불안, 걱정",
-   "ex": "Exams always cause me a lot of anxiety.",
-   "s": 1
-  },
-  {
-   "w": "inadequate",
-   "ko": "부족한, 불충분한",
-   "ex": "The instructions were inadequate, so I got lost.",
-   "s": 1
-  },
-  {
-   "w": "disposition",
-   "ko": "기질, 성향",
-   "ex": "She has a cheerful disposition.",
-   "s": 1
-  },
-  {
-   "w": "anxious",
-   "ko": "불안해하는, 걱정하는",
-   "ex": "I feel anxious before job interviews.",
-   "s": 1
-  },
-  {
-   "w": "discouraging",
-   "ko": "낙담하게 하는",
-   "ex": "The test results were a bit discouraging.",
-   "s": 1
-  },
-  {
-   "w": "mere",
-   "ko": "단순한, ~에 불과한",
-   "ex": "It was a mere mistake, nothing serious.",
-   "s": 1
-  },
-  {
-   "w": "struggle",
-   "ko": "애씀, 싸움 / 힘겹게 애쓰다",
-   "ex": "Learning a new language is a daily struggle.",
-   "s": 1
-  },
-  {
-   "w": "emphatically",
-   "ko": "단호하게, 힘주어",
-   "ex": "He emphatically said no to the offer.",
-   "s": 1
-  },
-  {
-   "w": "routine visit",
-   "ko": "정기 방문(검진)",
-   "ex": "I saw the dentist for a routine visit.",
-   "s": 1
-  },
-  {
-   "w": "intestine",
-   "ko": "창자, 장 (small intestine = 소장)",
-   "ex": "Food is digested in the small intestine.",
-   "s": 1
-  },
-  {
-   "w": "treatable",
-   "ko": "치료할 수 있는",
-   "ex": "Luckily, the illness is treatable.",
-   "s": 1
-  },
-  {
-   "w": "to no avail",
-   "ko": "소용없이, 헛되이",
-   "ex": "I tried to fix my laptop, to no avail.",
-   "s": 1
-  },
-  {
-   "w": "cry out",
-   "ko": "부르짖다, 외치다",
-   "ex": "She cried out for help.",
-   "s": 1
-  },
-  {
-   "w": "unbelief",
-   "ko": "불신, 믿음 없음",
-   "ex": "His unbelief made him doubt every promise.",
-   "s": 1
-  },
-  {
-   "w": "future grace",
-   "ko": "앞으로 받을 은혜",
-   "ex": "Piper often talks about trusting God's future grace.",
-   "s": 1
-  },
-  {
-   "w": "greatness",
-   "ko": "위대함",
-   "ex": "She never lost a sense of greatness about her calling.",
-   "s": 2
-  },
-  {
-   "w": "salvation",
-   "ko": "구원",
-   "ex": "For Christians, salvation is a gift from God.",
-   "s": 2
-  },
-  {
-   "w": "neglect",
-   "ko": "소홀히 하다, 방치하다",
-   "ex": "Don't neglect your health.",
-   "s": 2
-  },
-  {
-   "w": "last will and testament",
-   "ko": "유언장",
-   "ex": "He left his house to his son in his last will and testament.",
-   "s": 2
-  },
-  {
-   "w": "deed",
-   "ko": "(부동산) 증서",
-   "ex": "Keep the deed to your house in a safe place.",
-   "s": 2
-  },
-  {
-   "w": "file drawer",
-   "ko": "서류 서랍",
-   "ex": "All the receipts are in the file drawer.",
-   "s": 2
-  },
-  {
-   "w": "forgiven",
-   "ko": "용서받은",
-   "ex": "I felt forgiven after we talked.",
-   "s": 2
-  },
-  {
-   "w": "almighty",
-   "ko": "전능한",
-   "ex": "They prayed to almighty God.",
-   "s": 2
-  },
-  {
-   "w": "righteousness",
-   "ko": "의, 올바름",
-   "ex": "He spoke about justice and righteousness.",
-   "s": 2
-  },
-  {
-   "w": "impute",
-   "ko": "(~에게) 돌리다, 전가하다",
-   "ex": "In theology, righteousness is imputed by faith.",
-   "s": 2
-  },
-  {
-   "w": "wrath",
-   "ko": "진노, 분노",
-   "ex": "The story describes the wrath of the king.",
-   "s": 2
-  },
-  {
-   "w": "reconciled",
-   "ko": "화해한",
-   "ex": "The two brothers were finally reconciled.",
-   "s": 2
-  },
-  {
-   "w": "indwelling",
-   "ko": "내주하는, 안에 머무는",
-   "ex": "Christians talk about the indwelling Spirit.",
-   "s": 2
-  },
-  {
-   "w": "radiance",
-   "ko": "광채, 빛남",
-   "ex": "The radiance of the sunrise was amazing.",
-   "s": 2
-  },
-  {
-   "w": "throne",
-   "ko": "왕좌, 보좌",
-   "ex": "The queen sat on her throne.",
-   "s": 2
-  },
-  {
-   "w": "inexhaustible",
-   "ko": "무궁무진한",
-   "ex": "She seems to have inexhaustible energy.",
-   "s": 2
-  },
-  {
-   "w": "escape",
-   "ko": "벗어나다, 피하다",
-   "ex": "There was no escape from the heat.",
-   "s": 2
-  },
-  {
-   "w": "judgment",
-   "ko": "심판, 판단",
-   "ex": "Wait before you make a judgment.",
-   "s": 2
-  },
-  {
-   "w": "sour",
-   "ko": "언짢은, 시큰둥한 / 신",
-   "ex": "Don't be so sour about it.",
-   "s": 2
-  },
-  {
-   "w": "blood-earnest",
-   "ko": "목숨 걸 만큼 진지한",
-   "ex": "He was blood-earnest about his studies.",
-   "s": 2
-  },
-  {
-   "w": "deflect",
-   "ko": "빗나가게 하다, 벗어나게 하다",
-   "ex": "Don't let small problems deflect you.",
-   "s": 2
-  },
-  {
-   "w": "fleeting",
-   "ko": "순식간에 지나가는",
-   "ex": "It was just a fleeting moment.",
-   "s": 2
-  },
-  {
-   "w": "gouge out",
-   "ko": "도려내다",
-   "ex": "The story says he would rather gouge out his eye.",
-   "s": 2
-  },
-  {
-   "w": "lure away",
-   "ko": "꾀어 끌어내다",
-   "ex": "Big companies lure away good workers.",
-   "s": 2
-  },
-  {
-   "w": "malicious",
-   "ko": "악의적인, 악성의",
-   "ex": "The company found malicious software on its computers.",
-   "s": 3
-  },
-  {
-   "w": "defrost",
-   "ko": "해동하다, 성에를 제거하다 (defrosting = 해동)",
-   "ex": "Hackers changed the settings and started defrosting the freezers.",
-   "s": 3
-  },
-  {
-   "w": "mannerism",
-   "ko": "특유의 버릇, 몸짓",
-   "ex": "He has a funny mannerism when he talks.",
-   "s": 13
-  },
-  {
-   "w": "look-alike",
-   "ko": "닮은 사람",
-   "ex": "She is a look-alike of a famous actress.",
-   "s": 13
-  },
-  {
-   "w": "application",
-   "ko": "지원서, 적용, 앱",
-   "ex": "I sent my job application yesterday.",
-   "s": 13
-  },
-  {
-   "w": "on the daily",
-   "ko": "매일(구어)",
-   "ex": "I use English on the daily, in class or out of class.",
-   "s": 13
-  },
-  {
-   "w": "occupation",
-   "ko": "직업",
-   "ex": "What's your occupation?",
-   "s": 14
-  },
-  {
-   "w": "singular",
-   "ko": "단수의, 특이한",
-   "ex": "'Data' can be singular or plural.",
-   "s": 14
-  },
-  {
-   "w": "burned out",
-   "ko": "완전히 지친",
-   "ex": "They end up burned out.",
-   "s": 14
-  },
-  {
-   "w": "cross-check",
-   "ko": "교차 확인하다",
-   "ex": "Let me cross-check the numbers.",
-   "s": 14
-  },
-  {
-   "w": "prioritize",
-   "ko": "우선순위를 정하다",
-   "ex": "I should prioritize.",
-   "s": 14
-  },
-  {
-   "w": "blow someone away",
-   "ko": "깜짝 놀라게 하다",
-   "ex": "I will blow you away.",
-   "s": 14
-  },
-  {
-   "w": "tell on",
-   "ko": "고자질하다",
-   "ex": "I told on her to my mom.",
-   "s": 14
-  },
-  {
-   "w": "prosperous",
-   "ko": "번영한",
-   "ex": "The city was very prosperous.",
-   "s": 14
-  },
-  {
-   "w": "stub one's toe",
-   "ko": "발가락을 찧다",
-   "ex": "I stubbed my toe.",
-   "s": 14
-  },
-  {
-   "w": "test the waters",
-   "ko": "반응을 떠보다",
-   "ex": "I want to test the waters.",
-   "s": 14
-  },
-  {
-   "w": "uplifting",
-   "ko": "기분을 북돋우는",
-   "ex": "That song is really uplifting.",
-   "s": 14
-  },
-  {
-   "w": "be accustomed to",
-   "ko": "~에 익숙하다",
-   "ex": "Since AI was introduced, a lot of people have been using it.",
-   "s": 14
-  },
-  {
-   "w": "locked in",
-   "ko": "완전히 집중한",
-   "ex": "I'm locked in before exams.",
-   "s": 14
-  },
-  {
-   "w": "goated",
-   "ko": "최고인(슬랭)",
-   "ex": "That player is goated.",
-   "s": 14
-  },
-  {
-   "w": "vessel",
-   "ko": "그릇, 도구",
-   "ex": "Music is a vessel for my emotions.",
-   "s": 14
-  },
-  {
-   "w": "less and less",
-   "ko": "점점 덜",
-   "ex": "We meet less and less.",
-   "s": 15
-  },
-  {
-   "w": "despite",
-   "ko": "~에도 불구하고",
-   "ex": "Despite that, I kept going.",
-   "s": 15
-  },
-  {
-   "w": "evidence",
-   "ko": "증거, 근거",
-   "ex": "Let me give you some evidence.",
-   "s": 15
-  },
-  {
-   "w": "link back to",
-   "ko": "~로 다시 연결하다",
-   "ex": "Let me link back to my main point.",
-   "s": 15
-  },
-  {
-   "w": "muddled",
-   "ko": "뒤죽박죽인",
-   "ex": "My thoughts were a bit muddled.",
-   "s": 15
-  },
-  {
-   "w": "improvise",
-   "ko": "즉흥으로 하다",
-   "ex": "I had to improvise.",
-   "s": 15
-  },
-  {
-   "w": "improvisation",
-   "ko": "즉흥",
-   "ex": "Improvisation is a big part of jazz.",
-   "s": 15
-  },
-  {
-   "w": "enhance",
-   "ko": "향상시키다",
-   "ex": "This app enhances my speaking skills.",
-   "s": 15
-  },
-  {
-   "w": "act up",
-   "ko": "말썽 부리다",
-   "ex": "She is a look-alike of a famous actress.",
-   "s": 15
-  },
-  {
-   "w": "stuffy nose",
-   "ko": "막힌 코",
-   "ex": "I keep sneezing and I have a stuffy nose.",
-   "s": 15
-  },
-  {
-   "w": "be for real",
-   "ko": "장난치지 마",
-   "ex": "Since AI was introduced, a lot of people have been using it.",
-   "s": 15
-  },
-  {
-   "w": "incomparable",
-   "ko": "비할 데 없는",
-   "ex": "The view was incomparable.",
-   "s": 15
-  },
-  {
-   "w": "hurt one's pride",
-   "ko": "자존심을 상하게 하다",
-   "ex": "That hurt my pride a little.",
-   "s": 15
-  },
-  {
-   "w": "annihilate",
-   "ko": "전멸시키다",
-   "ex": "That team annihilated the other team.",
-   "s": 15
-  },
-  {
-   "w": "complement",
-   "ko": "보완물",
-   "ex": "This wine is a perfect complement to the food.",
-   "s": 15
-  },
-  {
-   "w": "impecunious",
-   "ko": "무일푼의",
-   "ex": "I was impecunious as a student.",
-   "s": 15
-  },
-  {
-   "w": "condescending",
-   "ko": "거들먹거리는",
-   "ex": "He sounds a bit condescending.",
-   "s": 15
-  },
-  {
-   "w": "geek",
-   "ko": "덕후, 괴짜",
-   "ex": "I'm a bit of a geek.",
-   "s": 15
-  },
-  {
-   "w": "nerd",
-   "ko": "공부벌레",
-   "ex": "He's a total science nerd.",
-   "s": 15
-  },
-  {
-   "w": "dork",
-   "ko": "괴짜",
-   "ex": "Don't be such a dork.",
-   "s": 15
-  },
-  {
-   "w": "stem from",
-   "ko": "~에서 비롯되다",
-   "ex": "The problem stems from stress.",
-   "s": 15
-  },
-  {
-   "w": "be satisfied with",
-   "ko": "~에 만족하다",
-   "ex": "They would be satisfied with their life.",
-   "s": 14
-  },
-  {
-   "w": "end up",
-   "ko": "결국 ~하게 되다",
-   "ex": "They end up burned out.",
-   "s": 14
-  },
-  {
-   "w": "go out with",
-   "ko": "~와 놀러 나가다",
-   "ex": "I'm going out with them.",
-   "s": 14
-  },
-  {
-   "w": "hit A against B",
-   "ko": "A를 B에 부딪히다",
-   "ex": "I hit my knee against the desk.",
-   "s": 14
-  },
-  {
-   "w": "the chances of",
-   "ko": "~할 가능성",
-   "ex": "The chances of meeting are getting smaller.",
-   "s": 15
-  },
-  {
-   "w": "sneeze",
-   "ko": "재채기하다",
-   "ex": "I keep sneezing and I have a stuffy nose.",
-   "s": 15
-  },
-  {
-   "w": "make a plan",
-   "ko": "계획을 세우다",
-   "ex": "When did you make the plan?",
-   "s": 15
-  },
-  {
-   "w": "Heavenly Father",
-   "ko": "하나님 아버지",
-   "ex": "Heavenly Father, in Jesus' name we pray. Amen.",
-   "s": 13
-  },
-  {
-   "w": "the other day",
-   "ko": "며칠 전에, 일전에",
-   "ex": "I ran into my old friend the other day.",
-   "s": 23
-  }
- ],
- "group": "self",
- "vocReview": true,
- "dailyFrom": "sessions",
- "sessTab": "수업 회차별",
- "inbox": "b06499cb-2e25-4d80-9613-0a1400e097ce",
- "capOn": true,
- "keepMock": true,
- "ai": true,
- "lessonFeedback": true,
- "p2rec": true,
- "noGuide": true,
- "p2save": true,
- "noPod": true,
- "homeMock": true,
- "noInstall": true,
- "noP3Count": true,
- "sendRec": true,
- "noSpTip": true
+  "slug": "eunsu-c7g3",
+  "name": "강은수",
+  "course": "English",
+  "sessions": [
+    {
+      "no": 9,
+      "date": "2026-11-06",
+      "title": "Speaking Matrix",
+      "label": "스피킹 매트릭스 9회"
+    },
+    {
+      "no": 10,
+      "date": "2026-11-07",
+      "title": "Speaking Matrix",
+      "label": "스피킹 매트릭스 10회"
+    },
+    {
+      "no": 11,
+      "date": "2026-11-10",
+      "title": "Speaking Matrix",
+      "label": "스피킹 매트릭스 11회"
+    },
+    {
+      "no": 12,
+      "date": "2026-11-10",
+      "title": "Speaking Matrix",
+      "label": "스피킹 매트릭스 12회"
+    },
+    {
+      "no": 16,
+      "date": "2026-11-11",
+      "title": "Speaking Matrix",
+      "label": "스피킹 매트릭스 13회"
+    },
+    {
+      "no": 17,
+      "date": "2026-11-12",
+      "title": "Speaking Matrix",
+      "label": "스피킹 매트릭스 14회"
+    },
+    {
+      "no": 18,
+      "date": "2026-11-14",
+      "title": "Speaking Matrix",
+      "label": "스피킹 매트릭스 15회"
+    },
+    {
+      "no": 19,
+      "date": "2026-11-17",
+      "title": "Speaking Matrix",
+      "label": "스피킹 매트릭스 16회"
+    },
+    {
+      "no": 20,
+      "date": "2026-11-18",
+      "title": "Speaking Matrix",
+      "label": "스피킹 매트릭스 17회"
+    },
+    {
+      "no": 21,
+      "date": "2026-11-19",
+      "title": "Speaking Matrix",
+      "label": "스피킹 매트릭스 18회"
+    },
+    {
+      "no": 22,
+      "date": "2026-11-21",
+      "title": "Speaking Matrix",
+      "label": "스피킹 매트릭스 19회"
+    },
+    {
+      "no": 23,
+      "date": "2026-11-24",
+      "title": "Speaking Matrix",
+      "label": "스피킹 매트릭스 20회"
+    },
+    {
+      "no": 24,
+      "date": "2026-11-26",
+      "title": "Speaking Matrix",
+      "label": "스피킹 매트릭스 21회"
+    }
+  ],
+  "types": [
+    "표현"
+  ],
+  "tips": {},
+  "focus": {},
+  "compare": [],
+  "cards": [
+    {
+      "id": "sm09-05",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        9
+      ],
+      "ko": "최근까지만 해도, 저는 운동, 독서, 영어 공부를 한꺼번에 다 하려고 했어요.",
+      "en": "Until recently, I was trying to exercise, read, and study English all at the same time.",
+      "hint": "recently",
+      "gram": "<em>Until recently,</em> = 최근까지만 해도(지금은 아님). <em>was trying to</em> + 동사 = ~하려고 하고 있었다. <em>all at the same time</em> = 한꺼번에, 동시에."
+    },
+    {
+      "id": "sm09-06",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        9
+      ],
+      "ko": "하지만 어느 것도 제대로 즐기지 못했고, 곧 세 가지 모두 흐지부지되기 시작했어요.",
+      "en": "But I could not fully enjoy any of them, and soon all three started to fall by the wayside.",
+      "hint": "wayside",
+      "gram": "<em>not ~ any of them</em> = 그중 어느 것도 ~ 못하다. <em>fall by the wayside</em> = 흐지부지되다, 중간에 포기되다. <em>start to</em> + 동사 = ~하기 시작하다."
+    },
+    {
+      "id": "sm09-01",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        9
+      ],
+      "ko": "제 계획은 서류상으로는 좋아 보였어요. 하지만 실제로는 시간도 에너지도 충분하지 않았어요.",
+      "en": "My plan looked great on paper, but in reality, I didn't have enough time or energy.",
+      "hint": "paper",
+      "gram": "<em>look great on paper</em> = 계획·이론상으로는 좋아 보이다. <em>but in reality</em> = 하지만 실제로는. 부정문에서 '둘 다 없다'는 <em>not enough A or B</em>."
+    },
+    {
+      "id": "sm09-02",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        9
+      ],
+      "ko": "그렇게 발전이 쌓이면서, 저는 계속하고 싶은 동기가 더 생겼어요.",
+      "en": "As that progress built up, I became more motivated to keep going.",
+      "hint": "built",
+      "gram": "<em>as</em> + 문장 = ~하면서(점점). <em>build up</em> = 쌓이다(과거 built up). <em>become motivated to</em> + 동사 = ~할 동기가 생기다. <em>keep going</em> = 계속해 나가다."
+    },
+    {
+      "id": "sm09-03",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        9
+      ],
+      "ko": "결과적으로, 한 가지에 깊이 집중한 것이 다른 부분에서도 더 좋은 습관을 만드는 데 도움이 됐어요.",
+      "en": "Consequently, focusing deeply on one thing also helped me build better habits in other areas.",
+      "hint": "Consequently",
+      "gram": "<em>Consequently</em> = 그 결과로(문장 맨 앞, 쉼표). 동명사 주어 <em>focusing deeply on</em> ~ + 동사 helped. <em>help</em> + 사람 + 동사원형: helped me <em>build</em>. <em>in other areas</em> = 다른 부분에서도."
+    },
+    {
+      "id": "sm09-04",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        9
+      ],
+      "ko": "돌이켜 보면, 한 가지에 집중한 건 제 성장을 위해 내린 최고의 결정 중 하나였어요.",
+      "en": "Looking back, focusing on one thing was one of the best decisions I made for my growth.",
+      "hint": "Looking",
+      "gram": "<em>Looking back,</em> = 돌이켜 보면(문장 맨 앞). <em>one of the best</em> + 복수명사(decisions). <em>the best decision(s) I made</em> = 내가 내린 최고의 결정."
+    },
+    {
+      "id": "sm10-01",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        10
+      ],
+      "ko": "처음 한 일은 옷 정리였어요. 50벌이 넘던 옷을 딱 10벌로 줄였어요.",
+      "en": "The first thing I did was sort through my clothes. I went from over 50 items down to just 10.",
+      "hint": "sort",
+      "gram": "<em>The first thing I did was</em> + 동사원형 = 처음 한 일은 ~였다. <em>sort through</em> = (하나하나 보며) 정리하다, 추려내다. <em>go from A down to B</em> = A에서 B로 줄이다. <em>over 50</em> = 50개 넘게."
+    },
+    {
+      "id": "sm10-02",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        10
+      ],
+      "ko": "처음에는 옷이 적어지면 뭘 입어야 할지 모를까 봐 걱정했어요.",
+      "en": "At first, I was afraid that with fewer clothes, I would not know what to wear.",
+      "hint": "afraid",
+      "gram": "<em>At first,</em> = 처음에는(나중엔 달라짐). <em>be afraid that</em> + 문장 = ~할까 봐 걱정하다. <em>with fewer clothes</em> = 옷이 더 적으면(셀 수 있는 명사라 fewer). <em>what to wear</em> = 무엇을 입을지."
+    },
+    {
+      "id": "sm10-03",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        10
+      ],
+      "ko": "저는 가진 건 적어졌지만, 더 자유로워진 느낌이었어요.",
+      "en": "I owned less but felt freer.",
+      "hint": "owned",
+      "gram": "<em>own less</em> = 덜 소유하다. 과거 이야기라 owned / felt 둘 다 과거형으로 맞춰요. <em>feel freer</em> = 더 자유롭게 느끼다(free → freer)."
+    },
+    {
+      "id": "sm10-04",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        10
+      ],
+      "ko": "어떤 사람들은 더 많이 가지면 더 부유해진 느낌이 든다고 생각하는 것도 이해가 돼요.",
+      "en": "It is understandable that some people feel owning more can make them feel richer.",
+      "hint": "understandable",
+      "gram": "<em>It is understandable that</em> + 문장 = ~하는 것도 이해가 된다. 동명사 주어 <em>owning more</em> = 더 많이 가지는 것(owing = 빚지는 것과 구분!). <em>make</em> + 사람 + 동사원형: make <em>them feel</em> richer."
+    },
+    {
+      "id": "sm10-05",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        10
+      ],
+      "ko": "나중에 깨달았는데, 물건을 줄이니 공간이 더 생겼을 뿐 아니라 마음도 훨씬 편안해졌어요.",
+      "en": "Later, I realized that reducing things not only created more space but also led to more peace of mind.",
+      "hint": "realized",
+      "gram": "<em>Later, I realized that</em> ~ = 나중에 ~라는 걸 깨달았다. 동명사 주어 <em>reducing things</em>는 단수, 과거라 created. <em>not only A but also B</em> = A뿐만 아니라 B도(A·B 모두 동사 과거형으로). <em>lead to</em> = ~로 이어지다(과거 led). <em>peace of mind</em> = 마음의 평화."
+    },
+    {
+      "id": "sm10-06",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        10
+      ],
+      "ko": "적게 가지는 것이 결국 훨씬 더 만족스러운 삶의 방식이었어요.",
+      "en": "Having less turned out to be a much more satisfying way to live.",
+      "hint": "turned",
+      "gram": "동명사 주어 <em>Having less</em> = 적게 가지는 것. <em>turn out to be</em> = 결국 ~인 것으로 드러나다. 비교급 강조는 <em>much</em> more. <em>a way to live</em> = 사는 방식."
+    },
+    {
+      "id": "sm10-07",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        10
+      ],
+      "ko": "결론적으로, 미니멀 라이프는 단순히 정리정돈에 관한 게 아니었어요. 제가 사는 방식을 바꿔 놓았어요.",
+      "en": "All in all, minimalist living was not just about tidying up. It changed the way I live.",
+      "hint": "All in all",
+      "gram": "<em>All in all,</em> = 대체로, 결론적으로(마무리 표현). <em>not just about</em> ~ = 단순히 ~에 관한 게 아니다. <em>tidy up</em> = 정리정돈하다. <em>the way I live</em> = 내가 사는 방식."
+    },
+    {
+      "id": "sm10-08",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        10
+      ],
+      "ko": "취향과 생활 방식에 따라, 어떤 사람들에게는 물건을 더 많이 갖는 게 맞는 선택일 수도 있어요.",
+      "en": "Depending on their taste and lifestyle, owning more things may be the right choice for some people.",
+      "hint": "Depending",
+      "gram": "<em>Depending on</em> ~ = ~에 따라(문장 맨 앞, 쉼표). 동명사 주어 <em>owning more things</em>. <em>may be</em> = ~일 수도 있다. <em>the right choice for</em> 사람 = ~에게 맞는 선택."
+    },
+    {
+      "id": "sm10-09",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        10
+      ],
+      "ko": "꼭 필요한 것만 남기기 시작하자, 소비 습관도 바뀌기 시작했어요.",
+      "en": "Once I began keeping only what I needed, my spending habits also started to change.",
+      "hint": "Once",
+      "gram": "<em>Once</em> + 문장 = 일단 ~하자, ~하기 시작하자. <em>begin</em> + -ing: began <em>keeping</em> = 남기기 시작했다. <em>only what I needed</em> = 내가 필요한 것만. <em>spending habits</em> = 소비 습관. <em>start to</em> + 동사 = ~하기 시작하다."
+    },
+    {
+      "id": "rv-01",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · anxiety",
+      "ko": "시험 전에는 불안이 커져서 잠을 잘 못 자요.",
+      "en": "My anxiety gets worse before exams, so I can't sleep well.",
+      "hint": "anxiety",
+      "gram": "<em>anxiety</em> = 불안, 걱정. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-02",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · inadequate",
+      "ko": "제 영어 실력이 아직 부족하다고 느껴요.",
+      "en": "I feel my English is still inadequate.",
+      "hint": "inadequate",
+      "gram": "<em>inadequate</em> = 부족한, 불충분한. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-03",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · disposition",
+      "ko": "제 동생은 차분한 성격이에요.",
+      "en": "My brother has a calm disposition.",
+      "hint": "disposition",
+      "gram": "<em>disposition</em> = 기질, 성향. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-04",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · anxious",
+      "ko": "면접 전에 정말 불안했어요.",
+      "en": "I was really anxious before the interview.",
+      "hint": "anxious",
+      "gram": "<em>anxious</em> = 불안해하는, 걱정하는. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-05",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · discouraging",
+      "ko": "점수가 안 올라서 좀 맥이 빠졌어요.",
+      "en": "It was discouraging that my score didn't go up.",
+      "hint": "discouraging",
+      "gram": "<em>discouraging</em> = 낙담하게 하는. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-06",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · mere",
+      "ko": "그건 단순한 실수에 불과했어요.",
+      "en": "It was a mere mistake.",
+      "hint": "mere",
+      "gram": "<em>mere</em> = 단순한, ~에 불과한. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-07",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · struggle",
+      "ko": "저는 아침에 일찍 일어나는 게 힘들어요.",
+      "en": "I struggle to get up early in the morning.",
+      "hint": "struggle",
+      "gram": "<em>struggle</em> = 애씀, 싸움 / 힘겹게 애쓰다. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-08",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · emphatically",
+      "ko": "그는 그 소문이 사실이 아니라고 단호하게 말했어요.",
+      "en": "He emphatically said the rumour wasn't true.",
+      "hint": "emphatically",
+      "gram": "<em>emphatically</em> = 단호하게, 힘주어. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-09",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · routine visit",
+      "ko": "다음 주에 치과 정기 검진이 있어요.",
+      "en": "I have a routine visit to the dentist next week.",
+      "hint": "routine visit",
+      "gram": "<em>routine visit</em> = 정기 방문(검진). 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-10",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · intestine",
+      "ko": "매운 음식을 많이 먹으면 장이 아파요.",
+      "en": "My intestines hurt when I eat too much spicy food.",
+      "hint": "intestine",
+      "gram": "<em>intestine</em> = 창자, 장 (small intestine = 소장). 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-11",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · treatable",
+      "ko": "의사가 이 병은 치료할 수 있다고 했어요.",
+      "en": "The doctor said this illness is treatable.",
+      "hint": "treatable",
+      "gram": "<em>treatable</em> = 치료할 수 있는. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-12",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · to no avail",
+      "ko": "열쇠를 한참 찾았지만 소용없었어요.",
+      "en": "I looked for my keys for ages, but to no avail.",
+      "hint": "to no avail",
+      "gram": "<em>to no avail</em> = 소용없이, 헛되이. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-13",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · cry out",
+      "ko": "그는 아파서 소리를 질렀어요.",
+      "en": "He cried out in pain.",
+      "hint": "cry out",
+      "gram": "<em>cry out</em> = 부르짖다, 외치다. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-14",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · unbelief",
+      "ko": "그 소식을 듣고 처음엔 믿을 수가 없었어요.",
+      "en": "At first, I heard the news with unbelief.",
+      "hint": "unbelief",
+      "gram": "<em>unbelief</em> = 불신, 믿음 없음. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-15",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · future grace",
+      "ko": "저는 앞으로 받을 은혜를 믿고 걱정을 내려놓으려 해요.",
+      "en": "I try to let go of worry and trust in future grace.",
+      "hint": "future grace",
+      "gram": "<em>future grace</em> = 앞으로 받을 은혜. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-16",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · greatness",
+      "ko": "그 산의 웅장함에 감동했어요.",
+      "en": "I was moved by the greatness of the mountain.",
+      "hint": "greatness",
+      "gram": "<em>greatness</em> = 위대함. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-17",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · salvation",
+      "ko": "그 책은 구원에 관한 이야기예요.",
+      "en": "That book is a story about salvation.",
+      "hint": "salvation",
+      "gram": "<em>salvation</em> = 구원. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-18",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · neglect",
+      "ko": "바쁘다고 건강을 소홀히 하면 안 돼요.",
+      "en": "You shouldn't neglect your health just because you're busy.",
+      "hint": "neglect",
+      "gram": "<em>neglect</em> = 소홀히 하다, 방치하다. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-19",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · last will and testament",
+      "ko": "할아버지는 유언장을 미리 써 두셨어요.",
+      "en": "My grandfather wrote his last will and testament in advance.",
+      "hint": "last will and testament",
+      "gram": "<em>last will and testament</em> = 유언장. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-20",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · deed",
+      "ko": "집을 사면 집 증서를 받아요.",
+      "en": "When you buy a house, you get the deed.",
+      "hint": "deed",
+      "gram": "<em>deed</em> = (부동산) 증서. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-21",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · file drawer",
+      "ko": "그 서류는 서류 서랍 맨 아래에 있어요.",
+      "en": "The document is at the bottom of the file drawer.",
+      "hint": "file drawer",
+      "gram": "<em>file drawer</em> = 서류 서랍. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-22",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · forgiven",
+      "ko": "저는 그 일로 이미 그 친구를 용서했어요.",
+      "en": "I've already forgiven my friend for that.",
+      "hint": "forgiven",
+      "gram": "<em>forgiven</em> = 용서받은. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-23",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · almighty",
+      "ko": "그들은 전능하신 하나님께 기도했어요.",
+      "en": "They prayed to Almighty God.",
+      "hint": "almighty",
+      "gram": "<em>almighty</em> = 전능한. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-24",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · righteousness",
+      "ko": "그는 정의와 올바름을 위해 싸웠어요.",
+      "en": "He fought for justice and righteousness.",
+      "hint": "righteousness",
+      "gram": "<em>righteousness</em> = 의, 올바름. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-25",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · impute",
+      "ko": "그들은 그 실패를 나에게 돌렸어요.",
+      "en": "They imputed the failure to me.",
+      "hint": "impute",
+      "gram": "<em>impute</em> = (~에게) 돌리다, 전가하다. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-26",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · wrath",
+      "ko": "그는 상사의 분노를 피하려고 일찍 출근했어요.",
+      "en": "He came to work early to avoid his boss's wrath.",
+      "hint": "wrath",
+      "gram": "<em>wrath</em> = 진노, 분노. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-27",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · reconciled",
+      "ko": "오랜 다툼 끝에 두 형제는 화해했어요.",
+      "en": "After a long fight, the two brothers were reconciled.",
+      "hint": "reconciled",
+      "gram": "<em>reconciled</em> = 화해한. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-28",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · indwelling",
+      "ko": "그는 마음속에 머무는 평안을 느꼈어요.",
+      "en": "He felt an indwelling peace in his heart.",
+      "hint": "indwelling",
+      "gram": "<em>indwelling</em> = 내주하는, 안에 머무는. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-29",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · radiance",
+      "ko": "아기의 웃음에서 빛이 나는 것 같았어요.",
+      "en": "The baby's smile had a real radiance.",
+      "hint": "radiance",
+      "gram": "<em>radiance</em> = 광채, 빛남. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-30",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · throne",
+      "ko": "왕이 왕좌에 앉았어요.",
+      "en": "The king sat on the throne.",
+      "hint": "throne",
+      "gram": "<em>throne</em> = 왕좌, 보좌. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-31",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · inexhaustible",
+      "ko": "아이들의 에너지는 끝이 없는 것 같아요.",
+      "en": "Children seem to have inexhaustible energy.",
+      "hint": "inexhaustible",
+      "gram": "<em>inexhaustible</em> = 무궁무진한. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-32",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · escape",
+      "ko": "주말에는 도시를 벗어나 바다로 가요.",
+      "en": "At the weekend, I escape the city and go to the sea.",
+      "hint": "escape",
+      "gram": "<em>escape</em> = 벗어나다, 피하다. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-33",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · judgment",
+      "ko": "급할 때는 판단을 잘못하기 쉬워요.",
+      "en": "It's easy to make poor judgments when you're in a hurry.",
+      "hint": "judgment",
+      "gram": "<em>judgment</em> = 심판, 판단. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-34",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · sour",
+      "ko": "그는 아침부터 기분이 언짢아 보였어요.",
+      "en": "He seemed to be in a sour mood all morning.",
+      "hint": "sour",
+      "gram": "<em>sour</em> = 언짢은, 시큰둥한 / 신. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-35",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · blood-earnest",
+      "ko": "그는 영어 공부에 목숨 걸 만큼 진지해요.",
+      "en": "He is blood-earnest about studying English.",
+      "hint": "blood-earnest",
+      "gram": "<em>blood-earnest</em> = 목숨 걸 만큼 진지한. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-36",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · deflect",
+      "ko": "그는 질문을 농담으로 넘겼어요.",
+      "en": "He deflected the question with a joke.",
+      "hint": "deflect",
+      "gram": "<em>deflect</em> = 빗나가게 하다, 벗어나게 하다. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-37",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · fleeting",
+      "ko": "행복은 가끔 순식간에 지나가요.",
+      "en": "Happiness can be fleeting sometimes.",
+      "hint": "fleeting",
+      "gram": "<em>fleeting</em> = 순식간에 지나가는. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-38",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · gouge out",
+      "ko": "그 영화에는 눈을 도려내는 끔찍한 장면이 있어요.",
+      "en": "The film has a horrible scene where someone's eyes are gouged out.",
+      "hint": "gouge out",
+      "gram": "<em>gouge out</em> = 도려내다. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-39",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · lure away",
+      "ko": "더 높은 연봉에 끌려 그는 회사를 떠났어요.",
+      "en": "A higher salary lured him away from the company.",
+      "hint": "lure away",
+      "gram": "<em>lure away</em> = 꾀어 끌어내다. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-40",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · malicious",
+      "ko": "그건 악의적인 소문이었어요.",
+      "en": "It was a malicious rumour.",
+      "hint": "malicious",
+      "gram": "<em>malicious</em> = 악의적인, 악성의. 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "rv-41",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [],
+      "plabel": "단어장 복습 · defrost",
+      "ko": "요리하기 전에 고기를 해동하세요.",
+      "en": "Defrost the meat before you cook it.",
+      "hint": "defrost",
+      "gram": "<em>defrost</em> = 해동하다, 성에를 제거하다 (defrosting = 해동). 내 단어장 단어로 만든 새 문장이에요."
+    },
+    {
+      "id": "sm11-01",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        11
+      ],
+      "ko": "하루는 점점 짧게 느껴졌고, 아침에 일어나기는 점점 힘들어졌어요.",
+      "en": "My days felt shorter and my mornings were getting harder.",
+      "hint": "shorter",
+      "gram": "<em>feel</em> + 비교급 = 더 ~하게 느껴지다. <em>be getting</em> + 비교급 = 점점 더 ~해지고 있었다(변화 진행)."
+    },
+    {
+      "id": "sm11-02",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        11
+      ],
+      "ko": "그러다 이 모든 게 자기 전에 몇 시간씩 휴대폰을 보기 시작하면서부터라는 걸 알게 됐어요.",
+      "en": "Then I noticed that it all started when I began spending hours on my phone before bed.",
+      "hint": "noticed",
+      "gram": "<em>notice that</em> + 문장 = ~라는 걸 알아차리다. <em>it all started when</em> ~ = 모든 건 ~할 때부터 시작됐다. <em>spend</em> 시간 <em>on</em> ~ = ~에 시간을 쓰다."
+    },
+    {
+      "id": "sm11-03",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        11
+      ],
+      "ko": "가장 큰 문제는 밤에 짧은 영상을 넘겨 보는 걸 멈출 수 없었다는 거예요.",
+      "en": "The main problem was that I couldn't stop scrolling through short videos at night.",
+      "hint": "scrolling",
+      "gram": "<em>The main problem was that</em> + 문장 = 가장 큰 문제는 ~였다. <em>stop</em> + -ing = ~하던 걸 멈추다. <em>scroll through</em> = 쭉 넘겨 보다."
+    },
+    {
+      "id": "sm11-04",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        11
+      ],
+      "ko": "그런데 나도 모르는 사이에 매일 밤 한두 시간씩 잠을 못 자고 있었어요.",
+      "en": "But before I knew it, I was losing one to two hours of sleep every night.",
+      "hint": "knew",
+      "gram": "<em>before I knew it</em> = 나도 모르는 사이에, 어느새. <em>lose sleep</em> = 잠을 설치다, 잠이 줄다. <em>one to two hours</em> = 한두 시간."
+    },
+    {
+      "id": "sm11-05",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        11
+      ],
+      "ko": "아침에 일어나면 기운이 하나도 없었고 제시간에 준비를 못 했어요.",
+      "en": "I started waking up feeling drained, and I could not get ready in time.",
+      "hint": "drained",
+      "gram": "<em>wake up feeling</em> + 형용사 = ~한 상태로 깨다. <em>drained</em> = 진이 빠진. <em>in time</em> = 제시간에(늦지 않게). waking ⭕ / walking ❌"
+    },
+    {
+      "id": "sm11-06",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        11
+      ],
+      "ko": "알림이 계속 일에 대한 제 집중을 빼앗았어요.",
+      "en": "Notifications kept pulling my attention away from work.",
+      "hint": "pulling",
+      "gram": "<em>keep</em> + -ing = 계속 ~하다. <em>pull</em> 사람's <em>attention away from</em> ~ = ~에서 주의를 빼앗다. 알림은 보통 복수 notifications."
+    },
+    {
+      "id": "sm11-07",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        11
+      ],
+      "ko": "휴대폰 덕분에 사람들과 연락하고, 정보를 바로 찾고, 일을 더 빨리 끝낼 수 있어요.",
+      "en": "They help us stay in touch with people, access information instantly, and get things done faster.",
+      "hint": "touch",
+      "gram": "<em>help</em> 사람 + 동사원형 = ~가 …하도록 돕다. <em>stay in touch with</em> = ~와 연락하고 지내다. <em>get things done</em> = 일을 해내다."
+    },
+    {
+      "id": "sm11-08",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        11
+      ],
+      "ko": "그때 뭔가 바뀌어야 하고, 이 문제를 진지하게 받아들여야 한다는 걸 알았어요.",
+      "en": "I knew then that something had to change and that I had to take the problem seriously.",
+      "hint": "seriously",
+      "gram": "<em>I knew then that</em> ~ = 그때 ~라는 걸 알았다. <em>had to</em> = ~해야 했다. <em>take</em> ~ <em>seriously</em> = ~을 진지하게 받아들이다."
+    },
+    {
+      "id": "sm11-09",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        11
+      ],
+      "ko": "문제는 분명했어요. 제가 아니라 휴대폰이 저를 조종하고 있었어요.",
+      "en": "The problem was clear: my phone was in control, not me.",
+      "hint": "control",
+      "gram": "<em>be in control</em> = 주도권을 쥐고 있다. <em>A, not B</em> = B가 아니라 A. 콜론(:) 뒤에 이유를 설명."
+    },
+    {
+      "id": "sm12-01",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        12
+      ],
+      "ko": "한꺼번에 다 바꾸려고 하기보다는 작게 시작하기로 했어요.",
+      "en": "I decided to start small rather than trying to change everything at once.",
+      "hint": "small",
+      "gram": "<em>decide to</em> + 동사 = ~하기로 결심하다. <em>start small</em> = 작게 시작하다. <em>rather than</em> -ing = ~하기보다는. <em>at once</em> = 한꺼번에."
+    },
+    {
+      "id": "sm12-02",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        12
+      ],
+      "ko": "제 목표는 휴대폰이 제가 잘 시간을 정하게 두지 않는 거였어요.",
+      "en": "My goal was to stop letting my phone decide when I went to bed.",
+      "hint": "letting",
+      "gram": "<em>My goal was to</em> + 동사 = 내 목표는 ~하는 것이었다. <em>stop</em> -ing = ~하는 것을 그만두다. <em>let</em> + 목적어 + 동사원형 = ~가 …하게 두다."
+    },
+    {
+      "id": "sm12-03",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        12
+      ],
+      "ko": "먼저 침대에서 휴대폰에 손이 가지 않도록 거실에 두는 것부터 시작했어요.",
+      "en": "I started by leaving it in the living room so I would not reach for my phone in bed.",
+      "hint": "leaving",
+      "gram": "<em>start by</em> -ing = ~하는 것부터 시작하다. <em>so</em> (that) + 주어 + would not = ~하지 않도록. <em>reach for</em> = ~에 손을 뻗다."
+    },
+    {
+      "id": "sm12-04",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        12
+      ],
+      "ko": "SNS 사용 시간 제한을 하루 30분으로 설정했어요.",
+      "en": "I set my social media screen time limit to 30 minutes a day.",
+      "hint": "limit",
+      "gram": "<em>set</em> A <em>to</em> B = A를 B로 설정하다(set-set-set, 과거도 set). <em>screen time limit</em> = 화면 사용 시간 제한. <em>a day</em> = 하루에."
+    },
+    {
+      "id": "sm12-05",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        12
+      ],
+      "ko": "어떤 사람들이 휴대폰과 떨어져 있는 걸 불안해하는 건 이해할 만해요.",
+      "en": "It is understandable that some people feel anxious about being away from their phones.",
+      "hint": "understandable",
+      "gram": "<em>It is understandable that</em> + 문장 = ~하는 건 이해할 만하다. <em>feel anxious about</em> -ing = ~하는 게 불안하다. <em>be away from</em> = ~와 떨어져 있다."
+    },
+    {
+      "id": "sm12-06",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        12
+      ],
+      "ko": "작은 변화들 덕분에 제가 올바른 방향으로 가고 있다는 걸 알 수 있었어요.",
+      "en": "The small changes showed me I was moving in the right direction.",
+      "hint": "direction",
+      "gram": "<em>show</em> 사람 + (that) 문장 = ~에게 …라는 걸 보여 주다. <em>move in the right direction</em> = 올바른 방향으로 나아가다."
+    },
+    {
+      "id": "sm13-01",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "이런 변화를 몇 주 동안 실천하고 나니, 일상에서 실제로 달라진 점들이 눈에 띄기 시작했어요.",
+      "en": "After a few weeks of making these changes, I started to notice real differences in my daily life.",
+      "hint": "notice",
+      "gram": "<em>after a few weeks of</em> -ing = ~한 지 몇 주 후에. <em>start to</em> + 동사 = ~하기 시작하다. <em>notice</em> = 알아차리다. <em>difference</em>의 복수형 <em>differences</em>."
+    },
+    {
+      "id": "sm13-02",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "생각했던 것보다 빨리 상황이 나아지기 시작했어요.",
+      "en": "Things started to improve sooner than I expected.",
+      "hint": "sooner",
+      "gram": "<em>things</em> = 상황, 일들. <em>improve</em> = 나아지다. <em>sooner than I expected</em> = 예상보다 빨리 (soon의 비교급 sooner)."
+    },
+    {
+      "id": "sm13-03",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "잠도 더 잘 자고, 하루하루 덜 버겁게 느껴졌어요.",
+      "en": "I was sleeping better and feeling less overwhelmed each day.",
+      "hint": "overwhelmed",
+      "gram": "<em>was</em> -ing = ~하고 있었다(과거진행, 그 시기의 변화). <em>less</em> + 형용사 = 덜 ~한. <em>overwhelmed</em> = 압도된, 버거운. <em>each day</em> = 매일."
+    },
+    {
+      "id": "sm13-04",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "여전히 습관적으로 휴대폰을 집어 들었다가 시간 가는 줄 모르는 밤도 있었어요.",
+      "en": "There were still nights when I picked up my phone out of habit and lost track of time.",
+      "hint": "habit",
+      "gram": "<em>There were nights when</em> + 문장 = ~하는 밤들이 있었다(when = 관계부사). <em>out of habit</em> = 습관적으로. <em>lose track of time</em> = 시간 가는 줄 모르다(lose-lost-lost)."
+    },
+    {
+      "id": "sm13-05",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "휴대폰을 다시 내려놓는 게 조금 더 쉬워졌어요.",
+      "en": "It became a little easier to put my phone back down.",
+      "hint": "easier",
+      "gram": "<em>It became</em> + 형용사 + <em>to</em> 동사 = ~하는 게 …해졌다(It = 가주어). <em>a little easier</em> = 조금 더 쉬운. <em>put</em> A <em>back down</em> = A를 다시 내려놓다."
+    },
+    {
+      "id": "sm13-06",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "변화가 하룻밤 사이에 일어나지 않고 결과도 사람마다 다르다는 건 사실이에요.",
+      "en": "It is true that change does not happen overnight and results vary from person to person.",
+      "hint": "overnight",
+      "gram": "<em>It is true that</em> + 문장 = ~라는 건 사실이다. <em>overnight</em> = 하룻밤 사이에. <em>vary</em> = 다르다. <em>from person to person</em> = 사람마다."
+    },
+    {
+      "id": "sm13-07",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "저도 좌절할 때가 있었고, 아무것도 달라지지 않은 것 같은 날들도 있었어요.",
+      "en": "I also had setbacks and days when nothing seemed different.",
+      "hint": "setbacks",
+      "gram": "<em>setback</em> = 좌절, 후퇴. <em>days when</em> + 문장 = ~한 날들. <em>nothing seemed</em> + 형용사 = 아무것도 ~해 보이지 않았다."
+    },
+    {
+      "id": "sm13-08",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "차분한 아침이 하루의 나머지 분위기를 더 좋게 만들어 줬어요.",
+      "en": "A calmer morning set a better tone for the rest of my day.",
+      "hint": "tone",
+      "gram": "<em>calmer</em> = 더 차분한(calm의 비교급). <em>set the tone for</em> = ~의 분위기를 정하다(set-set-set). <em>the rest of</em> = ~의 나머지."
+    },
+    {
+      "id": "sm13-09",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "저를 놀라게 한 건 상황이 얼마나 빨리 나아졌는지였어요.",
+      "en": "What surprised me was how quickly things improved.",
+      "hint": "surprised",
+      "gram": "<b>what/how 절</b> <em>What</em> + 동사 = ~한 것(주어 자리). <em>how</em> + 부사 + 주어 + 동사 = 얼마나 ~하게 …했는지. 의문문 순서(did things…)가 아니라 평서문 순서!"
+    },
+    {
+      "id": "sm13-10",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "가장 도움이 된 건 휴대폰을 거실에 두는 거였어요.",
+      "en": "What helped me most was leaving my phone in the living room.",
+      "hint": "helped",
+      "gram": "<b>what 절</b> <em>What helped me most</em> = 나에게 가장 도움이 된 것. what 절이 주어면 동사는 단수(<em>was</em>)."
+    },
+    {
+      "id": "sm13-11",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "제가 휴대폰에 얼마나 많은 시간을 쓰고 있는지 몰랐어요.",
+      "en": "I didn't realize how much time I was spending on my phone.",
+      "hint": "realize",
+      "gram": "<b>how 절</b> <em>how much time</em> + 주어 + 동사 = 얼마나 많은 시간을 ~하는지. <em>spend</em> 시간 <em>on</em> ~ = ~에 시간을 쓰다."
+    },
+    {
+      "id": "sm13-12",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "아침에 제가 얼마나 더 차분해졌는지 느낄 수 있었어요.",
+      "en": "I could feel how much calmer I was in the morning.",
+      "hint": "calmer",
+      "gram": "<b>how 절</b> <em>how much</em> + 비교급 + 주어 + 동사 = 얼마나 더 ~한지. (X) how much calmer was I"
+    },
+    {
+      "id": "sm13-13",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "휴대폰으로 뭘 보고 있었는지 기억도 안 나요.",
+      "en": "I can't even remember what I was looking at on my phone.",
+      "hint": "remember",
+      "gram": "<b>what 절</b> <em>what</em> + 주어 + 동사 = 무엇을 ~하는지(목적어 자리). <em>look at</em>의 at이 끝에 남아요. (X) what was I looking at"
+    },
+    {
+      "id": "sm13-14",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "자기가 시간을 어떻게 쓰는지 생각해 보는 게 중요해요.",
+      "en": "It is important to think about how you use your time.",
+      "hint": "important",
+      "gram": "<b>how 절</b> <em>how</em> + 주어 + 동사 = 어떻게 ~하는지. 전치사(<em>about</em>) 뒤에도 how 절이 올 수 있어요."
+    },
+    {
+      "id": "sm13-15",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "결과는 매일 무엇을 하느냐에 달려 있어요.",
+      "en": "Results depend on what you do every day.",
+      "hint": "depend",
+      "gram": "<b>what 절</b> <em>depend on</em> + what 절 = 무엇을 ~하느냐에 달려 있다. (X) what do you do"
+    },
+    {
+      "id": "sm13-16",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "작은 변화가 하루하루 기분에 영향을 줄 수 있어요.",
+      "en": "Small changes can affect how you feel each day.",
+      "hint": "affect",
+      "gram": "<b>how 절</b> <em>how you feel</em> = 네가 어떻게 느끼는지 → 기분. <em>affect</em> = ~에 영향을 주다."
+    },
+    {
+      "id": "sm13-17",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "중요한 건 얼마나 빨리 바뀌느냐가 아니라 계속하는 거예요.",
+      "en": "What matters is not how fast you change but that you keep going.",
+      "hint": "matters",
+      "gram": "<b>what/how 절</b> <em>What matters</em> = 중요한 것. <em>not A but B</em> = A가 아니라 B. <em>how fast you change</em> = 얼마나 빨리 바뀌는지. <em>keep going</em> = 계속하다."
+    },
+    {
+      "id": "sm13-18",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        16
+      ],
+      "ko": "이번 경험에서 배운 것을 나누고 싶어요.",
+      "en": "I want to share what I learned from this experience.",
+      "hint": "share",
+      "gram": "<b>what 절</b> <em>what I learned</em> = 내가 배운 것(목적어 자리). <em>learn from</em> = ~에서 배우다."
+    },
+    {
+      "id": "sm14-01",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        17
+      ],
+      "ko": "그 습관 때문에 저는 많은 시간과 좋은 기회들을 여러 번 놓쳤어요.",
+      "en": "That habit cost me a lot of time and several good opportunities.",
+      "hint": "cost",
+      "gram": "<em>cost</em> + 사람 + 대가 = ~에게 …을 잃게 하다 (cost-cost-cost, 과거도 cost). <em>several</em> = 몇몇의, 여러."
+    },
+    {
+      "id": "sm14-02",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        17
+      ],
+      "ko": "완벽을 기다리다 보면 시작조차 못 할 수 있어요.",
+      "en": "Waiting for perfection can stop us from starting.",
+      "hint": "perfection",
+      "gram": "동명사 주어 <em>Waiting for perfection</em> + can. <em>stop</em> A <em>from</em> -ing = A가 ~하지 못하게 막다."
+    },
+    {
+      "id": "sm14-03",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        17
+      ],
+      "ko": "모든 문장을 미리 계획하는 대신, 초안을 빠르게 쓰기 시작했어요.",
+      "en": "I began writing first drafts quickly instead of planning every sentence in advance.",
+      "hint": "drafts",
+      "gram": "<em>begin</em> -ing = ~하기 시작하다(begin-began-begun). <em>instead of</em> -ing = ~하는 대신. <em>in advance</em> = 미리. draft는 셀 수 있어서 drafts / my first draft."
+    },
+    {
+      "id": "sm14-04",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        17
+      ],
+      "ko": "저는 일을 계속 미루지 않으려고 작은 개인 마감일을 정해요.",
+      "en": "I usually set small personal deadlines so that I don't keep putting things off.",
+      "hint": "deadlines",
+      "gram": "<em>so that</em> + 주어 + 동사 = ~하도록. <em>keep</em> -ing = 계속 ~하다. <em>put off</em> = 미루다 (putting things off)."
+    },
+    {
+      "id": "sm14-05",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        17
+      ],
+      "ko": "그들은 서두르면 실수와 헛수고로 이어진다고 생각해요.",
+      "en": "They believe rushing into things leads to mistakes and wasted effort.",
+      "hint": "rushing",
+      "gram": "동명사 주어 <em>rushing into things</em>(성급하게 덤비는 것) + leads(단수). <em>lead to</em> = ~로 이어지다. <em>wasted effort</em> = 헛수고."
+    },
+    {
+      "id": "sm14-06",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        17
+      ],
+      "ko": "이제 저는 모든 첫걸음을 더 나은 결과로 가는 꼭 필요한 단계로 여겨요.",
+      "en": "I now treat every first step as a necessary step toward a better result.",
+      "hint": "treat",
+      "gram": "<em>treat</em> A <em>as</em> B = A를 B로 여기다/대하다. <em>toward</em> = ~을 향한."
+    },
+    {
+      "id": "sm14-07",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        17
+      ],
+      "ko": "불완전하게라도 시작하는 게 아예 시작하지 않는 것보다 항상 나아요.",
+      "en": "Starting imperfectly is always better than not starting at all.",
+      "hint": "imperfectly",
+      "gram": "동명사 주어 <em>Starting imperfectly</em> + is. <em>better than</em> -ing. <em>not</em> ~ <em>at all</em> = 전혀 ~않다."
+    },
+    {
+      "id": "sm14-08",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        17
+      ],
+      "ko": "휴대폰은 우리가 공부에 집중하는 걸 방해할 수 있어요.",
+      "en": "Phones can stop us from focusing on our studies.",
+      "hint": "focusing",
+      "gram": "<em>stop</em> + 사람 + <em>from</em> -ing = ~가 …하는 걸 막다/방해하다. from 뒤엔 동사 -ing!"
+    },
+    {
+      "id": "sm14-09",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        17
+      ],
+      "ko": "두려움 때문에 사람들은 새로운 걸 시도하지 못할 수 있어요.",
+      "en": "Fear can stop people from trying new things.",
+      "hint": "trying",
+      "gram": "<em>stop people from trying</em> = 사람들이 시도하지 못하게 막다."
+    },
+    {
+      "id": "sm14-10",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        17
+      ],
+      "ko": "소음 때문에 저는 밤에 잠을 잘 못 자요.",
+      "en": "The noise stops me from sleeping well at night.",
+      "hint": "sleeping",
+      "gram": "주어(The noise)가 원인 → <em>stops me from sleeping</em>. 3인칭 단수라 stop<em>s</em>."
+    },
+    {
+      "id": "sm14-11",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        17
+      ],
+      "ko": "바쁜 일정 때문에 친구들을 자주 못 만나요.",
+      "en": "My busy schedule keeps me from seeing my friends often.",
+      "hint": "keeps",
+      "gram": "<em>keep</em> + 사람 + <em>from</em> -ing도 같은 뜻(~못 하게 하다). <em>prevent</em> + 사람 + from -ing는 조금 더 딱딱한 표현."
+    },
+    {
+      "id": "sm14-12",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        17
+      ],
+      "ko": "눈이 너무 높아서 연애를 못 하는 거예요.",
+      "en": "Your high standards are keeping you from seeing someone.",
+      "hint": "standards",
+      "gram": "<em>keep</em> + 사람 + <em>from</em> -ing = ~ 때문에 …를 못 하다 (지금 그렇다는 느낌이라 are keeping). <em>high standards</em> = 높은 기준, 눈이 높음. <em>see someone</em> = 누군가를 만나다, 사귀다."
+    },
+    {
+      "id": "sm15-01",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        18
+      ],
+      "ko": "제 일과 건강에 대한 생각을 바꿔 놓은 이야기를 하나 나누고 싶어요.",
+      "en": "I want to share a story that changed the way I think about work and health.",
+      "hint": "the way",
+      "gram": "<em>the way</em> + 주어 + 동사 = ~하는 방식. <em>a story that</em> changed ~ = ~를 바꾼 이야기 (that = 관계대명사)."
+    },
+    {
+      "id": "sm15-02",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        18
+      ],
+      "ko": "작년에 저는 번아웃을 겪고 있었는데, 이유를 몰랐어요.",
+      "en": "Last year, I was dealing with burnout and didn't understand why.",
+      "hint": "dealing",
+      "gram": "<em>deal with</em> = (힘든 일을) 겪다, 대처하다. 과거진행 <em>was dealing</em> = 한동안 계속 겪고 있었다. <em>burnout</em>은 셀 수 없는 명사라 a 없이."
+    },
+    {
+      "id": "sm15-03",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        18
+      ],
+      "ko": "아무리 오래 자도 매일 아침 진이 빠진 채로 일어났어요.",
+      "en": "I was waking up feeling drained every morning, no matter how long I slept.",
+      "hint": "drained",
+      "gram": "<em>wake up feeling</em> + 형용사 = ~한 기분으로 일어나다. <em>drained</em> = 진이 빠진. <em>no matter how</em> + 형용사/부사 + 주어 + 동사 = 아무리 ~해도."
+    },
+    {
+      "id": "sm15-04",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        18
+      ],
+      "ko": "저는 밤늦게까지 휴대폰 스크롤을 하고 있었어요.",
+      "en": "I had been scrolling late into the night.",
+      "hint": "into",
+      "gram": "과거완료진행 <em>had been</em> -ing = (그 전부터) 계속 ~하고 있었다. <em>late into the night</em> = 밤늦게까지."
+    },
+    {
+      "id": "sm15-05",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        18
+      ],
+      "ko": "밤늦게 스크롤하던 걸 독서와 가벼운 스트레칭으로 바꾸기 시작했어요.",
+      "en": "I started replacing late-night scrolling with reading and light stretching.",
+      "hint": "replacing",
+      "gram": "<em>replace</em> A <em>with</em> B = A를 B로 바꾸다. <em>start</em> -ing = ~하기 시작하다. <em>late-night</em>(형용사) 하이픈 주의."
+    },
+    {
+      "id": "sm15-06",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        18
+      ],
+      "ko": "오래 지속할 수 있고 저에게 맞는 하루 리듬을 찾았어요.",
+      "en": "I found a daily rhythm that felt sustainable and right for me.",
+      "hint": "sustainable",
+      "gram": "<em>a daily rhythm that felt</em> ~ = ~하게 느껴지는 하루 리듬. <em>feel</em> + 형용사. <em>sustainable</em> = 지속 가능한, 무리 없이 계속할 수 있는."
+    },
+    {
+      "id": "sm15-07",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        18
+      ],
+      "ko": "저는 힘들어도 밀고 나가는 게 진짜 강함을 만든다고 믿어요.",
+      "en": "I believe pushing through builds real strength.",
+      "hint": "pushing",
+      "gram": "동명사 주어 <em>pushing through</em>(힘들어도 버티고 해내는 것) + builds(단수 동사). <em>build strength</em> = 힘을 기르다."
+    },
+    {
+      "id": "sm15-08",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        18
+      ],
+      "ko": "그들은 절대 속도를 늦추지 않고 늘 계속 나아갈 방법을 찾는 사람들을 존경해요.",
+      "en": "They admire those who never slow down and always find a way to keep going.",
+      "hint": "those",
+      "gram": "<em>those who</em> + 동사 = ~하는 사람들. <em>slow down</em> = 속도를 늦추다. <em>find a way to</em> + 동사 = ~할 방법을 찾다. <em>keep going</em> = 계속 나아가다."
+    },
+    {
+      "id": "sm15-09",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        18
+      ],
+      "ko": "제가 일하는 방식은 더 지속 가능해졌고, 예전보다 제 일을 더 즐겨요.",
+      "en": "The way I work has become more sustainable, and I enjoy what I do more than before.",
+      "hint": "has become",
+      "gram": "<em>The way I work</em>(내가 일하는 방식)가 주어 → 단수라 <em>has</em> become. 현재완료 <em>has become</em> = (그동안 변해서 지금) ~해졌다. <em>what I do</em> = 내가 하는 일. <em>more than before</em> = 예전보다 더."
+    },
+    {
+      "id": "sm16-01",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        19
+      ],
+      "ko": "정말 필요할 때조차 도움을 청하는 게 저는 아주 어려웠어요.",
+      "en": "I found it very hard to ask for help even when I really needed it.",
+      "hint": "found it",
+      "gram": "<em>find it</em> + 형용사 + <em>to</em> 동사 = ~하는 게 …하다고 느끼다. <em>ask for help</em> = 도움을 청하다. <em>even when</em> = ~할 때조차."
+    },
+    {
+      "id": "sm16-02",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        19
+      ],
+      "ko": "한번은 회사에서 한 프로젝트에 막혀서 어떻게 진행해야 할지 몰랐어요.",
+      "en": "One time at work, I was stuck on a project and did not know how to move forward.",
+      "hint": "stuck",
+      "gram": "<em>be stuck on</em> ~ = ~에 막혀 있다. <em>how to</em> + 동사 = 어떻게 ~할지. <em>move forward</em> = 앞으로 나아가다, 진행하다."
+    },
+    {
+      "id": "sm16-03",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        19
+      ],
+      "ko": "저는 사흘 동안 혼자서 제자리만 맴돌았어요.",
+      "en": "I spent three days going in circles on my own.",
+      "hint": "circles",
+      "gram": "<em>spend</em> + 시간 + -ing = ~하면서 시간을 보내다. <em>go in circles</em> = 제자리를 맴돌다, 진전이 없다. <em>on my own</em> = 혼자서."
+    },
+    {
+      "id": "sm16-04",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        19
+      ],
+      "ko": "일은 늦어졌고, 저는 필요 이상으로 스트레스를 받게 됐어요.",
+      "en": "The work got delayed, and I ended up more stressed than I needed to be.",
+      "hint": "ended up",
+      "gram": "<em>get delayed</em> = 지연되다. <em>end up</em> + 형용사/-ing = 결국 ~하게 되다. <em>more</em> ~ <em>than I needed to be</em> = 필요 이상으로 ~한."
+    },
+    {
+      "id": "sm16-05",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        19
+      ],
+      "ko": "동료는 바로 좋다고 했고, 우리는 한 시간도 안 돼서 문제를 해결했어요.",
+      "en": "My colleague said yes immediately, and we solved the problem in under an hour.",
+      "hint": "under",
+      "gram": "<em>say yes</em> = 좋다고 하다, 승낙하다. <em>in under an hour</em> = 한 시간도 안 돼서."
+    },
+    {
+      "id": "sm16-06",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        19
+      ],
+      "ko": "그들은 도움을 청하는 걸 약함의 표시나 준비 부족으로 봐요.",
+      "en": "They see asking for help as a sign of weakness or a lack of preparation.",
+      "hint": "sign",
+      "gram": "<em>see</em> A <em>as</em> B = A를 B로 여기다. <em>a sign of weakness</em> = 약함의 표시. <em>a lack of</em> ~ = ~의 부족."
+    },
+    {
+      "id": "sm16-07",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        19
+      ],
+      "ko": "기꺼이 물어보려는 자세는 사람들을 더 가깝게 하고 일이 더 순조롭게 진행되게 해 줘요.",
+      "en": "Being willing to ask often brings people closer and helps work go more smoothly.",
+      "hint": "willing",
+      "gram": "동명사 주어 <em>Being willing to ask</em> + 단수 동사(brings, helps). <em>be willing to</em> = 기꺼이 ~하다. <em>bring people closer</em> = 사람들을 더 가깝게 하다. <em>help</em> + 목적어 + 동사원형."
+    },
+    {
+      "id": "sm17-01",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        20
+      ],
+      "ko": "몇 달 전에, 저는 문자 메시지 하나로 친한 친구를 본의 아니게 속상하게 했어요.",
+      "en": "A few months ago, I accidentally upset a close friend with a text message.",
+      "hint": "accidentally",
+      "gram": "<em>a few months ago</em> (months 복수!). <em>accidentally</em> = 본의 아니게, 실수로. <em>upset</em> + 사람 = ~를 속상하게 하다 (upset-upset-upset)."
+    },
+    {
+      "id": "sm17-02",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        20
+      ],
+      "ko": "어떻게 된 거냐면, 제가 급해서 친구의 긴 메시지에 한 줄짜리 답장을 보냈어요.",
+      "en": "What happened was I was in a rush and sent a one-line reply to a long message from my friend.",
+      "hint": "in a rush",
+      "gram": "<em>What happened was</em> ~ = 어떻게 된 거냐면 ~. <em>be in a rush</em> = 급하다, 서두르다. <em>a one-line reply</em> = 한 줄짜리 답장 (하이픈 + 단수 line)."
+    },
+    {
+      "id": "sm17-03",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        20
+      ],
+      "ko": "문제는, 문자 메시지는 맥락이나 말투가 없으면 쉽게 오해받을 수 있다는 거예요.",
+      "en": "The thing is, text messages can easily be misread when there is no context or tone of voice.",
+      "hint": "misread",
+      "gram": "<em>The thing is,</em> ~ = 문제는 ~, 중요한 건 ~. <em>be misread</em> = 잘못 읽히다, 오해받다 (수동태). <em>tone of voice</em> = 말투, 어조."
+    },
+    {
+      "id": "sm17-04",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        20
+      ],
+      "ko": "친구는 제 짧은 답장을 제가 화났거나 대화에 관심이 없다는 신호로 받아들였어요.",
+      "en": "My friend took my short reply as a sign that I was upset or not interested in the conversation.",
+      "hint": "took",
+      "gram": "<em>take</em> A <em>as</em> B = A를 B로 받아들이다. <em>a sign that</em> + 문장 = ~라는 신호. <em>be interested in</em> = ~에 관심이 있다."
+    },
+    {
+      "id": "sm17-05",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        20
+      ],
+      "ko": "다음 날 제가 먼저 연락해서 \"제가 분명하게 설명할게요\"라고 말했어요.",
+      "en": "I reached out the next day and said, \"Let me clarify.\"",
+      "hint": "reached out",
+      "gram": "<em>reach out</em> = (먼저) 연락하다, 손을 내밀다. <em>Let me clarify.</em> = 제가 분명하게 설명할게요. <em>clarify</em> = 명확히 하다."
+    },
+    {
+      "id": "sm17-06",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        20
+      ],
+      "ko": "물론, 어떤 사람들은 충분히 오래 기다리면 오해가 저절로 풀릴 수 있다고 말해요.",
+      "en": "Admittedly, some people say misunderstandings can clear themselves up if we wait long enough.",
+      "hint": "Admittedly",
+      "gram": "<em>Admittedly,</em> = 물론, 인정하건대 (반대 의견을 먼저 인정할 때). <em>clear up</em> = (오해가) 풀리다. <em>long enough</em> = 충분히 오래 (enough는 형용사·부사 뒤)."
+    },
+    {
+      "id": "sm17-07",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        20
+      ],
+      "ko": "하지만 저는 오래 기다릴수록 그 얘기를 꺼내기가 더 어려워진다는 걸 알게 됐어요.",
+      "en": "However, I have found that the longer I wait, the harder it becomes to bring it up.",
+      "hint": "the longer",
+      "gram": "<em>the</em> + 비교급, <em>the</em> + 비교급 = ~할수록 더 …하다. <em>I have found that</em> ~ = (경험상) ~라는 걸 알게 됐다. <em>bring it up</em> = (얘기를) 꺼내다."
+    },
+    {
+      "id": "sm17-08",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        20
+      ],
+      "ko": "한참 동안 후진해야 할 수도 있어요.",
+      "en": "You might have to reverse for ages.",
+      "hint": "reverse",
+      "gram": "<em>might have to</em> + 동사원형 = ~해야 할 수도 있다. <em>reverse</em> = (차를) 후진하다. <em>for ages</em> = 한참 동안, 아주 오래."
+    },
+    {
+      "id": "sm18-01",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        21
+      ],
+      "ko": "명절에 저희 가족과 배우자 가족을 방문하는 계획이 서로 겹쳤어요.",
+      "en": "There was a conflict between our plans to visit my family and my spouse's family over the holiday.",
+      "hint": "conflict",
+      "gram": "<em>there is a conflict between</em> A <em>and</em> B = A와 B가 충돌하다(겹치다). <em>spouse</em> = 배우자. <em>over the holiday</em> = 명절 동안."
+    },
+    {
+      "id": "sm18-02",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        21
+      ],
+      "ko": "저는 어느 쪽도 실망시키고 싶지 않았어요.",
+      "en": "I didn't want to disappoint either side.",
+      "hint": "either side",
+      "gram": "<em>disappoint</em> + 사람 = ~를 실망시키다. 부정문에서 <em>either side</em> = 어느 쪽도 (~않다)."
+    },
+    {
+      "id": "sm18-03",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        21
+      ],
+      "ko": "저희 가족도 저희가 늦은 오전까지는 도착하길 기대했어요.",
+      "en": "Our family also expected us to arrive by late morning.",
+      "hint": "expected us to",
+      "gram": "<em>expect</em> + 사람 + <em>to</em> 동사원형 = ~가 …하길 기대하다. <em>by late morning</em> = 늦은 오전까지. also는 일반동사 앞!"
+    },
+    {
+      "id": "sm18-04",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        21
+      ],
+      "ko": "대신 명절 전날 저녁에 그분과 저녁을 먹으면 어떨까요?",
+      "en": "What if we had dinner with him the evening before the holiday instead?",
+      "hint": "What if",
+      "gram": "<em>What if</em> + 과거형 ~? = ~하면 어떨까요? (부드러운 제안). <em>the evening before</em> ~ = ~ 전날 저녁."
+    },
+    {
+      "id": "sm18-05",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        21
+      ],
+      "ko": "공평하게 하려고 다음 명절에는 순서를 바꾸는 것도 합의할 수 있을까요?",
+      "en": "Could we also agree to switch the order next holiday to keep things fair?",
+      "hint": "switch the order",
+      "gram": "<em>agree to</em> + 동사원형 = ~하기로 합의하다. <em>switch the order</em> = 순서를 바꾸다. <em>keep things fair</em> = 공평하게 하다."
+    },
+    {
+      "id": "sm18-06",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        21
+      ],
+      "ko": "양가 모두 그 방식에 만족했어요.",
+      "en": "Both families were happy with the arrangement.",
+      "hint": "arrangement",
+      "gram": "<em>be happy with</em> ~ = ~에 만족하다. <em>arrangement</em> = (합의한) 방식, 계획."
+    },
+    {
+      "id": "sm18-07",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        21
+      ],
+      "ko": "일찍 함께 이야기해서 푸는 게 대화를 피하는 것보다 나아요.",
+      "en": "Talking it through together early is better than avoiding the conversation.",
+      "hint": "Talking it through",
+      "gram": "<em>talk</em> something <em>through</em> = ~에 대해 충분히 이야기하다. 동명사 주어(Talking ~)는 단수 → <em>is</em>. <em>better than</em> -ing."
+    },
+    {
+      "id": "sm18-08",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        21
+      ],
+      "ko": "결국 저는 양쪽 모두에게 맞는 계획을 생각해 냈어요.",
+      "en": "I eventually came up with a plan that worked for both sides.",
+      "hint": "came up with",
+      "gram": "<em>eventually</em> = 결국. <em>come up with</em> = (생각을) 떠올리다, 생각해 내다. <em>work for</em> ~ = ~에게 잘 맞다."
+    },
+    {
+      "id": "sm19-01",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        22
+      ],
+      "ko": "몇 주 전에, 제가 준비하던 보고서가 일정보다 늦어지기 시작했어요.",
+      "en": "A few weeks ago, the report I was preparing started to fall behind schedule.",
+      "hint": "fall behind schedule",
+      "gram": "<em>fall behind schedule</em> = 일정보다 늦어지다. <em>the report I was preparing</em> = 내가 준비하던 보고서 (관계대명사 생략)."
+    },
+    {
+      "id": "sm19-02",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        22
+      ],
+      "ko": "저는 아직 남은 일이 너무 많아요.",
+      "en": "I still have too much work left.",
+      "hint": "left",
+      "gram": "<em>have</em> + 명사 + <em>left</em> = ~이 남아 있다. work는 셀 수 없어서 <em>too much</em> work."
+    },
+    {
+      "id": "sm19-03",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        22
+      ],
+      "ko": "저는 아직 수업이 두 번 더 남았어요.",
+      "en": "I still have two more classes left.",
+      "hint": "two more",
+      "gram": "<em>two more</em> + 복수명사 = ~가 두 개 더. <em>have ~ left</em> = ~이 남아 있다."
+    },
+    {
+      "id": "sm19-04",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        22
+      ],
+      "ko": "그는 제 열정적인 수업에 대해 고마워했어요.",
+      "en": "He thanked me for my enthusiastic teaching.",
+      "hint": "thanked me for",
+      "gram": "<em>thank</em> 사람 <em>for</em> ~ = ~에 대해 …에게 감사하다. <em>enthusiastic</em> = 열정적인."
+    },
+    {
+      "id": "sm19-05",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        22
+      ],
+      "ko": "그렇긴 하지만, 너무 오래 기다리면 선택지가 줄어들어요.",
+      "en": "That said, waiting too long leaves people with fewer options.",
+      "hint": "That said",
+      "gram": "<em>That said,</em> = 그렇긴 하지만. <em>leave</em> 사람 <em>with</em> ~ = ~에게 …을 남기다. <em>fewer</em> + 복수명사 = 더 적은."
+    },
+    {
+      "id": "sm19-06",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        22
+      ],
+      "ko": "우리는 부주의하거나 준비가 안 돼 보일까 봐 걱정해요.",
+      "en": "We worry that we might look careless or unprepared.",
+      "hint": "might look",
+      "gram": "<em>worry that</em> + 문장 = ~할까 봐 걱정하다. <em>look</em> + 형용사 = ~해 보이다. careless = 부주의한, unprepared = 준비가 안 된."
+    },
+    {
+      "id": "sm19-07",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        22
+      ],
+      "ko": "그 여행은 저에게 좋은 추억을 남겼어요.",
+      "en": "The trip left me with good memories.",
+      "hint": "left me with",
+      "gram": "<em>leave</em> 사람 <em>with</em> ~ = (어떤 일이) ~에게 …을 남기다. leave-<em>left</em>-left. memory의 복수는 <em>memories</em>."
+    },
+    {
+      "id": "sm20-01",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        23
+      ],
+      "ko": "최종 마감은 금요일 정오까지예요.",
+      "en": "The final deadline is due by noon on Friday.",
+      "hint": "due by",
+      "gram": "<em>be due by</em> + 시간 = ~까지 마감이다. <em>by</em> = ~까지 (그때까지 끝내야 함). <em>at noon</em> 대신 '정오까지'는 <em>by noon</em>, 요일은 <em>on</em> Friday."
+    },
+    {
+      "id": "sm20-02",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        23
+      ],
+      "ko": "출시 시간이 오후 3시로 바뀌었다고 제가 제대로 이해한 게 맞나요?",
+      "en": "Did I understand correctly that the launch time has been changed to three in the afternoon?",
+      "hint": "understand correctly",
+      "gram": "<em>Did I understand correctly that</em> + 문장? = ~라고 제가 맞게 이해했나요? (확인할 때 정중한 표현). <em>has been changed to</em> = ~로 바뀌었다 (현재완료 수동태). <em>three in the afternoon</em> = 오후 3시."
+    },
+    {
+      "id": "sm20-03",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        23
+      ],
+      "ko": "그건 스레드에 편하게 추가해 주세요.",
+      "en": "Feel free to add it to the thread.",
+      "hint": "Feel free to",
+      "gram": "<em>Feel free to</em> + 동사원형 = 편하게 ~하세요, 얼마든지 ~해도 돼요. <em>add</em> A <em>to</em> B = A를 B에 추가하다. <em>thread</em> = (메신저·메일의) 대화 스레드."
+    },
+    {
+      "id": "sm20-04",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        23
+      ],
+      "ko": "앞으로는 팀 회의가 끝날 때마다 간단한 요약을 보내 드릴게요.",
+      "en": "Going forward, I'll send a brief summary after each team meeting.",
+      "hint": "Going forward",
+      "gram": "<em>Going forward,</em> = 앞으로는 (회사에서 자주 쓰는 말). <em>a brief summary</em> = 간단한 요약. <em>after each</em> + 단수명사 = ~할 때마다, 매 ~ 후에."
+    },
+    {
+      "id": "sm20-05",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        23
+      ],
+      "ko": "어떤 사람들은 회의에서 말로 한 합의면 충분하다고 생각해요.",
+      "en": "Some people feel that a verbal agreement in a meeting is enough.",
+      "hint": "verbal agreement",
+      "gram": "<em>Some people feel that</em> + 문장 = 어떤 사람들은 ~라고 생각해요 (반대 의견을 꺼낼 때). <em>a verbal agreement</em> = 구두 합의, 말로 한 약속. 주어가 agreement(단수)라 <em>is</em>."
+    },
+    {
+      "id": "sm20-06",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        23
+      ],
+      "ko": "마감일이 하루 잘못돼 있었는데, 제때 고쳤어요.",
+      "en": "The deadline was off by a day, and we fixed it in time.",
+      "hint": "off by a day",
+      "gram": "<em>be off by</em> + 차이 = ~만큼 틀리다, 어긋나다. <em>in time</em> = 늦지 않게, 제때 (<em>on time</em> = 정시에)."
+    },
+    {
+      "id": "sm20-07",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        23
+      ],
+      "ko": "그들은 후속 메시지가 지나치게 격식적이거나, 심지어 상대를 못 믿는 것처럼 보일 수 있다고 생각해요.",
+      "en": "They think a follow-up message can come across as overly formal or even distrustful.",
+      "hint": "come across as",
+      "gram": "<em>come across as</em> + 형용사 = (남에게) ~하게 보이다, ~한 인상을 주다. <em>a follow-up message</em> = 후속 메시지. <em>overly</em> = 지나치게. <em>distrustful</em> = 불신하는, 못 믿는."
+    },
+    {
+      "id": "sm21-01",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        24
+      ],
+      "ko": "예전엔 너무 적게 말하거나, 한꺼번에 다 말하려고 하곤 했어요.",
+      "en": "I would either say too little or try to say everything at once.",
+      "hint": "either A or B",
+      "gram": "<em>would</em> + 동사원형 = (과거에) ~하곤 했다 (used to와 비슷). <em>either A or B</em> = A 아니면 B. <em>at once</em> = 한꺼번에, 동시에."
+    },
+    {
+      "id": "sm21-02",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        24
+      ],
+      "ko": "시간이 지나면서, 저는 솔직하고 자연스럽게 느껴지는 방법을 찾았어요.",
+      "en": "Over time, I found a way that felt honest and natural.",
+      "hint": "Over time",
+      "gram": "<em>over time</em> = 시간이 지나면서 (서서히). <em>a way that</em> + 동사 = ~한 방법 (that = 관계대명사). <em>feel</em> + 형용사 = ~하게 느껴지다."
+    },
+    {
+      "id": "sm21-03",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        24
+      ],
+      "ko": "저는 저 자신을 차분하고 사려 깊지만, 여러 가지에 호기심도 많은 사람이라고 표현할 것 같아요.",
+      "en": "I would describe myself as calm and thoughtful, but also curious about many different things.",
+      "hint": "describe myself as",
+      "gram": "<em>describe A as B</em> = A를 B라고 묘사하다. <em>I would describe myself as</em> ~ = 저는 저를 ~라고 말하겠어요 (성격 질문 단골 시작). <em>curious about</em> + 명사 = ~에 호기심이 많은."
+    },
+    {
+      "id": "sm21-04",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        24
+      ],
+      "ko": "어떤 사람들은 자기 얘기를 하면 자랑하는 것처럼 들릴까 봐 걱정해요.",
+      "en": "Some people worry that talking about themselves may sound boastful.",
+      "hint": "sound boastful",
+      "gram": "<em>worry that</em> + 문장 = ~할까 봐 걱정하다. <em>talking about themselves</em> = 동명사 주어 (자기 자신에 대해 말하는 것). <em>sound</em> + 형용사 = ~하게 들리다. <em>boastful</em> = 자랑하는 듯한."
+    },
+    {
+      "id": "sm21-05",
+      "kind": "ko",
+      "type": "표현",
+      "sessions": [
+        24
+      ],
+      "ko": "그건 외운 것 같지 않고 자연스럽게 들려요.",
+      "en": "It sounds natural instead of rehearsed.",
+      "hint": "instead of",
+      "gram": "<em>instead of</em> = ~대신에, ~이 아니라. <em>rehearsed</em> = 미리 연습한, 외운 듯한 (말이 딱딱할 때). <em>sound natural</em> = 자연스럽게 들리다."
+    }
+  ],
+  "part1": [],
+  "part3": [],
+  "words": [
+    {
+      "w": "anxiety",
+      "ko": "불안, 걱정",
+      "ex": "Exams always cause me a lot of anxiety.",
+      "s": 1
+    },
+    {
+      "w": "inadequate",
+      "ko": "부족한, 불충분한",
+      "ex": "The instructions were inadequate, so I got lost.",
+      "s": 1
+    },
+    {
+      "w": "disposition",
+      "ko": "기질, 성향",
+      "ex": "She has a cheerful disposition.",
+      "s": 1
+    },
+    {
+      "w": "anxious",
+      "ko": "불안해하는, 걱정하는",
+      "ex": "I feel anxious before job interviews.",
+      "s": 1
+    },
+    {
+      "w": "discouraging",
+      "ko": "낙담하게 하는",
+      "ex": "The test results were a bit discouraging.",
+      "s": 1
+    },
+    {
+      "w": "mere",
+      "ko": "단순한, ~에 불과한",
+      "ex": "It was a mere mistake, nothing serious.",
+      "s": 1
+    },
+    {
+      "w": "struggle",
+      "ko": "애씀, 싸움 / 힘겹게 애쓰다",
+      "ex": "Learning a new language is a daily struggle.",
+      "s": 1
+    },
+    {
+      "w": "emphatically",
+      "ko": "단호하게, 힘주어",
+      "ex": "He emphatically said no to the offer.",
+      "s": 1
+    },
+    {
+      "w": "routine visit",
+      "ko": "정기 방문(검진)",
+      "ex": "I saw the dentist for a routine visit.",
+      "s": 1
+    },
+    {
+      "w": "intestine",
+      "ko": "창자, 장 (small intestine = 소장)",
+      "ex": "Food is digested in the small intestine.",
+      "s": 1
+    },
+    {
+      "w": "treatable",
+      "ko": "치료할 수 있는",
+      "ex": "Luckily, the illness is treatable.",
+      "s": 1
+    },
+    {
+      "w": "to no avail",
+      "ko": "소용없이, 헛되이",
+      "ex": "I tried to fix my laptop, to no avail.",
+      "s": 1
+    },
+    {
+      "w": "cry out",
+      "ko": "부르짖다, 외치다",
+      "ex": "She cried out for help.",
+      "s": 1
+    },
+    {
+      "w": "unbelief",
+      "ko": "불신, 믿음 없음",
+      "ex": "His unbelief made him doubt every promise.",
+      "s": 1
+    },
+    {
+      "w": "future grace",
+      "ko": "앞으로 받을 은혜",
+      "ex": "Piper often talks about trusting God's future grace.",
+      "s": 1
+    },
+    {
+      "w": "greatness",
+      "ko": "위대함",
+      "ex": "She never lost a sense of greatness about her calling.",
+      "s": 2
+    },
+    {
+      "w": "salvation",
+      "ko": "구원",
+      "ex": "For Christians, salvation is a gift from God.",
+      "s": 2
+    },
+    {
+      "w": "neglect",
+      "ko": "소홀히 하다, 방치하다",
+      "ex": "Don't neglect your health.",
+      "s": 2
+    },
+    {
+      "w": "last will and testament",
+      "ko": "유언장",
+      "ex": "He left his house to his son in his last will and testament.",
+      "s": 2
+    },
+    {
+      "w": "deed",
+      "ko": "(부동산) 증서",
+      "ex": "Keep the deed to your house in a safe place.",
+      "s": 2
+    },
+    {
+      "w": "file drawer",
+      "ko": "서류 서랍",
+      "ex": "All the receipts are in the file drawer.",
+      "s": 2
+    },
+    {
+      "w": "forgiven",
+      "ko": "용서받은",
+      "ex": "I felt forgiven after we talked.",
+      "s": 2
+    },
+    {
+      "w": "almighty",
+      "ko": "전능한",
+      "ex": "They prayed to almighty God.",
+      "s": 2
+    },
+    {
+      "w": "righteousness",
+      "ko": "의, 올바름",
+      "ex": "He spoke about justice and righteousness.",
+      "s": 2
+    },
+    {
+      "w": "impute",
+      "ko": "(~에게) 돌리다, 전가하다",
+      "ex": "In theology, righteousness is imputed by faith.",
+      "s": 2
+    },
+    {
+      "w": "wrath",
+      "ko": "진노, 분노",
+      "ex": "The story describes the wrath of the king.",
+      "s": 2
+    },
+    {
+      "w": "reconciled",
+      "ko": "화해한",
+      "ex": "The two brothers were finally reconciled.",
+      "s": 2
+    },
+    {
+      "w": "indwelling",
+      "ko": "내주하는, 안에 머무는",
+      "ex": "Christians talk about the indwelling Spirit.",
+      "s": 2
+    },
+    {
+      "w": "radiance",
+      "ko": "광채, 빛남",
+      "ex": "The radiance of the sunrise was amazing.",
+      "s": 2
+    },
+    {
+      "w": "throne",
+      "ko": "왕좌, 보좌",
+      "ex": "The queen sat on her throne.",
+      "s": 2
+    },
+    {
+      "w": "inexhaustible",
+      "ko": "무궁무진한",
+      "ex": "She seems to have inexhaustible energy.",
+      "s": 2
+    },
+    {
+      "w": "escape",
+      "ko": "벗어나다, 피하다",
+      "ex": "There was no escape from the heat.",
+      "s": 2
+    },
+    {
+      "w": "judgment",
+      "ko": "심판, 판단",
+      "ex": "Wait before you make a judgment.",
+      "s": 2
+    },
+    {
+      "w": "sour",
+      "ko": "언짢은, 시큰둥한 / 신",
+      "ex": "Don't be so sour about it.",
+      "s": 2
+    },
+    {
+      "w": "blood-earnest",
+      "ko": "목숨 걸 만큼 진지한",
+      "ex": "He was blood-earnest about his studies.",
+      "s": 2
+    },
+    {
+      "w": "deflect",
+      "ko": "빗나가게 하다, 벗어나게 하다",
+      "ex": "Don't let small problems deflect you.",
+      "s": 2
+    },
+    {
+      "w": "fleeting",
+      "ko": "순식간에 지나가는",
+      "ex": "It was just a fleeting moment.",
+      "s": 2
+    },
+    {
+      "w": "gouge out",
+      "ko": "도려내다",
+      "ex": "The story says he would rather gouge out his eye.",
+      "s": 2
+    },
+    {
+      "w": "lure away",
+      "ko": "꾀어 끌어내다",
+      "ex": "Big companies lure away good workers.",
+      "s": 2
+    },
+    {
+      "w": "malicious",
+      "ko": "악의적인, 악성의",
+      "ex": "The company found malicious software on its computers.",
+      "s": 3
+    },
+    {
+      "w": "defrost",
+      "ko": "해동하다, 성에를 제거하다 (defrosting = 해동)",
+      "ex": "Hackers changed the settings and started defrosting the freezers.",
+      "s": 3
+    },
+    {
+      "w": "mannerism",
+      "ko": "특유의 버릇, 몸짓",
+      "ex": "He has a funny mannerism when he talks.",
+      "s": 13
+    },
+    {
+      "w": "look-alike",
+      "ko": "닮은 사람",
+      "ex": "She is a look-alike of a famous actress.",
+      "s": 13
+    },
+    {
+      "w": "application",
+      "ko": "지원서, 적용, 앱",
+      "ex": "I sent my job application yesterday.",
+      "s": 13
+    },
+    {
+      "w": "on the daily",
+      "ko": "매일(구어)",
+      "ex": "I use English on the daily, in class or out of class.",
+      "s": 13
+    },
+    {
+      "w": "occupation",
+      "ko": "직업",
+      "ex": "What's your occupation?",
+      "s": 14
+    },
+    {
+      "w": "singular",
+      "ko": "단수의, 특이한",
+      "ex": "'Data' can be singular or plural.",
+      "s": 14
+    },
+    {
+      "w": "burned out",
+      "ko": "완전히 지친",
+      "ex": "They end up burned out.",
+      "s": 14
+    },
+    {
+      "w": "cross-check",
+      "ko": "교차 확인하다",
+      "ex": "Let me cross-check the numbers.",
+      "s": 14
+    },
+    {
+      "w": "prioritize",
+      "ko": "우선순위를 정하다",
+      "ex": "I should prioritize.",
+      "s": 14
+    },
+    {
+      "w": "blow someone away",
+      "ko": "깜짝 놀라게 하다",
+      "ex": "I will blow you away.",
+      "s": 14
+    },
+    {
+      "w": "tell on",
+      "ko": "고자질하다",
+      "ex": "I told on her to my mom.",
+      "s": 14
+    },
+    {
+      "w": "prosperous",
+      "ko": "번영한",
+      "ex": "The city was very prosperous.",
+      "s": 14
+    },
+    {
+      "w": "stub one's toe",
+      "ko": "발가락을 찧다",
+      "ex": "I stubbed my toe.",
+      "s": 14
+    },
+    {
+      "w": "test the waters",
+      "ko": "반응을 떠보다",
+      "ex": "I want to test the waters.",
+      "s": 14
+    },
+    {
+      "w": "uplifting",
+      "ko": "기분을 북돋우는",
+      "ex": "That song is really uplifting.",
+      "s": 14
+    },
+    {
+      "w": "be accustomed to",
+      "ko": "~에 익숙하다",
+      "ex": "Since AI was introduced, a lot of people have been using it.",
+      "s": 14
+    },
+    {
+      "w": "locked in",
+      "ko": "완전히 집중한",
+      "ex": "I'm locked in before exams.",
+      "s": 14
+    },
+    {
+      "w": "goated",
+      "ko": "최고인(슬랭)",
+      "ex": "That player is goated.",
+      "s": 14
+    },
+    {
+      "w": "vessel",
+      "ko": "그릇, 도구",
+      "ex": "Music is a vessel for my emotions.",
+      "s": 14
+    },
+    {
+      "w": "less and less",
+      "ko": "점점 덜",
+      "ex": "We meet less and less.",
+      "s": 15
+    },
+    {
+      "w": "despite",
+      "ko": "~에도 불구하고",
+      "ex": "Despite that, I kept going.",
+      "s": 15
+    },
+    {
+      "w": "evidence",
+      "ko": "증거, 근거",
+      "ex": "Let me give you some evidence.",
+      "s": 15
+    },
+    {
+      "w": "link back to",
+      "ko": "~로 다시 연결하다",
+      "ex": "Let me link back to my main point.",
+      "s": 15
+    },
+    {
+      "w": "muddled",
+      "ko": "뒤죽박죽인",
+      "ex": "My thoughts were a bit muddled.",
+      "s": 15
+    },
+    {
+      "w": "improvise",
+      "ko": "즉흥으로 하다",
+      "ex": "I had to improvise.",
+      "s": 15
+    },
+    {
+      "w": "improvisation",
+      "ko": "즉흥",
+      "ex": "Improvisation is a big part of jazz.",
+      "s": 15
+    },
+    {
+      "w": "enhance",
+      "ko": "향상시키다",
+      "ex": "This app enhances my speaking skills.",
+      "s": 15
+    },
+    {
+      "w": "act up",
+      "ko": "말썽 부리다",
+      "ex": "She is a look-alike of a famous actress.",
+      "s": 15
+    },
+    {
+      "w": "stuffy nose",
+      "ko": "막힌 코",
+      "ex": "I keep sneezing and I have a stuffy nose.",
+      "s": 15
+    },
+    {
+      "w": "be for real",
+      "ko": "장난치지 마",
+      "ex": "Since AI was introduced, a lot of people have been using it.",
+      "s": 15
+    },
+    {
+      "w": "incomparable",
+      "ko": "비할 데 없는",
+      "ex": "The view was incomparable.",
+      "s": 15
+    },
+    {
+      "w": "hurt one's pride",
+      "ko": "자존심을 상하게 하다",
+      "ex": "That hurt my pride a little.",
+      "s": 15
+    },
+    {
+      "w": "annihilate",
+      "ko": "전멸시키다",
+      "ex": "That team annihilated the other team.",
+      "s": 15
+    },
+    {
+      "w": "complement",
+      "ko": "보완물",
+      "ex": "This wine is a perfect complement to the food.",
+      "s": 15
+    },
+    {
+      "w": "impecunious",
+      "ko": "무일푼의",
+      "ex": "I was impecunious as a student.",
+      "s": 15
+    },
+    {
+      "w": "condescending",
+      "ko": "거들먹거리는",
+      "ex": "He sounds a bit condescending.",
+      "s": 15
+    },
+    {
+      "w": "geek",
+      "ko": "덕후, 괴짜",
+      "ex": "I'm a bit of a geek.",
+      "s": 15
+    },
+    {
+      "w": "nerd",
+      "ko": "공부벌레",
+      "ex": "He's a total science nerd.",
+      "s": 15
+    },
+    {
+      "w": "dork",
+      "ko": "괴짜",
+      "ex": "Don't be such a dork.",
+      "s": 15
+    },
+    {
+      "w": "stem from",
+      "ko": "~에서 비롯되다",
+      "ex": "The problem stems from stress.",
+      "s": 15
+    },
+    {
+      "w": "be satisfied with",
+      "ko": "~에 만족하다",
+      "ex": "They would be satisfied with their life.",
+      "s": 14
+    },
+    {
+      "w": "end up",
+      "ko": "결국 ~하게 되다",
+      "ex": "They end up burned out.",
+      "s": 14
+    },
+    {
+      "w": "go out with",
+      "ko": "~와 놀러 나가다",
+      "ex": "I'm going out with them.",
+      "s": 14
+    },
+    {
+      "w": "hit A against B",
+      "ko": "A를 B에 부딪히다",
+      "ex": "I hit my knee against the desk.",
+      "s": 14
+    },
+    {
+      "w": "the chances of",
+      "ko": "~할 가능성",
+      "ex": "The chances of meeting are getting smaller.",
+      "s": 15
+    },
+    {
+      "w": "sneeze",
+      "ko": "재채기하다",
+      "ex": "I keep sneezing and I have a stuffy nose.",
+      "s": 15
+    },
+    {
+      "w": "make a plan",
+      "ko": "계획을 세우다",
+      "ex": "When did you make the plan?",
+      "s": 15
+    },
+    {
+      "w": "Heavenly Father",
+      "ko": "하나님 아버지",
+      "ex": "Heavenly Father, in Jesus' name we pray. Amen.",
+      "s": 13
+    },
+    {
+      "w": "the other day",
+      "ko": "며칠 전에, 일전에",
+      "ex": "I ran into my old friend the other day.",
+      "s": 23
+    }
+  ],
+  "group": "self",
+  "vocReview": true,
+  "dailyFrom": "sessions",
+  "sessTab": "수업 회차별",
+  "inbox": "b06499cb-2e25-4d80-9613-0a1400e097ce",
+  "capOn": true,
+  "keepMock": true,
+  "ai": true,
+  "lessonFeedback": true,
+  "p2rec": true,
+  "noGuide": true,
+  "p2save": true,
+  "noPod": true,
+  "homeMock": true,
+  "noInstall": true,
+  "noP3Count": true,
+  "sendRec": true,
+  "noSpTip": true,
+  "noP2Search": true,
+  "noP3Search": true,
+  "p3Cat": true,
+  "noP3Tips": true,
+  "noP2Count": true,
+  "noP2Prog": true
 }
