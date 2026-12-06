@@ -2440,5 +2440,6 @@
   "p3Cat": true,
   "noP3Tips": true,
   "noP2Count": true,
-  "noP2Prog": true
+  "noP2Prog": true,
+  "spLite": true
 }
