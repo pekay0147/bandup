@@ -2340,7 +2340,7 @@ function renderP3(app){
   const cnt=el("p","muted small",`Part 2 주제 ${P3.items.length}개 · 주제마다 심화 질문`);
   const apply=()=>{ p3Query=inp.value; const q=inp.value.trim().toLowerCase(); let n=0; document.querySelectorAll(".p3sec").forEach(c=>{ const ok=!q||c.dataset.search.includes(q); c.hidden=!ok; if(ok) n++; }); cnt.textContent=`${n}개 주제`; };
   inp.addEventListener("input",e=>{ if(e.isComposing) return; apply(); }); inp.addEventListener("compositionend",apply);
-  cnt.textContent=`Part 2 주제 ${P3.items.length}개 · 주제마다 심화 질문`; if(D.noP3Search){ p3Query=""; app.append(cnt); } else app.append(inp, cnt);
+  cnt.textContent=`Part 2 주제 ${P3.items.length}개 · 주제마다 심화 질문`; if(D.noP3Count) cnt.hidden=true; if(D.noP3Search){ p3Query=""; app.append(cnt); } else app.append(inp, cnt);
   if(D.p3Cat){ const CATS=[["all","전체"],["p","사람"],["pl","장소·여행"],["o","물건·미디어"],["e","경험·사건"],["x","기타"]]; const row=el("div","pchips");
     const applyCat=()=>{ let n=0; document.querySelectorAll(".p3sec").forEach(c=>{ const ok=p3CatSel==="all"||c.dataset.cat===p3CatSel; c.hidden=!ok; if(ok) n++; }); cnt.textContent=`${n}개 주제 · 주제마다 심화 질문`; row.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===p3CatSel))); };
     CATS.forEach(([k,l])=>{ const b=el("button",null,l); b.type="button"; b.dataset.k=k; b.append(el("small",null,String(k==="all"?P3.items.length:P3.items.filter(x=>x.cat===k).length))); b.onclick=()=>{ p3CatSel=k; applyCat(); }; row.append(b); });

@@ -2432,5 +2432,6 @@
  "typing": true,
  "noPod": true,
  "homeMock": true,
- "noInstall": true
+ "noInstall": true,
+ "noP3Count": true
 }
