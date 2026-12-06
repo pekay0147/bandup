@@ -1493,3 +1493,5 @@ button.grctr{cursor:pointer}
 .recans audio{width:100%}
 .rectr{margin:0;font-size:14px;color:var(--muted)}
 .recfix{margin:0;font-size:14px;color:var(--pri,#4a56e2)}
+
+.recfixes{margin:0;padding-left:18px;font-size:13px;color:var(--muted)}

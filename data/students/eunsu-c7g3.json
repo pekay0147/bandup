@@ -2433,5 +2433,6 @@
  "homeMock": true,
  "noInstall": true,
  "noP3Count": true,
- "sendRec": true
+ "sendRec": true,
+ "noSpTip": true
 }
