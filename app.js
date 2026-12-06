@@ -683,7 +683,7 @@ function fixView(text,res){
 function recBox(st,key,timed){ // timed = Part 2: 녹음은 타이머 버튼(바로 말하기 시작 / 말하기 끝)이 켜고 꺼요
   MT.ai=MT.ai||{}; const S=()=>MT.ai[key]||(MT.ai[key]={});
   const w=el("div","recbox"); const alive=()=>document.body.contains(w);
-  const setText=t=>{ const s=S(); s.text=t; if(MT.fix) delete MT.fix[st.part]; if(MT.onAns) MT.onAns(); }; // 답이 바뀌면 그 Part 첨삭을 다시 받게
+  const setText=t=>{ const s=S(); s.text=t; if(MT.fix) delete MT.fix[st.part]; if(MT.onAns) MT.onAns(); mhSaveSoon(); }; // 답이 바뀌면 그 Part 첨삭을 다시 받게
   const start=async()=>{
     try{ speechSynthesis.cancel(); }catch(_){} stopRec();
     const s=S(); let stream;
@@ -778,7 +778,7 @@ function renderMockReview(app){
       .then(r=>{
         const items=r.items||[];
         items.forEach((item,i)=>{ for(const u of item?.upgrades||[]) u.source=sources[i]?.get(u.idea); });
-        if(MT && MT.fix) MT.fix[part]={keys:sent,items,mock:r.mock};
+        if(MT && MT.fix) MT.fix[part]={keys:sent,items,mock:r.mock}; mhSaveSoon();
       })
       .catch(e=>{ if(MT && MT.fix) MT.fix[part]={err:aiErrMsg(e)}; })
       .finally(()=>{ if(MT && MT.review===part && view.tab==="mock") render(); }); }
@@ -814,6 +814,7 @@ function newComments(){ if(!MYREC) return 0; const seen=store.get(recSeenKey(),"
 let MH=null, MH_OPEN=null; const MH_MAX=30;
 function mhDB(){ return new Promise((res,rej)=>{ const r=indexedDB.open(`bandup-mock-${slug}`,1); r.onupgradeneeded=()=>r.result.createObjectStore("mocks",{keyPath:"id"}); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
 async function mhAll(){ try{ const db=await mhDB(); return await new Promise(res=>{ const q=db.transaction("mocks").objectStore("mocks").getAll(); q.onsuccess=()=>res((q.result||[]).sort((a,b)=>String(b.id).localeCompare(String(a.id)))); q.onerror=()=>res([]); }); }catch(_){ return []; } }
+let mhTimer=null; function mhSaveSoon(){ const mt=MT; if(!mt) return; clearTimeout(mhTimer); mhTimer=setTimeout(()=>saveMockHist(mt),400); } // 답할 때마다 바로 저장 (끝까지 안 봐도 남음)
 async function saveMockHist(mt){
   const answers=mt.steps.map((x,i)=>{ const a=(mt.ai||{})[i]||{}; return {i,part:x.part,topic:x.topic,q:x.q,text:a.text||"",blob:a.blob||null}; }).filter(a=>a.text||a.blob);
   if(!answers.length) return;
