@@ -816,14 +816,14 @@ function myRecPanel(app){
   if(!MYREC.length){ p.append(el("p","gtip","모의고사를 보면 내 녹음과 선생님 코멘트가 여기 모여요. 지난번 답과 비교해 보세요.")); app.append(p); return; }
   for(const m of MYREC){ const r=el("button","qbmrow recrow"); r.type="button";
     const t=el("div"); const parts=[1,2,3].map(n=>[n,m.answers.filter(a=>a.part===n).length]).filter(x=>x[1]).map(([n,c])=>`P${n} ${c}`).join(" · ");
-    t.append(el("span","from2",recFmt(m)+(m.review&&m.review.checked? " · ✓ 선생님 확인":"")), el("p",null, m.review&&m.review.comment? "💬 "+m.review.comment : `답변 ${m.answers.length}개 · ${parts}`));
+    t.append(el("span","from2",recFmt(m)), el("p",null, m.review&&m.review.comment? "💬 "+m.review.comment : `답변 ${m.answers.length}개 · ${parts}`));
     r.append(t, el("span","go","›")); r.onclick=()=>{ MYREC_OPEN=m.m; render(); window.scrollTo(0,0); }; p.append(r); }
   app.append(p);
 }
 function renderMyRec(app,m){
   const back=el("button","back","‹ 모의고사"); back.type="button"; back.onclick=()=>{ MYREC_OPEN=null; render(); }; app.append(back);
   pageHead(app,`${recFmt(m)} 모의고사`,`답변 ${m.answers.length}개 · 내 목소리로 다시 들어 보세요`);
-  if(m.review&&(m.review.comment||m.review.checked)){ const c=el("div","focus"); c.append(el("b",null, m.review.checked? "✓ 선생님이 확인했어요" : "선생님 코멘트")); if(m.review.comment) c.append(el("p",null,m.review.comment)); app.append(c);
+  if(m.review&&m.review.comment){ const c=el("div","focus"); c.append(el("b",null,"선생님 코멘트"), el("p",null,m.review.comment)); app.append(c);
     if(m.review.comment){ const seen=store.get(recSeenKey(),""); if(String(m.review.at)>seen) store.set(recSeenKey(),String(m.review.at)); } }
   for(const n of [1,2,3]){ const list=m.answers.filter(a=>a.part===n); if(!list.length) continue;
     const fx=(m.fixes&&m.fixes[n]&&m.fixes[n].items)||[];

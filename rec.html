@@ -30,7 +30,7 @@ audio{width:100%}.err{color:var(--red);font-size:14px}
 .rev label input{flex:none;width:18px;height:18px}.saved{font-size:13px;color:var(--green)}
 </style></head><body>
 <main class="wrap">
-  <div><h1>밴드업 녹음함</h1><p class="sub">모의고사 1회씩 묶어서 보여요. 들어 보고 '확인함'과 코멘트를 남기면 학생 앱에 바로 보여요.</p></div>
+  <div><h1>밴드업 녹음함</h1><p class="sub">모의고사 1회씩 묶어서 보여요. 들어 보고 코멘트를 남기면 학생 앱에 바로 보여요.</p></div>
   <form class="bar" id="f">
     <input id="key" type="password" placeholder="관리자 키 (REC_ADMIN_KEY)" autocomplete="current-password" aria-label="관리자 키">
     <select id="who" aria-label="학생"><option value="">전체 학생</option><option value="seorin-h5w9">서린</option><option value="eunsu-c7g3">강은수</option></select>
@@ -51,8 +51,8 @@ try{ $("#key").value=localStorage.getItem("bandup-reckey")||""; }catch(_){}
 function mockCard(m){
   const d=el("details","mock"); const sm=el("summary"); const st=el("div","st");
   const parts=[1,2,3].map(n=>[n,m.answers.filter(a=>a.part===n).length]).filter(x=>x[1]).map(([n,c])=>`Part ${n} · ${c}`).join("  ");
-  st.append(el("b","",`${fmt(m.at)} 모의고사`), el("span","",(parts||`답변 ${m.answers.length}개`)+(m.review&&m.review.comment? "  · 💬 코멘트 있음":"")));
-  const rv=m.review||{}; const tag=el("span","tag"+(rv.checked?" ok":""), rv.checked? "✓ 확인함" : "새 녹음");
+  st.append(el("b","",`${fmt(m.at)} 모의고사`), el("span","",(parts||`답변 ${m.answers.length}개`)+ ""));
+  const rv=m.review||{}; const tag=el("span","tag"+(rv.comment?" ok":""), rv.comment? "💬 코멘트 보냄" : "새 녹음");
   sm.append(st,tag); d.append(sm);
   const body=el("div","body");
   const groups=[...new Set(m.answers.map(a=>a.part))].sort();
@@ -64,13 +64,12 @@ function mockCard(m){
       const f=fx.find(x=>x.q===a.q); if(f){ if(f.corrected) b.append(el("p","fix","AI 첨삭 · "+f.corrected)); if(Array.isArray(f.fixes)&&f.fixes.length){ const ul=el("ul","fixes"); f.fixes.slice(0,6).forEach(x=>ul.append(el("li","",`${x.from||""} → ${x.to||""}${x.why? " ("+x.why+")":""}`))); b.append(ul); } }
       body.append(b); } }
   const rev=el("div","rev"); const ta=el("textarea"); ta.placeholder="학생에게 보낼 코멘트 (예: Part 2 구조 좋아요! 과거형만 조심해요)"; ta.value=rv.comment||"";
-  const lb=el("label"); const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=!!rv.checked; lb.append(cb, document.createTextNode("확인함"));
   const sv=el("button","pri","저장 · 학생에게 보내기"); sv.type="button"; const msg=el("span","saved","");
   sv.onclick=async()=>{ sv.disabled=true; msg.textContent="저장 중…"; msg.className="saved";
-    try{ const r=await fetch(BASE+"review",{method:"POST",headers:{...hdr(),"Content-Type":"application/json"},body:JSON.stringify({s:m.slug,m:m.m,checked:cb.checked,comment:ta.value.trim()})});
-      if(!r.ok) throw 0; msg.textContent="저장했어요 · 학생 앱에 보여요"; tag.textContent=cb.checked? "✓ 확인함" : "새 녹음"; tag.className="tag"+(cb.checked?" ok":""); }
+    try{ const r=await fetch(BASE+"review",{method:"POST",headers:{...hdr(),"Content-Type":"application/json"},body:JSON.stringify({s:m.slug,m:m.m,checked:false,comment:ta.value.trim()})});
+      if(!r.ok) throw 0; msg.textContent="저장했어요 · 학생 앱에 보여요"; const has=!!ta.value.trim(); tag.textContent=has? "💬 코멘트 보냄" : "새 녹음"; tag.className="tag"+(has?" ok":""); }
     catch(_){ msg.textContent="저장하지 못했어요"; msg.className="err"; } sv.disabled=false; };
-  rev.append(ta,lb,sv,msg); body.append(rev); d.append(body); return d;
+  rev.append(ta,sv,msg); body.append(rev); d.append(body); return d;
 }
 $("#f").onsubmit=async e=>{ e.preventDefault(); const out=$("#out"); out.textContent=""; out.append(el("p","sub","불러오는 중…"));
   try{ localStorage.setItem("bandup-reckey",$("#key").value.trim()); }catch(_){}
