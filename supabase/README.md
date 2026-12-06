@@ -43,3 +43,13 @@
 | `AI_FIX_TOTAL` | 120 | 전체 학생 합계 하루 Part 첨삭 |
 
 하루는 한국 시간 오전 9시(UTC 0시)에 새로 시작돼요.
+
+## 녹음 전송 (선생님 녹음함)
+학생 파일에 `"sendRec": true` 가 있는 학생(지금은 서린님)만, 모의고사 녹음 파일이 Storage `recordings` 버킷에 보관돼요.
+버킷은 첫 녹음 때 함수가 자동으로 만들어요(비공개).
+1. **Edge Functions → Secrets → Add new secret**
+   - Name: `REC_ADMIN_KEY`
+   - Value: 아무도 모르는 긴 비밀번호 (녹음함에서 이 값을 입력해요)
+2. `speak-fix` 함수 코드를 이 저장소의 최신 `supabase/functions/speak-fix/index.ts` 로 다시 붙여 넣고 **Deploy**
+3. 녹음 듣기: https://pekay0147.github.io/bandup/rec.html → 관리자 키 입력 → 불러오기
+   (Supabase 대시보드 **Storage → recordings** 에서도 바로 들을 수 있어요)

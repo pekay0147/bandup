@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>밴드업 녹음함</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#16181d;--muted:#6b6f76;--line:#e7e7e3;--blue:#4457e8;--soft:#eef0fd;--red:#d23c3c}
+@media (prefers-color-scheme:dark){:root{--bg:#131418;--card:#1c1e24;--ink:#eceef3;--muted:#9a9ea8;--line:#2c2f37;--blue:#8794ff;--soft:#242a4a;--red:#ff7b7b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:14px}
+h1{margin:0;font-size:22px}.sub{margin:0;color:var(--muted);font-size:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+input{flex:1;min-width:140px}button{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+.day{font-size:13px;font-weight:700;color:var(--muted);margin-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px}
+.top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.q{font-weight:700}.tr{margin:0;font-size:15px;background:var(--bg);border-radius:10px;padding:10px 12px}
+audio{width:100%}.err{color:var(--red);font-size:14px}
+</style></head><body>
+<main class="wrap">
+  <div><h1>밴드업 녹음함</h1><p class="sub">녹음 전송이 켜진 학생의 모의고사 녹음이에요. 최근 14일치, 링크는 6시간 동안 들을 수 있어요.</p></div>
+  <form class="bar" id="f">
+    <input id="key" type="password" placeholder="관리자 키 (REC_ADMIN_KEY)" autocomplete="current-password" aria-label="관리자 키">
+    <select id="who" aria-label="학생"><option value="">전체 학생</option><option value="seorin-h5w9">서린</option></select>
+    <button type="submit">불러오기</button>
+  </form>
+  <div id="out"><p class="sub">관리자 키를 넣고 불러오기를 눌러 주세요.</p></div>
+</main>
+<script>
+const API="https://qbqttaqipapmeutdrvdc.supabase.co/functions/v1/speak-fix/recs";
+const NAMES={"seorin-h5w9":"서린"};
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e;};
+try{ $("#key").value=localStorage.getItem("bandup-reckey")||""; }catch(_){}
+$("#f").onsubmit=async e=>{ e.preventDefault(); const out=$("#out"); out.textContent=""; out.append(el("p","sub","불러오는 중…"));
+  const key=$("#key").value.trim(); try{ localStorage.setItem("bandup-reckey",key); }catch(_){}
+  try{ const r=await fetch(`${API}?key=${encodeURIComponent(key)}&s=${encodeURIComponent($("#who").value)}&days=14`);
+    const j=await r.json(); out.textContent="";
+    if(!r.ok){ out.append(el("p","err", j.error==="bad_key"? "관리자 키가 맞지 않아요." : "불러오지 못했어요. 잠시 후 다시 해 주세요.")); return; }
+    if(!j.items.length){ out.append(el("p","sub","최근 14일 동안 녹음이 없어요.")); return; }
+    let day="";
+    for(const it of j.items){ const d=(it.at||"").slice(0,10); if(d!==day){ day=d; out.append(el("div","day",d)); }
+      const c=el("div","card"); const top=el("div","top"); top.append(el("span","",(NAMES[it.slug]||it.slug)+"님"), el("span","",(it.at||"").slice(11,16)));
+      c.append(top, el("div","q",it.q||"(질문 없음)"));
+      if(it.url){ const a=document.createElement("audio"); a.controls=true; a.preload="none"; a.src=it.url; c.append(a); }
+      if(it.transcript) c.append(el("p","tr",it.transcript));
+      out.append(c); }
+  }catch(_){ out.textContent=""; out.append(el("p","err","연결하지 못했어요.")); } };
+</script>
+</body></html>

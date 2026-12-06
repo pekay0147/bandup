@@ -6,6 +6,10 @@
 //   POST .../functions/v1/speak-fix/fix   body = {"s": 학생코드, "part": 1, "items": [{"q", "text"}]}
 //        → {"items": [{"corrected", "fixes", "better", "good"} | null, ...]}   Part 하나를 한 번에 첨삭
 //
+//   (학생 파일에 "sendRec": true 이고 ?keep=1 이면) 녹음 파일을 Storage "recordings" 버킷에 보관해요.
+//   GET  .../functions/v1/speak-fix/recs?key=<REC_ADMIN_KEY>&s=<학생코드>&days=14
+//        → {"items": [{"slug","date","at","q","transcript","url"}]}   선생님용 녹음 목록 (rec.html)
+//
 // 배포 방법은 supabase/README.md 를 보세요.
 // 비밀값(Edge Functions → Secrets): GROQ_API_KEY
 // 선택 비밀값: AI_STT_DAILY, AI_STT_TOTAL, AI_FIX_DAILY, AI_FIX_TOTAL, AI_BLOCK, AI_STUDENTS_URL
@@ -26,6 +30,8 @@ const STT_MODELS = ["whisper-large-v3", "whisper-large-v3-turbo"]; // 앞 모델
 const LLM_MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
 const MAX_AUDIO = 20 * 1024 * 1024;
 const MAX_ITEMS = 20;
+const REC_KEY = Deno.env.get("REC_ADMIN_KEY") ?? "";
+const REC_BUCKET = "recordings";
 
 // Whisper 는 prompt 의 말투를 따라 해요. 실수와 머뭇거림이 섞인 예시를 주면 학생 실수를 덜 고쳐서 적어요.
 const VERBATIM_PROMPT = "Um, so, I think, uh, yesterday I go to the park with my friend and he don't like it, because it was, like, very much crowded.";
@@ -105,7 +111,7 @@ class Busy extends Error {}
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 const reply = (status: number, obj: unknown) =>
   new Response(JSON.stringify(obj), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
@@ -251,12 +257,71 @@ async function correct(part: number, items: { q: string; text: string; vocab: st
   throw new Busy(last);
 }
 
+
+// ---------- 녹음 보관 (선생님 전송) ----------
+const flags = new Map<string, { rec: boolean; at: number }>();
+async function wantsRec(slug: string): Promise<boolean> {
+  const c = flags.get(slug);
+  if (c && Date.now() - c.at < 600_000) return c.rec;
+  let rec = false;
+  try { const r = await fetch(`${STUDENTS_URL}${slug}.json`, { cache: "no-store" }); if (r.ok) rec = (await r.json())?.sendRec === true; } catch (_) { rec = c?.rec ?? false; }
+  flags.set(slug, { rec, at: Date.now() });
+  return rec;
+}
+const sbHead = (ct?: string) => ({ Authorization: `Bearer ${SB_SERVICE}`, apikey: SB_SERVICE, ...(ct ? { "Content-Type": ct } : {}) });
+async function putObject(path: string, body: Blob | string, ct: string): Promise<Response> {
+  return await fetch(`${SB_URL}/storage/v1/object/${REC_BUCKET}/${path}`, { method: "POST", headers: { ...sbHead(ct), "x-upsert": "true" }, body });
+}
+async function keepRecording(slug: string, audio: Blob, ctype: string, q: string, transcript: string) {
+  if (!SB_URL || !SB_SERVICE) return;
+  const now = new Date(Date.now() + 9 * 3600_000); // 한국 시간
+  const date = now.toISOString().slice(0, 10);
+  const ext = ctype.includes("mp4") || ctype.includes("m4a") ? "m4a" : ctype.includes("ogg") ? "ogg" : ctype.includes("wav") ? "wav" : "webm";
+  const base = `${slug}/${date}/${Date.now()}`;
+  let r = await putObject(`${base}.${ext}`, audio, ctype || "audio/webm");
+  if (r.status === 404 || r.status === 400) { // 버킷이 없으면 만들고 다시
+    await fetch(`${SB_URL}/storage/v1/bucket`, { method: "POST", headers: sbHead("application/json"), body: JSON.stringify({ id: REC_BUCKET, name: REC_BUCKET, public: false }) });
+    r = await putObject(`${base}.${ext}`, audio, ctype || "audio/webm");
+  }
+  if (!r.ok) { console.error("rec upload", r.status, await r.text()); return; }
+  await putObject(`${base}.json`, JSON.stringify({ slug, q, transcript, at: now.toISOString().slice(0, 19), audio: `${base}.${ext}` }), "application/json");
+}
+async function listRecs(slugFilter: string, days: number) {
+  const list = async (prefix: string) => {
+    const r = await fetch(`${SB_URL}/storage/v1/object/list/${REC_BUCKET}`, { method: "POST", headers: sbHead("application/json"), body: JSON.stringify({ prefix, limit: 1000, sortBy: { column: "name", order: "desc" } }) });
+    return r.ok ? (await r.json() as { name: string; id: string | null }[]) : [];
+  };
+  const since = new Date(Date.now() + 9 * 3600_000 - days * 864e5).toISOString().slice(0, 10);
+  const slugs = slugFilter ? [slugFilter] : (await list("")).filter((x) => x.id === null).map((x) => x.name);
+  const metas: string[] = [];
+  for (const s of slugs) for (const d of (await list(s + "/")).filter((x) => x.id === null && x.name >= since)) for (const f of await list(`${s}/${d.name}/`)) if (f.name.endsWith(".json")) metas.push(`${s}/${d.name}/${f.name}`);
+  const items: Record<string, unknown>[] = [];
+  for (const m of metas.slice(0, 300)) {
+    const r = await fetch(`${SB_URL}/storage/v1/object/${REC_BUCKET}/${m}`, { headers: sbHead() });
+    if (r.ok) items.push(await r.json());
+  }
+  const paths = items.map((x) => String(x.audio));
+  if (paths.length) {
+    const r = await fetch(`${SB_URL}/storage/v1/object/sign/${REC_BUCKET}`, { method: "POST", headers: sbHead("application/json"), body: JSON.stringify({ expiresIn: 3600 * 6, paths }) });
+    const signed = r.ok ? (await r.json() as { path: string; signedURL: string }[]) : [];
+    const m = new Map(signed.map((x) => [x.path, x.signedURL]));
+    for (const it of items) { const u = m.get(String(it.audio)); if (u) it.url = `${SB_URL}/storage/v1${u}`; }
+  }
+  items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  return items;
+}
+
 // ---------- HTTP ----------
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  if (req.method !== "POST") return reply(405, { error: "POST only" });
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "");
+  if (req.method === "GET" && path.endsWith("/recs")) {
+    if (!REC_KEY || url.searchParams.get("key") !== REC_KEY) return reply(401, { error: "bad_key" });
+    try { return reply(200, { items: await listRecs((url.searchParams.get("s") ?? "").replace(/[^a-z0-9-]/g, ""), Math.min(60, Number(url.searchParams.get("days")) || 14)) }); }
+    catch (e) { console.error("recs", e); return reply(500, { error: "failed" }); }
+  }
+  if (req.method !== "POST") return reply(405, { error: "POST only" });
   const isStt = path.endsWith("/stt"), isFix = path.endsWith("/fix");
   if (!isStt && !isFix) return reply(404, { error: "not_found" });
   if (!GROQ_KEY) return reply(500, { error: "server_not_ready" });
@@ -273,6 +338,9 @@ Deno.serve(async (req) => {
       const ctype = (req.headers.get("content-type") ?? "audio/webm").split(";")[0].trim();
       const r: Record<string, unknown> = await transcribe(audio, ctype, url.searchParams.get("q") ?? "");
       if (String(r.transcript).split(" ").filter(Boolean).length < 2) r.error = "no_speech";
+      if (url.searchParams.get("keep") === "1" && await wantsRec(slug)) {
+        try { await keepRecording(slug, audio, ctype, url.searchParams.get("q") ?? "", String(r.transcript ?? "")); } catch (e) { console.error("keep", e); }
+      }
       return reply(200, r);
     }
 
