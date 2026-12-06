@@ -1407,8 +1407,8 @@ button.grctr{cursor:pointer}
 
 /* Part 2 저장 ☆ · 본 주제 ✓ · 진도 (p2save) */
 .idea.hasstar{position:relative}
-.idea.hasstar .idea-h{padding-right:76px}
-.p2star{position:absolute;top:10px;right:42px;z-index:1;border:0;background:none;font-size:20px;line-height:1;padding:6px;color:var(--muted);cursor:pointer}
+.idea.hasstar{position:relative} .idea.hasstar .idea-h{padding-right:76px;align-items:flex-start} .idea.hasstar .chev{line-height:24px}
+.p2star{position:absolute;top:7px;right:40px;z-index:1;border:0;background:none;font-size:20px;line-height:1;padding:6px;color:var(--muted);cursor:pointer}
 .p2star.on{color:#f5b400}
 .idea.seen .from2{color:var(--mint)}
 .p2prog{display:grid;gap:6px;margin:4px 0 10px}
