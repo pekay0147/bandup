@@ -8,7 +8,7 @@
 //
 //   (학생 파일에 "sendRec": true 이고 ?keep=1 이면) 녹음 파일을 Storage "recordings" 버킷에 보관해요.
 //   GET  .../recs?s=<학생코드>&days=30   (헤더 x-rec-key)  → {"mocks": [...]}  선생님용 모의고사별 녹음 (rec.html)
-//   POST .../review  (헤더 x-rec-key) body={"s","m","checked","comment"}       선생님 확인함·코멘트
+//   POST .../review  (헤더 x-rec-key) body={"s","m","comment","notes":{녹음경로: 질문별 코멘트}}   선생님 코멘트
 //   GET  .../mine?s=<학생코드>                       → {"mocks": [...]}  학생이 내 녹음·코멘트 다시 보기
 //
 // 배포 방법은 supabase/README.md 를 보세요.
@@ -359,7 +359,9 @@ Deno.serve(async (req) => {
     const b = await req.json().catch(() => ({}));
     const s2 = String(b.s ?? "").replace(/[^a-z0-9-]/g, ""), m2 = String(b.m ?? "").replace(/[^0-9-]/g, "");
     if (!s2 || !m2) return reply(400, { error: "bad_request" });
-    const r = await putObject(`${s2}/${m2}/review.json`, JSON.stringify({ checked: b.checked === true, comment: String(b.comment ?? "").slice(0, 2000), at: KST().toISOString().slice(0, 19) }), "application/json");
+    const notes: Record<string, string> = {};
+    if (b.notes && typeof b.notes === "object") for (const [k, v] of Object.entries(b.notes).slice(0, 80)) { const t = String(v ?? "").trim().slice(0, 1500); if (t) notes[String(k).slice(0, 200)] = t; }
+    const r = await putObject(`${s2}/${m2}/review.json`, JSON.stringify({ checked: b.checked === true, comment: String(b.comment ?? "").slice(0, 3000), notes, at: KST().toISOString().slice(0, 19) }), "application/json");
     return r.ok ? reply(200, { ok: true }) : reply(500, { error: "failed" });
   }
   if (req.method !== "POST") return reply(405, { error: "POST only" });

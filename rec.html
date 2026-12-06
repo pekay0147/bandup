@@ -26,7 +26,8 @@ h3{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .fix{margin:0;font-size:14px;color:var(--blue)}.fixes{margin:0;padding-left:18px;font-size:13px;color:var(--muted)}
 audio{width:100%}.err{color:var(--red);font-size:14px}
 .rev{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
-.rev textarea{min-height:70px;resize:vertical}.rev label{display:flex;gap:8px;align-items:center;font-size:14px}
+.rev textarea{min-height:70px;resize:vertical}
+textarea.note{min-height:44px;resize:vertical;font-size:14px}.rev label{display:flex;gap:8px;align-items:center;font-size:14px}
 .rev label input{flex:none;width:18px;height:18px}.saved{font-size:13px;color:var(--green)}
 </style></head><body>
 <main class="wrap">
@@ -52,7 +53,7 @@ function mockCard(m){
   const d=el("details","mock"); const sm=el("summary"); const st=el("div","st");
   const parts=[1,2,3].map(n=>[n,m.answers.filter(a=>a.part===n).length]).filter(x=>x[1]).map(([n,c])=>`Part ${n} · ${c}`).join("  ");
   st.append(el("b","",`${fmt(m.at)} 모의고사`), el("span","",(parts||`답변 ${m.answers.length}개`)+ ""));
-  const rv=m.review||{}; const tag=el("span","tag"+(rv.comment?" ok":""), rv.comment? "💬 코멘트 보냄" : "새 녹음");
+  const rv=m.review||{}; const sent=!!(rv.comment||(rv.notes&&Object.keys(rv.notes).length)); const tag=el("span","tag"+(sent?" ok":""), sent? "💬 코멘트 보냄" : "새 녹음");
   sm.append(st,tag); d.append(sm);
   const body=el("div","body");
   const groups=[...new Set(m.answers.map(a=>a.part))].sort();
@@ -62,12 +63,13 @@ function mockCard(m){
       if(a.url){ const au=document.createElement("audio"); au.controls=true; au.preload="none"; au.src=a.url; b.append(au); }
       if(a.transcript) b.append(el("p","tr",a.transcript));
       const f=fx.find(x=>x.q===a.q); if(f){ if(f.corrected) b.append(el("p","fix","AI 첨삭 · "+f.corrected)); if(Array.isArray(f.fixes)&&f.fixes.length){ const ul=el("ul","fixes"); f.fixes.slice(0,6).forEach(x=>ul.append(el("li","",`${x.from||""} → ${x.to||""}${x.why? " ("+x.why+")":""}`))); b.append(ul); } }
+      const nt=el("textarea","note"); nt.placeholder="이 답변 피드백 (선택)"; nt.value=(rv.notes&&rv.notes[a.audio])||""; nt.dataset.k=a.audio||""; b.append(nt);
       body.append(b); } }
-  const rev=el("div","rev"); const ta=el("textarea"); ta.placeholder="학생에게 보낼 코멘트 (예: Part 2 구조 좋아요! 과거형만 조심해요)"; ta.value=rv.comment||"";
-  const sv=el("button","pri","저장 · 학생에게 보내기"); sv.type="button"; const msg=el("span","saved","");
+  const rev=el("div","rev"); const ta=el("textarea"); ta.placeholder="전체 코멘트 (예: Part 2 구조 좋아요! 과거형만 조심해요)"; ta.value=rv.comment||"";
+  const sv=el("button","pri","저장 · 학생에게 보내기 (질문별 피드백 포함)"); sv.type="button"; const msg=el("span","saved","");
   sv.onclick=async()=>{ sv.disabled=true; msg.textContent="저장 중…"; msg.className="saved";
-    try{ const r=await fetch(BASE+"review",{method:"POST",headers:{...hdr(),"Content-Type":"application/json"},body:JSON.stringify({s:m.slug,m:m.m,checked:false,comment:ta.value.trim()})});
-      if(!r.ok) throw 0; msg.textContent="저장했어요 · 학생 앱에 보여요"; const has=!!ta.value.trim(); tag.textContent=has? "💬 코멘트 보냄" : "새 녹음"; tag.className="tag"+(has?" ok":""); }
+    try{ const r=await fetch(BASE+"review",{method:"POST",headers:{...hdr(),"Content-Type":"application/json"},body:JSON.stringify({s:m.slug,m:m.m,checked:false,comment:ta.value.trim(),notes:Object.fromEntries([...body.querySelectorAll("textarea.note")].filter(x=>x.dataset.k&&x.value.trim()).map(x=>[x.dataset.k,x.value.trim()]))})});
+      if(!r.ok) throw 0; msg.textContent="저장했어요 · 학생 앱에 보여요"; const has=!!ta.value.trim()||[...body.querySelectorAll("textarea.note")].some(x=>x.value.trim()); tag.textContent=has? "💬 코멘트 보냄" : "새 녹음"; tag.className="tag"+(has?" ok":""); }
     catch(_){ msg.textContent="저장하지 못했어요"; msg.className="err"; } sv.disabled=false; };
   rev.append(ta,sv,msg); body.append(rev); d.append(body); return d;
 }

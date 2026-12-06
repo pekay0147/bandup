@@ -462,7 +462,7 @@ function renderHome(app){
     const md=store.get(`bandup-mockday-${slug}`,{}); const nm= md.d===today()? (md.n||0) : 0;
     const b=el("button","btn primary", nm? "✓ 오늘 완료 · 한 번 더" : "모의고사 시작하기  ›"); b.type="button"; b.onclick=()=>{ MT=null; go("mock"); };
     sm.append(b);
-    if(D.sendRec){ const n=newComments(); if(n){ const c=el("button","btn","💬 선생님 코멘트가 도착했어요 ("+n+")"); c.type="button"; c.style.marginTop="8px"; c.onclick=()=>{ MT=null; const seen=store.get(recSeenKey(),""); const nw=(MYREC||[]).filter(m=>m.review&&m.review.comment&&String(m.review.at)>seen).sort((a,b)=>String(b.review.at).localeCompare(String(a.review.at)))[0]; MH_OPEN=nw? nw.m : null; go("mock"); }; sm.append(c); } else if(!MYREC) loadMyRec().then(()=>{ if(newComments() && view.tab==="home") render(); }); }
+    if(D.sendRec){ const n=newComments(); if(n){ const c=el("button","btn","💬 선생님 코멘트가 도착했어요 ("+n+")"); c.type="button"; c.style.marginTop="8px"; c.onclick=()=>{ MT=null; const seen=store.get(recSeenKey(),""); const nw=(MYREC||[]).filter(m=>m.review&&hasFb(m.review)&&String(m.review.at)>seen).sort((a,b)=>String(b.review.at).localeCompare(String(a.review.at)))[0]; MH_OPEN=nw? nw.m : null; go("mock"); }; sm.append(c); } else if(!MYREC) loadMyRec().then(()=>{ if(newComments() && view.tab==="home") render(); }); }
     app.append(sm); }
   // 오늘의 복습
   if(!D.homePod && !D.noteCards && !D.homeMock){
@@ -809,7 +809,7 @@ async function loadMyRec(force){
   MYREC_LOADING=false; return MYREC;
 }
 const recFmt=m=>{ const a=String(m.at||""); return a? `${+a.slice(5,7)}/${+a.slice(8,10)} ${a.slice(11,16)}` : m.m; };
-function newComments(){ if(!MYREC) return 0; const seen=store.get(recSeenKey(),""); return MYREC.filter(m=>m.review&&m.review.comment&&String(m.review.at)>seen).length; }
+function newComments(){ if(!MYREC) return 0; const seen=store.get(recSeenKey(),""); return MYREC.filter(m=>m.review&&hasFb(m.review)&&String(m.review.at)>seen).length; }
 /* 모의고사 기록: 끝난 모의고사를 이 기기에 저장 (녹음·내가 한 말·첨삭). sendRec 학생은 선생님 코멘트도 붙여 보여요 */
 let MH=null, MH_OPEN=null; const MH_MAX=30;
 function mhDB(){ return new Promise((res,rej)=>{ const r=indexedDB.open(`bandup-mock-${slug}`,1); r.onupgradeneeded=()=>r.result.createObjectStore("mocks",{keyPath:"id"}); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
@@ -824,10 +824,13 @@ async function saveMockHist(mt){
     const all=await mhAll(); all.slice(MH_MAX).forEach(x=>os.delete(x.id)); }catch(_){}
   MH=null;
 }
-function mhSrv(m){ const fx=n=>((m.fixes&&m.fixes[n]&&m.fixes[n].items)||[]); return {id:m.m,at:m.at,server:true,answers:(m.answers||[]).map(a=>{ const f=fx(a.part).find(x=>x.q===a.q); return {part:a.part,q:a.q,text:a.transcript||"",url:a.url||"",fix:f? {corrected:f.corrected||"",fixes:(f.fixes||[]).map(z=>({from:z.from,to:z.to}))} : null}; })}; }
+function mhSrv(m){ const fx=n=>((m.fixes&&m.fixes[n]&&m.fixes[n].items)||[]); return {id:m.m,at:m.at,server:true,answers:(m.answers||[]).map(a=>{ const f=fx(a.part).find(x=>x.q===a.q); return {part:a.part,q:a.q,audio:a.audio||"",text:a.transcript||"",url:a.url||"",fix:f? {corrected:f.corrected||"",fixes:(f.fixes||[]).map(z=>({from:z.from,to:z.to}))} : null}; })}; }
 function mhList(){ const loc=MH||[]; const ids=new Set(loc.map(x=>x.id)); const srv=(MYREC||[]).filter(m=>!ids.has(m.m)).map(mhSrv); return [...loc,...srv].sort((a,b)=>String(b.at).localeCompare(String(a.at))); }
 const mhFmt=m=>{ const a=String(m.at||""); return a? `${+a.slice(5,7)}/${+a.slice(8,10)} ${a.slice(11,16)}` : ""; };
-const mhComment=m=>{ const r=MYREC&&MYREC.find(x=>x.m===m.id); return r&&r.review&&r.review.comment? r.review : null; };
+const mhReview=m=>{ const r=MYREC&&MYREC.find(x=>x.m===m.id); return r&&r.review? r : null; };
+const hasFb=rv=>!!(rv&&(rv.comment||(rv.notes&&Object.keys(rv.notes).length)));
+const mhComment=m=>{ const r=mhReview(m); return r&&hasFb(r.review)? r.review : null; };
+function mhNote(m,a){ const r=mhReview(m); if(!r||!r.review.notes) return ""; if(a.audio&&r.review.notes[a.audio]) return r.review.notes[a.audio]; const sa=(r.answers||[]).find(x=>x.q===a.q&&(!a.part||x.part===a.part)); return sa&&r.review.notes[sa.audio]||""; }
 function mockHistPanel(app){
   const p=el("div","panel"); const h=el("div","ghead"); h.append(el("b",null,"내 모의고사 기록"), el("span",null, MH? `${MH.length}회` : "")); p.append(h); app.append(p);
   if(!MH){ p.append(el("p","gtip","불러오는 중…")); mhAll().then(l=>{ MH=l; if(document.body.contains(p)) render(); }); return; }
@@ -836,7 +839,7 @@ function mockHistPanel(app){
   if(!LIST.length){ p.append(el("p","gtip","모의고사에서 답하면 여기에 기록이 남아요. 내 녹음과 내가 한 말을 다시 볼 수 있어요.")); return; }
   for(const m of LIST){ const r=el("button","qbmrow recrow"); r.type="button"; const t=el("div");
     const parts=[1,2,3].map(n=>[n,m.answers.filter(a=>a.part===n).length]).filter(x=>x[1]).map(([n,c])=>`Part ${n} · ${c}`).join("  ");
-    const cm=mhComment(m); t.append(el("span","from2",mhFmt(m)+" 모의고사"), el("p",null, cm? "💬 "+cm.comment : (parts||`답변 ${m.answers.length}개`)));
+    const cm=mhComment(m); t.append(el("span","from2",mhFmt(m)+" 모의고사"), el("p",null, cm? "💬 "+(cm.comment||"질문별 피드백이 도착했어요") : (parts||`답변 ${m.answers.length}개`)));
     r.append(t, el("span","go","›")); r.onclick=()=>{ MH_OPEN=m.id; render(); window.scrollTo(0,0); }; p.append(r); }
 }
 function renderMockHist(app){
@@ -845,7 +848,7 @@ function renderMockHist(app){
   const m=mhList().find(x=>x.id===MH_OPEN); if(!m){ MH_OPEN=null; render(); return; }
   const back=el("button","back","‹ 모의고사"); back.type="button"; back.onclick=()=>{ MH_OPEN=null; render(); }; app.append(back);
   pageHead(app,`${mhFmt(m)} 모의고사`,`답변 ${m.answers.length}개 · 내 녹음과 내가 한 말이에요`);
-  const cm=mhComment(m); if(cm){ const c=el("div","focus"); c.append(el("b",null,"선생님 코멘트"), el("p",null,cm.comment)); app.append(c); if(String(cm.at)>store.get(recSeenKey(),"")) store.set(recSeenKey(),String(cm.at)); }
+  const cm=mhComment(m); if(cm){ if(cm.comment){ const c=el("div","focus"); c.append(el("b",null,"선생님 코멘트"), el("p",null,cm.comment)); app.append(c); } if(String(cm.at)>store.get(recSeenKey(),"")) store.set(recSeenKey(),String(cm.at)); }
   for(const n of [1,2,3,0]){ const list=m.answers.filter(a=>n? a.part===n : ![1,2,3].includes(a.part)); if(!list.length) continue;
     app.append(el("h3","rech",n? `Part ${n}` : "답변"));
     for(const a of list){ const box=el("div","panel recans"); box.append(el("b",null,a.q||""));
@@ -853,6 +856,7 @@ function renderMockHist(app){
       box.append(el("p","rectr", a.text? "내가 한 말 · "+a.text : "답변을 받아쓰지 못했어요"));
       if(a.fix&&a.fix.corrected) box.append(el("p","recfix","고친 문장 · "+a.fix.corrected));
       if(a.fix&&a.fix.fixes&&a.fix.fixes.length){ const ul=el("ul","recfixes"); a.fix.fixes.slice(0,5).forEach(f=>ul.append(el("li",null,`${f.from||""} → ${f.to||""}`))); box.append(ul); }
+      const nt=mhNote(m,a); if(nt){ const n=el("div","recnote"); n.append(el("b",null,"💬 선생님 피드백"), el("p",null,nt)); box.append(n); }
       app.append(box); } }
   const del=el("button","btn","이 기록 지우기"); del.type="button"; del.style.marginTop="12px";
   del.onclick=async()=>{ if(del.dataset.c!=="1"){ del.dataset.c="1"; del.textContent="정말 지울까요?"; setTimeout(()=>{ del.dataset.c=""; del.textContent="이 기록 지우기"; },3000); return; }
