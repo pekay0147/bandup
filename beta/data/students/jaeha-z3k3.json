@@ -316,5 +316,12 @@
   "품사",
   "단어 선택",
   "발음·철자"
- ]
+ ],
+ "noP2Search": true,
+ "noP3Search": true,
+ "p3Cat": true,
+ "noP3Tips": true,
+ "noP2Count": true,
+ "noP2Prog": true,
+ "noP3Count": true
 }

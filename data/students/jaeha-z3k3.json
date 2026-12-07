@@ -19,6 +19,12 @@
    "date": "2026-12-02",
    "title": "1회차 · A person who often helps others",
    "label": "1회"
+  },
+  {
+   "no": 3,
+   "date": "2026-12-07",
+   "title": "2회차 · A quiet place you like to go",
+   "label": "2회"
   }
  ],
  "cards": [
@@ -210,6 +216,119 @@
    "gram": "구동사: take out books / take books out 둘 다 OK. 대명사는 <em>가운데</em>: take <em>them</em> out (❌ take out them). 예외: look for it 같은 동사는 안 떨어져요.",
    "hint": "took them out",
    "mine": "I took out them"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    3
+   ],
+   "id": "jh301",
+   "type": "문장 구조",
+   "ko": "아파트에 사는 건 돈을 아끼는 좋은 방법이에요.",
+   "en": "Living in an apartment is a good way to save money.",
+   "gram": "주어가 '아파트'가 아니라 '아파트에 사는 것'이면 <em>-ing</em>로 주어를 만들어요: <em>Living in an apartment</em> is ~.",
+   "hint": "Living in an apartment",
+   "mine": "Apartment is a good way to save money"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    3
+   ],
+   "id": "jh302",
+   "type": "관사·전치사",
+   "ko": "저는 강 근처에 살아요.",
+   "en": "I live near the river.",
+   "gram": "<em>near</em> + 명사 = ~ 근처에. <em>nearby</em>는 뒤에 명사 없이 써요: There's a park nearby. ❌ nearby the river",
+   "hint": "near the river",
+   "mine": "I live nearby the river"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    3
+   ],
+   "id": "jh303",
+   "type": "관사·전치사",
+   "ko": "시간이 날 때 저는 보통 산책해요.",
+   "en": "When I have free time, I usually go for a walk.",
+   "gram": "<em>free time</em>은 셀 수 없는 명사라 a를 안 붙여요. ❌ a free time",
+   "hint": "When I have free time",
+   "mine": "When I have a free time"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    3
+   ],
+   "id": "jh304",
+   "type": "동사·시제",
+   "ko": "저는 혼자 요리하는 데 익숙해요.",
+   "en": "I'm used to cooking for myself.",
+   "gram": "<em>be used to</em> + <em>-ing</em> = ~에 익숙하다. (used to + 동사원형 = 예전에 ~하곤 했다)",
+   "hint": "I'm used to cooking",
+   "mine": "I'm used to cook"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    3
+   ],
+   "id": "jh305",
+   "type": "단어 선택",
+   "ko": "저는 주말엔 집에 있는 편이에요.",
+   "en": "I tend to stay at home at the weekend.",
+   "gram": "prefer만 쓰지 말고 <em>tend to</em> + 동사원형(~하는 편이다)도 써 보기.",
+   "hint": "I tend to"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    3
+   ],
+   "id": "jh306",
+   "type": "품사",
+   "ko": "저는 실내 운동을 좋아해서 주로 실내에서 운동해요.",
+   "en": "I like indoor sports, so I usually work out indoors.",
+   "gram": "<em>indoor</em> = 형용사 (indoor sports), <em>indoors</em> = 부사 (work out indoors). outdoor / outdoors도 같아요.",
+   "hint": "indoors"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    3
+   ],
+   "id": "jh307",
+   "type": "단어 선택",
+   "ko": "어제 아침에 조깅하러 갔어요.",
+   "en": "I went for a jog yesterday morning.",
+   "gram": "<em>go for a jog</em> 또는 <em>go jogging</em>. ❌ go for jogging",
+   "hint": "went for a jog",
+   "mine": "I went for jogging"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    3
+   ],
+   "id": "jh308",
+   "type": "품사",
+   "ko": "저는 이제 집에 가요.",
+   "en": "I'm going home now.",
+   "gram": "<em>home</em>은 부사로도 써서 to 없이 써요: go home, come home, get home. ❌ go to home",
+   "hint": "going home"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    3
+   ],
+   "id": "jh309",
+   "type": "문장 구조",
+   "ko": "식물 기르는 건 엄마 몫이에요.",
+   "en": "Looking after the plants is my mum's job.",
+   "gram": "'~는 누구 몫이다' = <em>~ is my mum's job</em>. 또는 My mum takes care of the plants.",
+   "hint": "is my mum's job"
   }
  ],
  "noGuide": true,
@@ -301,6 +420,84 @@
    "ko": "매우 흥미로운 (발음 /ˈfæsɪneɪtɪŋ/ 패-서-네이-팅)",
    "ex": "The museum was fascinating.",
    "s": 2
+  },
+  {
+   "w": "rural area / remote area",
+   "ko": "시골 지역 / 외딴 지역",
+   "ex": "I grew up in a rural area.",
+   "s": 3
+  },
+  {
+   "w": "muddy",
+   "ko": "진흙투성이의, 질척한",
+   "ex": "The path gets really muddy after it rains.",
+   "s": 3
+  },
+  {
+   "w": "it can be a bit dull",
+   "ko": "좀 따분할 수 있어요",
+   "ex": "Living in the countryside can be a bit dull.",
+   "s": 3
+  },
+  {
+   "w": "get around",
+   "ko": "돌아다니다",
+   "ex": "It's hard to get around without a car.",
+   "s": 3
+  },
+  {
+   "w": "drive someone around",
+   "ko": "~를 차로 태워 다니다",
+   "ex": "My parents were tired of driving me around every day.",
+   "s": 3
+  },
+  {
+   "w": "for ages",
+   "ko": "아주 오랫동안",
+   "ex": "You might have to reverse for ages on a narrow road.",
+   "s": 3
+  },
+  {
+   "w": "I'm not a big fan of ~",
+   "ko": "~를 별로 안 좋아해요",
+   "ex": "I'm not a big fan of horror films.",
+   "s": 3
+  },
+  {
+   "w": "catch up on ~",
+   "ko": "(밀린 것을) 따라잡다, 몰아 보다",
+   "ex": "I catch up on dramas at the weekend.",
+   "s": 3
+  },
+  {
+   "w": "the downside of ~",
+   "ko": "~의 단점",
+   "ex": "The downside of the cinema is the price.",
+   "s": 3
+  },
+  {
+   "w": "than they used to be",
+   "ko": "예전보다",
+   "ex": "Tickets are more expensive than they used to be.",
+   "s": 3
+  },
+  {
+   "w": "put your phone away",
+   "ko": "휴대폰을 집어넣다",
+   "ex": "Please put your phone away during the film.",
+   "s": 3
+  },
+  {
+   "w": "every now and again",
+   "ko": "가끔",
+   "ex": "I go to the cinema every now and again.",
+   "s": 3
+  },
+  {
+   "w": "I can't stand ~",
+   "ko": "~를 정말 못 참겠어요",
+   "ex": "I can't stand people talking during a film.",
+   "s": 3
   }
  ],
  "focus": {
@@ -316,5 +513,12 @@
   "품사",
   "단어 선택",
   "발음·철자"
- ]
+ ],
+ "noP2Search": true,
+ "noP3Search": true,
+ "p3Cat": true,
+ "noP3Tips": true,
+ "noP2Count": true,
+ "noP2Prog": true,
+ "noP3Count": true
 }
