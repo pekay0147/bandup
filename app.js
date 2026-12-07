@@ -1514,7 +1514,7 @@ let vcFill=false;
 function vocBackfill(){
   if(vcFill) return;
   if(!DICT){ loadDict().then(()=>{ if(view.tab==="vocab") render(); }); return; }
-  { const m=store.get(`bandup-myvoc-${slug}`,[]); let ch=false; for(const y of m){ const e=DICT[String(y.w).toLowerCase()]; if(e && (y.src!=="d" || (e.ex && y.ex!==e.ex) || (e.ko && y.ko!==e.ko))){ y.ko=e.ko||y.ko; y.ex=e.ex||y.ex; y.src="d"; y.tried=1; delete y.lk; ch=true; } } if(ch){ store.set(`bandup-myvoc-${slug}`,m); if(view.tab==="vocab") setTimeout(render,0); return; } } const mine=store.get(`bandup-myvoc-${slug}`,[]); const need=mine.filter(x=>((!x.ko || !x.ex) && x.tried!==today()) || (!x.lm && !/\s/.test(String(x.w)))); if(!need.length) return;
+  { const m=store.get(`bandup-myvoc-${slug}`,[]); let ch=false; for(const y of m){ const e=DICT[String(y.w).toLowerCase()]; if(e && !y.own && (y.src!=="d" || (e.ex && y.ex!==e.ex) || (e.ko && y.ko!==e.ko))){ y.ko=e.ko||y.ko; y.ex=e.ex||y.ex; y.src="d"; y.tried=1; delete y.lk; ch=true; } } if(ch){ store.set(`bandup-myvoc-${slug}`,m); if(view.tab==="vocab") setTimeout(render,0); return; } } const mine=store.get(`bandup-myvoc-${slug}`,[]); const need=mine.filter(x=>((!x.ko || !x.ex) && x.tried!==today()) || (!x.lm && !/\s/.test(String(x.w)))); if(!need.length) return;
   vcFill=true;
   (async()=>{ let changed=false; for(const x of need){ const r=await vocLookup(x.w); if(!r.ko && !r.ex){ const m0=store.get(`bandup-myvoc-${slug}`,[]); const y0=m0.find(z=>z.t===x.t); if(y0){ y0.tried=today(); y0.lm=1; store.set(`bandup-myvoc-${slug}`,m0); } continue; } const m=store.get(`bandup-myvoc-${slug}`,[]); const y=m.find(z=>z.t===x.t); if(!y) continue; if(!y.ko) y.ko=r.ko; if(!y.ex) y.ex=r.ex; if(r.base&&!y.base){ y.base=r.base; y.form=r.form; } y.lm=1; y.tried=today(); if(y.ko) delete y.lk; store.set(`bandup-myvoc-${slug}`,m); changed=true; }
     vcFill=false; if(changed && view.tab==="vocab") render(); })();
@@ -1523,7 +1523,9 @@ function vocForm(app){
   const f=el("div","mineform vcform");
   const iw=el("input"); iw.id="v-w"; iw.placeholder="예: resilient, give up"; iw.autocomplete="off"; iw.autocapitalize="off"; iw.setAttribute("autocorrect","off"); iw.spellcheck=false;
   const l=el("label",null); l.append(el("span","small muted","영어 단어나 표현"), iw); f.append(l);
-  f.append(el("p","small muted","뜻과 예문은 자동으로 넣어 드려요."));
+  const ik=el("input"); ik.id="v-ko"; ik.placeholder="예: 회복력 있는 (비워 두면 자동)"; ik.autocomplete="off";
+  const lk=el("label",null); lk.append(el("span","small muted","뜻 (선택)"), ik); f.append(lk);
+  f.append(el("p","small muted","뜻을 비워 두면 뜻과 예문을 자동으로 넣어 드려요."));
   const msg=el("p","small vcmsg","");
   const row=el("div","acts arrows");
   const cancel=el("button","nav","취소"); cancel.type="button"; cancel.onclick=()=>{ vcAdd=false; render(); };
@@ -1531,11 +1533,12 @@ function vocForm(app){
   const go=async()=>{ const w=iw.value.trim().replace(/\s+/g," "); if(!w){ msg.textContent="영어 단어를 적어 주세요."; iw.focus(); return; }
     if(!/[A-Za-z]/.test(w)){ msg.textContent="영어로 적어 주세요."; iw.focus(); return; }
     if(vocAll().some(x=>x.w.toLowerCase()===w.toLowerCase())){ msg.textContent="이미 단어장에 있는 단어예요."; return; }
-    save.disabled=true; iw.disabled=true; msg.textContent="뜻과 예문을 찾는 중…";
+    const myKo=ik.value.trim();
+    save.disabled=true; iw.disabled=true; ik.disabled=true; msg.textContent=myKo? "예문을 찾는 중…" : "뜻과 예문을 찾는 중…";
     const r=await vocLookup(w);
-    touchDay(); const mine=store.get(`bandup-myvoc-${slug}`,[]); const it={w,ko:r.ko||"",ex:r.ex||"",t:Date.now(),tried:1}; if(r.base){ it.base=r.base; it.form=r.form; } if(r.src==="d") it.src="d"; if(!r.ko) it.lk=0; mine.push(it); store.set(`bandup-myvoc-${slug}`,mine);
+    touchDay(); const mine=store.get(`bandup-myvoc-${slug}`,[]); const it={w,ko:myKo||r.ko||"",ex:r.ex||"",t:Date.now(),tried:1}; if(myKo) it.own=1; if(r.base){ it.base=r.base; it.form=r.form; } if(r.src==="d" && !myKo) it.src="d"; if(!it.ko) it.lk=0; mine.push(it); store.set(`bandup-myvoc-${slug}`,mine);
     vcAdd=false; vcState=null; vcQuery=""; render(); };
-  save.onclick=go; iw.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); go(); } };
+  save.onclick=go; iw.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); ik.focus(); } }; ik.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); go(); } };
   row.append(cancel,save); f.append(msg,row); app.append(f);
   setTimeout(()=>iw.focus(),50);
 }
