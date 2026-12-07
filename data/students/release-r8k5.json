@@ -24,11 +24,9 @@
  "p2rec": true,
  "noGuide": true,
  "p2save": true,
- "typing": true,
  "noPod": true,
  "homeMock": true,
  "noInstall": true,
- "noCards": true,
  "tpLite": true,
  "noP2Search": true,
  "idiom3": true,
@@ -40,5 +38,6 @@
  "spLite": true,
  "noP2Count": true,
  "noP2Prog": true,
- "noP3Count": true
+ "noP3Count": true,
+ "mockCards": true
 }

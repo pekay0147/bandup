@@ -170,7 +170,7 @@ function renderInner(){
   if(needLogin){ renderGate(app); updateTabs(); return; }
   if(needOnboard || view.tab==="profile"){ renderProfile(app, !needOnboard); updateTabs(); return; }
   if(view.tab==="home") renderHome(app);
-  if(view.tab==="cards") (view.deck!=null? renderDeck(app) : renderDecks(app));
+  if(view.tab==="cards") (D.mockCards? renderMockCards(app) : view.deck!=null? renderDeck(app) : renderDecks(app));
   if(view.tab==="review") renderReview(app);
   if(view.tab==="ideas") renderIdeas(app);
   if(view.tab==="words") renderWords(app);
@@ -2202,6 +2202,51 @@ function reviewMove(d){ const R=reviewState; if(d<0){ if(R.i>0){ R.i--; flipped=
 /* ---------- ideas: Part 1 / Part 2 / Part 3 ---------- */
 let podPickOpen=false;
 let ideaPart="p2", openKey=null, p2Query="", p3Query="", p3CatSel="all";
+
+/* ---------- 내 실수 큐카드 (학생 파일 "mockCards": true) — 모의고사 AI 첨삭의 틀린 부분으로 '고쳐 보기' 카드 ---------- */
+const MC_KEY=()=>`bandup-mcards-${slug}`, MC_OK=()=>`bandup-mcards-ok-${slug}`;
+let MC_I=0, MC_FLIP=false, MC_LOADED=false;
+function mcSent(text,from){ const t=String(text||""); const parts=t.split(/(?<=[.!?])\s+/); const lo=String(from).toLowerCase(); return (parts.find(x=>x.toLowerCase().includes(lo))||t).trim(); }
+function mcHarvest(list){
+  const C=store.get(MC_KEY(),{}); let ch=false;
+  for(const m of list||[]) for(const a of (m.answers||[])){ const fx=a.fix&&a.fix.fixes; if(!fx||!fx.length||!a.text) continue;
+    for(const f of fx){ if(!f||!f.from||!f.to) continue; const k=(f.from+"|"+f.to).toLowerCase().replace(/\s+/g," ");
+      const seen=(m.id||"")+"|"+(a.i!=null?a.i:a.q);
+      if(C[k]){ if(!(C[k].seen||[]).includes(seen)){ C[k].seen=[...(C[k].seen||[]),seen]; C[k].at=m.at||C[k].at; ch=true; } continue; }
+      C[k]={from:f.from,to:f.to,type:f.type||"표현",why:f.why||"",sent:mcSent(a.text,f.from),q:a.q||"",at:m.at||"",seen:[seen]}; ch=true; } }
+  if(ch) store.set(MC_KEY(),C); return C;
+}
+function mcMark(sent,from,cls){ const box=el("p","mcsent"); const i=sent.toLowerCase().indexOf(String(from).toLowerCase());
+  if(i<0){ box.textContent=sent; return box; } box.append(document.createTextNode(sent.slice(0,i)), el("mark",cls,sent.slice(i,i+from.length)), document.createTextNode(sent.slice(i+from.length))); return box; }
+function renderMockCards(app){
+  app.append(el("h2",null,"내 실수 카드"));
+  if(!MC_LOADED){ app.append(el("p","muted","불러오는 중…")); mhAll().then(l=>{ MH=l; MC_LOADED=true; if(view.tab==="cards") render(); }); if(D.sendRec && !MYREC) loadMyRec(); return; }
+  const C=mcHarvest(mhList()); const ok=store.get(MC_OK(),[]);
+  const all=Object.entries(C).map(([k,c])=>({k,...c,n:(c.seen||[]).length}));
+  if(!all.length){ const p=el("div","panel"); p.append(el("p",null,"아직 카드가 없어요."), el("p","muted small","모의고사를 보면 AI가 고친 문장이 여기에 카드로 쌓여요. 자주 틀리는 실수가 맨 앞에 나와요."));
+    const b=el("button","btn primary","모의고사 보러 가기"); b.type="button"; b.onclick=()=>go("home"); p.append(b); app.append(p); return; }
+  const tc={}; for(const c of all) tc[c.type]=(tc[c.type]||0)+c.n;
+  all.sort((a,b)=> (ok.includes(a.k)-ok.includes(b.k)) || (b.n-a.n) || (tc[b.type]-tc[a.type]) || String(b.at).localeCompare(String(a.at)));
+  const sum=el("div","mcsum"); for(const [t,n] of Object.entries(tc).sort((a,b)=>b[1]-a[1])) sum.append(el("span","chip"+(n>=2?" hot":""),`${t} ${n}번`)); app.append(sum);
+  const left=all.filter(c=>!ok.includes(c.k)).length;
+  app.append(el("p","muted small",`카드 ${all.length}장 · 남은 카드 ${left}장`));
+  if(MC_I>=all.length) MC_I=0; const c=all[MC_I];
+  const card=el("div","panel mccard"); const top=el("div","mctop"); top.append(el("span","chip",c.type));
+  if(c.n>=2) top.append(el("span","chip hot",`같은 실수 ${c.n}번`)); else if(tc[c.type]>=2) top.append(el("span","chip warm",`이 유형 ${tc[c.type]}번`));
+  if(ok.includes(c.k)) top.append(el("span","chip ok","✓ 알았어요")); card.append(top);
+  card.append(el("p","muted small","틀린 부분을 고쳐서 말해 보세요"), mcMark(c.sent,c.from,"bad"));
+  if(MC_FLIP){ const fixed=c.sent.replace(new RegExp(c.from.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"),c.to);
+    card.append(el("p","muted small","고친 문장"), mcMark(fixed,c.to,"good")); if(c.why) card.append(el("p","mcwhy",c.why));
+    if(c.q) card.append(el("p","muted small","질문: "+c.q)); }
+  const row=el("div","acts arrows");
+  if(!MC_FLIP){ const f=el("button","btn primary","정답 보기"); f.type="button"; f.onclick=()=>{ MC_FLIP=true; render(); }; row.append(f); }
+  else { const nx=()=>{ MC_FLIP=false; MC_I=(MC_I+1)%all.length; touchDay(); render(); };
+    const again=el("button","nav","다시 볼래요"); again.type="button"; again.onclick=()=>{ store.set(MC_OK(),ok.filter(x=>x!==c.k)); nx(); };
+    const good=el("button","btn primary","알았어요"); good.type="button"; good.onclick=()=>{ if(!ok.includes(c.k)) store.set(MC_OK(),[...ok,c.k]); nx(); };
+    row.append(again,good); }
+  card.append(row); app.append(card);
+  if(ok.length){ const r=el("button","nav small","알았어요 표시 모두 지우기"); r.type="button"; r.onclick=()=>{ store.set(MC_OK(),[]); MC_I=0; MC_FLIP=false; render(); }; app.append(r); }
+}
 /* ---------- 라이팅 필사 타자 (학생 파일 "typing": true) — monkeytype 처럼 모범답안 위에 덮어 치기 ---------- */
 let WR=null, tpTab="t1", tpState=null, tpAdd=false, tpType="all";
 const tpTypeName=it=>{ const L=(WR&&WR.types&&WR.types[String(it.task)])||[]; const f=L.find(x=>x[0]===it.type); return f? f[1] : ""; };
