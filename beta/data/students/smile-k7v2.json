@@ -360,5 +360,12 @@
  ],
  "showGuide": true,
  "dailyPod": true,
- "inbox": "0cd64ea7-49ee-4943-97ab-fb3b356107d1"
+ "inbox": "0cd64ea7-49ee-4943-97ab-fb3b356107d1",
+ "noP2Search": true,
+ "noP3Search": true,
+ "p3Cat": true,
+ "noP3Tips": true,
+ "noP2Count": true,
+ "noP2Prog": true,
+ "noP3Count": true
 }

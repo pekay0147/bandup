@@ -2936,5 +2936,12 @@
   "title": "주문 매뉴얼",
   "sub": "멤버십 안내 12장"
  },
- "inbox": "36b58df0-6426-4eea-9d58-e7aa5b216e68"
+ "inbox": "36b58df0-6426-4eea-9d58-e7aa5b216e68",
+ "noP2Search": true,
+ "noP3Search": true,
+ "p3Cat": true,
+ "noP3Tips": true,
+ "noP2Count": true,
+ "noP2Prog": true,
+ "noP3Count": true
 }

@@ -133,5 +133,12 @@
  "p2rec": true,
  "enCards": true,
  "enUI": true,
- "nameEn": "Hanbi"
+ "nameEn": "Hanbi",
+ "noP2Search": true,
+ "noP3Search": true,
+ "p3Cat": true,
+ "noP3Tips": true,
+ "noP2Count": true,
+ "noP2Prog": true,
+ "noP3Count": true
 }

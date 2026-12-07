@@ -942,5 +942,12 @@
  ],
  "showGuide": true,
  "dailyPod": true,
- "inbox": "3754c370-0c27-479c-8119-c45f33fc1480"
+ "inbox": "3754c370-0c27-479c-8119-c45f33fc1480",
+ "noP2Search": true,
+ "noP3Search": true,
+ "p3Cat": true,
+ "noP3Tips": true,
+ "noP2Count": true,
+ "noP2Prog": true,
+ "noP3Count": true
 }

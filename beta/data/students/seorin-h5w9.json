@@ -2478,5 +2478,12 @@
  "inbox": "0ea5fd63-8a86-4c68-aec3-c1d7af18370a",
  "ai": true,
  "p2rec": true,
- "sendRec": true
+ "sendRec": true,
+ "noP2Search": true,
+ "noP3Search": true,
+ "p3Cat": true,
+ "noP3Tips": true,
+ "noP2Count": true,
+ "noP2Prog": true,
+ "noP3Count": true
 }

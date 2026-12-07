@@ -2157,5 +2157,12 @@
  ],
  "showGuide": true,
  "dailyPod": true,
- "inbox": "7d3b8742-4bf6-4202-a164-288017b8e450"
+ "inbox": "7d3b8742-4bf6-4202-a164-288017b8e450",
+ "noP2Search": true,
+ "noP3Search": true,
+ "p3Cat": true,
+ "noP3Tips": true,
+ "noP2Count": true,
+ "noP2Prog": true,
+ "noP3Count": true
 }
