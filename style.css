@@ -1501,3 +1501,5 @@ button.grctr{cursor:pointer}
 .recnote p{margin:4px 0 0;font-size:15px;color:var(--ink);white-space:pre-wrap}
 
 .mcsum{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.mcsum .chip,.mctop .chip{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--line);color:var(--ink)}.chip.hot{background:#ffe1e1;color:#b42318}.chip.warm{background:#fff1d6;color:#9a5b00}.chip.ok{background:#dff5e6;color:#1e7a3c}.mctop{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.mcsent{font-size:17px;line-height:1.55;margin:4px 0 12px}.mcsent mark.bad{background:#ffe1e1;color:#b42318;border-radius:4px;padding:0 2px;text-decoration:line-through}.mcsent mark.good{background:#dff5e6;color:#1e7a3c;border-radius:4px;padding:0 2px}.mcwhy{font-size:14px;margin:0 0 10px}
+
+.sendbar{display:grid;gap:8px}.sendbar .btn{width:100%}.sendrow{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:6px}.sendrow input{width:20px;height:20px}

@@ -7,6 +7,7 @@
 //        → {"items": [{"corrected", "fixes", "better", "good"} | null, ...]}   Part 하나를 한 번에 첨삭
 //
 //   (학생 파일에 "sendRec": true 이고 ?keep=1 이면) 녹음 파일을 Storage "recordings" 버킷에 보관해요.
+// POST /send (FormData: s, m, p, i, q, text, fix, audio) → 학생이 고른 답변만 보관 (앱은 이제 이것만 씀)
 //   GET  .../recs?s=<학생코드>&days=30   (헤더 x-rec-key)  → {"mocks": [...]}  선생님용 모의고사별 녹음 (rec.html)
 //   POST .../review  (헤더 x-rec-key) body={"s","m","comment","notes":{녹음경로: 질문별 코멘트}}   선생님 코멘트
 //   GET  .../mine?s=<학생코드>                       → {"mocks": [...]}  학생이 내 녹음·코멘트 다시 보기
@@ -276,12 +277,12 @@ async function putObject(path: string, body: Blob | string, ct: string): Promise
 const KST = () => new Date(Date.now() + 9 * 3600_000);
 const safeId = (x: string) => /^[0-9]{8}-[0-9]{6}$/.test(x) ? x : "";
 // 녹음 하나: <학생>/<모의고사ID>/<순서>-p<Part>-<시각>.webm  + 같은 이름 .json (질문·받아쓰기)
-async function keepRecording(slug: string, audio: Blob, ctype: string, meta: { q: string; transcript: string; m: string; part: number; idx: number }) {
+async function keepRecording(slug: string, audio: Blob, ctype: string, meta: { q: string; transcript: string; m: string; part: number; idx: number; stable?: boolean }) {
   if (!SB_URL || !SB_SERVICE) return;
   const now = KST();
   const m = safeId(meta.m) || now.toISOString().slice(0, 10).replace(/-/g, "") + "-000000";
   const ext = ctype.includes("mp4") || ctype.includes("m4a") ? "m4a" : ctype.includes("ogg") ? "ogg" : ctype.includes("wav") ? "wav" : "webm";
-  const base = `${slug}/${m}/${String(meta.idx).padStart(2, "0")}-p${meta.part || 0}-${Date.now()}`;
+  const base = `${slug}/${m}/${String(meta.idx).padStart(2, "0")}-p${meta.part || 0}` + (meta.stable ? "" : `-${Date.now()}`); // stable: 다시 보내면 덮어쓰기
   let r = await putObject(`${base}.${ext}`, audio, ctype || "audio/webm");
   if (r.status === 404 || r.status === 400) { // 버킷이 없으면 만들고 다시
     await fetch(`${SB_URL}/storage/v1/bucket`, { method: "POST", headers: sbHead("application/json"), body: JSON.stringify({ id: REC_BUCKET, name: REC_BUCKET, public: false }) });
@@ -294,6 +295,14 @@ async function keepFix(slug: string, m: string, part: number, items: { q: string
   if (!SB_URL || !SB_SERVICE || !safeId(m)) return;
   const res = Array.isArray(out.items) ? out.items : [];
   await putObject(`${slug}/${m}/fix-p${part}.json`, JSON.stringify({ part, at: KST().toISOString().slice(0, 19), items: items.map((x, i) => ({ q: x.q, text: x.text, ...(res[i] ?? {}) })) }), "application/json");
+}
+// 학생이 '선생님께 보내기'로 보낸 답변 하나의 AI 첨삭을 fix-p<Part>.json 에 합치기 (같은 질문은 교체)
+async function upsertFix(slug: string, m: string, part: number, item: Record<string, unknown>) {
+  const path = `${slug}/${m}/fix-p${part}.json`;
+  const cur = (await sbJson(path)) as { items?: Record<string, unknown>[] } | null;
+  const items = (Array.isArray(cur?.items) ? cur!.items : []).filter((x) => x.q !== item.q);
+  items.push(item);
+  await putObject(path, JSON.stringify({ part, at: KST().toISOString().slice(0, 19), items }), "application/json");
 }
 async function sbList(prefix: string) {
   const r = await fetch(`${SB_URL}/storage/v1/object/list/${REC_BUCKET}`, { method: "POST", headers: sbHead("application/json"), body: JSON.stringify({ prefix, limit: 1000, sortBy: { column: "name", order: "desc" } }) });
@@ -363,6 +372,24 @@ Deno.serve(async (req) => {
     if (b.notes && typeof b.notes === "object") for (const [k, v] of Object.entries(b.notes).slice(0, 80)) { const t = String(v ?? "").trim().slice(0, 1500); if (t) notes[String(k).slice(0, 200)] = t; }
     const r = await putObject(`${s2}/${m2}/review.json`, JSON.stringify({ checked: b.checked === true, comment: String(b.comment ?? "").slice(0, 3000), notes, at: KST().toISOString().slice(0, 19) }), "application/json");
     return r.ok ? reply(200, { ok: true }) : reply(500, { error: "failed" });
+  }
+  if (req.method === "POST" && path.endsWith("/send")) { // 학생: 고른 답변만 선생님께 보내기
+    const fd = await req.formData().catch(() => null);
+    if (!fd) return reply(400, { error: "bad_request" });
+    const slug = String(fd.get("s") ?? "").replace(/[^a-z0-9-]/g, "");
+    if (!slug || !(await isStudent(slug)) || !(await wantsRec(slug))) return reply(403, { error: "not_allowed" });
+    const audio = fd.get("audio"), m = safeId(String(fd.get("m") ?? ""));
+    if (!(audio instanceof Blob) || !audio.size || !m) return reply(400, { error: "bad_request" });
+    if (audio.size > MAX_AUDIO) return reply(413, { error: "too_long" });
+    if (!(await bump(`send:${slug}`, 300))) return reply(429, { error: "daily_limit" });
+    const part = Number(fd.get("p")) || 0, idx = Number(fd.get("i")) || 0;
+    const q = String(fd.get("q") ?? "").slice(0, 400), text = String(fd.get("text") ?? "").slice(0, 4000);
+    let fix: Record<string, unknown> | null = null; try { fix = JSON.parse(String(fd.get("fix") ?? "null")); } catch (_) { fix = null; }
+    try {
+      await keepRecording(slug, audio, (audio.type || "audio/webm").split(";")[0], { q, transcript: text, m, part, idx, stable: true });
+      if (fix && typeof fix === "object" && part) await upsertFix(slug, m, part, { q, text, corrected: String(fix.corrected ?? "").slice(0, 4000), fixes: Array.isArray(fix.fixes) ? fix.fixes.slice(0, 20) : [] });
+      return reply(200, { ok: true });
+    } catch (e) { console.error("send", e); return reply(500, { error: "failed" }); }
   }
   if (req.method !== "POST") return reply(405, { error: "POST only" });
   const isStt = path.endsWith("/stt"), isFix = path.endsWith("/fix");
