@@ -809,7 +809,8 @@ async function loadMyRec(force){
   MYREC_LOADING=false; return MYREC;
 }
 const recFmt=m=>{ const a=String(m.at||""); return a? `${+a.slice(5,7)}/${+a.slice(8,10)} ${a.slice(11,16)}` : m.m; };
-function newComments(){ if(!MYREC) return 0; const seen=store.get(recSeenKey(),""); return MYREC.filter(m=>m.review&&hasFb(m.review)&&String(m.review.at)>seen).length; }
+const mhHidden=()=>store.get(`bandup-mhhide-${slug}`,[]);
+function newComments(){ if(!MYREC) return 0; const seen=store.get(recSeenKey(),""), H=mhHidden(); return MYREC.filter(m=>!H.includes(m.m)&&m.review&&hasFb(m.review)&&String(m.review.at)>seen).length; }
 /* 모의고사 기록: 끝난 모의고사를 이 기기에 저장 (녹음·내가 한 말·첨삭). sendRec 학생은 선생님 코멘트도 붙여 보여요 */
 let MH=null, MH_OPEN=null; const MH_MAX=30;
 function mhDB(){ return new Promise((res,rej)=>{ const r=indexedDB.open(`bandup-mock-${slug}`,1); r.onupgradeneeded=()=>r.result.createObjectStore("mocks",{keyPath:"id"}); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
@@ -825,7 +826,7 @@ async function saveMockHist(mt){
   MH=null;
 }
 function mhSrv(m){ const fx=n=>((m.fixes&&m.fixes[n]&&m.fixes[n].items)||[]); return {id:m.m,at:m.at,server:true,answers:(m.answers||[]).map(a=>{ const f=fx(a.part).find(x=>x.q===a.q); return {part:a.part,q:a.q,audio:a.audio||"",text:a.transcript||"",url:a.url||"",fix:f? {corrected:f.corrected||"",fixes:(f.fixes||[]).map(z=>({from:z.from,to:z.to}))} : null}; })}; }
-function mhList(){ const loc=MH||[]; const ids=new Set(loc.map(x=>x.id)); const srv=(MYREC||[]).filter(m=>!ids.has(m.m)).map(mhSrv); return [...loc,...srv].sort((a,b)=>String(b.at).localeCompare(String(a.at))); }
+function mhList(){ const H=mhHidden(); const loc=(MH||[]).filter(x=>!H.includes(x.id)); const ids=new Set((MH||[]).map(x=>x.id)); const srv=(MYREC||[]).filter(m=>!ids.has(m.m)&&!H.includes(m.m)).map(mhSrv); return [...loc,...srv].sort((a,b)=>String(b.at).localeCompare(String(a.at))); }
 const mhFmt=m=>{ const a=String(m.at||""); return a? `${+a.slice(5,7)}/${+a.slice(8,10)} ${a.slice(11,16)}` : ""; };
 const mhReview=m=>{ const r=MYREC&&MYREC.find(x=>x.m===m.id); return r&&r.review? r : null; };
 const hasFb=rv=>!!(rv&&(rv.comment||(rv.notes&&Object.keys(rv.notes).length)));
@@ -893,8 +894,9 @@ function renderMockHist(app){
       app.append(box); } }
   const del=el("button","btn","이 기록 지우기"); del.type="button"; del.style.marginTop="12px";
   del.onclick=async()=>{ if(del.dataset.c!=="1"){ del.dataset.c="1"; del.textContent="정말 지울까요?"; setTimeout(()=>{ del.dataset.c=""; del.textContent="이 기록 지우기"; },3000); return; }
-    try{ const db=await mhDB(); db.transaction("mocks","readwrite").objectStore("mocks").delete(m.id); }catch(_){} MH=null; MH_OPEN=null; render(); };
-  if(!m.server) app.append(del);
+    try{ const db=await mhDB(); db.transaction("mocks","readwrite").objectStore("mocks").delete(m.id); }catch(_){}
+    const H=mhHidden(); if(!H.includes(m.id)){ H.push(m.id); store.set(`bandup-mhhide-${slug}`,H.slice(-300)); } MH=null; MH_OPEN=null; render(); };
+  app.append(del);
 }
 function renderMock(app){
   endMock();
