@@ -15,6 +15,11 @@
    "no": 2,
    "date": "2026-12-03",
    "title": "Helping others · Microplastics · Gen Z"
+  },
+  {
+   "no": 3,
+   "date": "2026-12-08",
+   "title": "A quiet place · Ignoring someone"
   }
  ],
  "types": [
@@ -228,6 +233,115 @@
    "en": "I have never thought about it before.",
    "hint": "I have never thought",
    "gram": "처음 듣는 어려운 질문엔 이렇게 시간 벌기! <em>have never + p.p.</em> = 한 번도 ~한 적 없다."
+  },
+  {
+   "id": "hj301",
+   "kind": "ko",
+   "type": "품사",
+   "sessions": [
+    3
+   ],
+   "ko": "이 동네는 교통이 정말 편리해요.",
+   "en": "Public transport is really convenient in this area.",
+   "hint": "convenient",
+   "gram": "<em>convenient</em> = 편리한 (형용사), <em>convenience</em> = 편리함 (명사). 예: for convenience"
+  },
+  {
+   "id": "hj302",
+   "kind": "ko",
+   "type": "관사·전치사",
+   "sessions": [
+    3
+   ],
+   "ko": "저는 공원 근처에 살아요. 근처에 카페도 많아요.",
+   "en": "I live near a park. There are lots of cafés nearby.",
+   "hint": "near a park",
+   "gram": "<em>near</em> + 명사 (near a park), <em>nearby</em>는 뒤에 명사 없이 (cafés nearby). ❌ nearby a park"
+  },
+  {
+   "id": "hj303",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    3
+   ],
+   "ko": "저는 여기서 5년째 살고 있어요.",
+   "en": "I have lived here for 5 years.",
+   "hint": "I have lived",
+   "gram": "지금까지 이어지는 기간: <em>have lived</em> / <em>have been living</em> + for 기간."
+  },
+  {
+   "id": "hj304",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    3
+   ],
+   "ko": "저는 일 때문에 영어를 배워야 해요.",
+   "en": "I have to learn English for work.",
+   "hint": "have to learn",
+   "gram": "<em>have to</em> 뒤에는 동사원형. ❌ have to learning",
+   "mine": "I have to learning English"
+  },
+  {
+   "id": "hj305",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    3
+   ],
+   "ko": "그 팟캐스트는 생각할 거리를 많이 줘요.",
+   "en": "The podcast gives me a lot of food for thought.",
+   "hint": "food for thought",
+   "gram": "<em>food for thought</em> = 생각해 볼 거리."
+  },
+  {
+   "id": "hj306",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    3
+   ],
+   "ko": "그들은 행복해 보였어요.",
+   "en": "They seemed happy.",
+   "hint": "seemed happy",
+   "gram": "<em>seem</em> + 형용사 = ~해 보이다. (현재: They seem happy.)"
+  },
+  {
+   "id": "hj307",
+   "kind": "ko",
+   "type": "품사",
+   "sessions": [
+    3
+   ],
+   "ko": "제주는 아름다운 바다로 잘 알려져 있어요.",
+   "en": "Jeju is well known for its beautiful beaches.",
+   "hint": "well known for",
+   "gram": "<em>be well known for</em> + 명사 / -ing. know가 아니라 <em>known</em>."
+  },
+  {
+   "id": "hj308",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    3
+   ],
+   "ko": "저는 주말에 주로 넷플릭스를 보면서 시간을 보내요.",
+   "en": "I usually spend my weekends watching Netflix.",
+   "hint": "spend my weekends watching",
+   "gram": "<em>spend</em> + 시간 + <em>-ing</em> = ~하면서 시간을 보내다."
+  },
+  {
+   "id": "hj309",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    3
+   ],
+   "ko": "우리는 매일 소셜미디어에 노출되어 있어요.",
+   "en": "We are exposed to social media every day.",
+   "hint": "exposed to",
+   "gram": "<em>be exposed to</em> + 명사 = ~에 노출되다."
   }
  ],
  "part1": [],
@@ -352,6 +466,60 @@
    "ko": "암기하다",
    "ex": "I memorise new words every morning.",
    "s": 2
+  },
+  {
+   "w": "accidentally / deliberately",
+   "ko": "실수로 / 일부러",
+   "ex": "I deleted the message accidentally, not deliberately.",
+   "s": 3
+  },
+  {
+   "w": "ghost (someone)",
+   "ko": "잠수 타다, 갑자기 연락을 끊다",
+   "ex": "He ghosted me after our first date.",
+   "s": 3
+  },
+  {
+   "w": "horrendous",
+   "ko": "끔찍한, 대단히 충격적인",
+   "ex": "The traffic this morning was horrendous.",
+   "s": 3
+  },
+  {
+   "w": "put something down to ~",
+   "ko": "~ 탓으로 여기다",
+   "ex": "I put it down to stress.",
+   "s": 3
+  },
+  {
+   "w": "vulnerable",
+   "ko": "취약한, 상처받기 쉬운",
+   "ex": "I felt vulnerable after the break-up.",
+   "s": 3
+  },
+  {
+   "w": "stick with someone",
+   "ko": "(기억이) 계속 남다",
+   "ex": "That trip has really stuck with me.",
+   "s": 3
+  },
+  {
+   "w": "linger",
+   "ko": "오래 머무르다, 가시지 않다",
+   "ex": "The smell of coffee lingered in the room.",
+   "s": 3
+  },
+  {
+   "w": "lash out",
+   "ko": "(말로) 마구 몰아붙이다",
+   "ex": "He lashed out at his friends when he was stressed.",
+   "s": 3
+  },
+  {
+   "w": "do my makeup",
+   "ko": "화장을 하다",
+   "ex": "It takes me ten minutes to do my makeup.",
+   "s": 3
   }
  ],
  "group": "ielts",
