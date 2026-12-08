@@ -2664,8 +2664,8 @@ function saveDaily(L){
   st.ok=true; st.cnt=(st.cnt||0)+L.res.length; store.set(k,st);
 }
 function startDictation(words, title){ LD={words, title, i:0, res:[], checked:false, typed:""}; wordMode="spell"; go("words"); setTimeout(()=>speak(words[0][0]),250); }
-function norm(x){ return String(x||"").trim().toLowerCase().replace(/\s+/g," "); }
-function isRight(word, typed){ const t=norm(typed); return t===word.toLowerCase() || (ALT[word.toLowerCase()]||[]).includes(t); }
+function norm(x){ return String(x||"").normalize("NFKC").trim().toLowerCase().replace(/[\u2018\u2019\u02bc`´]/g,"'").replace(/[\u2010-\u2015]/g,"-").replace(/[.!?,]+$/,"").replace(/\s+/g," "); } // 대소문자·아이폰 둥근 따옴표(’)·끝 마침표 무시
+function isRight(word, typed){ const t=norm(typed); return t===norm(word) || (ALT[word.toLowerCase()]||[]).includes(t); }
 function diffSpans(correct, typed){
   // align typed to correct (edit distance) and mark letters of the correct word that were missed or wrong
   const a=correct.toLowerCase(), b=norm(typed); const n=a.length, m=b.length;
