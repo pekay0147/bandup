@@ -367,5 +367,8 @@
  "noP3Tips": true,
  "noP2Count": true,
  "noP2Prog": true,
- "noP3Count": true
+ "noP3Count": true,
+ "ai": true,
+ "p2rec": true,
+ "sendRec": true
 }

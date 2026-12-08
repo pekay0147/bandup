@@ -42,7 +42,7 @@ textarea.note{min-height:44px;resize:vertical;font-size:14px}.rev label{display:
 <script>
 const BASE="https://qbqttaqipapmeutdrvdc.supabase.co/functions/v1/speak-fix/";
 const ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFicXR0YXFpcGFwbWV1dGRydmRjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyNjEyNTEsImV4cCI6MjEwOTgzNzI1MX0.5Cd_ytAu7Vz4PNCEoXxkXkEL_aOmvrBYcLm5uYxgRwU"; // Supabase 공개 키 (app.js와 같음, 비밀 아님)
-const NAMES={"seorin-h5w9":"서린","eunsu-c7g3":"강은수"};
+const NAMES={"seorin-h5w9":"서린","eunsu-c7g3":"강은수","smile-k7v2":"문현주"};
 const $=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e;};
 const hdr=()=>({apikey:ANON,Authorization:"Bearer "+ANON,"x-rec-key":$("#key").value.trim()});
