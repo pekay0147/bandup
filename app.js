@@ -685,7 +685,8 @@ function recBox(st,key,timed){ // timed = Part 2: 녹음은 타이머 버튼(바
   const w=el("div","recbox"); const alive=()=>document.body.contains(w);
   const setText=t=>{ const s=S(); s.text=t; if(MT.fix) delete MT.fix[st.part]; if(MT.onAns) MT.onAns(); mhSaveSoon(); }; // 답이 바뀌면 그 Part 첨삭을 다시 받게
   const start=async()=>{
-    try{ speechSynthesis.cancel(); }catch(_){} stopRec();
+    let wasPlaying=false; try{ speechSynthesis.cancel(); }catch(_){} try{ if(spAudio && !spAudio.paused){ wasPlaying=true; spAudio.pause(); spAudio.currentTime=0; } }catch(_){} stopRec(); // 질문 음성이 나오는 중에 누르면 음성을 먼저 끄고 녹음 (iOS 는 재생 중엔 마이크가 막혀요)
+    if(wasPlaying) await new Promise(r=>setTimeout(r,250));
     const s=S(); let stream;
     try{ stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:false,autoGainControl:true}}); } // 잡음 제거는 자음을 뭉개서 끔 (Whisper 가 잡음에 강함)
     catch(_){ s.err="마이크를 쓸 수 없어요. 브라우저 설정에서 마이크를 허용해 주세요."; draw(); return; }
@@ -957,12 +958,12 @@ function renderMock(app){
   if(st.choose && !st.chosen) app.append(el("p","muted small introhint","학생인지 일하는지 영어로 답하면, 거기에 맞는 질문이 이어져요."));
   const partEnd=!S[MT.i+1] || S[MT.i+1].part!==st.part, live=()=>partEnd && aiOn() && partAnswers(st.part).length>0, first=live(), review=()=> D.p2rec? live() : first; // p2rec 학생(은수·기현): 받아쓰기가 끝나면 다시 판단 (Part 2 는 답이 이 질문 하나뿐)
   const label=()=> review()? `Part ${st.part} 첨삭 받기` : MT.i+1<S.length? (S[MT.i+1].part!==st.part? `Part ${S[MT.i+1].part}로 넘어가기` : "다음 질문") : "모의고사 끝내기";
-  const nx=el("button","btn primary vstart", label()); nx.type="button";
+  const nx=el("button","btn primary vstart", label()); nx.type="button"; nx.classList.add("mocknx");
   MT.onAns= D.p2rec? ()=>{ if(document.body.contains(nx)) nx.textContent=label(); } : null;
   nx.onclick=()=>{ if(st.choose && !st.chosen) chooseIntro(introKind(MT.ai&&MT.ai[MT.i]&&MT.ai[MT.i].text),true);
     if(review()){ endMock(); MT.review=st.part; render(); window.scrollTo(0,0); return; }
     endMock(); MT.i++; MT.phase=null; MT.left=0; render(); window.scrollTo(0,0); const n=MT.steps[MT.i]; if(n && canSpeak()) setTimeout(()=>speak(n.q),250); };
-  app.append(nx);
+  const bar=el("div","mockbar"); bar.append(nx); app.append(el("div","mockbar-sp"), bar); // 다음 버튼은 화면 맨 아래 고정
 }
 
 /* ---------- first-run profile (common app) ---------- */
