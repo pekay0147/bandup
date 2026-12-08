@@ -852,8 +852,14 @@ function mockHistPanel(app){
   for(const m of LIST){ const r=el("button","qbmrow recrow"); r.type="button"; const t=el("div");
     const parts=[1,2,3].map(n=>[n,m.answers.filter(a=>a.part===n).length]).filter(x=>x[1]).map(([n,c])=>`Part ${n} · ${c}`).join("  ");
     const cm=mhComment(m); t.append(el("span","from2",mhFmt(m)+" 모의고사"), el("p",null, cm? "💬 "+(cm.comment||"질문별 피드백이 도착했어요") : (parts||`답변 ${m.answers.length}개`)));
-    r.append(t, el("span","go","›")); r.onclick=()=>{ MH_OPEN=m.id; render(); window.scrollTo(0,0); }; p.append(r); }
+    r.append(t, el("span","go","›")); r.onclick=()=>{ MH_OPEN=m.id; render(); window.scrollTo(0,0); };
+    const x=el("button","mhdel","지우기"); x.type="button"; x.setAttribute("aria-label","이 기록 지우기");
+    x.onclick=async ev=>{ ev.stopPropagation(); if(x.dataset.c!=="1"){ x.dataset.c="1"; x.textContent="정말 지울까요?"; x.classList.add("on"); setTimeout(()=>{ x.dataset.c=""; x.textContent="지우기"; x.classList.remove("on"); },3000); return; }
+      await mhRemove(m); render(); };
+    const w=el("div","mhwrap"); w.append(r,x); p.append(w); }
 }
+async function mhRemove(m){ try{ const db=await mhDB(); db.transaction("mocks","readwrite").objectStore("mocks").delete(m.id); }catch(_){}
+  const H=mhHidden(); if(!H.includes(m.id)){ H.push(m.id); store.set(`bandup-mhhide-${slug}`,H.slice(-300)); } MH=null; }
 function renderMockHist(app){
   if(!MH){ mhAll().then(l=>{ MH=l; render(); }); app.append(el("p","muted small","불러오는 중…")); return; }
   if(D.sendRec && !MYREC){ loadMyRec().then(()=>render()); app.append(el("p","muted small","불러오는 중…")); return; }
@@ -894,8 +900,7 @@ function renderMockHist(app){
       app.append(box); } }
   const del=el("button","btn","이 기록 지우기"); del.type="button"; del.style.marginTop="12px";
   del.onclick=async()=>{ if(del.dataset.c!=="1"){ del.dataset.c="1"; del.textContent="정말 지울까요?"; setTimeout(()=>{ del.dataset.c=""; del.textContent="이 기록 지우기"; },3000); return; }
-    try{ const db=await mhDB(); db.transaction("mocks","readwrite").objectStore("mocks").delete(m.id); }catch(_){}
-    const H=mhHidden(); if(!H.includes(m.id)){ H.push(m.id); store.set(`bandup-mhhide-${slug}`,H.slice(-300)); } MH=null; MH_OPEN=null; render(); };
+    await mhRemove(m); MH_OPEN=null; render(); };
   app.append(del);
 }
 function renderMock(app){
