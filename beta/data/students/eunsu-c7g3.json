@@ -2415,6 +2415,12 @@
       "ko": "며칠 전에, 일전에",
       "ex": "I ran into my old friend the other day.",
       "s": 23
+    },
+    {
+      "w": "in no time",
+      "ko": "금방, 순식간에",
+      "ex": "Don't worry, I'll finish it in no time.",
+      "s": 24
     }
   ],
   "group": "self",
