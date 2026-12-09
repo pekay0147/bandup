@@ -1509,3 +1509,9 @@ button.grctr{cursor:pointer}
 .mockbar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 70%,transparent);display:flex;justify-content:center}.mockbar .mocknx{width:100%;max-width:520px;margin:0}.mockbar-sp{height:72px}
 
 .idea.hasstar.open .p2star{top:14px;transform:none}
+
+.vqmode{display:flex;gap:8px}.vqmode button{flex:1;font:inherit;font-size:13px;padding:9px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.vqmode button.on{border-color:var(--pri,#6b5cff);color:var(--pri,#6b5cff);font-weight:700}
+.vqcard{display:grid;gap:10px}.vqtop{display:flex;align-items:center;gap:8px}.vqw{font-size:22px;font-weight:700;margin:0;flex:1}
+.vqopts{display:grid;gap:8px}.vqopts button{font:inherit;text-align:left;padding:11px 13px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.vqopts button.ok{border-color:#1e9e5a;background:rgba(30,158,90,.12);color:#1e9e5a;font-weight:700}.vqopts button.no{border-color:#d23c3c;background:rgba(210,60,60,.1);color:#d23c3c}
+.vqres{text-align:center;display:grid;gap:6px}.vqbig{font-size:34px;font-weight:700;margin:0}.vqwl{text-align:left;font-size:14px;line-height:1.8}
