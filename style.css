@@ -1515,3 +1515,7 @@ button.grctr{cursor:pointer}
 .vqopts{display:grid;gap:8px}.vqopts button{font:inherit;text-align:left;padding:11px 13px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .vqopts button.ok{border-color:#1e9e5a;background:rgba(30,158,90,.12);color:#1e9e5a;font-weight:700}.vqopts button.no{border-color:#d23c3c;background:rgba(210,60,60,.1);color:#d23c3c}
 .vqres{text-align:center;display:grid;gap:6px}.vqbig{font-size:34px;font-weight:700;margin:0}.vqwl{text-align:left;font-size:14px;line-height:1.8}
+
+.p1mock{display:grid;gap:10px;margin-top:14px}.p1mh{display:grid;gap:2px}.p1mh b{font-size:17px}
+.p1chips{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto;padding:2px}.p1chip{font:inherit;font-size:13px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}.p1chip.on{background:var(--pri,#6b5cff);border-color:var(--pri,#6b5cff);color:#fff;font-weight:700}
+.p1tools{display:flex;justify-content:flex-end}.p1mock .btn{width:100%}

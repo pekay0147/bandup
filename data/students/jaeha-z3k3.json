@@ -520,5 +520,6 @@
  "noP3Tips": true,
  "noP2Count": true,
  "noP2Prog": true,
- "noP3Count": true
+ "noP3Count": true,
+ "p1Mock": true
 }

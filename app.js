@@ -569,6 +569,32 @@ function buildMock(){
   const k=new Date(Date.now()+9*3600e3).toISOString(); // 한국 시간 = 모의고사 ID (녹음 묶음)
   return {steps,i:0,phase:null,left:0,id:k.slice(0,10).replace(/-/g,"")+"-"+k.slice(11,19).replace(/:/g,"")};
 }
+
+/* ---------- Part 1만 연습 (학생 파일 "p1Mock": true) — 주제를 골라서 Part 1 질문만 ---------- */
+let P1SEL=new Set();
+function p1MockPanel(app){
+  const core=["Work","Study","Hometown","Home"]; const T=P1Q.topics.filter(t=>!core.includes(t.en) && t.qs && t.qs.length);
+  const box=el("div","panel p1mock");
+  const hd=el("div","p1mh"); hd.append(el("b",null,"Part 1만 연습"), el("span","muted small","주제를 골라서 Part 1 질문만 풀어요")); box.append(hd);
+  const chips=el("div","p1chips");
+  const cnt=el("p","muted small");
+  const go1=el("button","btn primary","");
+  const upd=()=>{ const n=P1SEL.size; cnt.textContent= n? `${n}개 주제 · 질문 약 ${n*4}개` : "주제를 고르지 않으면 랜덤으로 3개가 나와요"; go1.textContent= n? `선택한 주제로 시작 (${n})` : "랜덤 주제로 시작"; };
+  for(const t of T){ const c=el("button","p1chip"+(P1SEL.has(t.en)?" on":""), t.ko); c.type="button"; c.title=t.en;
+    c.onclick=()=>{ P1SEL.has(t.en)? P1SEL.delete(t.en) : P1SEL.add(t.en); c.classList.toggle("on"); upd(); }; chips.append(c); }
+  const tools=el("div","p1tools");
+  const clr=el("button","nav small","선택 해제"); clr.type="button"; clr.onclick=()=>{ P1SEL.clear(); chips.querySelectorAll(".p1chip.on").forEach(x=>x.classList.remove("on")); upd(); };
+  tools.append(clr);
+  go1.type="button"; go1.onclick=()=>{ MT=buildP1Mock(T); render(); window.scrollTo(0,0); };
+  box.append(chips, tools, cnt, go1); upd(); app.append(box);
+}
+function buildP1Mock(T){
+  const pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
+  const chosen= P1SEL.size? T.filter(t=>P1SEL.has(t.en)) : pick(T,3);
+  const steps=[]; for(const tp of chosen) pick(tp.qs,4).forEach(q=>steps.push({part:1,topic:tp.ko,q}));
+  const k=new Date(Date.now()+9*3600e3).toISOString();
+  return {steps,i:0,phase:null,left:0,p1only:true,id:k.slice(0,10).replace(/-/g,"")+"-"+k.slice(11,19).replace(/:/g,"")};
+}
 function stopMockTimer(){ if(mtTimer){ clearInterval(mtTimer); mtTimer=null; } }
 function endMock(){ stopMockTimer(); stopRec(); } // 질문을 떠날 때: 타이머 + 녹음 모두 정리 (녹음은 보내지 않고 버림)
 /* ---------- 말하기 첨삭: 답할 때마다 받아쓰기 → Part가 끝나면 한 번에 문법·단어·표현 교정 ----------
@@ -915,6 +941,7 @@ function renderMock(app){
     app.append(info);
     if(D.sendRec && aiOn()) app.append(el("p","muted small","🎙️ 모의고사가 끝나면 원하는 답변을 골라 선생님께 보낼 수 있어요."));
     const st=el("button","btn primary vstart","모의고사 시작"); st.type="button"; st.onclick=()=>{ MT=buildMock(); render(); window.scrollTo(0,0); }; app.append(st);
+    if(D.p1Mock && P1Q) p1MockPanel(app);
     mockHistPanel(app); return;
   }
   const S=MT.steps, st=S[MT.i];
@@ -922,7 +949,7 @@ function renderMock(app){
   if(!st){
     { const md=store.get(`bandup-mockday-${slug}`,{}); if(md.d!==today()) { md.d=today(); md.n=0; } if(!MT.counted){ md.n=(md.n||0)+1; MT.counted=1; } store.set(`bandup-mockday-${slug}`,md); }
     if(!MT.saved){ MT.saved=1; saveMockHist(MT); }
-    const e=el("div","empty"); e.append(el("div","big","✓"), el("h2",null,"모의고사 끝!"), el("p",null,`Part 1 ${S.filter(x=>x.part===1).length}문제 · Part 2 1문제 · Part 3 ${S.filter(x=>x.part===3).length}문제를 풀었어요.`));
+    const e=el("div","empty"); e.append(el("div","big","✓"), el("h2",null,"모의고사 끝!"), el("p",null, MT.p1only? `Part 1 ${S.length}문제를 풀었어요.` : `Part 1 ${S.filter(x=>x.part===1).length}문제 · Part 2 1문제 · Part 3 ${S.filter(x=>x.part===3).length}문제를 풀었어요.`));
     const again=el("button","btn primary","새 모의고사 보기"); again.type="button"; again.onclick=()=>{ MT=buildMock(); render(); window.scrollTo(0,0); };
     const bm=el("button","btn","내 모의고사 기록 보기"); bm.type="button"; bm.onclick=()=>{ const id=MT.id; MT=null; MH_OPEN=id; render(); window.scrollTo(0,0); };
     const home=el("button","btn","홈으로"); home.type="button"; home.onclick=()=>{ MT=null; go("home"); };
