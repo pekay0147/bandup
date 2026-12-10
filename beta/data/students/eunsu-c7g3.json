@@ -2459,5 +2459,6 @@
   "noP2Count": true,
   "noP2Prog": true,
   "spLite": true,
-  "noInboxBtn": true
+  "noInboxBtn": true,
+  "vocQuiz": true
 }
