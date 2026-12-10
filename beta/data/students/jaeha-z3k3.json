@@ -19,6 +19,12 @@
    "date": "2026-12-02",
    "title": "1회차 · A person who often helps others",
    "label": "1회"
+  },
+  {
+   "no": 4,
+   "date": "2026-12-10",
+   "title": "3회차 · A skill that took a long time",
+   "label": "3회"
   }
  ],
  "cards": [
@@ -210,6 +216,106 @@
    "gram": "구동사: take out books / take books out 둘 다 OK. 대명사는 <em>가운데</em>: take <em>them</em> out (❌ take out them). 예외: look for it 같은 동사는 안 떨어져요.",
    "hint": "took them out",
    "mine": "I took out them"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    4
+   ],
+   "id": "jh401",
+   "type": "단어 선택",
+   "ko": "저희 도시는 공원이 부족하고 교통이 너무 막혀요.",
+   "en": "My city doesn't have enough parks, and the traffic is terrible.",
+   "gram": "'도시에서 바꾸고 싶은 것' 단골 아이디어: <em>not enough parks</em> / <em>too noisy</em> / <em>terrible traffic</em> / <em>too much rubbish</em>.",
+   "hint": "not enough parks"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    4
+   ],
+   "id": "jh402",
+   "type": "동사·시제",
+   "ko": "저는 정치에는 별로 관심이 없어요.",
+   "en": "I'm not really interested in politics.",
+   "gram": "<em>interested</em>는 형용사라 be동사로 부정해요: I'm not interested in ~. ❌ I don't interested in",
+   "hint": "I'm not really interested in",
+   "mine": "I don't really interested in politics"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    4
+   ],
+   "id": "jh403",
+   "type": "관사·전치사",
+   "ko": "저는 주말에 강에 가는 걸 좋아해요.",
+   "en": "I like going to the river at the weekend.",
+   "gram": "장소로 '가다'는 <em>go to</em> + 장소. 동네에서 떠오르는 그 강이면 <em>the river</em>.",
+   "hint": "going to the river",
+   "mine": "I like to go the river"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    4
+   ],
+   "id": "jh404",
+   "type": "문장 구조",
+   "ko": "학교까지 버스로 45분 가고, 그다음 걸어서 15분 걸려요.",
+   "en": "It takes 45 minutes by bus, and then it's a 15-minute walk to school.",
+   "gram": "<em>It takes</em> + 시간 + <em>by bus</em> / <em>it's a 15-minute walk</em> (숫자-minute는 단수 + 하이픈).",
+   "hint": "it's a 15-minute walk"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    4
+   ],
+   "id": "jh405",
+   "type": "표현",
+   "ko": "저는 잠 깨려고 매일 아침 커피를 마셔요.",
+   "en": "I grab a coffee every morning to wake myself up.",
+   "gram": "<em>grab a coffee</em> = 커피 한잔하다(구어). <em>wake myself up</em> = 스스로 잠을 깨우다.",
+   "hint": "wake myself up"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    4
+   ],
+   "id": "jh406",
+   "type": "표현",
+   "ko": "저는 피곤하면 주로 배달시켜 먹어요.",
+   "en": "When I'm tired, I usually order delivery.",
+   "gram": "배달시키다 = <em>order delivery</em> / <em>get food delivered</em> / <em>order in</em>. ❌ order deliver",
+   "hint": "order delivery"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    4
+   ],
+   "id": "jh407",
+   "type": "단어 선택",
+   "ko": "저는 강남역에서 2호선으로 환승해요.",
+   "en": "I transfer to Line 2 at Gangnam Station.",
+   "gram": "환승하다 = <em>transfer</em> (또는 change). ❌ exchange",
+   "hint": "transfer",
+   "mine": "I exchange to Line 2 at Gangnam Station"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    4
+   ],
+   "id": "jh408",
+   "type": "단어 선택",
+   "ko": "시험기간에는 카페에서 늦게까지 공부해요.",
+   "en": "During the exam period, I study at a café until late.",
+   "gram": "시험기간 = <em>exam period</em> / <em>exam season</em> / <em>during exams</em>. ❌ testing time",
+   "hint": "exam period",
+   "mine": "During testing time, I study at a café until late"
   }
  ],
  "noGuide": true,
@@ -301,6 +407,36 @@
    "ko": "매우 흥미로운 (발음 /ˈfæsɪneɪtɪŋ/ 패-서-네이-팅)",
    "ex": "The museum was fascinating.",
    "s": 2
+  },
+  {
+   "w": "How do you find ~?",
+   "ko": "~는 어때요? (어떻게 생각해요?)",
+   "ex": "How do you find your new job?",
+   "s": 4
+  },
+  {
+   "w": "the elephant in the room",
+   "ko": "다 알지만 아무도 안 꺼내는 문제",
+   "ex": "Phones are the elephant in the room.",
+   "s": 4
+  },
+  {
+   "w": "deteriorate",
+   "ko": "나빠지다, 악화되다",
+   "ex": "My eyesight has deteriorated.",
+   "s": 4
+  },
+  {
+   "w": "doomscrolling",
+   "ko": "나쁜 뉴스·영상을 계속 스크롤하는 것",
+   "ex": "I spent an hour doomscrolling last night.",
+   "s": 4
+  },
+  {
+   "w": "blanket ban",
+   "ko": "전면 금지",
+   "ex": "Some schools have a blanket ban on phones.",
+   "s": 4
   }
  ],
  "focus": {
