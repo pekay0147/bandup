@@ -2421,6 +2421,12 @@
       "ko": "금방, 순식간에",
       "ex": "Don't worry, I'll finish it in no time.",
       "s": 24
+    },
+    {
+      "w": "forfeit",
+      "ko": "(권리·자격 등을) 잃다, 몰수당하다 / 기권하다",
+      "ex": "If you cancel late, you forfeit your deposit.",
+      "s": 24
     }
   ],
   "group": "self",
