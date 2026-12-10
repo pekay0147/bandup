@@ -1992,6 +1992,33 @@ function renderYtPlayer(app,v){
 }
 
 
+
+/* ---------- 그럴싸한 오답 보기 고르기 (단어 퀴즈·젤리 공통) ----------
+   품사·구/단어·철자 모양(앞뒤 글자)·길이가 비슷한 걸 우선. 후보 = 내 단어장 + 사전(glossary). 뜻이 같거나 겹치면 제외. */
+const DX_SKIP=new Set(["관사","대명사","전치사","접속사","감탄사","조동사"]);
+function dxPos(w,ko){ const g=G&&G[String(w).toLowerCase()]; if(g&&g[0]) return g[0].replace(/\s.*$/,"");
+  if(/\s/.test(String(w).trim())) return "구"; const k=String(ko||"").trim().replace(/[\(\[].*?[\)\]]/g,"").split(/[,/·]/)[0].trim();
+  if(/다$/.test(k)) return "동사"; if(/(한|인|적인|운|은|는|ㄴ)$/.test(k)) return "형용사"; if(/게$|히$|로$/.test(k)) return "부사"; return "명사"; }
+const dxNorm=t=>String(t||"").replace(/\s+/g," ").trim().toLowerCase();
+function dxKoShort(ko){ return String(ko||"").split(/,\s*/).slice(0,2).join(", ").trim(); }
+function dxLev(a,b){ if(Math.abs(a.length-b.length)>3) return 9; const d=Array.from({length:b.length+1},(_,i)=>i); for(let i=1;i<=a.length;i++){ let p=d[0]; d[0]=i; for(let j=1;j<=b.length;j++){ const t=d[j]; d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1)); p=t; } } return d[b.length]; }
+function dxScore(q,x){ const a=dxNorm(q.w), b=dxNorm(x.w); let s=0;
+  if(dxPos(q.w,q.ko)===dxPos(x.w,x.ko)) s+=4; if(/\s/.test(a)===/\s/.test(b)) s+=3;
+  let p=0; while(p<a.length&&p<b.length&&a[p]===b[p]) p++; if(p>=2) s+=Math.min(p,5);
+  let e=0; while(e<a.length&&e<b.length&&a[a.length-1-e]===b[b.length-1-e]) e++; if(e>=2) s+=Math.min(e,4);
+  if(Math.abs(a.length-b.length)<=2) s+=1; if(a.length>4 && dxLev(a,b)<=2) s+=3; if(x.mine) s+=1;
+  return s+Math.random()*1.5; }
+function dxPick(q,pool,mode,n){ // mode 1: 보기 = 뜻, mode 2: 보기 = 영어
+  const lab=o=>dxNorm(mode===1?dxKoShort(o.ko):o.w); const qk=dxNorm(dxKoShort(q.ko)), qw=dxNorm(q.w);
+  const cand=[...pool.map(x=>({...x,mine:true}))];
+  const qPos=dxPos(q.w,q.ko), infl=w=>/(ed|ing|s)$/.test(w) && !/(ss|us|is)$/.test(w), qInfl=infl(qw), past=k=>/(았|었|였|했|랐|렸|났|갔|왔|졌|켰|쳤)다/.test(k);
+  if(G && !/\s/.test(qw)) for(const [w,v] of Object.entries(G)){ if(!v||!v[1]||w.length<4||DX_SKIP.has(v[0])) continue;
+    if(dxPos(w,v[1])!==qPos) continue; if(infl(w)!==qInfl) continue; if(past(v[1])!==past(q.ko||"")) continue; cand.push({w,ko:v[1]}); }
+  const ok=x=>{ const xw=dxNorm(x.w), xk=dxNorm(dxKoShort(x.ko)); if(!xw||!xk||xw===qw||xk===qk) return false; if(xk.includes(qk)||qk.includes(xk)) return false; return true; };
+  const scored=cand.filter(ok).map(x=>({x,s:dxScore(q,x)})).sort((a,b)=>b.s-a.s).slice(0,10);
+  const out=[], used=new Set([mode===1?qk:qw]);
+  for(const {x} of scored.sort(()=>Math.random()-.5)){ if(out.length>=n) break; const L=lab(x); if(used.has(L)) continue; used.add(L); out.push({...x, ko: mode===1? dxKoShort(x.ko) : x.ko}); }
+  return out; }
 /* ---------- 단어장 퀴즈: 내 단어장(선생님 단어 + 내가 담은 단어) 4지선다 ---------- */
 let VQ=null;
 function vqShuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
@@ -2011,7 +2038,7 @@ function vocQuiz(app,W){
     const b=el("button","btn primary","처음부터"); b.type="button"; b.onclick=()=>{ VQ=null; render(); }; r.append(b); c.append(r); app.append(c); return; }
   const q=Q.deck[Q.i];
   const lab=o=>String(Q.mode===1?o.ko:o.w).trim().toLowerCase();
-  if(!Q.opts){ const used=new Set([lab(q)]); const others=[]; for(const x of vqShuffle(pool)){ if(others.length>=3) break; const L=lab(x); if(x===q || used.has(L)) continue; used.add(L); others.push(x); } Q.opts=vqShuffle([q,...others]); } // 뜻(또는 단어)이 같은 보기는 빼기
+  if(!Q.opts){ Q.opts=vqShuffle([q,...dxPick(q,pool.filter(x=>x!==q),Q.mode,3)]); } // 그럴싸한 오답 (품사·철자 모양 비슷한 것)
   const pg=el("div","prog"); pg.append(el("span",null,`${Q.i+1} / ${Q.deck.length}`), el("span",null,`맞힘 ${Q.score}`)); app.append(pg);
   const bar=el("div","bar"); const bi=el("i"); bi.style.width=(Q.i/Q.deck.length*100)+"%"; bar.append(bi); app.append(bar);
   const c=el("div","panel vqcard");
@@ -2065,10 +2092,13 @@ function jRoaming(max){ const st=jState(), t=today(); const pool=jPool(); const 
 function jMerged(){ const st=jState(), t=today(); return Object.values(st.m).filter(m=>m.d>t).length; }
 function jTotal(){ return Object.keys(jState().m).length; }
 function jMark(it,ok){ const st=jState(); const m=st.m[it.k]||{n:0}; if(ok){ m.n=Math.min((m.n||0)+1,J_GAP.length); m.d=addD(today(),J_GAP[m.n-1]); st.m[it.k]=m; st.ok=(st.ok||0)+1; } else { st.miss=(st.miss||0)+1; } store.set(JK(),st); }
-function jOptions(it){ const pool=jPool().filter(x=>x.k!==it.k && x.kind===it.kind && x.en.toLowerCase()!==it.en.toLowerCase());
+function jOptions(it){ const nk=t=>String(t||"").replace(/\s+/g," ").trim().toLowerCase();
+  if(it.kind!=="s"){ const near=dxPick({w:it.en,ko:it.ko}, jPool().filter(x=>x.k!==it.k && x.kind!=="s").map(x=>({w:x.en,ko:x.ko})), 2, 3).map(x=>x.w); if(near.length>=3) return [it.en,...near].sort(()=>Math.random()-.5); }
+  const pool=jPool().filter(x=>x.k!==it.k && x.kind===it.kind && nk(x.en)!==nk(it.en) && nk(x.ko)!==nk(it.ko)); // 뜻이 같은 단어는 보기에서 빼기 (정답이 두 개처럼 보이지 않게)
   let extra= it.kind==="s"? (D.cards||[]).filter(c=>c.en && c.en!==it.en).map(c=>({en:c.en})) : Object.keys(G||{}).filter(w=>w.length>3 && w!==it.en.toLowerCase()).map(w=>({en:w}));
-  const pick=a=>a.sort(()=>Math.random()-.5); const opts=pick(pool).slice(0,3).map(x=>x.en);
-  for(const x of pick(extra)){ if(opts.length>=3) break; if(!opts.includes(x.en)) opts.push(x.en); }
+  const pick=a=>a.sort(()=>Math.random()-.5); const opts=[], seenO=new Set([nk(it.en)]);
+  for(const x of pick(pool)){ if(opts.length>=3) break; if(seenO.has(nk(x.en))) continue; seenO.add(nk(x.en)); opts.push(x.en); }
+  for(const x of pick(extra)){ if(opts.length>=3) break; if(seenO.has(nk(x.en))) continue; seenO.add(nk(x.en)); opts.push(x.en); }
   return pick([it.en, ...opts]); }
 function jBlob(it,size){ const b=el("button","jel"+(it.kind==="s"?" js":"")); b.type="button"; if(size) b.style.setProperty("--js",size+"px"); const pk=jPick(it); b.style.setProperty("--jsh",pk.flav[1]+"66");
   b.setAttribute("aria-label","젤리 잡기"); const w=el("span","jw"); w.style.animationDelay=(-Math.random()*2).toFixed(2)+"s"; w.innerHTML=jSvg(pk.shape,pk.flav); b.append(w); return b; }
