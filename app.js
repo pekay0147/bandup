@@ -1617,7 +1617,7 @@ function renderVocab(app){
   pageHead(app,"내 단어장",`단어 ${W.length}개`);
   const adds=el("div","vcadds");
   const b1=el("button","vcaddbtn","+ 직접 추가"); b1.type="button"; b1.onclick=()=>{ vcAdd=true; vcOcr=null; vcMode="list"; render(); };
-  adds.append(b1); if(D.inbox && (D.capLink || D.capOn)){ const b2=el("button","vcaddbtn","🔗 어디서든 바로 저장"); b2.type="button"; b2.onclick=()=>go("inbox"); adds.append(b2); } app.append(adds);
+  adds.append(b1); if(D.inbox && (D.capLink || D.capOn) && !D.noInboxBtn){ const b2=el("button","vcaddbtn","🔗 어디서든 바로 저장"); b2.type="button"; b2.onclick=()=>go("inbox"); adds.append(b2); } app.append(adds);
   if(vcAdd){ vocForm(app); return; }
   vocBackfill();
   if(!W.length){ app.append(el("p","muted small","아직 단어가 없어요. 큐카드에서 모르는 단어를 눌러 '+ 내 단어장에 추가'를 누르거나, 위의 '+ 직접 추가'로 모아 보세요.")); return; }

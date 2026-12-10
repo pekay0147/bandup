@@ -2459,5 +2459,6 @@
   "noP3Tips": true,
   "noP2Count": true,
   "noP2Prog": true,
-  "spLite": true
+  "spLite": true,
+  "noInboxBtn": true
 }
