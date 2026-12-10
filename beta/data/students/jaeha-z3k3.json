@@ -325,5 +325,6 @@
  "noP2Prog": true,
  "noP3Count": true,
  "p1Mock": true,
- "sendRec": true
+ "sendRec": true,
+ "vocQuiz": true
 }
