@@ -1621,8 +1621,8 @@ function renderVocab(app){
   if(vcAdd){ vocForm(app); return; }
   vocBackfill();
   if(!W.length){ app.append(el("p","muted small","아직 단어가 없어요. 큐카드에서 모르는 단어를 눌러 '+ 내 단어장에 추가'를 누르거나, 위의 '+ 직접 추가'로 모아 보세요.")); return; }
-  const seg=el("div","modeseg"); seg.setAttribute("role","tablist");
-  for(const [k,label] of [["list","전체 보기"],["card","카드로 외우기"],["quiz","퀴즈"]]){ const b=el("button"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(vcMode===k)); b.append(el("b",null,label)); b.onclick=()=>{ vcMode=k; render(); }; seg.append(b); }
+  const seg=el("div","modeseg two"); seg.setAttribute("role","tablist");
+  for(const [k,label] of [["list","전체 보기"],["card","카드로 외우기"]]){ const b=el("button"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(vcMode===k)); b.append(el("b",null,label)); b.onclick=()=>{ vcMode=k; render(); }; seg.append(b); }
   app.append(seg);
   if(vcMode==="list"){
     const sq=el("input","idsearch"); sq.id="vcsearch"; sq.type="search"; sq.placeholder="영어나 한국어로 검색"; sq.value=vcQuery; sq.autocomplete="off"; sq.setAttribute("aria-label","단어 검색");
@@ -1645,7 +1645,7 @@ function renderVocab(app){
       box.append(r); });
     wrap.append(box); app.append(wrap, none); if(vcQuery) filt(); return;
   }
-  if(vcMode==="quiz"){ vocQuiz(app,W); return; }
+  if(vcMode==="quiz") vcMode="card"; // 퀴즈 탭은 뺐어요 (비슷한 뜻 보기 문제)
   if(!vcState || vcState.n!==W.length){ vcState={ids:W.map((_,i)=>i).sort(()=>Math.random()-.5), i:0, show:false, n:W.length}; }
   const S=vcState, w=W[S.ids[S.i]];
   const pg=el("div","prog"); pg.append(el("span",null,`${S.i+1} / ${S.ids.length}`)); const sh=el("button","linkbtn","다시 섞기"); sh.type="button"; sh.onclick=()=>{ vcState=null; render(); }; pg.append(sh); app.append(pg);
