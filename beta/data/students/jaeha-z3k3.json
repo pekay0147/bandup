@@ -222,18 +222,6 @@
    "sessions": [
     4
    ],
-   "id": "jh401",
-   "type": "단어 선택",
-   "ko": "저희 도시는 공원이 부족하고 교통이 너무 막혀요.",
-   "en": "My city doesn't have enough parks, and the traffic is terrible.",
-   "gram": "'도시에서 바꾸고 싶은 것' 단골 아이디어: <em>not enough parks</em> / <em>too noisy</em> / <em>terrible traffic</em> / <em>too much rubbish</em>.",
-   "hint": "not enough parks"
-  },
-  {
-   "kind": "ko",
-   "sessions": [
-    4
-   ],
    "id": "jh402",
    "type": "동사·시제",
    "ko": "저는 정치에는 별로 관심이 없어요.",
