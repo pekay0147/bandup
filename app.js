@@ -1996,7 +1996,7 @@ function renderYtPlayer(app,v){
 let VQ=null;
 function vqShuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function vocQuiz(app,W){
-  const pool=W.filter(w=>w.w&&w.ko);
+  const seenW=new Set(); const pool=W.filter(w=>{ if(!w.w||!w.ko) return false; const k=String(w.w).toLowerCase().trim(); if(seenW.has(k)) return false; seenW.add(k); return true; }); // 같은 단어 중복 제거
   if(pool.length<4){ app.append(el("p","muted small","뜻이 있는 단어가 4개 이상 모이면 퀴즈를 풀 수 있어요.")); return; }
   const key=pool.map(w=>w.w).join("|");
   if(!VQ || VQ.key!==key){ VQ={key, mode:1, deck:vqShuffle(pool), i:0, score:0, wrong:[], picked:null, opts:null}; }
@@ -2010,7 +2010,8 @@ function vocQuiz(app,W){
     if(Q.wrong.length){ const a=el("button","nav","틀린 것만 다시"); a.type="button"; a.onclick=()=>{ VQ={...Q, deck:vqShuffle(Q.wrong), i:0, score:0, wrong:[], picked:null, opts:null}; render(); }; r.append(a); }
     const b=el("button","btn primary","처음부터"); b.type="button"; b.onclick=()=>{ VQ=null; render(); }; r.append(b); c.append(r); app.append(c); return; }
   const q=Q.deck[Q.i];
-  if(!Q.opts) Q.opts=vqShuffle([q,...vqShuffle(pool.filter(x=>x!==q)).slice(0,3)]);
+  const lab=o=>String(Q.mode===1?o.ko:o.w).trim().toLowerCase();
+  if(!Q.opts){ const used=new Set([lab(q)]); const others=[]; for(const x of vqShuffle(pool)){ if(others.length>=3) break; const L=lab(x); if(x===q || used.has(L)) continue; used.add(L); others.push(x); } Q.opts=vqShuffle([q,...others]); } // 뜻(또는 단어)이 같은 보기는 빼기
   const pg=el("div","prog"); pg.append(el("span",null,`${Q.i+1} / ${Q.deck.length}`), el("span",null,`맞힘 ${Q.score}`)); app.append(pg);
   const bar=el("div","bar"); const bi=el("i"); bi.style.width=(Q.i/Q.deck.length*100)+"%"; bar.append(bi); app.append(bar);
   const c=el("div","panel vqcard");
