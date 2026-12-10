@@ -370,9 +370,9 @@
    "id": "jh404",
    "type": "문장 구조",
    "ko": "학교까지 버스로 45분 가고, 그다음 걸어서 15분 걸려요.",
-   "en": "It takes 45 minutes by bus, and then it's a 15-minute walk to school.",
-   "gram": "<em>It takes</em> + 시간 + <em>by bus</em> / <em>it's a 15-minute walk</em> (숫자-minute는 단수 + 하이픈).",
-   "hint": "it's a 15-minute walk"
+   "en": "It takes 45 minutes by bus and another 15 minutes on foot to get to school.",
+   "gram": "<em>It takes</em> + 시간 + <em>by bus</em>, 그리고 <em>another</em> + 시간 + <em>on foot</em> = 거기에 더해 걸어서 ~분. 끝에 <em>to get to school</em>을 붙이면 어디까지인지 분명해져요.",
+   "hint": "another 15 minutes on foot"
   },
   {
    "kind": "ko",
