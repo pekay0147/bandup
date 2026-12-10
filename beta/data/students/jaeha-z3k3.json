@@ -324,5 +324,6 @@
  "noP2Count": true,
  "noP2Prog": true,
  "noP3Count": true,
- "p1Mock": true
+ "p1Mock": true,
+ "sendRec": true
 }
