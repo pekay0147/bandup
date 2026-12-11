@@ -538,5 +538,6 @@
  "noP3Count": true,
  "ai": true,
  "p2rec": true,
- "sendRec": true
+ "sendRec": true,
+ "vocQuiz": true
 }
