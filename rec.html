@@ -34,7 +34,7 @@ textarea.note{min-height:44px;resize:vertical;font-size:14px}.rev label{display:
   <div><h1>밴드업 녹음함</h1><p class="sub">모의고사 1회씩 묶어서 보여요. 들어 보고 코멘트를 남기면 학생 앱에 바로 보여요.</p></div>
   <form class="bar" id="f">
     <input id="key" type="password" placeholder="관리자 키 (REC_ADMIN_KEY)" autocomplete="current-password" aria-label="관리자 키">
-    <select id="who" aria-label="학생"><option value="">전체 학생</option><option value="seorin-h5w9">서린</option><option value="eunsu-c7g3">강은수</option></select>
+    <select id="who" aria-label="학생"><option value="">전체 학생</option></select>
     <button class="pri" type="submit">불러오기</button>
   </form>
   <div id="out"><p class="sub">관리자 키를 넣고 불러오기를 눌러 주세요.</p></div>
@@ -48,6 +48,7 @@ const el=(t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!
 const hdr=()=>({apikey:ANON,Authorization:"Bearer "+ANON,"x-rec-key":$("#key").value.trim()});
 const fmt=a=>a? `${+a.slice(5,7)}/${+a.slice(8,10)} ${a.slice(11,16)}` : "";
 try{ $("#key").value=localStorage.getItem("bandup-reckey")||""; }catch(_){}
+for(const [sl,nm] of Object.entries(NAMES)){ const o=document.createElement("option"); o.value=sl; o.textContent=nm; $("#who").append(o); } // 학생 목록은 NAMES에서 자동으로
 { const qs=new URLSearchParams(location.search).get("s"); if(qs) $("#who").value=qs; if($("#key").value) setTimeout(()=>$("#f").requestSubmit(),0); }
 function mockCard(m){
   const d=el("details","mock"); const sm=el("summary"); const st=el("div","st");
