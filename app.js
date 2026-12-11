@@ -2008,13 +2008,44 @@ function dxScore(q,x){ const a=dxNorm(q.w), b=dxNorm(x.w); let s=0;
   let e=0; while(e<a.length&&e<b.length&&a[a.length-1-e]===b[b.length-1-e]) e++; if(e>=2) s+=Math.min(e,4);
   if(Math.abs(a.length-b.length)<=2) s+=1; if(a.length>4 && dxLev(a,b)<=2) s+=3; if(x.mine) s+=1;
   return s+Math.random()*1.5; }
+
+/* 뜻이 비슷한 보기 막기: 같은 '의미 묶음'에 들어가는 단어끼리는 보기로 같이 안 나오게 */
+const DX_CL=[
+ ["like","좋아|관심|열광|빠져|빠지|좋아하|애호|즐기|즐겨|팬|흥미|매료|반하|미치|열정|열중|몰두","interest|into|keen|fond|crazy about|mad about|fan of|passionate|enjoy|love|hooked|obsess|addicted|appeal|attract|fascinat"],
+ ["dislike","싫어|싫다|못 참|못참|질색|짜증|거슬|혐오|꺼리","hate|dislike|can't stand|cannot stand|loathe|annoy|get on my nerves|irritat|sick of|fed up"],
+ ["freq","가끔|때때로|이따금|종종|자주|띄엄띄엄|했다 안 했다|매번|항상|늘|언제나|매일|하루도|보통|대개|대체로|거의","sometimes|occasionally|from time to time|now and then|now and again|on and off|every now|often|frequently|always|usually|daily|every single day|more often than not|regularly|on a daily basis|once in a blue moon|hardly ever|rarely|seldom"],
+ ["soon","금방|곧|즉시|순식간|바로|당장|빨리|신속","in no time|immediately|instantly|right away|soon|quickly|in a flash|straight away"],
+ ["happy","기쁜|기뻐|행복|신나|들뜬|황홀|만족","happy|delighted|thrilled|over the moon|on cloud nine|excited|pleased|satisfied|content"],
+ ["sad","슬픈|우울|속상|낙담|실망","sad|depressed|down|upset|disappoint|discourag|gloomy|miserable"],
+ ["worry","걱정|불안|초조|긴장|두려|무서|겁","anxious|anxiety|worried|nervous|scared|afraid|fear|frighten|tense|uneasy"],
+ ["tired","피곤|지친|지치|녹초|기진|탈진|진이 빠|힘이 빠","tired|exhausted|worn out|drained|burned out|burnt out|knackered|run down"],
+ ["angry","화나|화가|분노|짜증|열받","angry|mad at|furious|lose my temper|annoyed"],
+ ["easy","쉬운|쉽|간단","easy|simple|piece of cake|effortless"],
+ ["hard","어려운|어렵|힘든|힘겨|고생","difficult|hard|tough|challenging|struggle"],
+ ["important","중요|핵심|필수","important|crucial|essential|vital|key|significant"],
+ ["understand","이해|알아듣|파악|알아채|알아내","understand|get it|figure out|realis|realiz|notice|grasp|make sense"],
+ ["remember","기억|떠오르|생각나|상기","remember|recall|remind|memory|come to mind|as far as I"],
+ ["try","시도|해 보|해보|도전|노력|애쓰","try|attempt|have a go|give it a go|give it a shot|effort|strive"],
+ ["stop","그만|멈추|중단|포기|끊","stop|quit|give up|cut down|cut back|drop out"],
+ ["think","생각|여기|간주|보다|판단","think|consider|reckon|regard|find|believe|suppose"],
+ ["help","돕|도와|도움|지원","help|assist|support|give a hand"],
+ ["big","큰|거대|막대|엄청","huge|big|enormous|massive|giant|vast"],
+ ["small","작은|조그|사소","small|tiny|little|minor"],
+ ["money","돈|비싼|저렴|싼|가격|비용","expensive|pricey|cheap|cost|price|afford"],
+ ["meet","만나|어울리|사귀|친해|잘 지내","get on with|get along|hang out|meet|socialis|socializ|make friends|hit it off"],
+];
+function dxClusters(w,ko){ const W=String(w||"").toLowerCase(), K=String(ko||""); const out=new Set();
+  for(const [id,kr,en] of DX_CL){ if(new RegExp(kr).test(K) || new RegExp("\\b("+en+")").test(W)) out.add(id); } return out; }
+function dxKoTokens(ko){ return new Set(String(ko||"").replace(/[~()\[\],.·/]/g," ").split(/\s+/).map(t=>t.replace(/(하다|되다|하는|한|적인|의|을|를|이|가|에|게|다)$/,"")).filter(t=>t.length>=2)); }
+function dxSimilar(q,x){ const a=dxClusters(q.w,q.ko), b=dxClusters(x.w,x.ko); for(const c of a) if(b.has(c)) return true;
+  const ta=dxKoTokens(q.ko), tb=dxKoTokens(x.ko); for(const t of ta) if(tb.has(t)) return true; return false; }
 function dxPick(q,pool,mode,n){ // mode 1: 보기 = 뜻, mode 2: 보기 = 영어
   const lab=o=>dxNorm(mode===1?dxKoShort(o.ko):o.w); const qk=dxNorm(dxKoShort(q.ko)), qw=dxNorm(q.w);
   const cand=[...pool.map(x=>({...x,mine:true}))];
   const qPos=dxPos(q.w,q.ko), infl=w=>/(ed|ing|s)$/.test(w) && !/(ss|us|is)$/.test(w), qInfl=infl(qw), past=k=>/(았|었|였|했|랐|렸|났|갔|왔|졌|켰|쳤)다/.test(k);
   if(G && !/\s/.test(qw)) for(const [w,v] of Object.entries(G)){ if(!v||!v[1]||w.length<4||DX_SKIP.has(v[0])) continue;
     if(dxPos(w,v[1])!==qPos) continue; if(infl(w)!==qInfl) continue; if(past(v[1])!==past(q.ko||"")) continue; cand.push({w,ko:v[1]}); }
-  const ok=x=>{ const xw=dxNorm(x.w), xk=dxNorm(dxKoShort(x.ko)); if(!xw||!xk||xw===qw||xk===qk) return false; if(xk.includes(qk)||qk.includes(xk)) return false; return true; };
+  const ok=x=>{ const xw=dxNorm(x.w), xk=dxNorm(dxKoShort(x.ko)); if(!xw||!xk||xw===qw||xk===qk) return false; if(xk.includes(qk)||qk.includes(xk)) return false; if(dxSimilar(q,x)) return false; return true; };
   const scored=cand.filter(ok).map(x=>({x,s:dxScore(q,x)})).sort((a,b)=>b.s-a.s).slice(0,10);
   const out=[], used=new Set([mode===1?qk:qw]);
   for(const {x} of scored.sort(()=>Math.random()-.5)){ if(out.length>=n) break; const L=lab(x); if(used.has(L)) continue; used.add(L); out.push({...x, ko: mode===1? dxKoShort(x.ko) : x.ko}); }
