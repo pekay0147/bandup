@@ -20,6 +20,11 @@
    "no": 3,
    "date": "2026-12-08",
    "title": "A quiet place · Ignoring someone"
+  },
+  {
+   "no": 4,
+   "date": "2026-12-11",
+   "title": "A skill · Is rejection good for us?"
   }
  ],
  "types": [
@@ -342,6 +347,127 @@
    "en": "We are exposed to social media every day.",
    "hint": "exposed to",
    "gram": "<em>be exposed to</em> + 명사 = ~에 노출되다."
+  },
+  {
+   "id": "hj401",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    4
+   ],
+   "ko": "저는 미술을 전공하고 있어요.",
+   "en": "I'm majoring in art.",
+   "hint": "majoring in",
+   "gram": "전공하다 = <em>major in</em> + 과목. 지금 하는 중이면 <em>I'm majoring in</em> ~."
+  },
+  {
+   "id": "hj402",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    4
+   ],
+   "ko": "저는 영어를 깊이 있게 공부하고 싶어요.",
+   "en": "I want to study English in depth.",
+   "hint": "in depth",
+   "gram": "<em>in depth</em> = 깊이 있게, 자세히. (in-depth + 명사: an in-depth interview)"
+  },
+  {
+   "id": "hj403",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    4
+   ],
+   "ko": "저는 보통 청바지를 입어요. 오늘은 급하게 코트를 입고 나왔어요.",
+   "en": "I usually wear jeans. Today I quickly put on my coat and left.",
+   "hint": "put on",
+   "gram": "<em>wear</em> = 입고 있는 상태 / <em>put on</em> = 입는 동작."
+  },
+  {
+   "id": "hj404",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    4
+   ],
+   "ko": "저는 주말에는 집에 있는 걸 더 좋아해요.",
+   "en": "I prefer to stay at home at the weekend.",
+   "hint": "prefer to stay",
+   "gram": "<em>prefer to</em> + 동사원형 / <em>prefer</em> + 명사 (I prefer tea). <em>prefer A to B</em>도 기억하기."
+  },
+  {
+   "id": "hj405",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    4
+   ],
+   "ko": "저는 하루에 커피를 두 잔 마셔요.",
+   "en": "I drink two cups of coffee a day.",
+   "hint": "two cups of coffee a day",
+   "gram": "횟수·양 + <em>a day</em> = 하루에 ~: a cup a day, two cups a day, three times a week."
+  },
+  {
+   "id": "hj406",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    4
+   ],
+   "ko": "집에서 회사까지 걸어서 15분 걸려요.",
+   "en": "It takes 15 minutes on foot from my house to work.",
+   "hint": "It takes 15 minutes on foot",
+   "gram": "<em>It takes</em> + 시간 + <em>on foot</em> = 걸어서 ~ 걸리다. ❌ by foot"
+  },
+  {
+   "id": "hj407",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    4
+   ],
+   "ko": "예전엔 늦게 일어나곤 했는데, 지금은 일찍 일어나는 게 익숙해요.",
+   "en": "I used to get up late, but now I'm used to getting up early.",
+   "hint": "I'm used to getting up early",
+   "gram": "<em>used to</em> + 동사원형 = 예전엔 ~하곤 했다 / <em>be used to</em> + <em>-ing</em> = ~에 익숙하다."
+  },
+  {
+   "id": "hj408",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    4
+   ],
+   "ko": "요즘 일이 많아서 정말 열심히 일했어요.",
+   "en": "I've been really busy lately, so I've worked hard.",
+   "hint": "lately",
+   "gram": "<em>late</em>(늦게) ≠ <em>lately</em>(요즘), <em>hard</em>(열심히) ≠ <em>hardly</em>(거의 ~않다), <em>high</em>(높이) ≠ <em>highly</em>(매우)."
+  },
+  {
+   "id": "hj409",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    4
+   ],
+   "ko": "저는 영상 편집이 익숙하지 않아요.",
+   "en": "I'm not familiar with editing videos.",
+   "hint": "not familiar with",
+   "gram": "~에 익숙하지 않다 = <em>I'm not familiar with</em> / <em>I'm not used to</em> -ing / <em>I'm not good at</em> ~.",
+   "mine": "I don't close to editing videos"
+  },
+  {
+   "id": "hj410",
+   "kind": "ko",
+   "type": "품사",
+   "sessions": [
+    4
+   ],
+   "ko": "저는 참을성이 없는 편이라 인내심을 더 길러야 해요.",
+   "en": "I'm not a very patient person, so I need more patience.",
+   "hint": "patience",
+   "gram": "<em>patient</em> = 참을성 있는 (형용사) / <em>patience</em> = 인내심 (명사)."
   }
  ],
  "part1": [],
@@ -520,6 +646,42 @@
    "ko": "화장을 하다",
    "ex": "It takes me ten minutes to do my makeup.",
    "s": 3
+  },
+  {
+   "w": "socially anxious",
+   "ko": "사람들 앞에서 불안한",
+   "ex": "I get a bit socially anxious in big crowds.",
+   "s": 4
+  },
+  {
+   "w": "appraise",
+   "ko": "평가하다",
+   "ex": "I worry about how people will appraise me.",
+   "s": 4
+  },
+  {
+   "w": "come easier",
+   "ko": "더 쉬워지다",
+   "ex": "Speaking came easier the more I practised.",
+   "s": 4
+  },
+  {
+   "w": "I'll go with ~",
+   "ko": "(고를 때) ~로 할게요",
+   "ex": "I'll go with an iced americano.",
+   "s": 4
+  },
+  {
+   "w": "on purpose",
+   "ko": "일부러",
+   "ex": "Making mistakes on purpose is a bit of an extreme way to learn.",
+   "s": 4
+  },
+  {
+   "w": "get behind the wheel",
+   "ko": "운전대를 잡다, 운전하다",
+   "ex": "I was nervous the first time I got behind the wheel.",
+   "s": 4
   }
  ],
  "group": "ielts",
