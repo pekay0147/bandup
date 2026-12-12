@@ -498,31 +498,6 @@
    "sessions": [
     5
    ],
-   "id": "jh506",
-   "type": "표현",
-   "ko": "저는 자기 전에는 휴대폰을 안 보려고 해요.",
-   "en": "I try not to look at my phone before bed.",
-   "gram": "~하지 않으려고 하다 = <em>try not to</em> + 동사원형. (not 위치 주의)",
-   "hint": "try not to"
-  },
-  {
-   "kind": "ko",
-   "sessions": [
-    5
-   ],
-   "id": "jh507",
-   "type": "문장 구조",
-   "ko": "시장은 마트보다 더 싸요.",
-   "en": "Markets are cheaper than supermarkets.",
-   "gram": "짧은 형용사 비교급은 <em>-er</em>만: cheaper. ❌ more cheaper",
-   "hint": "cheaper than",
-   "mine": "Markets are more cheaper than supermarkets"
-  },
-  {
-   "kind": "ko",
-   "sessions": [
-    5
-   ],
    "id": "jh508",
    "type": "표현",
    "ko": "거기는 가격이 저렴해서 학생들이 많이 가요.",
