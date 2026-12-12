@@ -2943,5 +2943,58 @@
  "noP3Tips": true,
  "noP2Count": true,
  "noP2Prog": true,
- "noP3Count": true
+ "noP3Count": true,
+ "barista": {
+  "title": "Steaming milk",
+  "base": "media/barista/steam/",
+  "parts": [
+   {
+    "f": "p1.mp4",
+    "en": "First, dip the steam wand about halfway into the milk jug, then turn the steam on.",
+    "ko": "스팀 완드를 피처 안에 반쯤 넣고 스팀을 켜세요."
+   },
+   {
+    "f": "p2.mp4",
+    "en": "You should only hear the stretching sound at the beginning.",
+    "ko": "이 소리는 처음에만 나야 해요."
+   },
+   {
+    "f": "p3.mp4",
+    "en": "After that, focus on creating a whirlpool to break down the bubbles and make the milk texture smoother.",
+    "ko": "소용돌이를 만들어 기포를 부수고 우유를 부드럽게 만드세요."
+   },
+   {
+    "f": "p4.mp4",
+    "en": "Once the jug gets too hot to hold, take your hand off and turn the steam wand off.",
+    "ko": "피처가 뜨거워지면 손을 떼고 스팀을 끄세요."
+   },
+   {
+    "f": "p5.mp4",
+    "en": "If you’re making an extra hot coffee, steam the milk for about another four seconds.",
+    "ko": "엑스트라 핫이면 4초 정도 더 스팀하세요."
+   },
+   {
+    "f": "p6.mp4",
+    "en": "As soon as you take the jug off the steam wand, wipe the wand straight away.",
+    "ko": "피처를 빼자마자 스팀 완드를 바로 닦으세요."
+   },
+   {
+    "f": "p7.mp4",
+    "en": "Give the milk a swirl,",
+    "ko": "피처를 살짝 돌려 우유를 섞고,"
+   },
+   {
+    "f": "p8.mp4",
+    "en": "pour it slowly into the coffee, and finish with some latte art.",
+    "ko": "커피에 천천히 붓고 라떼 아트로 마무리하세요."
+   },
+   {
+    "f": "p9.mp4",
+    "en": "Your turn! 이제 직접 말해 보세요.",
+    "ko": "한국어를 보고 영어로 먼저 말한 뒤 정답을 들어요."
+   }
+  ]
+ },
+ "noIdeas": true,
+ "noMock": true
 }

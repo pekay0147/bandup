@@ -134,6 +134,7 @@ function buildTabs(){
   const nav=$("#tabs nav"); nav.textContent="";
   const TABS= (typeof D!=="undefined" && D && D.jelly)? [["home","홈"],["jelly","젤리"],["cards","큐카드"]] : [["home","홈"],["cards","큐카드"],["ideas","아이디어"],["words","철자"]];
   if(typeof D!=="undefined" && D && D.noCards){ const i=TABS.findIndex(t=>t[0]==="cards"); if(i>=0) TABS.splice(i,1); }
+  if(typeof D!=="undefined" && D && D.noIdeas){ const i=TABS.findIndex(t=>t[0]==="ideas"); if(i>=0) TABS.splice(i,1); }
   if(typeof D!=="undefined" && D && D.typing) TABS.push(["typing","필사"]);
   nav.classList.toggle("three", TABS.length===3); nav.classList.toggle("five", TABS.length===5);
   for(const [k,label] of TABS){
@@ -176,6 +177,7 @@ function renderInner(){
   if(view.tab==="words") renderWords(app);
   if(view.tab==="mock") renderMock(app);
   if(view.tab==="bm") renderBmTab(app);
+  if(view.tab==="barista") renderBarista(app);
   if(view.tab==="idioms") renderIdioms(app);
   if(view.tab==="podpick") renderPodPick(app);
   if(view.tab==="vocab") renderVocab(app);
@@ -441,6 +443,29 @@ function installBar(app){
   if(deferredInstall){ const b=el("div","instbar"); b.append(el("span",null,"밴드업을 홈 화면에 앱으로 설치할 수 있어요."));
     const a=el("button","instbtn","앱 설치하기"); a.type="button"; a.onclick=async()=>{ const ev=deferredInstall; if(!ev) return; ev.prompt(); try{ await ev.userChoice; }catch(_){} deferredInstall=null; b.remove(); }; b.append(a); app.append(b); }
 }
+let BR=null;
+function renderBarista(app){
+  const B=D.barista; if(!B){ go("home"); return; } if(!BR) BR={i:0};
+  const P=B.parts, N=P.length, i=Math.max(0,Math.min(N-1,BR.i)), p=P[i], last=i===N-1;
+  const back=el("button","back","‹ 홈"); back.type="button"; back.onclick=()=>go("home"); app.append(back);
+  const hd=el("div"); hd.style.cssText="display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 10px"; hd.append(el("b",null,"☕ "+(B.title||"바리스타 영어")), el("span","muted small",`${i+1} / ${N}`)); app.append(hd);
+  const pr=el("div"); pr.style.cssText="display:flex;gap:4px;margin:0 2px 12px"; for(let k=0;k<N;k++){ const d=el("i"); d.style.cssText="flex:1;height:3px;border-radius:2px;background:"+(k<=i? "currentColor":"rgba(128,128,128,.25)"); pr.append(d); } app.append(pr);
+  const wrap=el("div"); wrap.style.cssText="position:relative;margin:0 auto;width:100%;max-width:min(420px,calc((100vh - 345px)*9/16));aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:#fdf6e9;box-shadow:0 10px 30px -14px rgba(0,0,0,.35);cursor:pointer;-webkit-tap-highlight-color:transparent";
+  const v=document.createElement("video"); v.src=B.base+p.f; v.poster=B.base+p.f.replace(/\.mp4$/,".jpg"); v.playsInline=true; v.setAttribute("playsinline",""); v.preload="auto"; v.style.cssText="width:100%;height:100%;object-fit:cover;display:block";
+  const hint=el("div",null, last? "끝! 탭하면 완료돼요" : "탭하면 다음 문장 ›"); hint.style.cssText="position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:rgba(20,20,20,.78);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none";
+  wrap.append(v,hint); app.append(wrap);
+  const done=()=>{ store.set(`bandup-barista-${slug}`,{d:today()}); touchDay(); BR=null; toast("오늘의 바리스타 연습 완료! ☕",true); go("home"); };
+  const next=()=>{ if(last){ done(); return; } BR.i=i+1; render(); window.scrollTo(0,0); };
+  wrap.onclick=next;
+  v.onended=()=>{ hint.style.opacity="1"; };
+  const pl=v.play(); if(pl && pl.catch) pl.catch(()=>{ hint.textContent="▶ 탭해서 재생"; hint.style.opacity="1"; wrap.onclick=()=>{ hint.style.opacity="0"; hint.textContent= last? "끝! 탭하면 완료돼요" : "탭하면 다음 문장 ›"; v.play(); wrap.onclick=next; }; });
+  if(!last){ const pre=document.createElement("link"); pre.rel="preload"; pre.as="video"; pre.href=B.base+P[i+1].f; app.append(pre); }
+  const row=el("div"); row.style.cssText="display:flex;gap:8px;margin:14px auto 0;max-width:420px";
+  const mk=(t,fn,dis)=>{ const b=el("button","btn",t); b.type="button"; b.style.flex="1"; b.disabled=!!dis; b.onclick=fn; return b; };
+  row.append(mk("‹ 이전",()=>{ BR.i=i-1; render(); },i===0), mk("↻ 다시 듣기",()=>{ hint.style.opacity="0"; v.currentTime=0; v.play(); }), mk(last? "완료 ✓":"다음 ›",next));
+  app.append(row);
+  if(p.en){ const t=el("p",null,p.en); t.style.cssText="margin:14px auto 0;max-width:420px;font-size:15px;line-height:1.5;text-align:center"; app.append(t); if(p.ko){ const k=el("p","muted small",p.ko); k.style.cssText="margin:4px auto 0;max-width:420px;text-align:center"; app.append(k); } }
+}
 function renderHome(app){
   statFlush(false);
   installBar(app);
@@ -464,6 +489,8 @@ function renderHome(app){
     sm.append(b);
     if(D.sendRec){ const n=newComments(); if(n){ const c=el("button","btn","💬 선생님 코멘트가 도착했어요 ("+n+")"); c.type="button"; c.style.marginTop="8px"; c.onclick=()=>{ MT=null; const seen=store.get(recSeenKey(),""); const nw=(MYREC||[]).filter(m=>m.review&&hasFb(m.review)&&String(m.review.at)>seen).sort((a,b)=>String(b.review.at).localeCompare(String(a.review.at)))[0]; MH_OPEN=nw? nw.m : null; go("mock"); }; sm.append(c); } else if(!MYREC) loadMyRec().then(()=>{ if(newComments() && view.tab==="home") render(); }); }
     app.append(sm); }
+  if(D.barista){ const sb=el("section","sec"); const bd=store.get(`bandup-barista-${slug}`,{}); const dn= bd.d===today(); sb.append(secHead("바리스타 영어", D.barista.title||""));
+    const b=el("button","btn primary", dn? "✓ 오늘 완료 · 한 번 더" : "☕ 오늘의 연습 시작하기  ›"); b.type="button"; b.onclick=()=>{ BR={i:0}; go("barista"); }; sb.append(b); app.append(sb); }
   // 오늘의 복습
   if(!D.homePod && !D.noteCards && !D.homeMock){
   const s1=el("section","sec"); s1.append(secHead("오늘의 복습"));
@@ -482,7 +509,7 @@ function renderHome(app){
   const list=el("div","box list2");
   if(!D.homePod && !D.noPod) list.append(podBlock());
   if(LS && !D.enUI){ const st=dailySpell(); const r=listRow(LIC.spell,"오늘의 철자", st.ok? `오늘 ${st.cnt}개 완료 ✓ · 다음 5개 하기` : `5개씩 듣고 쓰기 · ${st.done.length}/${spAll().length} 완료`,()=>startDaily(true)); if(st.ok) r.classList.add("spdone"); list.prepend(r); }
-  if(!D.homeMock && (D.group==="ielts" || D.group==="common" || D.demo || D.keepMock)) list.append(listRow(LIC.mock,"모의고사","Part 1·2·3 랜덤 · 약 12분",()=>{ MT=null; go("mock"); }));
+  if(!D.homeMock && !D.noMock && (D.group==="ielts" || D.group==="common" || D.demo || D.keepMock)) list.append(listRow(LIC.mock,"모의고사","Part 1·2·3 랜덤 · 약 12분",()=>{ MT=null; go("mock"); }));
   if(D.grammar) list.append(listRow(LIC.gram,"문법 지도","문장 성분 다섯 개로 보는 문법 한 장",()=>{ grAt={c:null,g:null,h:null,l:null,i:null}; go("grammar"); }));
   { const n=vocAll().length; list.append(listRow(LIC.voc,"내 단어장", n? `단어 ${n}개` : "모르는 단어를 모아 보세요",()=>{ vcState=null; vcAdd=false; vcOcr=null; go("vocab"); })); }
   if(D.inbox){ const sc=store.get(`bandup-screens-${slug}`,[]); if(sc.length) list.append(listRow(LIC.voc,"📸 캡쳐한 글",`${sc.length}개 · 모르는 단어를 눌러 담아요`,()=>go("screens"))); else if((D.capLink || D.capOn) && /iPhone|iPad/i.test(navigator.userAgent||"")) list.append(listRow(LIC.voc,"📸 뒷면 톡톡 캡쳐","보던 화면의 단어를 바로 담기 · 설정 1분",()=>go("inbox"))); }
