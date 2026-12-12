@@ -31,6 +31,12 @@
    "date": "2026-12-10",
    "title": "3회차 · A skill that took a long time",
    "label": "3회"
+  },
+  {
+   "no": 5,
+   "date": "2026-12-12",
+   "title": "4회차 · A time you had to wait",
+   "label": "4회"
   }
  ],
  "cards": [
@@ -423,6 +429,130 @@
    "gram": "시험기간 = <em>exam period</em> / <em>exam season</em> / <em>during exams</em>. ❌ testing time",
    "hint": "exam period",
    "mine": "During testing time, I study at a café until late"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    5
+   ],
+   "id": "jh501",
+   "type": "동사·시제",
+   "ko": "저는 지금 휴학 중이에요.",
+   "en": "I have taken a leave of absence.",
+   "gram": "휴학하다 = <em>take a leave of absence</em>. 지금까지 이어지는 상태라 <em>have taken</em>.",
+   "hint": "have taken a leave of absence",
+   "mine": "I have been leave of absence"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    5
+   ],
+   "id": "jh502",
+   "type": "관사·전치사",
+   "ko": "저는 주말마다 수영하러 가요.",
+   "en": "I go swimming every weekend.",
+   "gram": "<em>go swimming</em> (수영하러 가다) 또는 <em>go to the swimming pool</em> (수영장에 가다). ❌ go swimming pool",
+   "hint": "go swimming",
+   "mine": "I go swimming pool every weekend"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    5
+   ],
+   "id": "jh503",
+   "type": "단어 선택",
+   "ko": "요즘 너무 바빠서 운동을 거의 못 했어요.",
+   "en": "I've been so busy lately that I've hardly exercised.",
+   "gram": "<em>late</em>(늦게) ≠ <em>lately</em>(요즘), <em>hard</em>(열심히) ≠ <em>hardly</em>(거의 ~않다), <em>high</em>(높이) ≠ <em>highly</em>(매우).",
+   "hint": "lately / hardly"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    5
+   ],
+   "id": "jh504",
+   "type": "품사",
+   "ko": "영화가 너무 지루해서 저는 지루했어요.",
+   "en": "The film was so boring that I got bored.",
+   "gram": "<em>boring</em> = (사물이) 지루하게 하는 / <em>bored</em> = (사람이) 지루함을 느끼는.",
+   "hint": "boring / bored"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    5
+   ],
+   "id": "jh505",
+   "type": "문장 구조",
+   "ko": "가장 중요한 해결책은 스크린 타임을 줄이는 거예요.",
+   "en": "The most important solution is to reduce screen time.",
+   "gram": "최상급 <em>the most</em> 뒤에는 형용사가 와야 해요: <em>the most important</em> + 명사.",
+   "hint": "The most important solution",
+   "mine": "The most solution is to reduce screen time"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    5
+   ],
+   "id": "jh506",
+   "type": "표현",
+   "ko": "저는 자기 전에는 휴대폰을 안 보려고 해요.",
+   "en": "I try not to look at my phone before bed.",
+   "gram": "~하지 않으려고 하다 = <em>try not to</em> + 동사원형. (not 위치 주의)",
+   "hint": "try not to"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    5
+   ],
+   "id": "jh507",
+   "type": "문장 구조",
+   "ko": "시장은 마트보다 더 싸요.",
+   "en": "Markets are cheaper than supermarkets.",
+   "gram": "짧은 형용사 비교급은 <em>-er</em>만: cheaper. ❌ more cheaper",
+   "hint": "cheaper than",
+   "mine": "Markets are more cheaper than supermarkets"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    5
+   ],
+   "id": "jh508",
+   "type": "표현",
+   "ko": "거기는 가격이 저렴해서 학생들이 많이 가요.",
+   "en": "The prices are affordable, so a lot of students go there.",
+   "gram": "<em>affordable</em> = 부담 없는 가격의. <em>The prices are affordable</em> / <em>at an affordable price</em>.",
+   "hint": "affordable"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    5
+   ],
+   "id": "jh509",
+   "type": "표현",
+   "ko": "커피는 초콜릿이랑 잘 어울려요.",
+   "en": "Coffee goes well with chocolate.",
+   "gram": "~와 잘 어울리다 = <em>go well with</em> ~ (음식, 옷, 색깔).",
+   "hint": "goes well with"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    5
+   ],
+   "id": "jh510",
+   "type": "표현",
+   "ko": "저는 어릴 때 수영 강습을 받았어요.",
+   "en": "I took swimming lessons when I was a child.",
+   "gram": "강습을 받다 = <em>take lessons</em>. ❌ learn a lesson (교훈을 얻다)",
+   "hint": "took swimming lessons"
   }
  ],
  "noGuide": true,
@@ -622,6 +752,54 @@
    "ko": "전면 금지",
    "ex": "Some schools have a blanket ban on phones.",
    "s": 4
+  },
+  {
+   "w": "exporter",
+   "ko": "수출국, 수출업자",
+   "ex": "Vietnam is one of the world's biggest coffee exporters.",
+   "s": 5
+  },
+  {
+   "w": "end up -ing",
+   "ko": "결국 ~하게 되다",
+   "ex": "I ended up drinking three cups of coffee.",
+   "s": 5
+  },
+  {
+   "w": "fess up",
+   "ko": "(잘못을) 털어놓다, 실토하다",
+   "ex": "Come on, fess up. Did you eat my chocolate?",
+   "s": 5
+  },
+  {
+   "w": "busted",
+   "ko": "딱 걸렸다",
+   "ex": "I was busted eating snacks in class.",
+   "s": 5
+  },
+  {
+   "w": "bitter / savoury / mild",
+   "ko": "쓴 / 짭짤한·감칠맛 나는 / 순한",
+   "ex": "I prefer mild coffee because strong coffee is too bitter.",
+   "s": 5
+  },
+  {
+   "w": "frame of mind",
+   "ko": "(그때의) 기분, 마음 상태",
+   "ex": "A cup of coffee puts me in a great frame of mind to study.",
+   "s": 5
+  },
+  {
+   "w": "erratic",
+   "ko": "불규칙한, 변덕스러운",
+   "ex": "The weather has been really erratic this year.",
+   "s": 5
+  },
+  {
+   "w": "unbearable",
+   "ko": "견딜 수 없는",
+   "ex": "Waiting in long queues is unbearable for me.",
+   "s": 5
   }
  ],
  "focus": {
