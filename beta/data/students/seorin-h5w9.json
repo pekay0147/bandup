@@ -45,6 +45,11 @@
    "no": 8,
    "date": "2026-12-05",
    "title": "Head injury in sport · Garlic · Sports"
+  },
+  {
+   "no": 9,
+   "date": "2026-12-13",
+   "title": "Ignoring someone · A skill that took a long time"
   }
  ],
  "types": [
@@ -1677,6 +1682,118 @@
    "hint": "preparing for",
    "gram": "~을 준비하다 = <em>prepare for</em>. I'm ready to take = 볼 준비가 다 됐다는 뜻이라 달라요.",
    "mine": "I'm ready to take IELTS"
+  },
+  {
+   "id": "s9y1",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    9
+   ],
+   "ko": "우리 도시에는 병원과 학교가 많아요.",
+   "en": "There are many hospitals and schools in my city.",
+   "hint": "hospitals and schools",
+   "gram": "<em>many</em> 뒤에는 복수명사: hospital<em>s</em>, school<em>s</em>.",
+   "mine": "There are many hospital and school in my city."
+  },
+  {
+   "id": "s9y2",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    9
+   ],
+   "ko": "저는 쉬는 날에 자전거로 동네를 돌아다녀요.",
+   "en": "I get around my neighbourhood by bike on my days off.",
+   "hint": "get around",
+   "gram": "<em>get around</em> = 돌아다니다, 이동하다."
+  },
+  {
+   "id": "s9y3",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    9
+   ],
+   "ko": "저는 더위를 못 견뎌요.",
+   "en": "I can't stand the heat.",
+   "hint": "can't stand the heat",
+   "gram": "<em>stand the heat / the cold</em> = 더위·추위를 견디다. 주로 can't stand로 써요."
+  },
+  {
+   "id": "s9y4",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    9
+   ],
+   "ko": "그건 날씨에 따라 달라요.",
+   "en": "It depends on the weather.",
+   "hint": "It depends on",
+   "gram": "<em>depend</em>는 일반동사라 be동사 없이: It depend<em>s</em> on ~.",
+   "mine": "It is depends on the weather."
+  },
+  {
+   "id": "s9y5",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    9
+   ],
+   "ko": "커피를 너무 많이 마시면 속이 쓰려요.",
+   "en": "I get heartburn when I drink too much coffee.",
+   "hint": "heartburn",
+   "gram": "<em>heartburn</em> = 속 쓰림. get heartburn으로 써요."
+  },
+  {
+   "id": "s9y6",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    9
+   ],
+   "ko": "늦어서 죄송해요.",
+   "en": "I'm sorry I'm late.",
+   "hint": "I'm late",
+   "gram": "<em>late</em>는 형용사라 be동사가 필요해요: I <em>am</em> late.",
+   "mine": "I'm sorry I late."
+  },
+  {
+   "id": "s9y7",
+   "kind": "ko",
+   "type": "품사",
+   "sessions": [
+    9
+   ],
+   "ko": "영화가 너무 지루해서 저는 지루해졌어요.",
+   "en": "The movie was so boring that I got bored.",
+   "hint": "boring / bored",
+   "gram": "<em>boring</em> = 지루하게 하는(영화) / <em>bored</em> = 지루함을 느끼는(사람). so ~ that 구조."
+  },
+  {
+   "id": "s9y8",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    9
+   ],
+   "ko": "저는 둘 다 정말 싫어해요.",
+   "en": "I really hate both.",
+   "hint": "I really hate",
+   "gram": "<em>hate</em>는 일반동사라 be동사를 같이 쓰지 않아요.",
+   "mine": "I'm really hate both."
+  },
+  {
+   "id": "s9y9",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    9
+   ],
+   "ko": "제가 말하는 방식이 환자들의 기분에 영향을 줄 수 있어요.",
+   "en": "The way I speak can affect my patients' mood.",
+   "hint": "The way I speak",
+   "gram": "<em>the way</em> + 주어 + 동사 = ~하는 방식. <em>affect</em>(동사) = 영향을 주다."
   }
  ],
  "part1": [
@@ -2302,6 +2419,84 @@
    "ko": "미루다, 꾸물거리다",
    "ex": "I tend to procrastinate when I'm tired.",
    "s": 8
+  },
+  {
+   "w": "accidentally",
+   "ko": "실수로, 의도치 않게",
+   "ex": "I accidentally ignored her message.",
+   "s": 9
+  },
+  {
+   "w": "deliberately",
+   "ko": "의도적으로, 일부러",
+   "ex": "He deliberately left me on read.",
+   "s": 9
+  },
+  {
+   "w": "ghost",
+   "ko": "잠수타다, 갑자기 연락을 끊다",
+   "ex": "He ghosted me after our first date.",
+   "s": 9
+  },
+  {
+   "w": "horrendous",
+   "ko": "끔찍한, 대단히 충격적인",
+   "ex": "The traffic was horrendous this morning.",
+   "s": 9
+  },
+  {
+   "w": "put something down to ~",
+   "ko": "~ 탓으로 여기다",
+   "ex": "I put it down to stress.",
+   "s": 9
+  },
+  {
+   "w": "vulnerable",
+   "ko": "취약한, 상처받기 쉬운",
+   "ex": "Patients feel vulnerable in hospital.",
+   "s": 9
+  },
+  {
+   "w": "stick with someone",
+   "ko": "(말·기억이) 마음에 계속 남다",
+   "ex": "Her words really stuck with me.",
+   "s": 9
+  },
+  {
+   "w": "linger",
+   "ko": "오래 머무르다, 지속되다",
+   "ex": "The smell of coffee lingered in the room.",
+   "s": 9
+  },
+  {
+   "w": "lash out (at someone)",
+   "ko": "버럭 화내다",
+   "ex": "He lashed out at me for no reason.",
+   "s": 9
+  },
+  {
+   "w": "lash out on ~",
+   "ko": "~에 돈을 펑펑 쓰다",
+   "ex": "I lashed out on a new bag.",
+   "s": 9
+  },
+  {
+   "w": "immediately",
+   "ko": "즉시, 곧바로",
+   "ex": "I replied immediately.",
+   "s": 9
+  },
+  {
+   "w": "get around",
+   "ko": "돌아다니다",
+   "ex": "It's easy to get around Seoul by subway.",
+   "s": 9
+  },
+  {
+   "w": "heartburn",
+   "ko": "속 쓰림",
+   "ex": "Spicy food gives me heartburn.",
+   "s": 9
   }
  ],
  "podFiles": [
