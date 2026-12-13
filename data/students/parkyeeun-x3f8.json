@@ -55,6 +55,11 @@
    "no": 10,
    "date": "2026-12-06",
    "title": "Smiling · Christmas · Review"
+  },
+  {
+   "no": 11,
+   "date": "2026-12-13",
+   "title": "Ignoring · Barista · Living abroad"
   }
  ],
  "types": [
@@ -2106,6 +2111,103 @@
    "en": "I don't really feel the need to recycle in Korea.",
    "hint": "feel the need to",
    "gram": "<em>feel the need to</em> + 동사원형 = ~할 필요를 느끼다."
+  },
+  {
+   "id": "p11-01",
+   "kind": "ko",
+   "sessions": [
+    11
+   ],
+   "type": "문장 구조",
+   "ko": "저는 근무 시간이 고정되어 있어서 제 일이 좋아요.",
+   "en": "I like my job because the schedule is fixed.",
+   "hint": "because the schedule is fixed",
+   "gram": "이유는 <em>because</em> + 주어 + 동사. <em>The schedule is fixed</em> = 일정이 고정되어 있다."
+  },
+  {
+   "id": "p11-02",
+   "kind": "ko",
+   "sessions": [
+    11
+   ],
+   "type": "단어 선택",
+   "ko": "손님이 맛있다고 하면 성취감을 느껴요.",
+   "en": "I feel a sense of achievement when customers say the coffee is good.",
+   "hint": "a sense of achievement",
+   "gram": "<em>achievement</em> = 성취(감). <em>a sense of achievement</em>로 자주 써요."
+  },
+  {
+   "id": "p11-03",
+   "kind": "ko",
+   "sessions": [
+    11
+   ],
+   "type": "표현",
+   "ko": "저는 주문을 받다가 실수를 했어요.",
+   "en": "I made a mistake while taking an order.",
+   "hint": "made a mistake",
+   "gram": "실수하다 = <em>make a mistake</em>. ❌ do a mistake"
+  },
+  {
+   "id": "p11-04",
+   "kind": "ko",
+   "sessions": [
+    11
+   ],
+   "type": "단어 선택",
+   "ko": "그건 정말 난처한 상황이었어요.",
+   "en": "It was a really awkward situation.",
+   "hint": "situation",
+   "gram": "<em>situation</em> = 상황. (철자: sit-u-a-tion)"
+  },
+  {
+   "id": "p11-05",
+   "kind": "ko",
+   "sessions": [
+    11
+   ],
+   "type": "표현",
+   "ko": "호주에 있는 동안 그 시간을 최대한 알차게 보냈어요.",
+   "en": "I made the most of my time in Australia.",
+   "hint": "made the most of",
+   "gram": "<em>make the most of</em> ~ = ~을 최대한 활용하다, 뽕뽑다."
+  },
+  {
+   "id": "p11-06",
+   "kind": "ko",
+   "sessions": [
+    11
+   ],
+   "type": "동사·시제",
+   "ko": "저는 나이가 들면 작은 카페를 열고 싶어요.",
+   "en": "When I get old, I want to open a small café.",
+   "hint": "When I get old",
+   "gram": "나이가 들다 = <em>get old</em>. when 뒤에는 미래여도 현재형.",
+   "mine": "When I really old, I want to open a small café."
+  },
+  {
+   "id": "p11-07",
+   "kind": "ko",
+   "sessions": [
+    11
+   ],
+   "type": "표현",
+   "ko": "어제 못 가서 미안해요! 비행기표를 정리하느라 정신이 없었어요.",
+   "en": "Sorry I couldn't make it yesterday! I was so caught up trying to sort out my flights.",
+   "hint": "couldn't make it",
+   "gram": "<em>couldn't make it</em> = 못 갔다 / <em>be caught up -ing</em> = ~하느라 정신없다 / <em>sort out</em> = 해결하다."
+  },
+  {
+   "id": "p11-08",
+   "kind": "ko",
+   "sessions": [
+    11
+   ],
+   "type": "표현",
+   "ko": "알고 보니 제가 실수로 비행기를 두 번 예약했더라고요.",
+   "en": "Turns out I'd accidentally booked two flights.",
+   "hint": "Turns out",
+   "gram": "<em>(It) turns out</em> (that) ~ = 알고 보니 ~. <em>accidentally</em> = 실수로."
   }
  ],
  "part1": [
@@ -2925,6 +3027,84 @@
    "ko": "~할 필요를 느끼다",
    "ex": "I don't feel the need to buy a new phone.",
    "s": 10
+  },
+  {
+   "w": "deliberately",
+   "ko": "의도적으로, 일부러",
+   "ex": "She deliberately ignored my message.",
+   "s": 11
+  },
+  {
+   "w": "accidentally",
+   "ko": "실수로, 의도치 않게",
+   "ex": "I accidentally booked two flights.",
+   "s": 11
+  },
+  {
+   "w": "ghost",
+   "ko": "잠수타다, 갑자기 연락을 끊다",
+   "ex": "He ghosted me after our first date.",
+   "s": 11
+  },
+  {
+   "w": "horrendous",
+   "ko": "끔찍한, 대단히 충격적인",
+   "ex": "The traffic was horrendous this morning.",
+   "s": 11
+  },
+  {
+   "w": "put something down to ~",
+   "ko": "~ 탓으로 여기다",
+   "ex": "I put it down to stress.",
+   "s": 11
+  },
+  {
+   "w": "vulnerable",
+   "ko": "취약한, 상처받기 쉬운",
+   "ex": "I feel vulnerable when I speak English in public.",
+   "s": 11
+  },
+  {
+   "w": "stick with someone",
+   "ko": "(말·기억이) 마음에 계속 남다",
+   "ex": "Her words really stuck with me.",
+   "s": 11
+  },
+  {
+   "w": "linger",
+   "ko": "오래 머무르다, 지속되다",
+   "ex": "The smell of coffee lingered in the room.",
+   "s": 11
+  },
+  {
+   "w": "lash out on ~",
+   "ko": "~에 돈을 펑펑 쓰다",
+   "ex": "I lashed out on a new coffee machine.",
+   "s": 11
+  },
+  {
+   "w": "immediately",
+   "ko": "즉시, 곧바로",
+   "ex": "I replied immediately.",
+   "s": 11
+  },
+  {
+   "w": "make the most of ~",
+   "ko": "~을 최대한 활용하다",
+   "ex": "Let's make the most of the weekend.",
+   "s": 11
+  },
+  {
+   "w": "achievement",
+   "ko": "성취, 성취감",
+   "ex": "Finishing the course gave me a sense of achievement.",
+   "s": 11
+  },
+  {
+   "w": "heaps of",
+   "ko": "엄청 많은 (호주식 표현)",
+   "ex": "I'm gonna eat heaps of good food!",
+   "s": 11
   }
  ],
  "group": "ielts",
