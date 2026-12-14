@@ -2681,5 +2681,6 @@
  "noP2Count": true,
  "noP2Prog": true,
  "noP3Count": true,
- "vocQuiz": true
+ "vocQuiz": true,
+ "p1Mock": true
 }
