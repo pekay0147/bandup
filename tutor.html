@@ -47,7 +47,7 @@ const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
 const TID=new URLSearchParams(location.search).get("t")||"";
 const J=u=>fetch(u,{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error(u); return r.json(); });
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-let TUTOR=null, STU=[], BANK=null, view={s:null,tab:"log"};
+let TUTOR=null, STU=[], BANK=null, NOTION={}, view={s:null,tab:"log"};
 const app=$("#app");
 function head(sub){ app.textContent=""; const h=E("div"); h.append(Object.assign(E("div","logo"),{innerHTML:'Band<span>up</span> 튜터'}),E("p","hi",sub)); app.append(h); }
 
@@ -55,7 +55,8 @@ async function boot(){
   try{
     const T=await J("data/tutors.json"); TUTOR=(T.tutors||[]).find(x=>x.id===TID);
     if(!TUTOR){ head("링크를 다시 확인해 주세요"); app.append(E("p","note err","이 주소로는 튜터 정보를 찾을 수 없어요. 밴드업에서 받은 링크로 다시 열어 주세요.")); return; }
-    STU=(await Promise.all(TUTOR.students.map(s=>J(`data/students/${s}.json`).catch(()=>null)))).filter(Boolean);
+    const SL=TUTOR.students.map(x=>typeof x==="string"?{slug:x}:x); NOTION=Object.fromEntries(SL.map(x=>[x.slug,x.notion||""]));
+    STU=(await Promise.all(SL.map(x=>J(`data/students/${x.slug}.json`).catch(()=>null)))).filter(Boolean);
     home();
   }catch(e){ head("불러오지 못했어요"); app.append(E("p","note err","잠시 뒤에 다시 열어 주세요.")); }
 }
@@ -66,15 +67,15 @@ function home(){
   const box=E("div","list");
   STU.forEach(d=>{ const l=lastSes(d); const b=E("button","row"); b.type="button"; const t=E("span","t"); t.append(E("b",null,(d.name||d.slug)+"님"),E("span",null, l? `수업 ${d.sessions.length}회 · 최근 ${l.date}` : "아직 수업 기록이 없어요")); b.append(E("span","av",(d.name||"?")[0]),t,E("span","go","›")); b.onclick=()=>{ view={s:d.slug,tab:"log"}; student(); }; box.append(b); });
   if(!STU.length) box.append(E("p","note","아직 배정된 학생이 없어요.")); app.append(box);
-  const sent=store.get("bandup-tutor-sent-"+TID,[]);
-  if(sent.length){ app.append(E("h2",null,"내가 보낸 피드백")); const c=E("div","card"); sent.slice(-8).reverse().forEach(x=>c.append(E("p","note",`${x.date} · ${x.name}님 · 교정 ${x.n}개, 단어 ${x.w}개 · 밴드업 확인 후 앱에 올라가요`))); app.append(c); }
-  app.append(E("p","note","피드백은 밴드업에서 확인한 뒤 학생 앱의 큐카드와 단어장에 올라가요."));
+  app.append(E("h2",null,"수업 방법 (모든 튜터가 똑같이)"));
+  const g=E("div","card"); [["수업 전","학생을 누르고 '수업 준비'에서 질문을 뽑아 '전체 복사' → 노션 학생 페이지의 새 회차에 붙여 넣어요. 오늘의 단어 5~6개도 적어요."],["수업 중","노션 <피드백> 칸에 바로 적어요. ❌학생이 말한 문장 → ✅고친 문장, 새 표현은 '표현 : 뜻'."],["수업 후","회차 제목 앞에 ✅를 붙여요. 밴드업이 확인해서 학생 앱에 큐카드와 단어로 올려요."],["규칙","질문은 '수업 준비'에서 뽑은 것만 · 피드백은 한 수업에 5개 이상 · Part1은 2~3문장, Part2 서론은 20초 안에."]].forEach(([k,v])=>{ const q=E("div","q"); q.append(E("b",null,k),E("span",null,v)); g.append(q); }); app.append(g);
+  if(TUTOR.guide){ const a=E("a","btn","표준 수업 틀 (노션) ›"); a.href=TUTOR.guide; a.target="_blank"; a.rel="noopener"; a.style.cssText="justify-self:start;text-decoration:none"; app.append(a); }
 }
 function student(){
   const d=STU.find(x=>x.slug===view.s); if(!d){ home(); return; }
   head(`${d.name||d.slug}님`);
   const bk=E("button","back","‹ 내 학생"); bk.type="button"; bk.onclick=home; app.append(bk);
-  const tabs=E("div","tabs"); [["log","수업 기록"],["prep","수업 준비"],["fb","피드백 쓰기"],["rec","녹음"]].forEach(([k,l])=>{ const b=E("button",view.tab===k?"on":null,l); b.type="button"; b.onclick=()=>{ view.tab=k; student(); }; tabs.append(b); }); app.append(tabs);
+  const tabs=E("div","tabs"); [["log","수업 기록"],["prep","수업 준비"],["fb","피드백"],["rec","녹음"]].forEach(([k,l])=>{ const b=E("button",view.tab===k?"on":null,l); b.type="button"; b.onclick=()=>{ view.tab=k; student(); }; tabs.append(b); }); app.append(tabs);
   const a=E("a","btn sm","학생 앱 열기 ›"); a.href=`u/${d.slug}/`; a.target="_blank"; a.rel="noopener"; a.style.justifySelf="start"; a.style.textDecoration="none"; app.append(a);
   ({log:tabLog,prep:tabPrep,fb:tabFb,rec:tabRec})[view.tab](d);
 }
@@ -101,7 +102,7 @@ async function tabPrep(d){
   let P=store.get(prepKey(d.slug),null);
   const draw=()=>{ c.textContent="";
     const top=E("div","tabs"); const mk=E("button","btn pri",P?"전체 다시 뽑기":"질문 뽑기"); mk.type="button"; mk.onclick=()=>{ P=pickPrep(d,B); store.set(prepKey(d.slug),P); draw(); }; top.append(mk);
-    if(P){ const cp=E("button","btn","전체 복사"); cp.type="button"; cp.onclick=()=>{ const txt=prepText(d,P); (navigator.clipboard? navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{ cp.textContent="복사했어요 ✓"; setTimeout(()=>cp.textContent="전체 복사",1500); }).catch(()=>{ prompt("아래 내용을 복사하세요",txt); }); }; top.append(cp); }
+    if(P){ const cp=E("button","btn","전체 복사"); cp.type="button"; cp.onclick=()=>{ const txt=prepText(d,P); { const used=store.get(usedKey(d.slug),{p1:[],p2:[]}); used.p1=[...new Set([...used.p1,...P.p1.map(t=>t.en)])]; used.p2=[...new Set([...used.p2,P.p2])]; store.set(usedKey(d.slug),used); } (navigator.clipboard? navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{ cp.textContent="복사했어요 ✓"; setTimeout(()=>cp.textContent="전체 복사",1500); }).catch(()=>{ prompt("아래 내용을 복사하세요",txt); }); }; top.append(cp); }
     c.append(top);
     if(!P){ c.append(E("p","note","이 학생이 아직 안 한 주제로 Part 1 12개, Part 2 1개, Part 3 4문제를 뽑아 줘요.")); return; }
     const rv=review(d); if(rv.length){ c.append(E("h2",null,"지난 시간 복습 (한국어 보고 영어로)")); rv.forEach(k=>{ const q=E("div","q"); q.append(document.createTextNode(k.ko),E("em",null,"→ "+k.en)); q.lastChild.style.cssText="font-style:normal;color:var(--muted);font-size:13px"; c.append(q); }); }
@@ -109,42 +110,17 @@ async function tabPrep(d){
     P.p1.forEach((t,i)=>{ const q=E("div","q"); const hd=E("b",null,`${i+1}. ${t.en.toUpperCase()}`); const sw=E("button","btn sm","바꾸기"); sw.type="button"; sw.onclick=()=>{ const u=usedOf(d), have=new Set(P.p1.map(x=>x.en)); const pool=B.p1.filter(x=>!have.has(x.en)&&!u.p1.has(x.en)&&!["Work","Study","Hometown","Home"].includes(x.en)); if(!pool.length) return; const n=shuffle(pool)[0]; P.p1[i]={en:n.en,ko:n.ko,qs:shuffle(n.qs).slice(0,2)}; store.set(prepKey(d.slug),P); draw(); }; hd.append(sw); q.append(hd); t.qs.forEach(x=>q.append(E("span",null,x))); c.append(q); });
     c.append(E("h2",null,"Part 2")); { const q=E("div","q"); const hd=E("b",null,"CUE CARD"); const sw=E("button","btn sm","바꾸기"); sw.type="button"; sw.onclick=()=>{ const u=usedOf(d); const pool=B.p2.filter(x=>x.topic!==P.p2&&!u.p2.has(x.topic)); if(!pool.length) return; const n=shuffle(pool)[0]; P.p2=n.topic; P.p3=(B.p3.find(x=>x.no===n.no)||{qs:[]}).qs.slice(0,4); store.set(prepKey(d.slug),P); draw(); }; hd.append(sw); q.append(hd,E("span",null,P.p2)); c.append(q); }
     c.append(E("h2",null,"Part 3")); { const q=E("div","q"); (P.p3.length?P.p3:["(이 주제는 Part 3 질문이 문제은행에 없어요)"]).forEach(x=>q.append(E("span",null,x))); c.append(q); }
-    c.append(E("p","note","수업이 끝나면 '피드백 쓰기'에서 보내 주세요. 오늘 쓴 주제가 자동으로 기록돼서 다음에 겹치지 않아요."));
+    c.append(E("p","note","'전체 복사'를 누르면 이 주제들이 사용한 것으로 기록돼서 다음에 겹치지 않아요. 복사한 질문은 노션 학생 페이지의 새 회차에 붙여 넣어 주세요."));
   }; draw();
 }
 function review(d){ const l=lastSes(d); if(!l) return []; return (d.cards||[]).filter(k=>(k.sessions||[]).includes(l.no)&&k.ko&&k.en).slice(0,4); }
 function prepText(d,P){ return [`<Part1>`,...P.p1.map((t,i)=>`${i+1}. ${t.en.toUpperCase()} — ${t.qs.join(" / ")}`),``,`<Part2>`,P.p2,``,`<Part3>`,...P.p3].join("\n"); }
 function tabFb(d){
-  const P=store.get(prepKey(d.slug),null); const c=E("div","card");
-  const date=E("input"); date.type="date"; date.value=ymd(new Date());
-  c.append(E("label",null,"수업 날짜"),date);
-  c.append(E("h2",null,"교정한 문장"),E("p","note","학생이 틀리게 말한 문장과 고친 문장을 적어 주세요. 틀린 문장이 없으면 고친 문장(배운 표현)만 적어도 돼요."));
-  const pairs=E("div"); pairs.style.cssText="display:grid;gap:8px"; c.append(pairs);
-  const addPair=()=>{ const p=E("div","pair"); const x=E("input"); x.placeholder="❌ 학생이 말한 문장 (선택)"; const o=E("input"); o.placeholder="✅ 고친 문장 / 배운 표현"; const k=E("input"); k.placeholder="한국어 뜻 (선택)"; const n=E("input"); n.placeholder="설명 한 줄 (선택)"; p.append(x,o,k,n); p._v=()=>({x:x.value.trim(),o:o.value.trim(),k:k.value.trim(),n:n.value.trim()}); pairs.append(p); };
-  for(let i=0;i<3;i++) addPair(); const ap=E("button","btn sm","+ 문장 추가"); ap.type="button"; ap.onclick=addPair; ap.style.justifySelf="start"; c.append(ap);
-  c.append(E("h2",null,"오늘의 단어"));
-  const words=E("div"); words.style.cssText="display:grid;gap:8px"; c.append(words);
-  const addW=()=>{ const p=E("div","pair"); const g=E("div","grid3"); const w=E("input"); w.placeholder="단어·표현"; const k=E("input"); k.placeholder="뜻"; g.append(w,k); const ex=E("input"); ex.placeholder="예문 (선택)"; p.append(g,ex); p._v=()=>[w.value.trim(),k.value.trim(),ex.value.trim()]; words.append(p); };
-  for(let i=0;i<2;i++) addW(); const aw=E("button","btn sm","+ 단어 추가"); aw.type="button"; aw.onclick=addW; aw.style.justifySelf="start"; c.append(aw);
-  c.append(E("h2",null,"오늘 한 질문"));
-  const p2=E("input"); p2.placeholder="Part 2 주제"; p2.value=P?P.p2:""; const p1=E("input"); p1.placeholder="Part 1 주제 (쉼표로 구분)"; p1.value=P?P.p1.map(t=>t.en).join(", "):""; c.append(p1,p2);
-  c.append(E("h2",null,"메모 (밴드업에게)")); const memo=E("textarea"); memo.placeholder="학생 상태, 다음 시간 계획, 건의 사항 등"; c.append(memo);
-  const msg=E("p","note"); const send=E("button","btn pri","피드백 보내기"); send.type="button"; c.append(send,msg);
-  send.onclick=async()=>{
-    const fixes=[...pairs.children].map(p=>p._v()).filter(v=>v.o), ws=[...words.children].map(p=>p._v()).filter(v=>v[0]&&v[1]);
-    if(!fixes.length&&!ws.length){ msg.className="note err"; msg.textContent="교정한 문장이나 단어를 하나 이상 적어 주세요."; return; }
-    if(!d.form||!d.form.url){ msg.className="note err"; msg.textContent="이 학생은 전송 설정이 없어요. 밴드업에 알려 주세요."; return; }
-    const topics=p1.value.split(",").map(s=>s.trim()).filter(Boolean);
-    const payload={v:1,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),tutor:TID,tname:TUTOR.name,date:date.value,fixes,words:ws,p1:topics,p2:p2.value.trim(),memo:memo.value.trim()};
-    send.disabled=true; msg.className="note"; msg.textContent="보내는 중…";
-    try{
-      const u=new URL(d.form.url); const ids=[...u.searchParams.keys()].filter(k=>k.startsWith("entry.")); const fd=new URLSearchParams(); fd.set(ids[0],d.slug); fd.set(ids[1],"lesson"); fd.set(ids[2],JSON.stringify(payload));
-      await fetch(d.form.url.split("/viewform")[0]+"/formResponse",{method:"POST",mode:"no-cors",body:fd});
-      const sent=store.get("bandup-tutor-sent-"+TID,[]); sent.push({id:payload.id,date:payload.date,name:d.name||d.slug,n:fixes.length,w:ws.length}); store.set("bandup-tutor-sent-"+TID,sent.slice(-60));
-      const used=store.get(usedKey(d.slug),{p1:[],p2:[]}); used.p1=[...new Set([...used.p1,...topics])]; if(payload.p2) used.p2=[...new Set([...used.p2,payload.p2])]; store.set(usedKey(d.slug),used); store.set(prepKey(d.slug),null);
-      c.textContent=""; c.append(E("p","ok","피드백을 보냈어요 ✓"),E("p","note",`교정 ${fixes.length}개, 단어 ${ws.length}개. 밴드업에서 확인한 뒤 ${d.name||""}님 앱에 올라가요.`));
-    }catch(e){ send.disabled=false; msg.className="note err"; msg.textContent="보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."; }
-  };
+  const c=E("div","card");
+  c.append(E("p","note","피드백은 노션 학생 페이지에 적어요. 모든 튜터가 같은 방식으로 써요."));
+  [["틀린 문장","❌ I go swimming pool → ✅ I go swimming"],["새 표현","go well with : ~와 잘 어울리다"],["말하기 습관","Part2 서론이 너무 길어요 (목표 20초)"]].forEach(([k,v])=>{ const q=E("div","q"); q.append(E("b",null,k),E("span",null,v)); c.append(q); });
+  c.append(E("p","note","수업이 끝나면 회차 제목 앞에 ✅를 붙여 주세요. 밴드업이 확인한 뒤 이 학생 앱에 큐카드와 단어로 올라가고, '수업 기록'에도 보여요."));
+  const n=NOTION[d.slug]; if(n){ const a=E("a","btn pri","노션 학생 페이지 열기 ›"); a.href=n; a.target="_blank"; a.rel="noopener"; a.style.cssText="justify-self:start;text-decoration:none"; c.append(a); } else c.append(E("p","note err","이 학생의 노션 페이지가 아직 연결되지 않았어요. 밴드업에 알려 주세요."));
   app.append(c);
 }
 function tabRec(d){

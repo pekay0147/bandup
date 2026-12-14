@@ -3,12 +3,28 @@
   {
    "id": "t-sukang-q7x2",
    "name": "수강(테스트)",
+   "guide": "https://www.notion.so/43619fa9cfc981dc8b3afd911a28eefe",
    "students": [
-    "seorin-h5w9",
-    "jaeha-z3k3",
-    "smile-k7v2",
-    "hanbi-f3r8",
-    "parkyeeun-x3f8"
+    {
+     "slug": "seorin-h5w9",
+     "notion": "https://www.notion.so/40f19fa9cfc9806491cbf48b2b7258a3"
+    },
+    {
+     "slug": "jaeha-z3k3",
+     "notion": "https://www.notion.so/42819fa9cfc980808c15c0b02eed0ea1"
+    },
+    {
+     "slug": "smile-k7v2",
+     "notion": "https://www.notion.so/42019fa9cfc981e49406e2704a732ace"
+    },
+    {
+     "slug": "hanbi-f3r8",
+     "notion": "https://www.notion.so/42419fa9cfc981c1b4b4e8b0ae6e28f7"
+    },
+    {
+     "slug": "parkyeeun-x3f8",
+     "notion": "https://www.notion.so/3b719fa9cfc980359a6ed7df92520c3b"
+    }
    ]
   }
  ]
