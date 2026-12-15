@@ -7216,13 +7216,13 @@
    ]
   },
   {
-   "en": "Fruit and vegetables",
-   "ko": "과일·채소",
+   "en": "Fruit",
+   "ko": "과일",
    "qs": [
-    "Were there any kinds of fruit and vegetables you disliked as a child?",
-    "What kinds of fruit and vegetables do you dislike?",
-    "Where do you usually buy fruit and vegetables?",
-    "How often do you eat fruit and vegetables?"
+    "What's your favourite fruit?",
+    "How often do you eat fruit?",
+    "Were there any kinds of fruit you disliked as a child?",
+    "Where do you usually buy fruit?"
    ],
    "vocab": [
     [
@@ -7231,14 +7231,91 @@
      "Fresh tomatoes are really flavourful in summer."
     ],
     [
-     "bland",
-     "싱거운, 밍밍한",
-     "Hospital food is often quite bland."
-    ],
-    [
      "sour",
      "신",
      "I don't like sour fruit like lemons."
+    ],
+    [
+     "mouth-watering",
+     "군침 도는",
+     "The smell of grilled corn is mouth-watering."
+    ],
+    [
+     "a balanced diet",
+     "균형 잡힌 식단",
+     "I try to eat a balanced diet."
+    ],
+    [
+     "skip meals",
+     "끼니를 거르다",
+     "I try not to skip meals, even when I'm busy."
+    ],
+    [
+     "fresh produce",
+     "신선한 농산물",
+     "I buy fresh produce at the market."
+    ],
+    [
+     "in season",
+     "제철인",
+     "Strawberries are in season now."
+    ],
+    [
+     "fruit",
+     "과일",
+     "I eat fruit every morning."
+    ],
+    [
+     "healthy",
+     "건강한",
+     "I think fruit is a healthy snack."
+    ],
+    [
+     "vitamins",
+     "비타민",
+     "Oranges are full of vitamins."
+    ],
+    [
+     "ripe",
+     "잘 익은",
+     "I love eating ripe peaches in summer."
+    ],
+    [
+     "juicy",
+     "즙이 많은",
+     "Watermelon is my favourite because it's so juicy."
+    ],
+    [
+     "local market",
+     "동네 시장",
+     "I buy fruit at my local market."
+    ],
+    [
+     "get my five a day",
+     "하루에 과일과 채소 다섯 회분을 먹다(영국식 표현)",
+     "I add fruit to my breakfast to help me get my five a day."
+    ],
+    [
+     "go off",
+     "상하다",
+     "I buy small amounts of fruit so it doesn't go off before I eat it."
+    ]
+   ]
+  },
+  {
+   "en": "Vegetables",
+   "ko": "채소",
+   "qs": [
+    "Do you like vegetables?",
+    "What kinds of vegetables do you dislike?",
+    "Did you eat a lot of vegetables as a child?",
+    "How often do you eat vegetables?"
+   ],
+   "vocab": [
+    [
+     "bland",
+     "싱거운, 밍밍한",
+     "Hospital food is often quite bland."
     ],
     [
      "bitter",
@@ -7281,34 +7358,9 @@
      "A bowl of rice and vegetables is very filling."
     ],
     [
-     "mouth-watering",
-     "군침 도는",
-     "The smell of grilled corn is mouth-watering."
-    ],
-    [
      "home-cooked meal",
      "집밥",
      "Nothing beats a home-cooked meal."
-    ],
-    [
-     "a balanced diet",
-     "균형 잡힌 식단",
-     "I try to eat a balanced diet."
-    ],
-    [
-     "skip meals",
-     "끼니를 거르다",
-     "I try not to skip meals, even when I'm busy."
-    ],
-    [
-     "fresh produce",
-     "신선한 농산물",
-     "I buy fresh produce at the market."
-    ],
-    [
-     "in season",
-     "제철인",
-     "Strawberries are in season now."
     ],
     [
      "fussy about food",
@@ -7316,24 +7368,9 @@
      "I was fussy about food as a child."
     ],
     [
-     "fruit",
-     "과일",
-     "I eat fruit every morning."
-    ],
-    [
      "vegetables",
      "채소",
      "I try to eat more vegetables these days."
-    ],
-    [
-     "healthy",
-     "건강한",
-     "I think fruit is a healthy snack."
-    ],
-    [
-     "vitamins",
-     "비타민",
-     "Oranges are full of vitamins."
     ],
     [
      "organic",
@@ -7341,24 +7378,9 @@
      "My mum only buys organic vegetables."
     ],
     [
-     "ripe",
-     "잘 익은",
-     "I love eating ripe peaches in summer."
-    ],
-    [
-     "juicy",
-     "즙이 많은",
-     "Watermelon is my favourite because it's so juicy."
-    ],
-    [
      "crunchy",
      "아삭한",
      "I like crunchy vegetables like carrots."
-    ],
-    [
-     "local market",
-     "동네 시장",
-     "I buy fruit at my local market."
     ],
     [
      "supermarket",
@@ -7369,16 +7391,6 @@
      "picky eater",
      "편식하는 사람",
      "I was a picky eater when I was young."
-    ],
-    [
-     "get my five a day",
-     "하루에 과일과 채소 다섯 회분을 먹다(영국식 표현)",
-     "I add fruit to my breakfast to help me get my five a day."
-    ],
-    [
-     "go off",
-     "상하다",
-     "I buy small amounts of fruit so it doesn't go off before I eat it."
     ]
    ]
   },
@@ -7754,27 +7766,19 @@
    ]
   },
   {
-   "en": "Rubbish and recycling",
-   "ko": "쓰레기·재활용",
+   "en": "Rubbish",
+   "ko": "쓰레기",
    "qs": [
-    "How do you recycle things like paper and plastic?",
-    "What do you do when you see rubbish on the street?"
+    "What do you do when you see rubbish on the street?",
+    "Is there a lot of rubbish on the streets where you live?",
+    "Do you think people in your country drop too much litter?",
+    "Were you taught not to litter when you were a child?"
    ],
    "vocab": [
     [
      "polluted",
      "오염된",
      "The river used to be very polluted."
-    ],
-    [
-     "recycle",
-     "재활용하다",
-     "We recycle plastic and paper."
-    ],
-    [
-     "single-use plastic",
-     "일회용 플라스틱",
-     "I try to avoid single-use plastic."
     ],
     [
      "litter",
@@ -7785,21 +7789,6 @@
      "rubbish / trash",
      "쓰레기",
      "I take the rubbish out every evening."
-    ],
-    [
-     "separate",
-     "분리하다",
-     "In Korea, we separate our rubbish carefully."
-    ],
-    [
-     "plastic",
-     "플라스틱",
-     "I try to use less plastic."
-    ],
-    [
-     "food waste",
-     "음식물 쓰레기",
-     "We put food waste in a special bin."
     ],
     [
      "bin",
@@ -7817,26 +7806,6 @@
      "Air pollution is a big problem in my city."
     ],
     [
-     "reusable",
-     "재사용 가능한",
-     "I always carry a reusable water bottle."
-    ],
-    [
-     "reduce waste",
-     "쓰레기를 줄이다",
-     "I try to reduce waste by shopping carefully."
-    ],
-    [
-     "single-use",
-     "일회용의",
-     "I avoid single-use cups when I can."
-    ],
-    [
-     "eco-friendly",
-     "친환경적인",
-     "I buy eco-friendly cleaning products."
-    ],
-    [
      "fine",
      "벌금",
      "You can get a fine for not recycling properly."
@@ -7847,24 +7816,9 @@
      "Littering is not allowed in my neighbourhood."
     ],
     [
-     "compost",
-     "퇴비로 만들다",
-     "My grandmother composts her vegetable scraps."
-    ],
-    [
      "landfill",
      "쓰레기 매립지",
      "Most of our rubbish ends up in landfill."
-    ],
-    [
-     "packaging",
-     "포장재",
-     "I think there's too much plastic packaging."
-    ],
-    [
-     "biodegradable",
-     "생분해되는",
-     "I prefer bags that are biodegradable."
     ],
     [
      "waste management",
@@ -7882,24 +7836,9 @@
      "Untreated sewage can pollute the sea."
     ],
     [
-     "sustainable",
-     "지속 가능한",
-     "I want to live in a more sustainable way."
-    ],
-    [
-     "carbon footprint",
-     "탄소 발자국",
-     "I cycle to reduce my carbon footprint."
-    ],
-    [
      "conservation",
      "보존",
      "I think wildlife conservation is very important."
-    ],
-    [
-     "natural resources",
-     "천연자원",
-     "We should save our natural resources."
     ],
     [
      "deforestation",
@@ -7927,6 +7866,103 @@
      "We rely too much on fossil fuels."
     ],
     [
+     "urbanisation",
+     "도시화",
+     "Urbanisation has made my hometown much bigger."
+    ],
+    [
+     "wildlife",
+     "야생 동물",
+     "I love seeing wildlife in the countryside."
+    ]
+   ]
+  },
+  {
+   "en": "Recycling",
+   "ko": "재활용",
+   "qs": [
+    "How do you recycle things like paper and plastic?",
+    "Do you recycle at home?",
+    "Did your parents teach you to recycle when you were a child?",
+    "Do you think recycling is important?"
+   ],
+   "vocab": [
+    [
+     "recycle",
+     "재활용하다",
+     "We recycle plastic and paper."
+    ],
+    [
+     "single-use plastic",
+     "일회용 플라스틱",
+     "I try to avoid single-use plastic."
+    ],
+    [
+     "separate",
+     "분리하다",
+     "In Korea, we separate our rubbish carefully."
+    ],
+    [
+     "plastic",
+     "플라스틱",
+     "I try to use less plastic."
+    ],
+    [
+     "food waste",
+     "음식물 쓰레기",
+     "We put food waste in a special bin."
+    ],
+    [
+     "reusable",
+     "재사용 가능한",
+     "I always carry a reusable water bottle."
+    ],
+    [
+     "reduce waste",
+     "쓰레기를 줄이다",
+     "I try to reduce waste by shopping carefully."
+    ],
+    [
+     "single-use",
+     "일회용의",
+     "I avoid single-use cups when I can."
+    ],
+    [
+     "eco-friendly",
+     "친환경적인",
+     "I buy eco-friendly cleaning products."
+    ],
+    [
+     "compost",
+     "퇴비로 만들다",
+     "My grandmother composts her vegetable scraps."
+    ],
+    [
+     "packaging",
+     "포장재",
+     "I think there's too much plastic packaging."
+    ],
+    [
+     "biodegradable",
+     "생분해되는",
+     "I prefer bags that are biodegradable."
+    ],
+    [
+     "sustainable",
+     "지속 가능한",
+     "I want to live in a more sustainable way."
+    ],
+    [
+     "carbon footprint",
+     "탄소 발자국",
+     "I cycle to reduce my carbon footprint."
+    ],
+    [
+     "natural resources",
+     "천연자원",
+     "We should save our natural resources."
+    ],
+    [
      "recycling",
      "재활용",
      "Recycling is part of my daily routine."
@@ -7940,16 +7976,6 @@
      "solar power",
      "태양광 에너지",
      "My building uses solar power."
-    ],
-    [
-     "urbanisation",
-     "도시화",
-     "Urbanisation has made my hometown much bigger."
-    ],
-    [
-     "wildlife",
-     "야생 동물",
-     "I love seeing wildlife in the countryside."
     ],
     [
      "sort my rubbish",
