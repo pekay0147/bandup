@@ -600,7 +600,7 @@ function buildMock(){
 /* ---------- Part 1만 연습 (학생 파일 "p1Mock": true) — 주제를 골라서 Part 1 질문만 ---------- */
 let P1SEL=new Set();
 function p1MockPanel(app){
-  const core=["Work","Study","Hometown","Home"]; const T=P1Q.topics.filter(t=>!core.includes(t.en) && t.qs && t.qs.length);
+  const T=P1Q.topics.filter(t=>t.qs && t.qs.length); // 일·공부·고향·집 포함 (문제은행 맨 앞 4개)
   const box=el("div","panel p1mock");
   const hd=el("div","p1mh"); hd.append(el("b",null,"Part 1만 연습"), el("span","muted small","주제를 골라서 Part 1 질문만 풀어요")); box.append(hd);
   const chips=el("div","p1chips");
