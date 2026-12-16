@@ -648,7 +648,7 @@ const AI_ERR={daily_limit:"오늘 쓸 수 있는 횟수를 다 썼어요. 내일
   too_long:"녹음이 너무 길어요. 3분 안으로 답해 주세요.", server_not_ready:"첨삭 서버에 Groq 키가 아직 없어요.",
   not_student:"수강생 전용 기능이에요. 선생님께 받은 내 링크로 들어와 주세요."};
 const aiErrMsg=e=>AI_ERR[e && e.message] || "연결하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.";
-function stopRec(send){ if(REC){ REC.send=!!send; try{ if(REC.mr.state!=="inactive") REC.mr.stop(); }catch(_){} } }
+function stopRec(send){ if(REC){ REC.send=!!send; REC.user=true; try{ if(REC.mr.state!=="inactive") REC.mr.stop(); }catch(_){} } }
 async function aiPost(path, body, type){
   const base=aiBase(), headers={"Content-Type":type};
   if(base.startsWith(SB_URL)){ headers.apikey=SB_KEY; headers.Authorization="Bearer "+SB_KEY; } // Supabase 함수 호출용 공개 키 (비밀 아님)
@@ -748,6 +748,7 @@ function recBox(st,key,timed){ // timed = Part 2: 녹음은 타이머 버튼(바
     REC={mr,stream,chunks,t0:Date.now(),key,send:false,timer:setInterval(()=>{ if(alive()) draw(); },1000)};
     mr.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
     mr.onstop=async()=>{ const R=REC; clearInterval(R&&R.timer); stream.getTracks().forEach(t=>t.stop()); REC=null;
+      if(R && !R.user) R.send=true; // 전화·알림으로 녹음이 저절로 끊기면 그때까지 말한 부분은 살려요
       if(!R || !R.send){ if(alive()) draw(); return; }
       const blob=new Blob(chunks,{type:mr.mimeType||"audio/webm"});
       if(s.url) URL.revokeObjectURL(s.url); s.url=URL.createObjectURL(blob); s.blob=blob;
@@ -756,6 +757,8 @@ function recBox(st,key,timed){ // timed = Part 2: 녹음은 타이머 버튼(바
       try{ const r=await aiSTT(blob, [st.q, ...(st.say||[])].join(". ")); if(r.error==="no_speech"){ s.err="말소리가 잘 들리지 않았어요. 마이크 가까이에서 다시 답해 주세요."; } else setText(r.transcript); }
       catch(e){ s.err=aiErrMsg(e); }
       s.busy=false; if(alive()) draw(); };
+    mr.onerror=()=>{ try{ if(mr.state!=="inactive") mr.stop(); }catch(_){} };
+    stream.getAudioTracks().forEach(t=>{ t.onended=()=>{ try{ if(mr.state!=="inactive") mr.stop(); }catch(_){} }; });
     mr.start(); draw();
   };
   const editor=(val,ph,label,onSave,onCancel)=>{ const ta=el("textarea","aiin"); ta.id="aitxt-"+key; ta.rows=3; ta.value=val||""; ta.placeholder=ph; ta.autocapitalize="off"; ta.spellcheck=false;
@@ -1736,7 +1739,7 @@ async function cloudSync(full){ if(!D || !D.cloud || !cloudSess()) return false;
   catch(e){ cloudErr="동기화하지 못했어요. 잠시 후 다시 시도해 주세요."; }
   return changed; }
 function cloudBoot(){ if(!D || !D.cloud || !cloudSess()) return; cloudSync(false).then(ch=>{ if(ch){ try{ srs=store.get(`bandup-srs-${slug}`,srs); }catch(_){ } location.reload(); } });
-  let lastPull=Date.now(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"){ cloudPush(); return; } if(Date.now()-lastPull<60000) return; lastPull=Date.now(); cloudSync(false).then(ch=>{ if(ch) location.reload(); }); }); }
+  let lastPull=Date.now(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"){ cloudPush(); return; } if(Date.now()-lastPull<60000) return; lastPull=Date.now(); cloudSync(false).then(ch=>{ if(ch && !MT && !REC) location.reload(); }); }); }
 function renderCloud(app){
   const se=cloudSess(); const p=el("div","panel txbox");
   if(!se){
@@ -2898,7 +2901,7 @@ if("serviceWorker" in navigator && location.protocol==="https:" && !/claude|clau
 setTimeout(function waitD(){ if(typeof D!=="undefined" && D && D.slug){ capPending(); inboxPull(); cloudBoot(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && Date.now()-inboxLast>3000) inboxPull(); }); window.addEventListener("bandup-open",()=>{ if(Date.now()-inboxLast>1500) inboxPull(); }); } else setTimeout(waitD,150); },150);
 (function autoUpdate(){
   const cur=((document.querySelector('script[src*="app.js?v="]')||{}).src||"").split("v=")[1]; if(!cur) return; let last=0; const day0=today();
-  const check=()=>{ if(document.visibilityState!=="visible") return; if(today()!==day0){ const a=document.activeElement; if(!(a && /INPUT|TEXTAREA/.test(a.tagName))){ location.reload(); return; } } if(Date.now()-last<60000) return; last=Date.now();
+  const check=()=>{ if(document.visibilityState!=="visible") return; if(MT || REC) return; /* 모의고사·녹음 중에는 새로고침하지 않아요 */ if(today()!==day0){ const a=document.activeElement; if(!(a && /INPUT|TEXTAREA/.test(a.tagName))){ location.reload(); return; } } if(Date.now()-last<60000) return; last=Date.now();
     fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok? r.text():"").then(t=>{ const m=t.match(/app\.js\?v=(\d+)/); if(!m || m[1]===cur) return;
       const a=document.activeElement; if(a && /INPUT|TEXTAREA/.test(a.tagName)) return; location.reload(); }).catch(()=>{}); };
   document.addEventListener("visibilitychange",check); setInterval(check,10*60*1000);
