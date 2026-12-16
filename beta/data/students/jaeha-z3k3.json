@@ -31,6 +31,12 @@
    "date": "2026-12-12",
    "title": "4회차 · A time you had to wait",
    "label": "4회"
+  },
+  {
+   "no": 6,
+   "date": "2026-12-15",
+   "title": "5회차 · A plan you had to change",
+   "label": "5회"
   }
  ],
  "cards": [
@@ -409,6 +415,119 @@
    "en": "I took swimming lessons when I was a child.",
    "gram": "강습을 받다 = <em>take lessons</em>. ❌ learn a lesson (교훈을 얻다)",
    "hint": "took swimming lessons"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    6
+   ],
+   "id": "jh601",
+   "type": "관사·전치사",
+   "ko": "우리는 시간이 별로 없어요.",
+   "en": "We don't have enough time.",
+   "gram": "time은 셀 수 없어서 <em>little time</em> / <em>not enough time</em>. ❌ few time (few는 셀 수 있는 명사)",
+   "hint": "don't have enough time",
+   "mine": "We have few time."
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    6
+   ],
+   "id": "jh602",
+   "type": "주어-동사",
+   "ko": "저는 여행을 정말 좋아해요.",
+   "en": "I'm really fond of travelling.",
+   "gram": "<em>be fond of</em> ~ : be동사가 꼭 필요해요. ❌ I really fond of",
+   "hint": "I'm really fond of",
+   "mine": "I really fond of travelling."
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    6
+   ],
+   "id": "jh603",
+   "type": "동사·시제",
+   "ko": "저는 바쁠 때 사람들 연락을 자주 씹어요.",
+   "en": "I often ghost people when I'm busy.",
+   "gram": "습관은 현재형: <em>I often ghost</em>. ❌ I often ghosting",
+   "hint": "often ghost",
+   "mine": "I often ghosting people."
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    6
+   ],
+   "id": "jh604",
+   "type": "관사·전치사",
+   "ko": "우리는 같이 저녁을 먹었어요. 정말 맛있는 저녁이었어요.",
+   "en": "We had dinner together. We had a really nice dinner.",
+   "gram": "식사 이름엔 a를 안 붙여요: <em>have dinner</em>. 꾸며 주는 말이 있을 때만 <em>a nice dinner</em>.",
+   "hint": "had dinner",
+   "mine": "We had a dinner together."
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    6
+   ],
+   "id": "jh605",
+   "type": "관사·전치사",
+   "ko": "저는 요즘 영어에 집중하고 있어요.",
+   "en": "I have been concentrating on English these days.",
+   "gram": "~에 집중하다 = <em>concentrate on</em> ~. on을 빼면 안 돼요.",
+   "hint": "concentrating on",
+   "mine": "I have concentrated English."
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    6
+   ],
+   "id": "jh606",
+   "type": "표현",
+   "ko": "저는 계획 세우는 걸 좋아해요. 그렇긴 하지만 즉흥적인 것도 나쁘지 않아요.",
+   "en": "I like making plans. Having said that, being spontaneous isn't bad either.",
+   "gram": "반대 의견으로 넘어갈 때 = <em>Having said that</em> / <em>That said</em>.",
+   "hint": "Having said that"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    6
+   ],
+   "id": "jh607",
+   "type": "표현",
+   "ko": "저는 약속을 취소하려고 친구에게 문자를 보냈어요.",
+   "en": "I texted my friend to cancel our plan.",
+   "gram": "문자하다 = <em>text someone</em> / <em>send someone a message</em>.",
+   "hint": "texted my friend"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    6
+   ],
+   "id": "jh608",
+   "type": "표현",
+   "ko": "대안 계획이 있으면 실패했을 때 기댈 곳이 생겨요.",
+   "en": "Having a backup plan gives you something to fall back on if you fail.",
+   "gram": "기댈 것 = <em>something to fall back on</em>. 추상적인 말은 이렇게 풀어서 설명하기.",
+   "hint": "something to fall back on"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    6
+   ],
+   "id": "jh609",
+   "type": "단어 선택",
+   "ko": "아이들은 부모의 행동을 따라 해요.",
+   "en": "Children imitate their parents' behaviour.",
+   "gram": "따라 하다 = <em>copy</em> (베끼다) / <em>imitate</em> (모방하다) / <em>mimic</em> (흉내 내다).",
+   "hint": "imitate"
   }
  ],
  "noGuide": true,
@@ -578,6 +697,78 @@
    "ko": "견딜 수 없는",
    "ex": "Waiting in long queues is unbearable for me.",
    "s": 5
+  },
+  {
+   "w": "accidentally / deliberately",
+   "ko": "실수로 / 일부러",
+   "ex": "I accidentally ignored her message.",
+   "s": 6
+  },
+  {
+   "w": "ghost (someone)",
+   "ko": "잠수 타다, 갑자기 연락을 끊다",
+   "ex": "He ghosted me after our first date.",
+   "s": 6
+  },
+  {
+   "w": "horrendous",
+   "ko": "끔찍한, 대단히 충격적인",
+   "ex": "The traffic was horrendous this morning.",
+   "s": 6
+  },
+  {
+   "w": "put something down to ~",
+   "ko": "~ 탓으로 여기다",
+   "ex": "I put it down to stress.",
+   "s": 6
+  },
+  {
+   "w": "vulnerable",
+   "ko": "취약한, 상처받기 쉬운",
+   "ex": "Patients feel vulnerable in hospital.",
+   "s": 6
+  },
+  {
+   "w": "stick with someone",
+   "ko": "(기억이) 계속 남다",
+   "ex": "Her words really stuck with me.",
+   "s": 6
+  },
+  {
+   "w": "linger",
+   "ko": "오래 머무르다, 가시지 않다",
+   "ex": "The smell of coffee lingered in the room.",
+   "s": 6
+  },
+  {
+   "w": "lash out (at someone)",
+   "ko": "버럭 화내다",
+   "ex": "He lashed out at me for no reason.",
+   "s": 6
+  },
+  {
+   "w": "immediately",
+   "ko": "즉시, 곧바로",
+   "ex": "I replied immediately.",
+   "s": 6
+  },
+  {
+   "w": "having said that / that said",
+   "ko": "그렇긴 하지만",
+   "ex": "I like planning. That said, I sometimes change my mind.",
+   "s": 6
+  },
+  {
+   "w": "be fond of ~",
+   "ko": "~을 좋아하다",
+   "ex": "I'm really fond of my hometown.",
+   "s": 6
+  },
+  {
+   "w": "copy / imitate / mimic",
+   "ko": "베끼다 / 모방하다 / 흉내 내다",
+   "ex": "My little brother mimics everything I say.",
+   "s": 6
   }
  ],
  "focus": {
