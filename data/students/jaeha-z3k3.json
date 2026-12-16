@@ -629,18 +629,6 @@
    "sessions": [
     6
    ],
-   "id": "jh608",
-   "type": "표현",
-   "ko": "대안 계획이 있으면 실패했을 때 기댈 곳이 생겨요.",
-   "en": "Having a backup plan gives you something to fall back on if you fail.",
-   "gram": "기댈 것 = <em>something to fall back on</em>. 추상적인 말은 이렇게 풀어서 설명하기.",
-   "hint": "something to fall back on"
-  },
-  {
-   "kind": "ko",
-   "sessions": [
-    6
-   ],
    "id": "jh609",
    "type": "단어 선택",
    "ko": "아이들은 부모의 행동을 따라 해요.",
