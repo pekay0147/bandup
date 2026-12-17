@@ -474,7 +474,7 @@ function grDraw(svg, A, note){
     const lT=L.up?66:288, e0=L.up?SY-2:SY+58, l0=L.up?lT+LH:lT, mid=(e0+l0)/2;
     const g=S("g",{class:"gzbr"},deep), bx=L.left+(L.fw-L.gw)/2-PAD, bw=L.gw+PAD*2, bcx=bx+bw/2, band=S("g",{class:"gzband"},g);
     S("rect",{x:bx,y:lT-PAD,width:bw,height:LH+PAD*2,rx:14,fill:bg,"fill-opacity":.45,stroke:fg,"stroke-opacity":.35,"stroke-width":1,"stroke-dasharray":"3 4"},band);
-    const py=L.up?lT-PAD:lT+LH+PAD; S("rect",{x:bcx-L.pw/2,y:py-10,width:L.pw,height:20,rx:10,fill:"var(--surface)",stroke:fg,"stroke-opacity":.5,"stroke-width":1},band); T(band,"gzpl",bcx,py,c.phrase_ko,fg);
+    const py=L.up?lT-PAD-13:lT+LH+PAD+13; /* 구 이름표는 띠 바깥에 둬서 품사 칸과 안 겹치게 */ S("rect",{x:bcx-L.pw/2,y:py-10,width:L.pw,height:20,rx:10,fill:"var(--surface)",stroke:fg,"stroke-opacity":.5,"stroke-width":1},band); T(band,"gzpl",bcx,py,c.phrase_ko,fg);
     let lx=bx+PAD;
     c.words.forEach((wd,j)=>{ const lw=L.lws[j], lc=lx+lw/2;
       S("path",{class:"gzln",pathLength:1,d:`M${cx} ${e0} C${cx} ${mid} ${lc} ${mid} ${lc} ${l0}`,fill:"none",stroke:fg,"stroke-width":wd.head?2:1.25,"stroke-opacity":wd.head?.9:.5,"stroke-linecap":"round"},g);
