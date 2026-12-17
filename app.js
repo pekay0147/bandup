@@ -464,6 +464,7 @@ const grTokens = s => (s.replace(/’/g, "'").replace(/(n't|'(?:m|s|re|ve|ll|d))
   .match(/'?[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*/gu) ?? []).join(" ");
 function grValid(A,text){
   if(typeof A?.ko!=="string" || !A.ko.trim() || !Array.isArray(A.chunks) || !A.chunks.length) return false;
+  if(!/[가-힣]/.test(A.ko)) return false; // 해석이 영어 그대로 오면 버려요
   return A.chunks.every(c=>{
     if(typeof c?.text!=="string" || typeof c.role!=="string" || !Object.hasOwn(GR_ROLES,c.role) ||
        !GR_PHRASES.includes(c.phrase_ko) || !Array.isArray(c.words) || !c.words.length ||

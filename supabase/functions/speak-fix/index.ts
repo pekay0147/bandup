@@ -289,6 +289,7 @@ const parseTokens = (s: string) => (s.replace(/’/g, "'").replace(/(n't|'(?:m|s
   .match(/'?[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*/gu) ?? []).join(" ");
 function cleanParse(o: Record<string, unknown>, text: string) {
   if (typeof o?.ko !== "string" || !o.ko.trim() || !Array.isArray(o.chunks) || !o.chunks.length) throw new Error("missing analysis");
+  if (!/[가-힣]/.test(o.ko)) throw new Error("ko not korean"); // 해석이 영어 그대로 오면 버려요
   const chunks = o.chunks.map((c: Record<string, unknown>) => {
     const role = c?.role;
     if (typeof role !== "string" || !Object.hasOwn(PARSE_ROLES, role) || typeof c.text !== "string" ||
