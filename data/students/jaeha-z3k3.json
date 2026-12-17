@@ -43,6 +43,12 @@
    "date": "2026-12-15",
    "title": "5회차 · A plan you had to change",
    "label": "5회"
+  },
+  {
+   "no": 7,
+   "date": "2026-12-17",
+   "title": "6회차 · A time you gave advice",
+   "label": "6회"
   }
  ],
  "cards": [
@@ -635,6 +641,91 @@
    "en": "Children imitate their parents' behaviour.",
    "gram": "따라 하다 = <em>copy</em> (베끼다) / <em>imitate</em> (모방하다) / <em>mimic</em> (흉내 내다).",
    "hint": "imitate"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    7
+   ],
+   "id": "jh701",
+   "type": "관사·전치사",
+   "ko": "저는 이 도시에 만족해요.",
+   "en": "I'm satisfied with this city.",
+   "gram": "~에 만족하다 = <em>be satisfied with</em> ~.",
+   "hint": "satisfied with"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    7
+   ],
+   "id": "jh702",
+   "type": "단어 선택",
+   "ko": "우리 동네에는 헬스장이 거의 없어요.",
+   "en": "There are few gyms in my neighbourhood.",
+   "gram": "<em>few</em> + 셀 수 있는 명사 (gyms). 셀 수 없는 명사는 little (little time).",
+   "hint": "few gyms"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    7
+   ],
+   "id": "jh703",
+   "type": "품사",
+   "ko": "여행 가기 전에 정말 신났어요.",
+   "en": "I felt excited before the trip.",
+   "gram": "내 감정은 <em>-ed</em>: feel excited. ❌ feel exciting (exciting은 신나게 하는 것)",
+   "hint": "felt excited",
+   "mine": "I feel exciting."
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    7
+   ],
+   "id": "jh704",
+   "type": "품사",
+   "ko": "음악을 들으면 마음이 편해져요.",
+   "en": "Listening to music makes me relaxed.",
+   "gram": "<em>make me relaxed</em>: 나를 ~한 상태로 만들다. 감정은 -ed.",
+   "hint": "makes me relaxed"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    7
+   ],
+   "id": "jh705",
+   "type": "표현",
+   "ko": "저는 청소기를 돌리고 쓰레기를 내다 버려요.",
+   "en": "I do the vacuuming and take the trash out.",
+   "gram": "청소기 돌리다 = <em>do the vacuuming</em> / do the hoovering. 쓰레기 버리다 = <em>take the trash out</em>.",
+   "hint": "do the vacuuming"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    7
+   ],
+   "id": "jh706",
+   "type": "표현",
+   "ko": "알람이 울리면 저는 바로 꺼요.",
+   "en": "When my alarm goes off, I turn it off right away.",
+   "gram": "알람이 울리다 = <em>go off</em>, 끄다 = <em>turn off</em>. 다시 울림 = snooze.",
+   "hint": "goes off"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    7
+   ],
+   "id": "jh707",
+   "type": "표현",
+   "ko": "인터넷 조언은 걸러 들어야 해요.",
+   "en": "Advice from the internet should be taken with a pinch of salt.",
+   "gram": "걸러 듣다 = <em>take ~ with a pinch of salt</em>.",
+   "hint": "a pinch of salt"
   }
  ],
  "noGuide": true,
@@ -954,6 +1045,72 @@
    "ko": "베끼다 / 모방하다 / 흉내 내다",
    "ex": "My little brother mimics everything I say.",
    "s": 6
+  },
+  {
+   "w": "be satisfied with ~",
+   "ko": "~에 만족하다",
+   "ex": "I'm satisfied with my life in Seoul.",
+   "s": 7
+  },
+  {
+   "w": "quality time",
+   "ko": "(소중한 사람과) 보내는 좋은 시간",
+   "ex": "I spend quality time with my family.",
+   "s": 7
+  },
+  {
+   "w": "do the vacuuming",
+   "ko": "청소기를 돌리다",
+   "ex": "I do the vacuuming every weekend.",
+   "s": 7
+  },
+  {
+   "w": "take the trash out",
+   "ko": "쓰레기를 내다 버리다",
+   "ex": "I take the trash out every night.",
+   "s": 7
+  },
+  {
+   "w": "go off",
+   "ko": "(알람이) 울리다",
+   "ex": "My alarm goes off at seven.",
+   "s": 7
+  },
+  {
+   "w": "snooze",
+   "ko": "알람을 미루다, 다시 울림",
+   "ex": "I hit snooze three times this morning.",
+   "s": 7
+  },
+  {
+   "w": "keep in touch with ~",
+   "ko": "~와 연락하고 지내다",
+   "ex": "I keep in touch with my school friends.",
+   "s": 7
+  },
+  {
+   "w": "ask for advice",
+   "ko": "조언을 구하다",
+   "ex": "I usually ask my parents for advice.",
+   "s": 7
+  },
+  {
+   "w": "take ~ with a pinch of salt",
+   "ko": "걸러 듣다",
+   "ex": "I take online reviews with a pinch of salt.",
+   "s": 7
+  },
+  {
+   "w": "come across as ~",
+   "ko": "~처럼 보이다, ~한 인상을 주다",
+   "ex": "He comes across as very confident.",
+   "s": 7
+  },
+  {
+   "w": "give up one's pride",
+   "ko": "자존심을 내려놓다",
+   "ex": "Sometimes you have to give up your pride and ask for help.",
+   "s": 7
   }
  ],
  "focus": {
