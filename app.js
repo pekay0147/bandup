@@ -460,7 +460,7 @@ function grDraw(host, A, note){
   const S=(n,a,p,t)=>{ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); if(t!=null) e.textContent=t; p.appendChild(e); return e; };
   const cv=document.createElement("canvas").getContext("2d"), mw=(t,f)=>{ cv.font=f+" "+FF; return cv.measureText(String(t)).width; };
   const T=(p,cls,x,y,t,fill)=>{ const e=S("text",{class:cls,x,y,"text-anchor":"middle","dominant-baseline":"central"},p,t); if(fill) e.style.fill=fill; return e; };
-  host.textContent=""; const sets=[], GAP=6, SY=178, LH=40, PAD=8, avail=Math.max(280,host.clientWidth||680);
+  host.textContent=""; const sets=[], GAP=6, SY=178, LH=40, PAD=8, cw0=Math.max(280,host.clientWidth||680), avail=cw0/0.78; /* 글자를 78%까지 줄여 보고, 그래도 넘치면 다음 줄로 */
   /* 한 줄에 놓을 덩어리들의 자리를 계산해요. 화면보다 넓어지면 다음 줄로 넘겨서 옆으로 밀지 않아도 되게 해요. */
   const plan=C=>{ const cw=C.map(c=>Math.max(mw(c.text,"600 17px")+24,mw(c.role_ko,"700 14px")+10)), tot=cw.reduce((a,b)=>a+b,0)+GAP*(C.length-1);
     const lay=C.map((c,i)=>{ const lws=c.words.map(w=>Math.max(60,mw(w.w,"600 14.5px")+22,mw(w.pos_ko,"12px")+18)), gw=lws.reduce((a,b)=>a+b,0)+6*(lws.length-1), pw=mw(c.phrase_ko,"700 11.5px")+20;
@@ -471,8 +471,12 @@ function grDraw(host, A, note){
   const rows=[]; let cur=[];
   A.chunks.forEach(c=>{ const t=plan(cur.concat([c])); if(cur.length && t.hi-t.lo>avail){ rows.push(plan(cur)); cur=[c]; } else cur=cur.concat([c]); });
   if(cur.length) rows.push(plan(cur));
-  rows.forEach(R=>{ const W=R.hi-R.lo, H=376, svg=document.createElementNS(NS,"svg"); svg.setAttribute("role","img"); svg.setAttribute("aria-label","문장 분석 그림");
-    svg.setAttribute("viewBox",`${R.lo} 0 ${W} ${H}`); svg.style.width="100%"; svg.style.maxWidth=W+"px"; svg.style.height="auto"; host.appendChild(svg);
+  const sc=Math.min(1, cw0/Math.max(...rows.map(R=>R.hi-R.lo)));
+  rows.forEach(R=>{ const W=R.hi-R.lo, svg=document.createElementNS(NS,"svg"), OP=new Set(); svg.setAttribute("role","img"); svg.setAttribute("aria-label","문장 분석 그림");
+    /* 접혀 있을 땐 문장 줄만큼만 자리를 차지해서 줄끼리 바로 이어져요. 펼친 쪽(위·아래)만 늘어나요. */
+    const fit=()=>{ let u=false,d=false; OP.forEach(i=>{ if(R.lay[i].up) u=true; else d=true; }); const y0=u?28:SY-8, y1=d?372:SY+64;
+      svg.setAttribute("viewBox",`${R.lo} ${y0} ${W} ${y1-y0}`); svg.style.width=(W*sc)+"px"; svg.style.maxWidth="100%"; svg.style.height="auto"; };
+    fit(); host.appendChild(svg);
     const deep=S("g",{},svg), front=S("g",{},svg);
     R.C.forEach((c,i)=>{ const k=GR_COL[c.role]||"M", bg=`var(--g${k}-b)`, fg=`var(--g${k}-t)`, L=R.lay[i], w=R.cw[i], cx=R.cxs[i];
       const lT=L.up?66:288, e0=L.up?SY-2:SY+58, l0=L.up?lT+LH:lT, mid=(e0+l0)/2;
@@ -490,7 +494,7 @@ function grDraw(host, A, note){
         leaf.onclick=say; leaf.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); say(e); } }; lx+=lw+6; });
       const p=S("g",{class:"gzph",tabindex:0,role:"button"},front);
       S("rect",{class:"gzhl",x:cx-w/2,y:SY,width:w,height:34,rx:8,fill:bg,stroke:fg,"stroke-width":1.5,"stroke-opacity":0},p); T(p,"gzsent",cx,SY+17,c.text,fg); T(p,"gzrk",cx,SY+48,c.role_ko,fg);
-      const set=o=>{ g.classList.toggle("open",o); p.classList.toggle("on",o); }; sets.push(set);
+      const set=o=>{ g.classList.toggle("open",o); p.classList.toggle("on",o); if(o) OP.add(i); else OP.delete(i); fit(); }; sets.push(set);
       const tog=()=>set(!g.classList.contains("open")); p.onclick=tog; p.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tog(); } }; }); });
   return sets;
 }
