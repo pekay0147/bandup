@@ -25,6 +25,8 @@ const STT_DAILY = num("AI_STT_DAILY", 80);    // 학생 1명당 받아쓰기 (�
 const STT_TOTAL = num("AI_STT_TOTAL", 1000);  // 모든 학생 합계 받아쓰기
 const FIX_DAILY = num("AI_FIX_DAILY", 9);     // 학생 1명당 Part 첨삭 (모의고사 1회 = 3번)
 const FIX_TOTAL = num("AI_FIX_TOTAL", 120);   // 모든 학생 합계 Part 첨삭
+const PARSE_DAILY = num("AI_PARSE_DAILY", 60);   // 학생 1명당 문법 분석
+const PARSE_TOTAL = num("AI_PARSE_TOTAL", 400);  // 모든 학생 합계 문법 분석
 const BLOCK = new Set((Deno.env.get("AI_BLOCK") ?? "common,demo,jelly-demo").split(",").map((s) => s.trim())); // 여러 사람이 같이 쓰는 링크
 const STUDENTS_URL = Deno.env.get("AI_STUDENTS_URL") ?? "https://pekay0147.github.io/bandup/data/students/";
 
@@ -262,6 +264,50 @@ async function correct(part: number, items: { q: string; text: string; vocab: st
 
 // ---------- 녹음 보관 (선생님 전송) ----------
 const flags = new Map<string, { rec: boolean; at: number }>();
+// ── 문법 분석기 (/parse): 한 문장을 문장성분 → 단어·품사로 나눠요 ──
+const PARSE_SYSTEM = `You are an English grammar teacher for Korean learners. Analyse ONE English sentence into its sentence elements (문장성분) at the main-clause level, then the words inside each element.
+
+Return ONLY a JSON object in this shape:
+{"ko":"자연스러운 한국어 해석","chunks":[{"text":"exact words from the sentence","role":"S|V|IO|DO|O|C|OC|M|CONJ","role_ko":"주어|동사|간접목적어|직접목적어|목적어|보어|목적격 보어|수식어|접속사","phrase_ko":"명사구|동사구|형용사구|부사구|전치사구|to부정사구|동명사구|분사구|명사절|부사절|관계절|한 단어","words":[{"w":"word","pos_ko":"명사|대명사|동사|조동사|형용사|부사|전치사|접속사|관사|소유격|관계대명사|to부정사|동명사|분사|감탄사|수사","head":true,"note":"한국어 한 줄 설명, 25자 이내"}]}]}
+
+Rules:
+- chunks follow the sentence order and together cover every word exactly once. Drop the final punctuation.
+- Keep auxiliaries and the main verb in one V chunk (e.g. "have lived"), phrase_ko "동사구".
+- Use O when there is a single object; IO and DO only when there are two objects.
+- A prepositional phrase, adverb or adverbial clause that modifies the verb or sentence is M.
+- A relative clause stays inside the noun chunk it modifies. A subordinate clause that is a sentence element is one chunk (phrase_ko 명사절/부사절).
+- A one-word chunk has phrase_ko "한 단어" unless it is an adverb (부사구).
+- Exactly one word per chunk has "head":true (the core word); others false.
+- Every note is in Korean, polite 해요 style, and says what the word does in this sentence.`;
+const PARSE_ROLES = new Set(["S", "V", "IO", "DO", "O", "C", "OC", "M", "CONJ"]);
+function cleanParse(o: Record<string, unknown>) {
+  const chunks = (Array.isArray(o.chunks) ? o.chunks : []).slice(0, 16).filter((c: unknown) => c && typeof c === "object").map((c: Record<string, unknown>) => ({
+    text: String(c.text ?? "").slice(0, 200), role: PARSE_ROLES.has(String(c.role)) ? String(c.role) : "M",
+    role_ko: String(c.role_ko ?? "").slice(0, 12), phrase_ko: String(c.phrase_ko ?? "").slice(0, 14),
+    words: (Array.isArray(c.words) ? c.words : []).slice(0, 20).filter((w: unknown) => w && typeof w === "object").map((w: Record<string, unknown>) => ({
+      w: String(w.w ?? "").slice(0, 40), pos_ko: String(w.pos_ko ?? "").slice(0, 12), head: w.head === true, note: String(w.note ?? "").slice(0, 60) })).filter((w: { w: string }) => w.w),
+  })).filter((c: { text: string; role_ko: string; words: unknown[] }) => c.text && c.role_ko && c.words.length);
+  if (!chunks.length) throw new Error("empty");
+  return { ko: String(o.ko ?? "").slice(0, 300), chunks };
+}
+async function parseSentence(text: string) {
+  let last = "";
+  for (const model of LLM_MODELS) {
+    const body: Record<string, unknown> = { model, temperature: 0.1, max_completion_tokens: 3000, response_format: { type: "json_object" },
+      messages: [{ role: "system", content: PARSE_SYSTEM }, { role: "user", content: "Sentence: " + JSON.stringify(text) }] };
+    if (model.startsWith("openai/gpt-oss")) body.reasoning_effort = "low";
+    else if (model.startsWith("qwen/")) body.reasoning_format = "hidden";
+    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${GROQ_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) { last = `${model} ${r.status} ${(await r.text()).slice(0, 200)}`; console.error("parse", last); continue; }
+    try {
+      const j = await r.json();
+      const content = String(j.choices?.[0]?.message?.content ?? "").replace(/<think>[\s\S]*?<\/think>/g, "");
+      return { ...cleanParse(JSON.parse(content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1))), llm: model };
+    } catch (e) { last = `${model} bad json ${e}`; console.error("parse", last); }
+  }
+  throw new Busy(last);
+}
+
 async function wantsRec(slug: string): Promise<boolean> {
   const c = flags.get(slug);
   if (c && Date.now() - c.at < 600_000) return c.rec;
@@ -392,8 +438,8 @@ Deno.serve(async (req) => {
     } catch (e) { console.error("send", e); return reply(500, { error: "failed" }); }
   }
   if (req.method !== "POST") return reply(405, { error: "POST only" });
-  const isStt = path.endsWith("/stt"), isFix = path.endsWith("/fix");
-  if (!isStt && !isFix) return reply(404, { error: "not_found" });
+  const isStt = path.endsWith("/stt"), isFix = path.endsWith("/fix"), isParse = path.endsWith("/parse");
+  if (!isStt && !isFix && !isParse) return reply(404, { error: "not_found" });
   if (!GROQ_KEY) return reply(500, { error: "server_not_ready" });
 
   try {
@@ -416,6 +462,15 @@ Deno.serve(async (req) => {
 
     const b = await req.json().catch(() => ({}));
     const slug = String(b.s ?? "");
+    if (isParse) {
+      const text = String(b.text ?? "").replace(/\s+/g, " ").trim();
+      if (!text) return reply(400, { error: "no_text" });
+      if (text.length > 300) return reply(413, { error: "too_long_text" });
+      if (!(await isStudent(slug))) return reply(403, { error: "not_student" });
+      if (!(await bump(`parse:${slug}`, PARSE_DAILY))) return reply(429, { error: "daily_limit" });
+      if (!(await bump("parse:total", PARSE_TOTAL))) return reply(503, { error: "busy" });
+      return reply(200, await parseSentence(text));
+    }
     const part = Number(b.part) || 1;
     const items = (Array.isArray(b.items) ? b.items : []).slice(0, MAX_ITEMS)
       .filter((x: unknown) => x && typeof x === "object")

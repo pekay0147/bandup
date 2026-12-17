@@ -178,6 +178,7 @@ function renderInner(){
   if(view.tab==="mock") renderMock(app);
   if(view.tab==="bm") renderBmTab(app);
   if(view.tab==="barista") renderBarista(app);
+  if(view.tab==="gparse") renderParser(app);
   if(view.tab==="idioms") renderIdioms(app);
   if(view.tab==="podpick") renderPodPick(app);
   if(view.tab==="vocab") renderVocab(app);
@@ -443,6 +444,79 @@ function installBar(app){
   if(deferredInstall){ const b=el("div","instbar"); b.append(el("span",null,"밴드업을 홈 화면에 앱으로 설치할 수 있어요."));
     const a=el("button","instbtn","앱 설치하기"); a.type="button"; a.onclick=async()=>{ const ev=deferredInstall; if(!ev) return; ev.prompt(); try{ await ev.userChoice; }catch(_){} deferredInstall=null; b.remove(); }; b.append(a); app.append(b); }
 }
+
+/* ── 문법 분석기 (학생 파일에 "gparse": true 인 앱만) ── */
+let GMR={text:"",A:null,msg:"",err:false,busy:false};
+const GR_COL={S:"S",V:"V",IO:"IO",DO:"DO",O:"DO",C:"C",OC:"C",M:"M",CONJ:"M"};
+const GR_SAMPLE={ko:"그 젊은 선생님은 어제 학생들에게 어려운 시험을 냈어요.",chunks:[
+ {text:"The young teacher",role:"S",role_ko:"주어",phrase_ko:"명사구",words:[{w:"The",pos_ko:"관사",note:"teacher를 특정해요"},{w:"young",pos_ko:"형용사",note:"teacher를 꾸며요"},{w:"teacher",pos_ko:"명사",head:true,note:"주어의 중심 단어예요"}]},
+ {text:"gave",role:"V",role_ko:"동사",phrase_ko:"한 단어 · 과거형",words:[{w:"gave",pos_ko:"동사",head:true,note:"give의 과거형, 목적어 두 개를 받아요"}]},
+ {text:"her students",role:"IO",role_ko:"간접목적어",phrase_ko:"명사구",words:[{w:"her",pos_ko:"소유격",note:"누구의 학생인지 알려 줘요"},{w:"students",pos_ko:"명사",head:true,note:"받는 사람이에요"}]},
+ {text:"a difficult test",role:"DO",role_ko:"직접목적어",phrase_ko:"명사구",words:[{w:"a",pos_ko:"관사",note:"하나의 test"},{w:"difficult",pos_ko:"형용사",note:"test를 꾸며요"},{w:"test",pos_ko:"명사",head:true,note:"주어진 것이에요"}]},
+ {text:"yesterday",role:"M",role_ko:"수식어",phrase_ko:"부사구",words:[{w:"yesterday",pos_ko:"부사",head:true,note:"동사 gave를 꾸며요 (언제)"}]}]};
+const grValid=A=>A&&Array.isArray(A.chunks)&&A.chunks.length&&A.chunks.every(c=>c&&typeof c.text==="string"&&c.text&&typeof c.role_ko==="string"&&Array.isArray(c.words)&&c.words.length&&c.words.every(w=>w&&typeof w.w==="string"&&typeof w.pos_ko==="string"));
+function grDraw(svg, A, note){
+  const NS="http://www.w3.org/2000/svg", FF=getComputedStyle(document.body).fontFamily||"sans-serif";
+  const S=(n,a,p,t)=>{ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); if(t!=null) e.textContent=t; (p||svg).appendChild(e); return e; };
+  const cv=document.createElement("canvas").getContext("2d"), mw=(t,f)=>{ cv.font=f+" "+FF; return cv.measureText(String(t)).width; };
+  const T=(p,cls,x,y,t,fill)=>{ const e=S("text",{class:cls,x,y,"text-anchor":"middle","dominant-baseline":"central"},p,t); if(fill) e.style.fill=fill; return e; };
+  svg.textContent=""; const sets=[];
+  const C=A.chunks,GAP=6,SY=178,LH=40,PAD=8;
+  const cw=C.map(c=>Math.max(mw(c.text,"600 17px")+24,mw(c.role_ko,"700 14px")+10));
+  const tot=cw.reduce((a,b)=>a+b,0)+GAP*(C.length-1);
+  const lay=C.map((c,i)=>{ const lws=c.words.map(w=>Math.max(60,mw(w.w,"600 14.5px")+22,mw(w.pos_ko,"12px")+18));
+    const gw=lws.reduce((a,b)=>a+b,0)+6*(lws.length-1); return {lws,gw,pw:mw(c.phrase_ko,"700 11.5px")+20,fw:Math.max(gw+PAD*2,mw(c.phrase_ko,"700 11.5px")+36),up:i%2===0}; });
+  let W=Math.max(360,tot+24); const cxs=[]; let xx=(W-tot)/2; cw.forEach(w=>{ cxs.push(xx+w/2); xx+=w+GAP; });
+  let minL=0; for(const up of [true,false]){ let prev=-1e9; lay.forEach((L,i)=>{ if(L.up!==up) return; const l=Math.max(cxs[i]-L.fw/2,prev); L.left=l; prev=l+L.fw+12; W=Math.max(W,l+L.fw+10); minL=Math.min(minL,l-10); }); }
+  const H=376; svg.setAttribute("viewBox",`${minL} 0 ${W-minL} ${H}`); svg.setAttribute("width",W-minL); svg.setAttribute("height",H);
+  const deep=S("g",{}), front=S("g",{});
+  C.forEach((c,i)=>{ const k=GR_COL[c.role]||"M", bg=`var(--g${k}-b)`, fg=`var(--g${k}-t)`, L=lay[i], w=cw[i], cx=cxs[i];
+    const lT=L.up?66:288, e0=L.up?SY-2:SY+58, l0=L.up?lT+LH:lT, mid=(e0+l0)/2;
+    const g=S("g",{class:"gzbr"},deep), bx=L.left+(L.fw-L.gw)/2-PAD, bw=L.gw+PAD*2, bcx=bx+bw/2, band=S("g",{class:"gzband"},g);
+    S("rect",{x:bx,y:lT-PAD,width:bw,height:LH+PAD*2,rx:14,fill:bg,"fill-opacity":.45,stroke:fg,"stroke-opacity":.35,"stroke-width":1,"stroke-dasharray":"3 4"},band);
+    const py=L.up?lT-PAD:lT+LH+PAD; S("rect",{x:bcx-L.pw/2,y:py-10,width:L.pw,height:20,rx:10,fill:"var(--surface)",stroke:fg,"stroke-opacity":.5,"stroke-width":1},band); T(band,"gzpl",bcx,py,c.phrase_ko,fg);
+    let lx=bx+PAD;
+    c.words.forEach((wd,j)=>{ const lw=L.lws[j], lc=lx+lw/2;
+      S("path",{class:"gzln",pathLength:1,d:`M${cx} ${e0} C${cx} ${mid} ${lc} ${mid} ${lc} ${l0}`,fill:"none",stroke:fg,"stroke-width":wd.head?2:1.25,"stroke-opacity":wd.head?.9:.5,"stroke-linecap":"round"},g);
+      const leaf=S("g",{class:"gzleaf",tabindex:0,role:"button"},g); leaf.style.setProperty("--d",(140+j*70)+"ms"); leaf.style.setProperty("--dy",(L.up?10:-10)+"px");
+      S("rect",{x:lx,y:lT,width:lw,height:LH,rx:10,fill:wd.head?bg:"var(--surface)",stroke:fg,"stroke-opacity":wd.head?.9:.3,"stroke-width":wd.head?1.5:1},leaf);
+      T(leaf,"gzlw",lc,lT+13,wd.w,wd.head?fg:null); T(leaf,"gzlp",lc,lT+29,wd.pos_ko,wd.head?fg:null);
+      const say=ev=>{ ev.stopPropagation(); note.textContent=`${wd.w} — ${wd.pos_ko}${wd.head?" (핵심 단어)":""}${wd.note?": "+wd.note:""}`; };
+      leaf.onclick=say; leaf.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); say(e); } }; lx+=lw+6; });
+    const p=S("g",{class:"gzph",tabindex:0,role:"button"},front);
+    S("rect",{class:"gzhl",x:cx-w/2,y:SY,width:w,height:34,rx:8,fill:bg,stroke:fg,"stroke-width":1.5,"stroke-opacity":0},p); T(p,"gzsent",cx,SY+17,c.text,fg); T(p,"gzrk",cx,SY+48,c.role_ko,fg);
+    const set=o=>{ g.classList.toggle("open",o); p.classList.toggle("on",o); }; sets.push(set);
+    const tog=()=>set(!g.classList.contains("open")); p.onclick=tog; p.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tog(); } }; });
+  return sets;
+}
+function renderParser(app){
+  if(!D.gparse){ go("home"); return; }
+  const back=el("button","back","‹ 홈"); back.type="button"; back.onclick=()=>go("home"); app.append(back);
+  const box=el("section","sec gpz"); box.append(secHead("문법 분석기","문장성분 · 품사"));
+  const ta=el("textarea","gpzin"); ta.placeholder="The young teacher gave her students a difficult test yesterday."; ta.value=GMR.text; ta.rows=2; ta.oninput=()=>{ GMR.text=ta.value; };
+  const row=el("div","gpzrow"), goB=el("button","btn primary","분석하기"), allB=el("button","btn","모두 펼치기"), noneB=el("button","btn","모두 접기"); [goB,allB,noneB].forEach(b=>b.type="button"); row.append(goB,allB,noneB);
+  const msg=el("p","small "+(GMR.err?"gpzerr":"muted"),GMR.msg||"문장을 넣고 분석하기를 눌러 보세요. 아래는 예시예요.");
+  const ko=el("p","muted small"), wrap=el("div","gpzscroll"), note=el("p","muted small gpznote","덩어리를 누르면 품사가 나오고, 품사 칸을 누르면 설명이 나와요. 색이 채워진 칸이 핵심 단어예요.");
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg"); svg.setAttribute("role","img"); svg.setAttribute("aria-label","문장 분석 그림"); wrap.append(svg);
+  box.append(ta,row,msg,ko,wrap,note); app.append(box);
+  let sets=[]; const show=A=>{ ko.textContent=A.ko||""; sets=grDraw(svg,A,note); wrap.scrollLeft=Math.max(0,(wrap.scrollWidth-wrap.clientWidth)/2); };
+  show(GMR.A||GR_SAMPLE);
+  const say=(t,err)=>{ GMR.msg=t; GMR.err=!!err; msg.textContent=t; msg.className="small "+(err?"gpzerr":"muted"); };
+  const run=async()=>{ const t=ta.value.replace(/\s+/g," ").trim();
+    if(!t){ say("문장을 먼저 넣어 주세요.",true); ta.focus(); return; }
+    if(t.length>300){ say("문장이 너무 길어요. 한 문장만 넣어 주세요 (300자까지).",true); return; }
+    if(GMR.busy) return; GMR.busy=true; goB.disabled=true; say("분석하는 중…");
+    try{ let A;
+      if(aiMock()) A=GR_SAMPLE;
+      else if(!aiBase()){ say("이 앱에서는 아직 분석 기능이 꺼져 있어요.",true); return; }
+      else A=await aiPost("parse",JSON.stringify({s:slug,text:t}),"application/json");
+      if(!grValid(A)){ say("분석 결과를 읽지 못했어요. 다시 눌러 주세요.",true); return; }
+      GMR.A=A; show(A); say("AI가 분석한 결과예요. 긴 문장은 틀릴 수 있으니 확인하고 쓰세요."); touchDay();
+    }catch(e){ const m=e&&e.message; say(m==="http 404"||m==="not_found"? "분석 서버가 아직 준비되지 않았어요. (Supabase 함수 배포가 필요해요)" : m==="too_long_text"? "문장이 너무 길어요." : aiErrMsg(e),true); }
+    finally{ GMR.busy=false; goB.disabled=false; } };
+  goB.onclick=run; ta.onkeydown=e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); run(); } };
+  allB.onclick=()=>sets.forEach((f,i)=>setTimeout(()=>f(true),i*90)); noneB.onclick=()=>sets.forEach(f=>f(false));
+}
 let BR=null;
 function renderBarista(app){
   const B=D.barista; if(!B){ go("home"); return; } if(!BR) BR={i:0};
@@ -489,6 +563,7 @@ function renderHome(app){
     sm.append(b);
     if(D.sendRec){ const n=newComments(); if(n){ const c=el("button","btn","💬 선생님 코멘트가 도착했어요 ("+n+")"); c.type="button"; c.style.marginTop="8px"; c.onclick=()=>{ MT=null; const seen=store.get(recSeenKey(),""); const nw=(MYREC||[]).filter(m=>m.review&&hasFb(m.review)&&String(m.review.at)>seen).sort((a,b)=>String(b.review.at).localeCompare(String(a.review.at)))[0]; MH_OPEN=nw? nw.m : null; go("mock"); }; sm.append(c); } else if(!MYREC) loadMyRec().then(()=>{ if(newComments() && view.tab==="home") render(); }); }
     app.append(sm); }
+  if(D.gparse){ const sg=el("section","sec"); sg.append(secHead("문법 분석기","문장성분 · 품사")); const b=el("button","btn primary","영어 문장 분석하기  ›"); b.type="button"; b.onclick=()=>go("gparse"); sg.append(b); app.append(sg); }
   if(D.barista){ const sb=el("section","sec"); const bd=store.get(`bandup-barista-${slug}`,{}); const dn= bd.d===today(); sb.append(secHead("바리스타 영어", D.barista.title||""));
     const b=el("button","btn primary", dn? "✓ 오늘 완료 · 한 번 더" : "☕ 오늘의 연습 시작하기  ›"); b.type="button"; b.onclick=()=>{ BR={i:0}; go("barista"); }; sb.append(b); app.append(sb); }
   // 오늘의 복습
