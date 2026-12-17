@@ -477,6 +477,17 @@ function grValid(A,text){
       c.words.filter(w=>w.head).length===1 && grTokens(c.text)===grTokens(c.words.map(w=>w.w).join(" "));
   }) && grTokens(A.chunks.map(c=>c.text).join(" "))===grTokens(text);
 }
+/* 화면에 보일 덩어리 글자: 원래 문장에서 쉼표·마침표까지 그대로 가져와요 (AI 답에는 문장부호가 빠져 있어요) */
+function grPunct(A,text){
+  const an=/[\p{L}\p{N}]/u, cnt=s=>[...String(s)].filter(ch=>an.test(ch)).length;
+  if(A.chunks.reduce((n,c)=>n+cnt(c.text),0)!==cnt(text)) return;
+  const T=[...text]; let i=0;
+  A.chunks.forEach(c=>{ let need=cnt(c.text), st=-1, en=-1;
+    while(i<T.length && need>0){ if(an.test(T[i])){ if(st<0) st=i; en=i; need--; } i++; }
+    if(st<0) return;
+    while(i<T.length && !/\s/.test(T[i]) && !an.test(T[i])){ en=i; i++; } // 바로 붙은 , . ! ? " 등
+    c.show=T.slice(st,en+1).join(""); });
+}
 function grDraw(host, A, note){
   const NS="http://www.w3.org/2000/svg", FF=getComputedStyle(document.body).fontFamily||"sans-serif";
   const S=(n,a,p,t)=>{ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); if(t!=null) e.textContent=t; p.appendChild(e); return e; };
@@ -484,7 +495,7 @@ function grDraw(host, A, note){
   const T=(p,cls,x,y,t,fill)=>{ const e=S("text",{class:cls,x,y,"text-anchor":"middle","dominant-baseline":"central"},p,t); if(fill) e.style.fill=fill; return e; };
   host.textContent=""; const sets=[], GAP=6, SY=178, LH=40, PAD=8, cw0=Math.max(280,host.clientWidth||680), avail=cw0/0.78; /* 글자를 78%까지 줄여 보고, 그래도 넘치면 다음 줄로 */
   /* 한 줄에 놓을 덩어리들의 자리를 계산해요. 화면보다 넓어지면 다음 줄로 넘겨서 옆으로 밀지 않아도 되게 해요. */
-  const plan=C=>{ const cw=C.map(c=>Math.max(mw(c.text,"600 17px")+24,mw(GR_ROLES[c.role],"700 14px")+10)), tot=cw.reduce((a,b)=>a+b,0)+GAP*(C.length-1);
+  const plan=C=>{ const cw=C.map(c=>Math.max(mw(c.show||c.text,"600 17px")+24,mw(GR_ROLES[c.role],"700 14px")+10)), tot=cw.reduce((a,b)=>a+b,0)+GAP*(C.length-1);
     const lay=C.map((c,i)=>{ const lws=c.words.map(w=>Math.max(60,mw(w.w,"600 14.5px")+22,mw(w.pos_ko,"12px")+18)), gw=lws.reduce((a,b)=>a+b,0)+6*(lws.length-1), pw=mw(c.phrase_ko,"700 11.5px")+20;
       return {lws,gw,pw,fw:Math.max(gw+PAD*2,pw+16),up:i%2===0}; });
     const cxs=[]; let xx=0; cw.forEach(w=>{ cxs.push(xx+w/2); xx+=w+GAP; });
@@ -515,7 +526,7 @@ function grDraw(host, A, note){
         const say=ev=>{ ev.stopPropagation(); note.textContent=`${wd.w} — ${wd.pos_ko}${wd.head?" (핵심 단어)":""}${wd.note?": "+wd.note:""}`; };
         leaf.onclick=say; leaf.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); say(e); } }; lx+=lw+6; });
       const p=S("g",{class:"gzph",tabindex:0,role:"button"},front);
-      S("rect",{class:"gzhl",x:cx-w/2,y:SY,width:w,height:34,rx:8,fill:bg,stroke:fg,"stroke-width":1.5,"stroke-opacity":0},p); T(p,"gzsent",cx,SY+17,c.text,fg); T(p,"gzrk",cx,SY+48,GR_ROLES[c.role],fg);
+      S("rect",{class:"gzhl",x:cx-w/2,y:SY,width:w,height:34,rx:8,fill:bg,stroke:fg,"stroke-width":1.5,"stroke-opacity":0},p); T(p,"gzsent",cx,SY+17,c.show||c.text,fg); T(p,"gzrk",cx,SY+48,GR_ROLES[c.role],fg);
       const set=o=>{ g.classList.toggle("open",o); p.classList.toggle("on",o); if(o) OP.add(i); else OP.delete(i); fit(); }; sets.push(set);
       const tog=()=>set(!g.classList.contains("open")); p.onclick=tog; p.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tog(); } }; }); });
   return sets;
@@ -550,6 +561,7 @@ function renderParser(app){
       else A=await aiPost("parse",JSON.stringify({s:slug,text:t}),"application/json");
       if(inputText()!==t) return;
       if(!grValid(A,t)){ say("분석 결과를 읽지 못했어요. 다시 눌러 주세요.",true); return; }
+      grPunct(A,t);
       const f=A.fix;
       if(skipFix!==true && f && typeof f.corrected==="string" && f.corrected.trim() && f.corrected.trim().length<=300 && norm(f.corrected)!==norm(t)){ // 틀린 문장이면 먼저 물어봐요
         say(""); fx.textContent=""; const yes=el("button","btn primary","고쳐서 분석하기"), no=el("button","btn","그대로 분석하기"), r2=el("div","gpzrow"); yes.type=no.type="button"; r2.append(yes,no);
