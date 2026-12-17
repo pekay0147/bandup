@@ -505,7 +505,7 @@ function renderParser(app){
   const ta=el("textarea","gpzin"); ta.placeholder="The young teacher gave her students a difficult test yesterday."; ta.value=GMR.text; ta.rows=2; ta.oninput=()=>{ GMR.text=ta.value; };
   const row=el("div","gpzrow"), goB=el("button","btn primary","분석하기"); goB.type="button"; row.append(goB);
   const msg=el("p","small "+(GMR.err?"gpzerr":"muted"),GMR.msg||"");
-  const ko=el("p","muted small"), wrap=el("div","gpzscroll"), note=el("p","muted small gpznote","덩어리를 누르면 품사가 나오고, 품사 칸을 누르면 설명이 나와요. 색이 채워진 칸이 핵심 단어예요.");
+  const ko=el("p","muted small"), wrap=el("div","gpzscroll"), note=el("p","muted small gpznote","");
   box.append(ta,row,msg,ko,wrap,note); app.append(box);
   let sets=[], shown=null; const show=A=>{ shown=A; ko.textContent=A.ko||""; sets=grDraw(wrap,A,note); };
   let rz=0; const onRz=()=>{ if(!document.body.contains(wrap)){ removeEventListener("resize",onRz); return; } clearTimeout(rz); rz=setTimeout(()=>{ if(shown) show(shown); },200); }; addEventListener("resize",onRz);
