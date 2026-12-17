@@ -276,6 +276,8 @@ pos_ko: ${PARSE_POS.join("|")}
 
 - Identify main predicates and clause boundaries first. Output contiguous non-overlapping chunks in surface order covering all original words exactly once, preserving spelling and case. Ignore sentence punctuation. Split contractions into grammatical parts without expanding (I'm => I + 'm, don't => do + n't). Use a separate entry in words for each part.
 - For coordinated main clauses analyse each separately with CONJ between. Keep subordinate clauses intact INCLUDING their marker: "I know [that she left]" O 명사절, "[When she left] I cried" M 부사절. Keep relative clauses inside their antecedent phrase: "[The book that I bought] is good" S 명사구 headed by book. Explain embedded subjects, verbs, objects and modifiers in word notes.
+- ONE MAIN VERB: a sentence with one main clause has exactly ONE V chunk and at most one S chunk. Verbs inside a subordinate, reported or relative clause never get their own V chunk. A reported/content clause is ONE object chunk even when "that" is omitted: "He said the plan could work, but costs needed to fall." => He/S + said/V + [the plan could work, but costs needed to fall]/O 명사절 (the "but" joins two clauses INSIDE the object, so it is NOT a CONJ chunk). Add a CONJ chunk and a second S/V only when a coordinating conjunction joins two independent main clauses: "I called, but she left." => S V CONJ S V. If unsure whether a later clause is still part of what was said/thought, keep it inside the object clause.
+- Coordinated items form ONE chunk, never one chunk per item: "can include [fridges, central heating, and even washing machines]" => V + O 병렬구조 (and/even are words inside it).
 - Keep adjacent auxiliaries, negation and lexical verb together as V 동사구. In questions split around the subject (Did/V she/S leave/V). Never invent an implicit subject. Separate objects, complements and free modifiers. One object O, two IO then DO, "They made him happy" S V O OC. Linking verbs take C ("She looks tired"). A PP modifying a noun stays inside that noun phrase, an adverbial PP is M.
 - Label form independently of function. One word => 한 단어, even for a single adverb. Multiple words => a phrase or clause label. "Reading books" as subject is S 동명사구. "to read books" as object is O to부정사구, as purpose M. Do not split their internal objects into main-clause chunks.
 - Determine POS by context, not role or suffix. her before a noun is 소유한정사, standalone object her 대명사. this before a noun 한정사, standalone this 대명사. that introducing content 접속사 vs relative subject/object 관계대명사. to + base verb 부정사 표지, to + NP/gerund 전치사. Modal and auxiliary be/have/do 조동사 vs linking be and lexical have/do 동사. Progressive -ing 현재분사 vs nominal 동명사, perfect/passive participle 과거분사 vs finite past 동사. Distinguish phrasal verb particles 불변화사 from prepositions.
@@ -308,6 +310,9 @@ function cleanParse(o: Record<string, unknown>, text: string) {
     return { text: c.text.trim(), role, role_ko: PARSE_ROLES[role], phrase_ko: phrase, words };
   });
   if (parseTokens(chunks.map(c => c.text).join(" ")) !== parseTokens(text)) throw new Error("sentence mismatch");
+  // 주절 하나에는 동사·주어·목적어 자리가 하나씩이에요. 접속사(CONJ)로 이어진 주절 수보다 많으면 절 안쪽을 잘못 쪼갠 답이라 버려요.
+  const count = (...r: string[]) => chunks.filter(c => r.includes(c.role)).length, clauses = count("CONJ") + 1;
+  if (count("V") > clauses || count("S") > clauses || count("O") > clauses || count("DO") > clauses || count("IO") > clauses) throw new Error("clause split");
   const f = o.fix as Record<string, unknown> | null;
   const corrected = typeof f?.corrected === "string" ? f.corrected.trim() : "";
   const fix = corrected && corrected.length <= 300 && typeof f?.why === "string" && f.why.trim()
@@ -319,7 +324,8 @@ async function parseSentence(text: string) {
   for (const model of LLM_MODELS) {
     const body: Record<string, unknown> = { model, temperature: 0.1, max_completion_tokens: 3000, response_format: { type: "json_object" },
       messages: [{ role: "system", content: PARSE_SYSTEM }, { role: "user", content: "Sentence: " + JSON.stringify(text) }] };
-    if (model.startsWith("openai/gpt-oss")) body.reasoning_effort = "low";
+    if (model === "openai/gpt-oss-120b") body.reasoning_effort = "medium"; // 절 경계를 틀리지 않게 조금 더 생각하게 해요
+    else if (model.startsWith("openai/gpt-oss")) body.reasoning_effort = "low";
     else if (model.startsWith("qwen/")) body.reasoning_format = "hidden";
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${GROQ_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!r.ok) { last = `${model} ${r.status} ${(await r.text()).slice(0, 200)}`; console.error("parse", last); continue; }

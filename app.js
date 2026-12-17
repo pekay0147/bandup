@@ -475,8 +475,10 @@ function grValid(A,text){
     return c.words.every(w=>typeof w?.w==="string" && grTokens(w.w) && !/\s/.test(w.w) && GR_POS.includes(w.pos_ko) &&
       (w.head===undefined || typeof w.head==="boolean") && (w.note==null || typeof w.note==="string")) &&
       c.words.filter(w=>w.head).length===1 && grTokens(c.text)===grTokens(c.words.map(w=>w.w).join(" "));
-  }) && grTokens(A.chunks.map(c=>c.text).join(" "))===grTokens(text);
+  }) && grTokens(A.chunks.map(c=>c.text).join(" "))===grTokens(text) && grOneVerb(A);
 }
+/* 주절 하나에 동사·주어·목적어는 하나씩. 접속사로 이어진 주절 수보다 많으면 절 안쪽을 잘못 쪼갠 답이에요. */
+function grOneVerb(A){ const n=r=>A.chunks.filter(c=>c.role===r).length, cl=n("CONJ")+1; return ["V","S","O","DO","IO"].every(r=>n(r)<=cl); }
 /* 화면에 보일 덩어리 글자: 원래 문장에서 쉼표·마침표까지 그대로 가져와요 (AI 답에는 문장부호가 빠져 있어요) */
 function grPunct(A,text){
   const an=/[\p{L}\p{N}]/u, cnt=s=>[...String(s)].filter(ch=>an.test(ch)).length;
@@ -493,9 +495,11 @@ function grDraw(host, A, note){
   const S=(n,a,p,t)=>{ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); if(t!=null) e.textContent=t; p.appendChild(e); return e; };
   const cv=document.createElement("canvas").getContext("2d"), mw=(t,f)=>{ cv.font=f+" "+FF; return cv.measureText(String(t)).width; };
   const T=(p,cls,x,y,t,fill)=>{ const e=S("text",{class:cls,x,y,"text-anchor":"middle","dominant-baseline":"central"},p,t); if(fill) e.style.fill=fill; return e; };
+  { const tot={}, seen={}; A.chunks.forEach(c=>{ tot[c.role]=(tot[c.role]||0)+1; }); // 접속사로 이어져 주어·동사가 둘 이상이면 주어1, 주어2 … 로 표시
+    A.chunks.forEach(c=>{ const num=["S","V","O","IO","DO","C","OC"].includes(c.role) && tot[c.role]>1; seen[c.role]=(seen[c.role]||0)+1; c.label=GR_ROLES[c.role]+(num? seen[c.role] : ""); }); }
   host.textContent=""; const sets=[], GAP=6, SY=178, LH=40, PAD=8, cw0=Math.max(280,host.clientWidth||680), avail=cw0/0.78; /* 글자를 78%까지 줄여 보고, 그래도 넘치면 다음 줄로 */
   /* 한 줄에 놓을 덩어리들의 자리를 계산해요. 화면보다 넓어지면 다음 줄로 넘겨서 옆으로 밀지 않아도 되게 해요. */
-  const plan=C=>{ const cw=C.map(c=>Math.max(mw(c.show||c.text,"600 17px")+24,mw(GR_ROLES[c.role],"700 14px")+10)), tot=cw.reduce((a,b)=>a+b,0)+GAP*(C.length-1);
+  const plan=C=>{ const cw=C.map(c=>Math.max(mw(c.show||c.text,"600 17px")+24,mw(c.label,"700 14px")+10)), tot=cw.reduce((a,b)=>a+b,0)+GAP*(C.length-1);
     const lay=C.map((c,i)=>{ const lws=c.words.map(w=>Math.max(60,mw(w.w,"600 14.5px")+22,mw(w.pos_ko,"12px")+18)), gw=lws.reduce((a,b)=>a+b,0)+6*(lws.length-1), pw=mw(c.phrase_ko,"700 11.5px")+20;
       return {lws,gw,pw,fw:Math.max(gw+PAD*2,pw+16),up:i%2===0}; });
     const cxs=[]; let xx=0; cw.forEach(w=>{ cxs.push(xx+w/2); xx+=w+GAP; });
@@ -526,7 +530,7 @@ function grDraw(host, A, note){
         const say=ev=>{ ev.stopPropagation(); note.textContent=`${wd.w} — ${wd.pos_ko}${wd.head?" (핵심 단어)":""}${wd.note?": "+wd.note:""}`; };
         leaf.onclick=say; leaf.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); say(e); } }; lx+=lw+6; });
       const p=S("g",{class:"gzph",tabindex:0,role:"button"},front);
-      S("rect",{class:"gzhl",x:cx-w/2,y:SY,width:w,height:34,rx:8,fill:bg,stroke:fg,"stroke-width":1.5,"stroke-opacity":0},p); T(p,"gzsent",cx,SY+17,c.show||c.text,fg); T(p,"gzrk",cx,SY+48,GR_ROLES[c.role],fg);
+      S("rect",{class:"gzhl",x:cx-w/2,y:SY,width:w,height:34,rx:8,fill:bg,stroke:fg,"stroke-width":1.5,"stroke-opacity":0},p); T(p,"gzsent",cx,SY+17,c.show||c.text,fg); T(p,"gzrk",cx,SY+48,c.label,fg);
       const set=o=>{ g.classList.toggle("open",o); p.classList.toggle("on",o); if(o) OP.add(i); else OP.delete(i); fit(); }; sets.push(set);
       const tog=()=>set(!g.classList.contains("open")); p.onclick=tog; p.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tog(); } }; }); });
   return sets;
