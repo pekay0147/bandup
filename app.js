@@ -128,6 +128,7 @@ const ICONS={
   ideas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>',
   jelly:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17c0-6 3.6-11 8-11s8 5 8 11c0 1.7-1.3 3-3 3H7c-1.7 0-3-1.3-3-3z"/><circle cx="9.5" cy="13" r=".8" fill="currentColor"/><circle cx="14.5" cy="13" r=".8" fill="currentColor"/><path d="M10.5 16c.8.6 2.2.6 3 0"/></svg>',
   typing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>',
+  gparse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg>',
   notes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>'
 };
 function buildTabs(){
@@ -136,6 +137,7 @@ function buildTabs(){
   if(typeof D!=="undefined" && D && D.noCards){ const i=TABS.findIndex(t=>t[0]==="cards"); if(i>=0) TABS.splice(i,1); }
   if(typeof D!=="undefined" && D && D.noIdeas){ const i=TABS.findIndex(t=>t[0]==="ideas"); if(i>=0) TABS.splice(i,1); }
   if(typeof D!=="undefined" && D && D.typing) TABS.push(["typing","필사"]);
+  if(typeof D!=="undefined" && D && D.gparse) TABS.splice(Math.ceil(TABS.length/2),0,["gparse","문법"]); // 문법 분석기: 아래 메뉴 가운데
   nav.classList.toggle("three", TABS.length===3); nav.classList.toggle("five", TABS.length===5);
   for(const [k,label] of TABS){
     const b=el("button"); b.type="button"; b.dataset.tab=k; b.innerHTML=ICONS[k]; b.append(el("span",null,label));
@@ -502,7 +504,6 @@ function grDraw(host, A, note){
 }
 function renderParser(app){
   if(!D.gparse){ go("home"); return; }
-  const back=el("button","back","‹ 홈"); back.type="button"; back.onclick=()=>go("home"); app.append(back);
   const box=el("section","sec gpz"); box.append(secHead("문법 분석기","문장성분 · 품사"));
   const ta=el("textarea","gpzin"); ta.placeholder="The young teacher gave her students a difficult test yesterday."; ta.value=GMR.text; ta.rows=2; ta.oninput=()=>{ GMR.text=ta.value; };
   const row=el("div","gpzrow"), goB=el("button","btn primary","분석하기"); goB.type="button"; row.append(goB);
@@ -581,7 +582,6 @@ function renderHome(app){
     sm.append(b);
     if(D.sendRec){ const n=newComments(); if(n){ const c=el("button","btn","💬 선생님 코멘트가 도착했어요 ("+n+")"); c.type="button"; c.style.marginTop="8px"; c.onclick=()=>{ MT=null; const seen=store.get(recSeenKey(),""); const nw=(MYREC||[]).filter(m=>m.review&&hasFb(m.review)&&String(m.review.at)>seen).sort((a,b)=>String(b.review.at).localeCompare(String(a.review.at)))[0]; MH_OPEN=nw? nw.m : null; go("mock"); }; sm.append(c); } else if(!MYREC) loadMyRec().then(()=>{ if(newComments() && view.tab==="home") render(); }); }
     app.append(sm); }
-  if(D.gparse){ const sg=el("section","sec"); sg.append(secHead("문법 분석기","문장성분 · 품사")); const b=el("button","btn primary","영어 문장 분석하기  ›"); b.type="button"; b.onclick=()=>go("gparse"); sg.append(b); app.append(sg); }
   if(D.barista){ const sb=el("section","sec"); const bd=store.get(`bandup-barista-${slug}`,{}); const dn= bd.d===today(); sb.append(secHead("바리스타 영어", D.barista.title||""));
     const b=el("button","btn primary", dn? "✓ 오늘 완료 · 한 번 더" : "☕ 오늘의 연습 시작하기  ›"); b.type="button"; b.onclick=()=>{ BR={i:0}; go("barista"); }; sb.append(b); app.append(sb); }
   // 오늘의 복습
