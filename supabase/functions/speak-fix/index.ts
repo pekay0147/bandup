@@ -268,7 +268,7 @@ const flags = new Map<string, { rec: boolean; at: number }>();
 const PARSE_SYSTEM = `You are an English grammar teacher for Korean learners. Analyse ONE English sentence into its sentence elements (문장성분) at the main-clause level, then the words inside each element.
 
 Return ONLY a JSON object in this shape:
-{"ko":"자연스러운 한국어 해석","chunks":[{"text":"exact words from the sentence","role":"S|V|IO|DO|O|C|OC|M|CONJ","role_ko":"주어|동사|간접목적어|직접목적어|목적어|보어|목적격 보어|수식어|접속사","phrase_ko":"명사구|동사구|형용사구|부사구|전치사구|to부정사구|동명사구|분사구|명사절|부사절|관계절|한 단어","words":[{"w":"word","pos_ko":"명사|대명사|동사|조동사|형용사|부사|전치사|접속사|관사|소유격|관계대명사|to부정사|동명사|분사|감탄사|수사","head":true,"note":"한국어 한 줄 설명, 25자 이내"}]}]}
+{"ko":"자연스러운 한국어 해석","fix":null,"chunks":[{"text":"exact words from the sentence","role":"S|V|IO|DO|O|C|OC|M|CONJ","role_ko":"주어|동사|간접목적어|직접목적어|목적어|보어|목적격 보어|수식어|접속사","phrase_ko":"명사구|동사구|형용사구|부사구|전치사구|to부정사구|동명사구|분사구|명사절|부사절|관계절|한 단어","words":[{"w":"word","pos_ko":"명사|대명사|동사|조동사|형용사|부사|전치사|접속사|관사|소유격|관계대명사|to부정사|동명사|분사|감탄사|수사","head":true,"note":"한국어 한 줄 설명, 25자 이내"}]}]}
 
 Rules:
 - chunks follow the sentence order and together cover every word exactly once. Drop the final punctuation.
@@ -278,7 +278,8 @@ Rules:
 - A relative clause stays inside the noun chunk it modifies. A subordinate clause that is a sentence element is one chunk (phrase_ko 명사절/부사절).
 - A one-word chunk has phrase_ko "한 단어" unless it is an adverb (부사구).
 - Exactly one word per chunk has "head":true (the core word); others false.
-- Every note is in Korean, polite 해요 style, and says what the word does in this sentence.`;
+- Every note is in Korean, polite 해요 style, and says what the word does in this sentence.
+- Grammar check: if the sentence as written has a real grammar mistake (wrong verb form, missing article or preposition, agreement, word order; NOT style or word choice), add "fix":{"corrected":"the sentence with the smallest possible correction","why":"무엇이 틀렸는지 한국어 한 줄, 40자 이내, 해요체"}. If it is grammatical, use "fix":null. Either way, analyse the sentence exactly as it was written.`;
 const PARSE_ROLES = new Set(["S", "V", "IO", "DO", "O", "C", "OC", "M", "CONJ"]);
 function cleanParse(o: Record<string, unknown>) {
   const chunks = (Array.isArray(o.chunks) ? o.chunks : []).slice(0, 16).filter((c: unknown) => c && typeof c === "object").map((c: Record<string, unknown>) => ({
@@ -288,7 +289,9 @@ function cleanParse(o: Record<string, unknown>) {
       w: String(w.w ?? "").slice(0, 40), pos_ko: String(w.pos_ko ?? "").slice(0, 12), head: w.head === true, note: String(w.note ?? "").slice(0, 60) })).filter((w: { w: string }) => w.w),
   })).filter((c: { text: string; role_ko: string; words: unknown[] }) => c.text && c.role_ko && c.words.length);
   if (!chunks.length) throw new Error("empty");
-  return { ko: String(o.ko ?? "").slice(0, 300), chunks };
+  const f = o.fix as Record<string, unknown> | null | undefined;
+  const fix = f && typeof f === "object" && typeof f.corrected === "string" && f.corrected.trim() ? { corrected: f.corrected.trim().slice(0, 300), why: String(f.why ?? "").slice(0, 80) } : null;
+  return { ko: String(o.ko ?? "").slice(0, 300), fix, chunks };
 }
 async function parseSentence(text: string) {
   let last = "";

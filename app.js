@@ -508,12 +508,14 @@ function renderParser(app){
   const row=el("div","gpzrow"), goB=el("button","btn primary","분석하기"); goB.type="button"; row.append(goB);
   const msg=el("p","small "+(GMR.err?"gpzerr":"muted"),GMR.msg||"");
   const ko=el("p","muted small"), wrap=el("div","gpzscroll"), note=el("p","muted small gpznote","");
-  box.append(ta,row,msg,ko,wrap,note); app.append(box);
+  const fx=el("div","gpzfix"); fx.hidden=true;
+  box.append(ta,row,msg,fx,ko,wrap,note); app.append(box);
+  const norm=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   let sets=[], shown=null; const show=A=>{ shown=A; ko.textContent=A.ko||""; sets=grDraw(wrap,A,note); };
   let rz=0; const onRz=()=>{ if(!document.body.contains(wrap)){ removeEventListener("resize",onRz); return; } clearTimeout(rz); rz=setTimeout(()=>{ if(shown) show(shown); },200); }; addEventListener("resize",onRz);
   show(GMR.A||GR_SAMPLE);
   const say=(t,err)=>{ GMR.msg=t; GMR.err=!!err; msg.textContent=t; msg.className="small "+(err?"gpzerr":"muted"); };
-  const run=async()=>{ const t=ta.value.replace(/\s+/g," ").trim();
+  const run=async skipFix=>{ const t=ta.value.replace(/\s+/g," ").trim(); fx.hidden=true;
     if(!t){ say("문장을 먼저 넣어 주세요.",true); ta.focus(); return; }
     if(t.length>300){ say("문장이 너무 길어요. 한 문장만 넣어 주세요 (300자까지).",true); return; }
     if(GMR.busy) return; GMR.busy=true; goB.disabled=true; say("분석하는 중…");
@@ -522,10 +524,16 @@ function renderParser(app){
       else if(!aiBase()){ say("이 앱에서는 아직 분석 기능이 꺼져 있어요.",true); return; }
       else A=await aiPost("parse",JSON.stringify({s:slug,text:t}),"application/json");
       if(!grValid(A)){ say("분석 결과를 읽지 못했어요. 다시 눌러 주세요.",true); return; }
+      const f=A.fix;
+      if(skipFix!==true && f && typeof f.corrected==="string" && f.corrected.trim() && norm(f.corrected)!==norm(t)){ // 틀린 문장이면 먼저 물어봐요
+        say(""); fx.textContent=""; const yes=el("button","btn primary","고쳐서 분석하기"), no=el("button","btn","그대로 분석하기"), r2=el("div","gpzrow"); yes.type=no.type="button"; r2.append(yes,no);
+        fx.append(el("b",null,"문법이 틀린 곳이 있어요. 고쳐서 분석할까요?"), el("p","small",typeof f.why==="string"? f.why:""), el("p","gpzto",f.corrected.trim()), r2); fx.hidden=false;
+        yes.onclick=()=>{ ta.value=GMR.text=f.corrected.trim(); run(true); }; no.onclick=()=>{ fx.hidden=true; GMR.A=A; show(A); };
+        return; }
       GMR.A=A; show(A); say(""); touchDay();
     }catch(e){ const m=e&&e.message; say(m==="http 404"||m==="not_found"? "분석 서버가 아직 준비되지 않았어요. (Supabase 함수 배포가 필요해요)" : m==="too_long_text"? "문장이 너무 길어요." : aiErrMsg(e),true); }
     finally{ GMR.busy=false; goB.disabled=false; } };
-  goB.onclick=run; ta.onkeydown=e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); run(); } };
+  goB.onclick=()=>run(); ta.onkeydown=e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); run(); } };
 }
 let BR=null;
 function renderBarista(app){
