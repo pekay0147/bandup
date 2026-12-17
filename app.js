@@ -503,8 +503,8 @@ function renderParser(app){
   const back=el("button","back","‹ 홈"); back.type="button"; back.onclick=()=>go("home"); app.append(back);
   const box=el("section","sec gpz"); box.append(secHead("문법 분석기","문장성분 · 품사"));
   const ta=el("textarea","gpzin"); ta.placeholder="The young teacher gave her students a difficult test yesterday."; ta.value=GMR.text; ta.rows=2; ta.oninput=()=>{ GMR.text=ta.value; };
-  const row=el("div","gpzrow"), goB=el("button","btn primary","분석하기"), allB=el("button","btn","모두 펼치기"), noneB=el("button","btn","모두 접기"); [goB,allB,noneB].forEach(b=>b.type="button"); row.append(goB,allB,noneB);
-  const msg=el("p","small "+(GMR.err?"gpzerr":"muted"),GMR.msg||"문장을 넣고 분석하기를 눌러 보세요. 아래는 예시예요.");
+  const row=el("div","gpzrow"), goB=el("button","btn primary","분석하기"); goB.type="button"; row.append(goB);
+  const msg=el("p","small "+(GMR.err?"gpzerr":"muted"),GMR.msg||"");
   const ko=el("p","muted small"), wrap=el("div","gpzscroll"), note=el("p","muted small gpznote","덩어리를 누르면 품사가 나오고, 품사 칸을 누르면 설명이 나와요. 색이 채워진 칸이 핵심 단어예요.");
   box.append(ta,row,msg,ko,wrap,note); app.append(box);
   let sets=[], shown=null; const show=A=>{ shown=A; ko.textContent=A.ko||""; sets=grDraw(wrap,A,note); };
@@ -520,11 +520,10 @@ function renderParser(app){
       else if(!aiBase()){ say("이 앱에서는 아직 분석 기능이 꺼져 있어요.",true); return; }
       else A=await aiPost("parse",JSON.stringify({s:slug,text:t}),"application/json");
       if(!grValid(A)){ say("분석 결과를 읽지 못했어요. 다시 눌러 주세요.",true); return; }
-      GMR.A=A; show(A); say("AI가 분석한 결과예요. 긴 문장은 틀릴 수 있으니 확인하고 쓰세요."); touchDay();
+      GMR.A=A; show(A); say(""); touchDay();
     }catch(e){ const m=e&&e.message; say(m==="http 404"||m==="not_found"? "분석 서버가 아직 준비되지 않았어요. (Supabase 함수 배포가 필요해요)" : m==="too_long_text"? "문장이 너무 길어요." : aiErrMsg(e),true); }
     finally{ GMR.busy=false; goB.disabled=false; } };
   goB.onclick=run; ta.onkeydown=e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); run(); } };
-  allB.onclick=()=>sets.forEach((f,i)=>setTimeout(()=>f(true),i*90)); noneB.onclick=()=>sets.forEach(f=>f(false));
 }
 let BR=null;
 function renderBarista(app){
