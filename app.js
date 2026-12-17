@@ -455,11 +455,11 @@ const GR_PHRASES = "한 단어|명사구|동사구|형용사구|부사구|전치
 const GR_POS = "명사|고유명사|대명사|동사|조동사|형용사|부사|전치사|접속사|관사|한정사|소유한정사|관계대명사|관계부사|의문사|부정사 표지|동명사|현재분사|과거분사|불변화사|감탄사|수사".split("|");
 const GR_COL={S:"S",V:"V",IO:"IO",DO:"DO",O:"DO",C:"C",OC:"C",M:"M",CONJ:"M"};
 const GR_SAMPLE={ko:"그 젊은 선생님은 어제 학생들에게 어려운 시험을 냈어요.",chunks:[
- {text:"The young teacher",role:"S",role_ko:"주어",phrase_ko:"명사구",words:[{w:"The",pos_ko:"관사",note:"teacher를 특정해요"},{w:"young",pos_ko:"형용사",note:"teacher를 꾸며요"},{w:"teacher",pos_ko:"명사",head:true,note:"주어의 중심 단어예요"}]},
- {text:"gave",role:"V",role_ko:"동사",phrase_ko:"한 단어",words:[{w:"gave",pos_ko:"동사",head:true,note:"give의 과거형, 목적어 두 개를 받아요"}]},
- {text:"her students",role:"IO",role_ko:"간접목적어",phrase_ko:"명사구",words:[{w:"her",pos_ko:"소유한정사",note:"누구의 학생인지 알려 줘요"},{w:"students",pos_ko:"명사",head:true,note:"받는 사람이에요"}]},
- {text:"a difficult test",role:"DO",role_ko:"직접목적어",phrase_ko:"명사구",words:[{w:"a",pos_ko:"관사",note:"하나의 test"},{w:"difficult",pos_ko:"형용사",note:"test를 꾸며요"},{w:"test",pos_ko:"명사",head:true,note:"주어진 것이에요"}]},
- {text:"yesterday",role:"M",role_ko:"수식어",phrase_ko:"한 단어",words:[{w:"yesterday",pos_ko:"부사",head:true,note:"동사 gave를 꾸며요 (언제)"}]}]};
+ {text:"The young teacher",ko:"그 젊은 선생님은",role:"S",role_ko:"주어",phrase_ko:"명사구",words:[{w:"The",pos_ko:"관사",note:"teacher를 특정해요"},{w:"young",pos_ko:"형용사",note:"teacher를 꾸며요"},{w:"teacher",pos_ko:"명사",head:true,note:"주어의 중심 단어예요"}]},
+ {text:"gave",ko:"주었다",role:"V",role_ko:"동사",phrase_ko:"한 단어",words:[{w:"gave",pos_ko:"동사",head:true,note:"give의 과거형, 목적어 두 개를 받아요"}]},
+ {text:"her students",ko:"그녀의 학생들에게",role:"IO",role_ko:"간접목적어",phrase_ko:"명사구",words:[{w:"her",pos_ko:"소유한정사",note:"누구의 학생인지 알려 줘요"},{w:"students",pos_ko:"명사",head:true,note:"받는 사람이에요"}]},
+ {text:"a difficult test",ko:"어려운 시험을",role:"DO",role_ko:"직접목적어",phrase_ko:"명사구",words:[{w:"a",pos_ko:"관사",note:"하나의 test"},{w:"difficult",pos_ko:"형용사",note:"test를 꾸며요"},{w:"test",pos_ko:"명사",head:true,note:"주어진 것이에요"}]},
+ {text:"yesterday",ko:"어제",role:"M",role_ko:"수식어",phrase_ko:"한 단어",words:[{w:"yesterday",pos_ko:"부사",head:true,note:"동사 gave를 꾸며요 (언제)"}]}]};
 const grTokens = s => (s.replace(/’/g, "'").replace(/(n't|'(?:m|s|re|ve|ll|d))\b/gi, " $1")
   .match(/'?[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*/gu) ?? []).join(" ");
 function grValid(A,text){
@@ -526,7 +526,7 @@ function grParts(c){
   let at=0; const out=[];
   for(const p of P){ const k=p&&p.n; if(!Number.isInteger(k) || k<1 || at+k>n) return null;
     const ws=c.words.slice(at,at+k), text=ws.map(w=>w.w).join(" ").replace(/ (n't|'\w+)/g,"$1");
-    out.push({from:at,n:k,ws,text,single:k===1,head:ws.some(w=>w.head),
+    out.push({from:at,n:k,ws,text,ko:typeof p.ko==="string"?p.ko:"",single:k===1,head:ws.some(w=>w.head),
       label:k===1? ws[0].pos_ko : [typeof p.phrase_ko==="string"?p.phrase_ko:"", typeof p.func_ko==="string"?p.func_ko:""].filter(Boolean).join(" · ")||"묶음"}); at+=k; }
   return at===n? out : null;
 }
@@ -538,7 +538,7 @@ function grDraw(host, A, note){
   const key=(g,fn)=>{ g.onclick=fn; g.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fn(e); } }; };
   host.textContent=""; const sets=[], GAP=6, SY=178, LH=40, PH=44, PAD=8, cw0=Math.max(280,host.clientWidth||680), avail=cw0/0.78; /* 글자를 78%까지 줄여 보고, 그래도 넘치면 다음 줄로 */
   /* 한 줄에 놓을 덩어리들의 자리를 계산해요. 화면보다 넓어지면 다음 줄로 넘겨서 옆으로 밀지 않아도 되게 해요. */
-  const plan=C=>{ const cw=C.map(c=>Math.max(mw(c.show||c.text,"600 17px")+24,mw(c.label,"700 14px")+10)), tot=cw.reduce((a,b)=>a+b,0)+GAP*(C.length-1);
+  const plan=C=>{ const cw=C.map(c=>Math.max(mw(c.show||c.text,"600 17px")+24,mw(c.label,"700 14px")+10,mw(c.ko||"","12px")+10)), tot=cw.reduce((a,b)=>a+b,0)+GAP*(C.length-1);
     const lay=C.map((c,i)=>{ const lws=c.words.map(w=>Math.max(60,mw(w.w,"600 14.5px")+22,mw(w.pos_ko,"12px")+18)), gw=lws.reduce((a,b)=>a+b,0)+6*(lws.length-1), pw=mw(c.phrase_ko,"700 11.5px")+20;
       const parts=grParts(c), pws=parts? parts.map(p=>Math.max(64,mw(p.text,"600 14.5px")+22,mw((p.single?"":"＋ ")+p.label,"12px")+18)) : null, pgw=parts? pws.reduce((a,b)=>a+b,0)+6*(pws.length-1) : 0;
       return {lws,gw,pw,parts,pws,pgw,fw:Math.max(gw+PAD*2,pgw+PAD*2,pw+16),up:i%2===0}; });
@@ -551,15 +551,15 @@ function grDraw(host, A, note){
   const sc=Math.min(1, cw0/Math.max(...rows.map(R=>R.hi-R.lo))); // 모든 줄을 같은 비율로 줄여요 (옆으로 밀지 않게)
   rows.forEach(R=>{ const W=R.hi-R.lo, svg=document.createElementNS(NS,"svg"), OP=new Map(); svg.setAttribute("role","img"); svg.setAttribute("aria-label","문장 분석 그림");
     /* 접혀 있을 땐 문장 줄만큼만 자리를 차지해서 줄끼리 바로 이어져요. 펼친 쪽(위·아래)과 펼친 단계만큼만 늘어나요. */
-    const fit=()=>{ let u=0,d=0; OP.forEach((lv,i)=>{ if(R.lay[i].up) u=Math.max(u,lv); else d=Math.max(d,lv); }); const y0=u===2?-44:u===1?28:SY-8, y1=d===2?440:d===1?372:SY+64;
+    const fit=()=>{ let u=0,d=0; OP.forEach((lv,i)=>{ if(R.lay[i].up) u=Math.max(u,lv); else d=Math.max(d,lv); }); const y0=u===2?-44:u===1?28:SY-8, y1=d===2?458:d===1?390:SY+82; /* 성분 이름 밑에 한글 뜻 한 줄이 더 있어요 */
       svg.setAttribute("viewBox",`${R.lo} ${y0} ${W} ${y1-y0}`); svg.style.width=(W*sc)+"px"; svg.style.maxWidth="100%"; svg.style.height="auto"; };
     fit(); host.appendChild(svg);
     const deep=S("g",{},svg), front=S("g",{},svg);
     R.C.forEach((c,i)=>{ const k=GR_COL[c.role], bg=`var(--g${k}-b)`, fg=`var(--g${k}-t)`, L=R.lay[i], w=R.cw[i], cx=R.cxs[i], P=L.parts;
-      const RH=P?PH:LH, lT=L.up?(P?62:66):288, e0=L.up?SY-2:SY+58, l0=L.up?lT+RH:lT, mid=(e0+l0)/2, lT2=L.up?-34:390;
+      const RH=P?PH:LH, lT=L.up?(P?62:66):306, e0=L.up?SY-2:SY+76, l0=L.up?lT+RH:lT, mid=(e0+l0)/2, lT2=L.up?-34:408;
       const g=S("g",{class:"gzbr"},deep), rw=P?L.pgw:L.gw, bx=L.left+(L.fw-rw)/2-PAD, bw=rw+PAD*2, bcx=bx+bw/2, band=S("g",{class:"gzband"},g);
       S("rect",{x:bx,y:lT-PAD,width:bw,height:RH+PAD*2,rx:14,fill:bg,"fill-opacity":.45,stroke:fg,"stroke-opacity":.35,"stroke-width":1,"stroke-dasharray":"3 4"},band);
-      const say=wd=>ev=>{ if(ev) ev.stopPropagation(); note.textContent=`${wd.w} — ${wd.pos_ko}${wd.head?" (핵심 단어)":""}${wd.note?": "+wd.note:""}`; };
+      const say=wd=>ev=>{ if(ev) ev.stopPropagation(); note.textContent=`${wd.w}${wd.ko?" ("+wd.ko+")":""} — ${wd.pos_ko}${wd.head?" · 핵심 단어":""}${wd.note?": "+wd.note:""}`; };
       const leafAt=(par,cls,x,y,lw,wd,j,dy)=>{ const leaf=S("g",{class:cls,tabindex:0,role:"button"},par); leaf.style.setProperty("--d",(140+j*70)+"ms"); leaf.style.setProperty("--dy",dy+"px");
         S("rect",{x,y,width:lw,height:LH,rx:10,fill:wd.head?bg:"var(--surface)",stroke:fg,"stroke-opacity":wd.head?.9:.3,"stroke-width":wd.head?1.5:1},leaf);
         T(leaf,"gzlw",x+lw/2,y+13,wd.w,wd.head?fg:null); T(leaf,"gzlp",x+lw/2,y+29,wd.pos_ko,wd.head?fg:null); key(leaf,say(wd)); return leaf; };
@@ -581,12 +581,13 @@ function grDraw(host, A, note){
           S("rect",{x:px,y:lT,width:pw,height:PH,rx:10,fill:pt.head?bg:"var(--surface)",stroke:fg,"stroke-opacity":pt.single?.3:.8,"stroke-width":pt.single?1:1.5},box);
           T(box,"gzlw",pc,lT+15,pt.text,pt.head?fg:null); const lb=T(box,"gzlp",pc,lT+32,(pt.single?"":"＋ ")+pt.label,pt.head?fg:null);
           if(pt.single) key(box,say(pt.ws[0]));
-          else{ const sub={g2,lb,label:pt.label}; subs.push(sub); key(box,ev=>{ if(ev) ev.stopPropagation(); const o=!g2.classList.contains("open"); g2.classList.toggle("open",o); lb.textContent=(o?"－ ":"＋ ")+pt.label; syncLevel(); }); }
+          else{ const sub={g2,lb,label:pt.label}; subs.push(sub); key(box,ev=>{ if(ev) ev.stopPropagation(); const o=!g2.classList.contains("open"); g2.classList.toggle("open",o); lb.textContent=(o?"－ ":"＋ ")+pt.label; syncLevel(); note.textContent=`${pt.text}${pt.ko?" ("+pt.ko+")":""} — ${pt.label}`; }); }
           px+=pw+6; }); }
       const py=L.up?lT-PAD-13:lT+RH+PAD+13; /* 구 이름표는 띠 바깥에 둬서 칸과 안 겹치게 */
       S("rect",{x:bcx-L.pw/2,y:py-10,width:L.pw,height:20,rx:10,fill:"var(--surface)",stroke:fg,"stroke-opacity":.5,"stroke-width":1},band); T(band,"gzpl",bcx,py,c.phrase_ko,fg);
       const p=S("g",{class:"gzph",tabindex:0,role:"button"},front);
-      S("rect",{class:"gzhl",x:cx-w/2,y:SY,width:w,height:34,rx:8,fill:bg,stroke:fg,"stroke-width":1.5,"stroke-opacity":0},p); T(p,"gzsent",cx,SY+17,c.show||c.text,fg); T(p,"gzrk",cx,SY+48,c.label,fg);
+      S("rect",{x:cx-w/2,y:SY,width:w,height:76,fill:"transparent"},p); // 이름·뜻을 눌러도 펼쳐지게
+      S("rect",{class:"gzhl",x:cx-w/2,y:SY,width:w,height:34,rx:8,fill:bg,stroke:fg,"stroke-width":1.5,"stroke-opacity":0},p); T(p,"gzsent",cx,SY+17,c.show||c.text,fg); T(p,"gzrk",cx,SY+48,c.label,fg); if(c.ko) T(p,"gzko",cx,SY+66,c.ko);
       const set=o=>{ g.classList.toggle("open",o); p.classList.toggle("on",o);
         if(o) OP.set(i,1); else{ OP.delete(i); subs.forEach(s=>{ s.g2.classList.remove("open"); s.lb.textContent="＋ "+s.label; }); }
         fit(); }; sets.push(set);
@@ -620,7 +621,7 @@ function renderParser(app){
     if(t.length>300){ say("문장이 너무 길어요. 한 문장만 넣어 주세요 (300자까지).",true); return; }
     GMR.busy=true; goB.disabled=true; say("분석하는 중…");
     try{
-      const key="bandup-parse-"+slug+"-v3", mock=aiMock();
+      const key="bandup-parse-"+slug+"-v4", mock=aiMock();
       if(!grCache){
         const saved=store.get(key,[]);
         grCache=Array.isArray(saved)?saved:[];

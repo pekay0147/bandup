@@ -1542,3 +1542,4 @@ button.grctr{cursor:pointer}
 .gzbr2 .gzleaf2{opacity:0;transform:translateY(var(--dy));transition:opacity .28s ease,transform .4s cubic-bezier(.2,.9,.25,1.15);transition-delay:var(--d);cursor:pointer;outline:none}
 .gzbr2.open .gzleaf2{opacity:1;transform:none}.gzbr2:not(.open) .gzleaf2{transition-delay:0s}.gzleaf2:focus-visible rect{stroke-opacity:1;stroke-width:2}
 @media (prefers-reduced-motion:reduce){.gzbr2 .gzln2,.gzbr2 .gzleaf2{transition:none}}
+.gzko{font-size:12px;fill:var(--muted)}
