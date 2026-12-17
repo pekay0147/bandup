@@ -447,6 +447,8 @@ function installBar(app){
 
 /* ── 문법 분석기 (학생 파일에 "gparse": true 인 앱만) ── */
 let GMR={text:"",A:null,msg:"",err:false,busy:false};
+/* 색은 성분마다 고정: 주어 보라, 동사 주황, 간접목적어 초록, 목적어·직접목적어 청록, 보어 분홍, 수식어·접속사 회색 */
+const GR_COL_KO={"주어":"S","동사":"V","간접목적어":"IO","직접목적어":"DO","목적어":"DO","보어":"C","주격 보어":"C","목적격 보어":"C","수식어":"M","접속사":"M"};
 const GR_COL={S:"S",V:"V",IO:"IO",DO:"DO",O:"DO",C:"C",OC:"C",M:"M",CONJ:"M"};
 const GR_SAMPLE={ko:"그 젊은 선생님은 어제 학생들에게 어려운 시험을 냈어요.",chunks:[
  {text:"The young teacher",role:"S",role_ko:"주어",phrase_ko:"명사구",words:[{w:"The",pos_ko:"관사",note:"teacher를 특정해요"},{w:"young",pos_ko:"형용사",note:"teacher를 꾸며요"},{w:"teacher",pos_ko:"명사",head:true,note:"주어의 중심 단어예요"}]},
@@ -478,7 +480,7 @@ function grDraw(host, A, note){
       svg.setAttribute("viewBox",`${R.lo} ${y0} ${W} ${y1-y0}`); svg.style.width=(W*sc)+"px"; svg.style.maxWidth="100%"; svg.style.height="auto"; };
     fit(); host.appendChild(svg);
     const deep=S("g",{},svg), front=S("g",{},svg);
-    R.C.forEach((c,i)=>{ const k=GR_COL[c.role]||"M", bg=`var(--g${k}-b)`, fg=`var(--g${k}-t)`, L=R.lay[i], w=R.cw[i], cx=R.cxs[i];
+    R.C.forEach((c,i)=>{ const k=GR_COL_KO[c.role_ko]||GR_COL[c.role]||"M", bg=`var(--g${k}-b)`, fg=`var(--g${k}-t)`, L=R.lay[i], w=R.cw[i], cx=R.cxs[i];
       const lT=L.up?66:288, e0=L.up?SY-2:SY+58, l0=L.up?lT+LH:lT, mid=(e0+l0)/2;
       const g=S("g",{class:"gzbr"},deep), bx=L.left+(L.fw-L.gw)/2-PAD, bw=L.gw+PAD*2, bcx=bx+bw/2, band=S("g",{class:"gzband"},g);
       S("rect",{x:bx,y:lT-PAD,width:bw,height:LH+PAD*2,rx:14,fill:bg,"fill-opacity":.45,stroke:fg,"stroke-opacity":.35,"stroke-width":1,"stroke-dasharray":"3 4"},band);
