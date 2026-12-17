@@ -275,14 +275,14 @@ phrase_ko: ${PARSE_PHRASES.join("|")}
 pos_ko: ${PARSE_POS.join("|")}
 
 - Identify main predicates and clause boundaries first. Output contiguous non-overlapping chunks in surface order covering all original words exactly once, preserving spelling and case. Ignore sentence punctuation. Split contractions into grammatical parts without expanding (I'm => I + 'm, don't => do + n't). Use a separate entry in words for each part.
-- For coordinated main clauses analyse each separately with CONJ between. Keep subordinate clauses intact INCLUDING their marker: "I know [that she left]" O 명사절, "[When she left] I cried" M 부사절. Keep relative clauses inside their antecedent phrase: "[The book that I bought] is good" S 명사구 headed by book. Explain embedded subjects, verbs, objects and modifiers in word notes.
-- ONE MAIN VERB: a sentence with one main clause has exactly ONE V chunk and at most one S chunk. Verbs inside a subordinate, reported or relative clause never get their own V chunk. A reported/content clause is ONE object chunk even when "that" is omitted, and its inner subject and verb never get their own chunks: "He said the plan could work." => He/S + said/V + [the plan could work]/O 명사절. A comma followed by a coordinating conjunction (and, but, or, so) plus a new subject and finite verb starts a NEW main clause: end the object clause at the comma and continue with CONJ + S + V: "He said the plan could work, but costs needed to fall." => He/S + said/V + [the plan could work]/O 명사절 + but/CONJ + costs/S + needed/V + [to fall]/O to부정사구. "I called, but she left." => S V CONJ S V.
+- First assign sentence components for highlighting, then annotate words inside them. Never number roles. Give each clause its own S and V when a connector joins explicit subject-predicate pairs, with or without a comma. Mark the connector as a separate CONJ (including linking adverbs such as however). "I called but she left" => S V CONJ S V. "I cried because she left" => S V CONJ S V. "When she left, I cried" => CONJ S V S V. "I know that she left" => S V CONJ S V.
+- One predicate per clause. Never invent a subject for a shared predicate: "I sing and dance" => S V CONJ V. Keep unmarked reported clauses intact: "He said the plan could work, but costs needed to fall." => He/S + said/V + [the plan could work]/O 명사절 + but/CONJ + costs/S + needed/V + [to fall]/O to부정사구. Keep relative clauses inside their antecedent phrase: "[The book that I bought] is good" S 명사구 headed by book. Explain embedded roles in word notes.
 - Coordinated items form ONE chunk, never one chunk per item: "can include [fridges, central heating, and even washing machines]" => V + O 병렬구조 (and/even are words inside it).
 - Keep adjacent auxiliaries, negation and lexical verb together as V 동사구. In questions split around the subject (Did/V she/S leave/V). Never invent an implicit subject. Separate objects, complements and free modifiers. One object O, two IO then DO, "They made him happy" S V O OC. Linking verbs take C ("She looks tired"). A PP modifying a noun stays inside that noun phrase, an adverbial PP is M.
 - Label form independently of function. One word => 한 단어, even for a single adverb. Multiple words => a phrase or clause label. "Reading books" as subject is S 동명사구. "to read books" as object is O to부정사구, as purpose M. Do not split their internal objects into main-clause chunks.
 - Determine POS by context, not role or suffix. her before a noun is 소유한정사, standalone object her 대명사. this before a noun 한정사, standalone this 대명사. that introducing content 접속사 vs relative subject/object 관계대명사. to + base verb 부정사 표지, to + NP/gerund 전치사. Modal and auxiliary be/have/do 조동사 vs linking be and lexical have/do 동사. Progressive -ing 현재분사 vs nominal 동명사, perfect/passive participle 과거분사 vs finite past 동사. Distinguish phrasal verb particles 불변화사 from prepositions.
 - Exactly one head:true per chunk, others false: main noun, lexical verb, adjective, preposition of PP or predicate of clause. Give each word a Korean polite 해요 note explaining its local function (25 characters or fewer).
-- For a real grammar error only (not style), set fix to {"corrected":"minimal correction","why":"한국어 해요체 설명 40자 이내"}. Otherwise null. Always analyse the ORIGINAL, never the correction. Before returning verify coverage, roles, forms, POS and heads.`;
+- fix is for a sentence a careful native teacher would mark as definitely WRONG: wrong verb form after a subject or auxiliary (She go, I have went), missing or wrong article/preposition that breaks the grammar, broken agreement, broken word order, a missing main verb. Then set fix to {"corrected":"minimal correction","why":"한국어 해요체 설명 40자 이내"}. Otherwise null. NEVER flag: tense choices that are possible in context (in reported speech both backshifted and unshifted verbs are correct, even mixed: "He said it can help, but security needed to keep pace" is CORRECT), style, word choice, formality, punctuation, British vs American usage, omitted "that", sentence fragments in headlines, or anything merely unusual. Sentences from news or books are almost always correct. If you are not certain it is an error, fix is null. Always analyse the ORIGINAL, never the correction. Before returning verify coverage, roles, forms, POS and heads.`;
 
 // Compare word boundaries too, allowing punctuation and split contractions.
 const parseTokens = (s: string) => (s.replace(/’/g, "'").replace(/(n't|'(?:m|s|re|ve|ll|d))\b/gi, " $1")
@@ -307,13 +307,27 @@ function cleanParse(o: Record<string, unknown>, text: string) {
     const head = words.find(w => w.head)!;
     if (role === "V" && (!["한 단어", "동사구"].includes(phrase) ||
         !["동사", "조동사", "현재분사", "과거분사"].includes(head.pos_ko))) throw new Error("invalid predicate");
-    if (role === "CONJ" && head.pos_ko !== "접속사") throw new Error("invalid conjunction");
+    if (role === "CONJ" && !["접속사", "부사"].includes(head.pos_ko)) throw new Error("invalid conjunction");
     return { text: c.text.trim(), role, role_ko: PARSE_ROLES[role], phrase_ko: phrase, words };
   });
   if (parseTokens(chunks.map(c => c.text).join(" ")) !== parseTokens(text)) throw new Error("sentence mismatch");
-  // 주절 하나에는 동사·주어·목적어 자리가 하나씩이에요. 접속사(CONJ)로 이어진 주절 수보다 많으면 절 안쪽을 잘못 쪼갠 답이라 버려요.
-  const count = (...r: string[]) => chunks.filter(c => r.includes(c.role)).length, clauses = count("CONJ") + 1;
-  if (count("V") > clauses || count("S") > clauses || count("O") > clauses || count("DO") > clauses || count("IO") > clauses) throw new Error("clause split");
+  // app.js의 grClauses와 같은 경계로 검사해 잘못 나눈 답은 다음 모델로 재시도해요.
+  let clause: typeof chunks = [], leading = false;
+  const checkClause = () => {
+    const sv = clause.filter(c => c.role === "S" || c.role === "V");
+    const inverted = sv.map(c => c.role).join("") === "VSV" && sv[0].words.some(w => w.head && w.pos_ko === "조동사");
+    if (["S","O","DO","IO"].some(r => clause.filter(c => c.role === r).length > 1) ||
+        (!inverted && sv.filter(c => c.role === "V").length > 1)) throw new Error("clause split");
+  };
+  for (const c of chunks) {
+    if (c.role === "CONJ" || (leading && c.role === "S" && clause.some(x => x.role === "S") && clause.some(x => x.role === "V"))) {
+      checkClause();
+      leading = c === chunks[0] && c.role === "CONJ";
+      clause = [];
+    }
+    if (c.role !== "CONJ") clause.push(c);
+  }
+  checkClause();
   const f = o.fix as Record<string, unknown> | null;
   const corrected = typeof f?.corrected === "string" ? f.corrected.trim() : "";
   const fix = corrected && corrected.length <= 300 && typeof f?.why === "string" && f.why.trim()
@@ -323,7 +337,7 @@ function cleanParse(o: Record<string, unknown>, text: string) {
 async function parseSentence(text: string) {
   let last = "";
   for (const model of LLM_MODELS) {
-    const body: Record<string, unknown> = { model, temperature: 0.1, max_completion_tokens: 3000, response_format: { type: "json_object" },
+    const body: Record<string, unknown> = { model, temperature: 0, seed: 42, max_completion_tokens: 3000, response_format: { type: "json_object" },
       messages: [{ role: "system", content: PARSE_SYSTEM }, { role: "user", content: "Sentence: " + JSON.stringify(text) }] };
     if (model === "openai/gpt-oss-120b") body.reasoning_effort = "medium"; // 절 경계를 틀리지 않게 조금 더 생각하게 해요
     else if (model.startsWith("openai/gpt-oss")) body.reasoning_effort = "low";
