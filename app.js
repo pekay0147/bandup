@@ -455,38 +455,43 @@ const GR_SAMPLE={ko:"그 젊은 선생님은 어제 학생들에게 어려운 �
  {text:"a difficult test",role:"DO",role_ko:"직접목적어",phrase_ko:"명사구",words:[{w:"a",pos_ko:"관사",note:"하나의 test"},{w:"difficult",pos_ko:"형용사",note:"test를 꾸며요"},{w:"test",pos_ko:"명사",head:true,note:"주어진 것이에요"}]},
  {text:"yesterday",role:"M",role_ko:"수식어",phrase_ko:"부사구",words:[{w:"yesterday",pos_ko:"부사",head:true,note:"동사 gave를 꾸며요 (언제)"}]}]};
 const grValid=A=>A&&Array.isArray(A.chunks)&&A.chunks.length&&A.chunks.every(c=>c&&typeof c.text==="string"&&c.text&&typeof c.role_ko==="string"&&Array.isArray(c.words)&&c.words.length&&c.words.every(w=>w&&typeof w.w==="string"&&typeof w.pos_ko==="string"));
-function grDraw(svg, A, note){
+function grDraw(host, A, note){
   const NS="http://www.w3.org/2000/svg", FF=getComputedStyle(document.body).fontFamily||"sans-serif";
-  const S=(n,a,p,t)=>{ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); if(t!=null) e.textContent=t; (p||svg).appendChild(e); return e; };
+  const S=(n,a,p,t)=>{ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); if(t!=null) e.textContent=t; p.appendChild(e); return e; };
   const cv=document.createElement("canvas").getContext("2d"), mw=(t,f)=>{ cv.font=f+" "+FF; return cv.measureText(String(t)).width; };
   const T=(p,cls,x,y,t,fill)=>{ const e=S("text",{class:cls,x,y,"text-anchor":"middle","dominant-baseline":"central"},p,t); if(fill) e.style.fill=fill; return e; };
-  svg.textContent=""; const sets=[];
-  const C=A.chunks,GAP=6,SY=178,LH=40,PAD=8;
-  const cw=C.map(c=>Math.max(mw(c.text,"600 17px")+24,mw(c.role_ko,"700 14px")+10));
-  const tot=cw.reduce((a,b)=>a+b,0)+GAP*(C.length-1);
-  const lay=C.map((c,i)=>{ const lws=c.words.map(w=>Math.max(60,mw(w.w,"600 14.5px")+22,mw(w.pos_ko,"12px")+18));
-    const gw=lws.reduce((a,b)=>a+b,0)+6*(lws.length-1); return {lws,gw,pw:mw(c.phrase_ko,"700 11.5px")+20,fw:Math.max(gw+PAD*2,mw(c.phrase_ko,"700 11.5px")+36),up:i%2===0}; });
-  let W=Math.max(360,tot+24); const cxs=[]; let xx=(W-tot)/2; cw.forEach(w=>{ cxs.push(xx+w/2); xx+=w+GAP; });
-  let minL=0; for(const up of [true,false]){ let prev=-1e9; lay.forEach((L,i)=>{ if(L.up!==up) return; const l=Math.max(cxs[i]-L.fw/2,prev); L.left=l; prev=l+L.fw+12; W=Math.max(W,l+L.fw+10); minL=Math.min(minL,l-10); }); }
-  const H=376; svg.setAttribute("viewBox",`${minL} 0 ${W-minL} ${H}`); svg.setAttribute("width",W-minL); svg.setAttribute("height",H);
-  const deep=S("g",{}), front=S("g",{});
-  C.forEach((c,i)=>{ const k=GR_COL[c.role]||"M", bg=`var(--g${k}-b)`, fg=`var(--g${k}-t)`, L=lay[i], w=cw[i], cx=cxs[i];
-    const lT=L.up?66:288, e0=L.up?SY-2:SY+58, l0=L.up?lT+LH:lT, mid=(e0+l0)/2;
-    const g=S("g",{class:"gzbr"},deep), bx=L.left+(L.fw-L.gw)/2-PAD, bw=L.gw+PAD*2, bcx=bx+bw/2, band=S("g",{class:"gzband"},g);
-    S("rect",{x:bx,y:lT-PAD,width:bw,height:LH+PAD*2,rx:14,fill:bg,"fill-opacity":.45,stroke:fg,"stroke-opacity":.35,"stroke-width":1,"stroke-dasharray":"3 4"},band);
-    const py=L.up?lT-PAD-13:lT+LH+PAD+13; /* 구 이름표는 띠 바깥에 둬서 품사 칸과 안 겹치게 */ S("rect",{x:bcx-L.pw/2,y:py-10,width:L.pw,height:20,rx:10,fill:"var(--surface)",stroke:fg,"stroke-opacity":.5,"stroke-width":1},band); T(band,"gzpl",bcx,py,c.phrase_ko,fg);
-    let lx=bx+PAD;
-    c.words.forEach((wd,j)=>{ const lw=L.lws[j], lc=lx+lw/2;
-      S("path",{class:"gzln",pathLength:1,d:`M${cx} ${e0} C${cx} ${mid} ${lc} ${mid} ${lc} ${l0}`,fill:"none",stroke:fg,"stroke-width":wd.head?2:1.25,"stroke-opacity":wd.head?.9:.5,"stroke-linecap":"round"},g);
-      const leaf=S("g",{class:"gzleaf",tabindex:0,role:"button"},g); leaf.style.setProperty("--d",(140+j*70)+"ms"); leaf.style.setProperty("--dy",(L.up?10:-10)+"px");
-      S("rect",{x:lx,y:lT,width:lw,height:LH,rx:10,fill:wd.head?bg:"var(--surface)",stroke:fg,"stroke-opacity":wd.head?.9:.3,"stroke-width":wd.head?1.5:1},leaf);
-      T(leaf,"gzlw",lc,lT+13,wd.w,wd.head?fg:null); T(leaf,"gzlp",lc,lT+29,wd.pos_ko,wd.head?fg:null);
-      const say=ev=>{ ev.stopPropagation(); note.textContent=`${wd.w} — ${wd.pos_ko}${wd.head?" (핵심 단어)":""}${wd.note?": "+wd.note:""}`; };
-      leaf.onclick=say; leaf.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); say(e); } }; lx+=lw+6; });
-    const p=S("g",{class:"gzph",tabindex:0,role:"button"},front);
-    S("rect",{class:"gzhl",x:cx-w/2,y:SY,width:w,height:34,rx:8,fill:bg,stroke:fg,"stroke-width":1.5,"stroke-opacity":0},p); T(p,"gzsent",cx,SY+17,c.text,fg); T(p,"gzrk",cx,SY+48,c.role_ko,fg);
-    const set=o=>{ g.classList.toggle("open",o); p.classList.toggle("on",o); }; sets.push(set);
-    const tog=()=>set(!g.classList.contains("open")); p.onclick=tog; p.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tog(); } }; });
+  host.textContent=""; const sets=[], GAP=6, SY=178, LH=40, PAD=8, avail=Math.max(280,host.clientWidth||680);
+  /* 한 줄에 놓을 덩어리들의 자리를 계산해요. 화면보다 넓어지면 다음 줄로 넘겨서 옆으로 밀지 않아도 되게 해요. */
+  const plan=C=>{ const cw=C.map(c=>Math.max(mw(c.text,"600 17px")+24,mw(c.role_ko,"700 14px")+10)), tot=cw.reduce((a,b)=>a+b,0)+GAP*(C.length-1);
+    const lay=C.map((c,i)=>{ const lws=c.words.map(w=>Math.max(60,mw(w.w,"600 14.5px")+22,mw(w.pos_ko,"12px")+18)), gw=lws.reduce((a,b)=>a+b,0)+6*(lws.length-1), pw=mw(c.phrase_ko,"700 11.5px")+20;
+      return {lws,gw,pw,fw:Math.max(gw+PAD*2,pw+16),up:i%2===0}; });
+    const cxs=[]; let xx=0; cw.forEach(w=>{ cxs.push(xx+w/2); xx+=w+GAP; });
+    let lo=0, hi=tot; for(const up of [true,false]){ let prev=-1e9; lay.forEach((L,i)=>{ if(L.up!==up) return; const l=Math.max(cxs[i]-L.fw/2,prev); L.left=l; prev=l+L.fw+12; lo=Math.min(lo,l); hi=Math.max(hi,l+L.fw); }); }
+    return {C,cw,cxs,lay,lo:lo-10,hi:hi+10}; };
+  const rows=[]; let cur=[];
+  A.chunks.forEach(c=>{ const t=plan(cur.concat([c])); if(cur.length && t.hi-t.lo>avail){ rows.push(plan(cur)); cur=[c]; } else cur=cur.concat([c]); });
+  if(cur.length) rows.push(plan(cur));
+  rows.forEach(R=>{ const W=R.hi-R.lo, H=376, svg=document.createElementNS(NS,"svg"); svg.setAttribute("role","img"); svg.setAttribute("aria-label","문장 분석 그림");
+    svg.setAttribute("viewBox",`${R.lo} 0 ${W} ${H}`); svg.style.width="100%"; svg.style.maxWidth=W+"px"; svg.style.height="auto"; host.appendChild(svg);
+    const deep=S("g",{},svg), front=S("g",{},svg);
+    R.C.forEach((c,i)=>{ const k=GR_COL[c.role]||"M", bg=`var(--g${k}-b)`, fg=`var(--g${k}-t)`, L=R.lay[i], w=R.cw[i], cx=R.cxs[i];
+      const lT=L.up?66:288, e0=L.up?SY-2:SY+58, l0=L.up?lT+LH:lT, mid=(e0+l0)/2;
+      const g=S("g",{class:"gzbr"},deep), bx=L.left+(L.fw-L.gw)/2-PAD, bw=L.gw+PAD*2, bcx=bx+bw/2, band=S("g",{class:"gzband"},g);
+      S("rect",{x:bx,y:lT-PAD,width:bw,height:LH+PAD*2,rx:14,fill:bg,"fill-opacity":.45,stroke:fg,"stroke-opacity":.35,"stroke-width":1,"stroke-dasharray":"3 4"},band);
+      const py=L.up?lT-PAD-13:lT+LH+PAD+13; /* 구 이름표는 띠 바깥에 둬서 품사 칸과 안 겹치게 */
+      S("rect",{x:bcx-L.pw/2,y:py-10,width:L.pw,height:20,rx:10,fill:"var(--surface)",stroke:fg,"stroke-opacity":.5,"stroke-width":1},band); T(band,"gzpl",bcx,py,c.phrase_ko,fg);
+      let lx=bx+PAD;
+      c.words.forEach((wd,j)=>{ const lw=L.lws[j], lc=lx+lw/2;
+        S("path",{class:"gzln",pathLength:1,d:`M${cx} ${e0} C${cx} ${mid} ${lc} ${mid} ${lc} ${l0}`,fill:"none",stroke:fg,"stroke-width":wd.head?2:1.25,"stroke-opacity":wd.head?.9:.5,"stroke-linecap":"round"},g);
+        const leaf=S("g",{class:"gzleaf",tabindex:0,role:"button"},g); leaf.style.setProperty("--d",(140+j*70)+"ms"); leaf.style.setProperty("--dy",(L.up?10:-10)+"px");
+        S("rect",{x:lx,y:lT,width:lw,height:LH,rx:10,fill:wd.head?bg:"var(--surface)",stroke:fg,"stroke-opacity":wd.head?.9:.3,"stroke-width":wd.head?1.5:1},leaf);
+        T(leaf,"gzlw",lc,lT+13,wd.w,wd.head?fg:null); T(leaf,"gzlp",lc,lT+29,wd.pos_ko,wd.head?fg:null);
+        const say=ev=>{ ev.stopPropagation(); note.textContent=`${wd.w} — ${wd.pos_ko}${wd.head?" (핵심 단어)":""}${wd.note?": "+wd.note:""}`; };
+        leaf.onclick=say; leaf.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); say(e); } }; lx+=lw+6; });
+      const p=S("g",{class:"gzph",tabindex:0,role:"button"},front);
+      S("rect",{class:"gzhl",x:cx-w/2,y:SY,width:w,height:34,rx:8,fill:bg,stroke:fg,"stroke-width":1.5,"stroke-opacity":0},p); T(p,"gzsent",cx,SY+17,c.text,fg); T(p,"gzrk",cx,SY+48,c.role_ko,fg);
+      const set=o=>{ g.classList.toggle("open",o); p.classList.toggle("on",o); }; sets.push(set);
+      const tog=()=>set(!g.classList.contains("open")); p.onclick=tog; p.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tog(); } }; }); });
   return sets;
 }
 function renderParser(app){
@@ -497,9 +502,9 @@ function renderParser(app){
   const row=el("div","gpzrow"), goB=el("button","btn primary","분석하기"), allB=el("button","btn","모두 펼치기"), noneB=el("button","btn","모두 접기"); [goB,allB,noneB].forEach(b=>b.type="button"); row.append(goB,allB,noneB);
   const msg=el("p","small "+(GMR.err?"gpzerr":"muted"),GMR.msg||"문장을 넣고 분석하기를 눌러 보세요. 아래는 예시예요.");
   const ko=el("p","muted small"), wrap=el("div","gpzscroll"), note=el("p","muted small gpznote","덩어리를 누르면 품사가 나오고, 품사 칸을 누르면 설명이 나와요. 색이 채워진 칸이 핵심 단어예요.");
-  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg"); svg.setAttribute("role","img"); svg.setAttribute("aria-label","문장 분석 그림"); wrap.append(svg);
   box.append(ta,row,msg,ko,wrap,note); app.append(box);
-  let sets=[]; const show=A=>{ ko.textContent=A.ko||""; sets=grDraw(svg,A,note); wrap.scrollLeft=Math.max(0,(wrap.scrollWidth-wrap.clientWidth)/2); };
+  let sets=[], shown=null; const show=A=>{ shown=A; ko.textContent=A.ko||""; sets=grDraw(wrap,A,note); };
+  let rz=0; const onRz=()=>{ if(!document.body.contains(wrap)){ removeEventListener("resize",onRz); return; } clearTimeout(rz); rz=setTimeout(()=>{ if(shown) show(shown); },200); }; addEventListener("resize",onRz);
   show(GMR.A||GR_SAMPLE);
   const say=(t,err)=>{ GMR.msg=t; GMR.err=!!err; msg.textContent=t; msg.className="small "+(err?"gpzerr":"muted"); };
   const run=async()=>{ const t=ta.value.replace(/\s+/g," ").trim();

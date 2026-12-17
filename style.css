@@ -1526,7 +1526,7 @@ button.grctr{cursor:pointer}
 :root[data-theme="dark"] .gpz{--gS-b:#2b2757;--gS-t:#c0b8ff;--gV-b:#4a2a14;--gV-t:#ffb98a;--gIO-b:#1e3a17;--gIO-t:#a5dd8f;--gDO-b:#103a40;--gDO-t:#86dbe6;--gC-b:#4a1a33;--gC-t:#f5a6cd;--gM-b:#2a2c33;--gM-t:#b3b7c0}
 .gpz .gpzin{width:100%;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);resize:vertical;box-sizing:border-box}
 .gpz .gpzrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 8px}.gpz .gpzrow .btn{width:auto;flex:0 0 auto}
-.gpz .gpzerr{color:#d23c3c}.gpz .gpzscroll{overflow-x:auto;margin:4px -4px 0}.gpz svg{display:block;margin:0 auto}.gpz .gpznote{min-height:20px}
+.gpz .gpzerr{color:#d23c3c}.gpz .gpzscroll{margin:4px 0 0}.gpz svg{display:block;margin:0 auto}.gpz .gpznote{min-height:20px}
 .gzbr{pointer-events:none}.gzbr.open{pointer-events:auto}
 .gzbr .gzln{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s cubic-bezier(.4,0,.2,1)}.gzbr.open .gzln{stroke-dashoffset:0}
 .gzbr .gzleaf{opacity:0;transform:translateY(var(--dy));transition:opacity .28s ease,transform .4s cubic-bezier(.2,.9,.25,1.15);transition-delay:var(--d)}
