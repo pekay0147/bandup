@@ -3177,5 +3177,6 @@
  },
  "noIdeas": true,
  "noMock": true,
- "vocQuiz": true
+ "vocQuiz": true,
+ "gparse": true
 }

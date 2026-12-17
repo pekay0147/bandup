@@ -557,8 +557,7 @@ function renderParser(app){
     GMR.busy=true; goB.disabled=true; say("분석하는 중…");
     try{ let A;
       if(aiMock()) A=GR_SAMPLE;
-      else if(!aiBase()){ say("이 앱에서는 아직 분석 기능이 꺼져 있어요.",true); return; }
-      else A=await aiPost("parse",JSON.stringify({s:slug,text:t}),"application/json");
+      else A=await aiPost("parse",JSON.stringify({s:slug,text:t}),"application/json",aiBase()||aiRemote()) /* 문법 분석은 "ai" 표시가 없는 앱에서도 "gparse" 만 있으면 돼요 */;
       if(inputText()!==t) return;
       if(!grValid(A,t)){ say("분석 결과를 읽지 못했어요. 다시 눌러 주세요.",true); return; }
       grPunct(A,t);
@@ -779,8 +778,8 @@ const AI_ERR={daily_limit:"오늘 쓸 수 있는 횟수를 다 썼어요. 내일
   not_student:"수강생 전용 기능이에요. 선생님께 받은 내 링크로 들어와 주세요."};
 const aiErrMsg=e=>AI_ERR[e && e.message] || "연결하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.";
 function stopRec(send){ if(REC){ REC.send=!!send; REC.user=true; try{ if(REC.mr.state!=="inactive") REC.mr.stop(); }catch(_){} } }
-async function aiPost(path, body, type){
-  const base=aiBase(), headers={"Content-Type":type};
+async function aiPost(path, body, type, baseOver){
+  const base=baseOver||aiBase(), headers={"Content-Type":type};
   if(base.startsWith(SB_URL)){ headers.apikey=SB_KEY; headers.Authorization="Bearer "+SB_KEY; } // Supabase 함수 호출용 공개 키 (비밀 아님)
   const r=await fetch(base+path,{method:"POST",headers,body}); const j=await r.json().catch(()=>({}));
   if(!r.ok || (j.error && j.error!=="no_speech")) throw new Error(j.error||("http "+r.status));
