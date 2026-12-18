@@ -50,6 +50,11 @@
    "no": 9,
    "date": "2026-12-13",
    "title": "Ignoring someone · A skill that took a long time"
+  },
+  {
+   "no": 10,
+   "date": "2026-12-18",
+   "title": "Vietnam's coffee · A time you had to wait"
   }
  ],
  "types": [
@@ -1794,6 +1799,68 @@
    "en": "The way I speak can affect my patients' mood.",
    "hint": "The way I speak",
    "gram": "<em>the way</em> + 주어 + 동사 = ~하는 방식. <em>affect</em>(동사) = 영향을 주다."
+  },
+  {
+   "id": "s10a1",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    10
+   ],
+   "ko": "저는 직감을 따르는 편이에요.",
+   "en": "I tend to follow my gut feeling.",
+   "hint": "tend to / gut feeling",
+   "gram": "<em>tend to</em> + 동사원형 = ~하는 편이다. <em>gut feeling</em> = 직감."
+  },
+  {
+   "id": "s10a2",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    10
+   ],
+   "ko": "우리는 손을 씻어야 해요.",
+   "en": "We have to wash our hands.",
+   "hint": "have to + 동사",
+   "gram": "<em>have to</em> 뒤에는 꼭 동사원형이 와요. 동사 <em>wash</em>를 빼먹지 않기!",
+   "mine": "We have to our hands."
+  },
+  {
+   "id": "s10a3",
+   "kind": "ko",
+   "type": "주어-동사",
+   "sessions": [
+    10
+   ],
+   "ko": "예전에는 동료가 많지 않았어요.",
+   "en": "There were not many coworkers before.",
+   "hint": "There were",
+   "gram": "뒤의 명사가 복수(<em>coworkers</em>)면 <em>there were</em>, 단수면 there was.",
+   "mine": "There was not many coworkers before."
+  },
+  {
+   "id": "s10a4",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    10
+   ],
+   "ko": "시험에 합격했어요?",
+   "en": "Did you pass the test?",
+   "hint": "Did you + 동사원형",
+   "gram": "과거 일을 물을 때는 <em>Did</em> + 주어 + 동사원형. pass는 원형 그대로!"
+  },
+  {
+   "id": "s10a5",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    10
+   ],
+   "ko": "공부하세요, 아니면 일하세요?",
+   "en": "Do you study or work?",
+   "hint": "Do you ~ or ~?",
+   "gram": "일반동사 질문은 <em>Do you</em> + 동사원형. be동사로 물으면 <em>Are you a student or a worker?</em>"
   }
  ],
  "part1": [
@@ -2497,6 +2564,72 @@
    "ko": "속 쓰림",
    "ex": "Spicy food gives me heartburn.",
    "s": 9
+  },
+  {
+   "w": "exporter",
+   "ko": "수출국, 수출업자",
+   "ex": "Vietnam is the world's second-largest coffee exporter.",
+   "s": 10
+  },
+  {
+   "w": "end up -ing",
+   "ko": "결국 ~하게 되다",
+   "ex": "I ended up drinking three cups of coffee.",
+   "s": 10
+  },
+  {
+   "w": "fess up",
+   "ko": "(잘못을) 털어놓다, 자백하다",
+   "ex": "I had to fess up that I forgot the report.",
+   "s": 10
+  },
+  {
+   "w": "busted",
+   "ko": "딱 걸린, 들킨",
+   "ex": "I was eating snacks at the nurses' station and got busted.",
+   "s": 10
+  },
+  {
+   "w": "bitter",
+   "ko": "쓴",
+   "ex": "I like my coffee strong and bitter.",
+   "s": 10
+  },
+  {
+   "w": "savory",
+   "ko": "짭짤한, 감칠맛 나는",
+   "ex": "I prefer savory snacks to sweet ones.",
+   "s": 10
+  },
+  {
+   "w": "mild",
+   "ko": "순한, 부드러운",
+   "ex": "This coffee has a mild taste.",
+   "s": 10
+  },
+  {
+   "w": "erratic",
+   "ko": "불규칙한, 변덕스러운",
+   "ex": "My sleep is erratic because of shift work.",
+   "s": 10
+  },
+  {
+   "w": "unbearable",
+   "ko": "견딜 수 없는",
+   "ex": "Waiting in long queues is unbearable for me.",
+   "s": 10
+  },
+  {
+   "w": "gut feeling",
+   "ko": "직감",
+   "ex": "I tend to follow my gut feeling.",
+   "s": 10
+  },
+  {
+   "w": "tend to",
+   "ko": "~하는 편이다",
+   "ex": "I tend to make decisions quickly.",
+   "s": 10
   }
  ],
  "podFiles": [
