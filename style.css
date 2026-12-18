@@ -1537,6 +1537,7 @@ button.grctr{cursor:pointer}
 .gzsent{font-weight:600;font-size:17px}.gzrk{font-weight:700;font-size:14px}.gzlw{font-weight:600;font-size:14.5px;fill:var(--ink)}.gzlp{font-size:12px;fill:var(--muted)}.gzpl{font-weight:700;font-size:11.5px}
 @media (prefers-reduced-motion:reduce){.gzbr .gzln,.gzbr .gzleaf,.gzbr .gzband{transition:none}}
 .gpz .gpzfix{margin:4px 0 10px;padding:12px 14px;border-radius:12px;background:var(--gV-b);color:var(--gV-t)}.gpz .gpzfix[hidden]{display:none}.gpz .gpzfix p{margin:4px 0 0}.gpz .gpzto{font-size:17px;font-weight:600;color:var(--ink)}.gpz .gpzfix .gpzrow{margin:10px 0 0}
+.gzbr2 .gzband2{opacity:0;transition:opacity .3s ease}.gzbr2.open .gzband2{opacity:1}
 .gzbr2{pointer-events:none}.gzbr.open .gzbr2.open{pointer-events:auto}
 .gzbr2 .gzln2{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .45s cubic-bezier(.4,0,.2,1)}.gzbr2.open .gzln2{stroke-dashoffset:0}
 .gzbr2 .gzleaf2{opacity:0;transform:translateY(var(--dy));transition:opacity .28s ease,transform .4s cubic-bezier(.2,.9,.25,1.15);transition-delay:var(--d);cursor:pointer;outline:none}
