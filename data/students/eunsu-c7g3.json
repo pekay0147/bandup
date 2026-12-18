@@ -2462,5 +2462,6 @@
   "spLite": true,
   "noInboxBtn": true,
   "vocQuiz": true,
-  "gparse": true
+  "gparse": true,
+  "spell2": true
 }

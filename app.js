@@ -2988,6 +2988,10 @@ function spFile(word){ return String(word).toLowerCase().replace(/[^a-z0-9]+/g,"
 let SAY=null; fetch("audio/say/index.json").then(r=>r.ok? r.json():[]).then(a=>{ SAY=new Set(a); }).catch(()=>{});
 function sayKey(t){ const s=String(t).replace(/\u2019/g,"'").trim().split(/\s+/).join(" "); let x=0x811c9dc5; for(let i=0;i<s.length;i++){ x^=s.charCodeAt(i); x=Math.imul(x,0x01000193)>>>0; } return x.toString(16).padStart(8,"0"); }
 function speak(word, slow){
+  if(D.spell2 && LS && spAll().some(w=>w[0]===word)){ // 새로 만든 철자 전용 녹음 (시험 적용 중인 학생만)
+    try{ speechSynthesis.cancel(); }catch(_){}
+    try{ if(spAudio) spAudio.pause(); const a=spAudio=new Audio(`audio/spell2/${spFile(word)}.mp3`); a.playbackRate= slow? .75 : 1; a.play().catch(()=>{ if(spAudio===a) ttsSpeak(word,slow); }); return true; }catch(_){ }
+  }
   if(SAY && SAY.has(sayKey(word))){
     try{ speechSynthesis.cancel(); }catch(_){}
     try{ if(spAudio) spAudio.pause(); spAudio=new Audio(`audio/say/${sayKey(word)}.mp3`); spAudio.playbackRate= slow? .75 : 1; spAudio.play().catch(()=>ttsSpeak(word,slow)); return true; }catch(_){ }
