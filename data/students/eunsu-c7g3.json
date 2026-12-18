@@ -2463,5 +2463,6 @@
   "noInboxBtn": true,
   "vocQuiz": true,
   "gparse": true,
-  "spell2": true
+  "spell2": true,
+  "ideaProg": true
 }
