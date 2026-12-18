@@ -1,132 +1,59 @@
-"""python gen_spell.py <Kokoro model directory> (same model as gen_say.py).
-Requires kokoro-onnx 0.6.1, soundfile with MP3 support, numpy, scipy and ffmpeg.
-"""
-import json
-import re
-import subprocess
-import sys
-from pathlib import Path
-
+# 철자 녹음 만들기: Kokoro로 여러 후보를 만들고, 음성 인식(sherpa-onnx whisper small.en)이 단어를 정확히 알아듣는 첫 후보를 골라요.
+# 필요: pip install kokoro-onnx sherpa-onnx scipy, /tmp/kokoro 모델, github k2-fsa/sherpa-onnx asr-models 의 sherpa-onnx-whisper-small.en
+# ---- asr.py ----
+# import sys,json,subprocess,re,glob,os
+# import numpy as np, sherpa_onnx
+# d='sherpa-onnx-whisper-small.en/'
+# R=sherpa_onnx.OfflineRecognizer.from_whisper(encoder=d+'small.en-encoder.int8.onnx',decoder=d+'small.en-decoder.int8.onnx',tokens=d+'small.en-tokens.txt',num_threads=2)
+# def load(f):
+#     raw=subprocess.run(['ffmpeg','-v','0','-i',f,'-f','f32le','-ac','1','-ar','16000','-'],capture_output=True).stdout
+#     return np.frombuffer(raw,dtype=np.float32)
+# def hear(f):
+#     s=R.create_stream(); a=load(f); s.accept_waveform(16000,np.concatenate([np.zeros(4800,np.float32),a,np.zeros(8000,np.float32)])); R.decode_stream(s); return s.result.text.strip()
+# norm=lambda t:re.sub('[^a-z0-9]+',' ',t.lower()).strip()
+# if __name__=='__main__':
+#     folder,out=sys.argv[1],sys.argv[2]
+# ---- regen.py ----
+import json,re,subprocess,os,sys
 import numpy as np
-import soundfile as sf
+from scipy.signal import resample_poly
 from kokoro_onnx import Kokoro
-from scipy.signal import butter, sosfilt
-
-
-# British citation forms. Keep the adjective and noun readings used by the quiz.
-READINGS = {
-    "thirteen": "θˌɜːtˈiːn",
-    "separate": "sˈɛpəɹət",
-    "survey": "sˈɜːveɪ",
-    "project": "pɹˈɒdʒɛkt",
-    "check up": "tʃˈɛkʌp",
-    "medieval": "mˌɛdiˈiːvəl",
-    "automobile": "ˈɔːtəməbiːl",
-    "February": "fˈɛbɹuəɹi",
-    "January": "dʒˈanjuəɹi",
-    "July": "dʒʊlˈaɪ",
-    "autumn": "ˈɔːtəm",
-    "glacier": "ɡlˈasiə",
-    "cooperation": "kəʊˌɒpəɹˈeɪʃən",
-    "non-renewable": "nˌɒnɹɪnjˈuːəbəl",
-    "classroom": "klˈɑːsɹuːm",
-    "bathroom": "bˈɑːθɹuːm",
-    "past": "pˈɑːst",
-    "after": "ˈɑːftə",
-    "pass": "pˈɑːs",
-    "path": "pˈɑːθ",
-    "castle": "kˈɑːsəl",
-    "basketball court": "bˈɑːskɪtbɔːl kˈɔːt",
-    "master's": "mˈɑːstəz",
-    "disaster": "dɪzˈɑːstə",
-    "passport": "pˈɑːspɔːt",
-}
-
-
-def pronunciation(tokenizer, word):
-    phones = READINGS.get(word) or tokenizer.phonemize(word, lang="en-gb")
-    # Kokoro's single tokens for diphthongs and affricates.
-    for ipa, token in [("eɪ", "A"), ("aɪ", "I"), ("əʊ", "Q"), ("aʊ", "W"),
-                       ("ɔɪ", "Y"), ("tʃ", "ʧ"), ("dʒ", "ʤ")]:
-        phones = phones.replace(ipa, token)
-    if not phones or tokenizer.known(phones) != phones:
-        raise ValueError(word)
-    return phones + "."
-
-
-def master(samples, sr):
-    audio = sosfilt(butter(2, 55, "highpass", fs=sr, output="sos"), samples)
-    # Measure active 10 ms frames so pauses don't change the gain.
-    frame = sr // 100
-    blocks = audio[:len(audio)//frame*frame].reshape(-1, frame)
-    power = np.mean(blocks**2, axis=1)
-    active = np.flatnonzero(power > power.max() * 1e-5)
-    start = max(0, (active[0]-6)*frame)
-    end = (active[-1]+10)*frame
-    audio = audio[start:end]
-    rms = np.sqrt(power[power > power.max()*0.003].mean())
-    audio *= min(0.112/rms, 0.82/np.max(np.abs(audio)))
-    fade = np.linspace(0, 1, frame)
-    audio[:frame] *= fade
-    audio[-frame:] *= fade[::-1]
-    return np.pad(audio, (5*frame, 6*frame))
-
-
-def trim_tail(path, audio, sr):
-    # A faint breath sometimes follows the word. Only cut after the last
-    # strong syllable and a sustained quiet stretch. Copy whole MP3 frames.
-    frame = sr // 100
-    blocks = audio[:len(audio)//frame*frame].reshape(-1, frame)
-    power = np.mean(blocks**2, axis=1)
-    peak = power.max()
-    last = np.flatnonzero(power > peak * 0.005)[-1]
-    quiet = silent = 0
-    for i in range(last + 1, len(power)):
-        quiet = quiet + 1 if power[i] < peak * 0.0002 else 0
-        silent = silent + 1 if power[i] < peak * 0.00005 else 0
-        # A separate click can be closer to a short vowel than a breath.
-        click = silent == 11 and np.any(power[i+1:] > peak * 0.00005)
-        # Isolated transient after the final consonant (e.g. "up").
-        spike = (power[i] > peak * 0.00016 and max(power[i-8:i]) < peak * 0.00032
-                 and not np.any(power[i+2:] > peak * 0.0001))
-        if quiet == 20 or click or spike:
-            stop = i - (4 if spike else 3 if click else 5)
-            trimmed = path.with_suffix(".trim.mp3")
-            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(path),
-                            "-t", str(stop/100), "-c", "copy", str(trimmed)], check=True)
-            result, rate = sf.read(trimmed)
-            if rate != sr or not np.array_equal(result, audio[:len(result)]) or abs(result[-1]) >= 0.005:
-                raise ValueError(path)
-            trimmed.replace(path)
-            return result
-    return audio
-
-
-def main(folder):
-    model = Kokoro(str(folder/"kokoro-v1.0.onnx"), str(folder/"voices-v1.0.bin"))
-    data = json.loads(Path("data/listening.json").read_text(encoding="utf8"))
-    out = Path("audio/spell2")
-    out.mkdir(parents=True, exist_ok=True)
-    seen = {}
-    for category in data["categories"]:
-        for word, *_ in category["words"]:
-            name = re.sub("[^a-z0-9]+", "-", word.lower()).strip("-")
-            if seen.setdefault(name, word) != word:
-                raise ValueError(f"Filename collision for {word}")
-            phones = pronunciation(model.tokenizer, word)
-            samples, sr = model.create(phones, voice="bf_emma", speed=0.95,
-                                       is_phonemes=True, trim=False)
-            audio = master(samples, sr)
-            path = out / f"{name}.mp3"
-            temp = path.with_suffix(".part.mp3")
-            sf.write(temp, audio, sr, compression_level=0.1)
-            decoded, rate = sf.read(temp)
-            if rate != sr or not (0.35 < len(decoded)/sr < 3 and 0.2 < abs(decoded).max() < 1):
-                raise ValueError(word)
-            decoded = trim_tail(temp, decoded, sr)
-            temp.replace(path)
-            print(word, phones, round(len(decoded)/sr, 2), flush=True)
-
-
-if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+import asr
+tts=Kokoro('/tmp/kokoro/kokoro-v1.0.onnx','/tmp/kokoro/voices-v1.0.bin')
+L=json.load(open('/home/claude/bandup/data/listening.json'))
+words=[w[0] for c in L['categories'] for w in c['words']]
+norm=lambda t:re.sub('[^a-z0-9]+',' ',(t or '').lower()).strip()
+EQ={'forty':['40'],'ninety':['90'],'eighth':['8th'],'twelfth':['12th'],'thirteen':['13'],'thirty':['30'],'fortnight':['fortnite'],'licence':['license'],'centre':['center'],
+'court':['caught'],'prey':['pray'],'sea':['c','see'],'coal':['cole'],'dam':['damn'],'law':['lore'],'bush fires':['bushfires'],'aluminum':['aluminium'],"bachelor's":['bachelors'],"master's":['masters'],
+'hundred':['100'],'thousand':['1000','1 000'],'way':['weigh'],'east':[],'past':['passed'],'pass':[],'source':['sauce'],'art':[],'oval':[],'car':[],'check up':['checkup','check-up'],'percentage':[]}
+def us(t): return re.sub(r'isation','ization',re.sub(r'our\b','or',re.sub(r'ise\b','ize',t)))
+def ok(w,t):
+    a,b=norm(w),norm(t)
+    return a==b or a.replace(' ','')==b.replace(' ','') or us(a)==us(b) or b in [norm(x) for x in EQ.get(w.lower(),[])]
+def hear(a24):
+    a=resample_poly(a24,2,3).astype(np.float32)
+    s=asr.R.create_stream(); s.accept_waveform(16000,np.concatenate([np.zeros(4800,np.float32),a,np.zeros(8000,np.float32)])); asr.R.decode_stream(s); return s.result.text.strip()
+def make(w,voice,txt,lang):
+    a,sr=tts.create(txt,voice=voice,speed=0.92,lang=lang); a=np.asarray(a,dtype=np.float32)
+    idx=np.flatnonzero(np.abs(a)>np.abs(a).max()*0.01); a=a[max(0,idx[0]-int(.02*sr)):idx[-1]+int(.06*sr)]
+    n=int(.012*sr); a[:n]*=np.linspace(0,1,n); a[-n:]*=np.linspace(1,0,n)
+    a=a*(0.8/np.abs(a).max())
+    return np.concatenate([np.zeros(int(.08*sr),np.float32),a,np.zeros(int(.15*sr),np.float32)]),sr
+C=[('bf_emma','{}.','en-gb'),('bf_emma','{}','en-gb'),('bf_isabella','{}.','en-gb'),('bf_emma','{}!','en-gb'),('bf_alice','{}.','en-gb'),('bf_lily','{}.','en-gb'),('bf_isabella','{}','en-gb'),('af_heart','{}.','en-us'),('bm_george','{}.','en-gb'),('af_bella','{}.','en-us')]
+os.makedirs('out',exist_ok=True); res={}
+if os.path.exists('regen.json'): res=json.load(open('regen.json'))
+for i,w in enumerate(words):
+    if w in res: continue
+    got=None; tried=[]
+    for v,f,lang in C:
+        try: a,sr=make(w,v,f.format(w),lang)
+        except Exception as e: tried.append([v,f,'ERR']); continue
+        t=hear(a); tried.append([v,f,t])
+        if ok(w,t): got=(v,f); break
+    if not got: a,sr=make(w,*[(C[0][0]),C[0][1].format(w),C[0][2]])
+    name=re.sub('[^a-z0-9]+','-',w.lower()).strip('-')
+    subprocess.run(['ffmpeg','-v','0','-y','-f','f32le','-ar',str(sr),'-ac','1','-i','-','-c:a','libmp3lame','-b:a','64k',f'out/{name}.mp3'],input=a.tobytes(),check=True)
+    res[w]={'ok':bool(got),'pick':got,'tried':tried}
+    if i%20==0: json.dump(res,open('regen.json','w'),ensure_ascii=False); print(i,flush=True)
+json.dump(res,open('regen.json','w'),ensure_ascii=False,indent=0)
+print('done',sum(1 for r in res.values() if not r['ok']))

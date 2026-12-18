@@ -2990,7 +2990,7 @@ function sayKey(t){ const s=String(t).replace(/\u2019/g,"'").trim().split(/\s+/)
 function speak(word, slow){
   if(D.spell2 && LS && spAll().some(w=>w[0]===word)){ // 새로 만든 철자 전용 녹음 (시험 적용 중인 학생만)
     try{ speechSynthesis.cancel(); }catch(_){}
-    try{ if(spAudio) spAudio.pause(); const a=spAudio=new Audio(`audio/spell2/${spFile(word)}.mp3`); a.playbackRate= slow? .75 : 1; a.play().catch(()=>{ if(spAudio===a) ttsSpeak(word,slow); }); return true; }catch(_){ }
+    try{ if(spAudio) spAudio.pause(); const a=spAudio=new Audio(`audio/spell2/${spFile(word)}.mp3?v=3`); a.playbackRate= slow? .75 : 1; a.play().catch(()=>{ if(spAudio===a) ttsSpeak(word,slow); }); return true; }catch(_){ }
   }
   if(SAY && SAY.has(sayKey(word))){
     try{ speechSynthesis.cancel(); }catch(_){}
