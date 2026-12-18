@@ -1872,7 +1872,7 @@
    "ko": "학생이세요, 아니면 직장인이세요?",
    "en": "Are you a student or a worker?",
    "hint": "Are you a ~ or a ~?",
-   "gram": "명사(student, worker)로 물을 때는 be동사 <em>Are you</em>. 셀 수 있는 명사라 둘 다 <em>a</em>를 붙여요."
+   "gram": "<em>Do</em>가 아니라 <em>Are</em>를 쓰는 이유: 뒤에 동사가 없어서예요. student, worker는 명사라서 '~이다'를 뜻하는 be동사가 필요해요. study, work처럼 동사로 물을 때만 <em>Do you</em>를 써요."
   }
  ],
  "part1": [
