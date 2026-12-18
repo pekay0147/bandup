@@ -1860,7 +1860,19 @@
    "ko": "공부하세요, 아니면 일하세요?",
    "en": "Do you study or work?",
    "hint": "Do you ~ or ~?",
-   "gram": "일반동사 질문은 <em>Do you</em> + 동사원형. be동사로 물으면 <em>Are you a student or a worker?</em>"
+   "gram": "일반동사 질문은 <em>Do you</em> + 동사원형. do 뒤에 study, work를 원형 그대로!"
+  },
+  {
+   "id": "s10a6",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    10
+   ],
+   "ko": "학생이세요, 아니면 직장인이세요?",
+   "en": "Are you a student or a worker?",
+   "hint": "Are you a ~ or a ~?",
+   "gram": "명사(student, worker)로 물을 때는 be동사 <em>Are you</em>. 셀 수 있는 명사라 둘 다 <em>a</em>를 붙여요."
   }
  ],
  "part1": [
