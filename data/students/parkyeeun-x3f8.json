@@ -2373,18 +2373,6 @@
    "mine": "I lived in abroad for a year."
   },
   {
-   "id": "p12-14",
-   "kind": "ko",
-   "sessions": [
-    12
-   ],
-   "type": "표현",
-   "ko": "우리는 지난 주말에 소풍을 갔어요.",
-   "en": "We went on a picnic last weekend.",
-   "hint": "go on a picnic",
-   "gram": "<em>go on a picnic</em> = 소풍을 가다. go on a trip, go on holiday도 같은 틀이에요."
-  },
-  {
    "id": "p12-15",
    "kind": "ko",
    "sessions": [
