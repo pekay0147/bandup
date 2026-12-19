@@ -3134,6 +3134,96 @@
    "ko": "엄청 많은 (호주식 표현)",
    "ex": "I'm gonna eat heaps of good food!",
    "s": 11
+  },
+  {
+   "w": "on purpose",
+   "ko": "일부러, 고의로",
+   "ex": "Did you do that on purpose?",
+   "s": 11
+  },
+  {
+   "w": "once every three months",
+   "ko": "3개월에 한 번씩",
+   "ex": "I drink once every three months.",
+   "s": 11
+  },
+  {
+   "w": "look up to",
+   "ko": "존경하다, 우러러보다",
+   "ex": "I look up to her.",
+   "s": 11
+  },
+  {
+   "w": "admire",
+   "ko": "존경하다, 감탄하다",
+   "ex": "I admire his confidence.",
+   "s": 11
+  },
+  {
+   "w": "even though",
+   "ko": "비록 ~일지라도, ~인데도",
+   "ex": "Even though I'm tired, I'll go.",
+   "s": 11
+  },
+  {
+   "w": "go-to food",
+   "ko": "자주 찾는 음식, 즐겨 먹는 음식",
+   "ex": "Pizza is my go-to food.",
+   "s": 11
+  },
+  {
+   "w": "in five minutes",
+   "ko": "5분 뒤에",
+   "ex": "Let's meet in five minutes.",
+   "s": 11
+  },
+  {
+   "w": "within five minutes",
+   "ko": "5분 이내에",
+   "ex": "Let's meet within five minutes.",
+   "s": 11
+  },
+  {
+   "w": "get angry",
+   "ko": "화가 나다",
+   "ex": "I get angry when people are rude.",
+   "s": 11
+  },
+  {
+   "w": "get taller",
+   "ko": "키가 더 커지다",
+   "ex": "My brother is getting taller.",
+   "s": 11
+  },
+  {
+   "w": "get older",
+   "ko": "나이가 들다",
+   "ex": "People change as they get older.",
+   "s": 11
+  },
+  {
+   "w": "get better",
+   "ko": "나아지다",
+   "ex": "My English is getting better.",
+   "s": 11
+  },
+  {
+   "w": "get tired",
+   "ko": "피곤해지다",
+   "ex": "I get tired after a long shift.",
+   "s": 11
+  },
+  {
+   "w": "get nervous",
+   "ko": "긴장되다",
+   "ex": "I get nervous when customers speak fast.",
+   "s": 11
+  },
+  {
+   "w": "get confused",
+   "ko": "혼란스러워지다",
+   "ex": "I get confused when people speak too fast.",
+   "s": 11
   }
  ],
  "group": "ielts",
