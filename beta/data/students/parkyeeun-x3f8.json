@@ -64,7 +64,7 @@
   {
    "no": 12,
    "date": "2026-12-20",
-   "title": "Hotel · Video expressions"
+   "title": "Video expressions · Year-end talk"
   }
  ],
  "types": [
@@ -2321,6 +2321,104 @@
    "en": "Let's meet in five minutes.",
    "hint": "in vs within",
    "gram": "<em>in</em> five minutes = 5분 뒤에. <em>within</em> five minutes = 5분 안에."
+  },
+  {
+   "id": "p12-10",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "우리는 10년지기 친구예요.",
+   "en": "We have been friends for 10 years.",
+   "hint": "have been + for",
+   "gram": "<em>have been friends for</em> + 기간 = ~동안 친구로 지내 왔다. 두 사람이니까 friend<em>s</em> (복수).",
+   "mine": "We have been a friend for 10 years."
+  },
+  {
+   "id": "p12-11",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "그들은 저에게 정말 친절해요.",
+   "en": "They are so kind to me.",
+   "hint": "kind to",
+   "gram": "<em>kind to</em> + 사람 = ~에게 친절한. 전치사 to를 써요."
+  },
+  {
+   "id": "p12-12",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "그 영화는 웃겼고, 파티는 재밌었어요.",
+   "en": "The movie was funny, and the party was fun.",
+   "hint": "funny vs fun",
+   "gram": "<em>funny</em> = 웃긴 (웃음이 나는), <em>fun</em> = 재밌는 (즐거운)."
+  },
+  {
+   "id": "p12-13",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "저는 해외에서 1년 살았어요.",
+   "en": "I lived abroad for a year.",
+   "hint": "abroad",
+   "gram": "<em>abroad</em>는 부사라서 앞에 in을 안 써요. live abroad, go abroad, study abroad.",
+   "mine": "I lived in abroad for a year."
+  },
+  {
+   "id": "p12-14",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "우리는 지난 주말에 소풍을 갔어요.",
+   "en": "We went on a picnic last weekend.",
+   "hint": "go on a picnic",
+   "gram": "<em>go on a picnic</em> = 소풍을 가다. go on a trip, go on holiday도 같은 틀이에요."
+  },
+  {
+   "id": "p12-15",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "비쌌지만 그럴 만한 가치가 있었어요.",
+   "en": "It was expensive, but it was worth it.",
+   "hint": "worth it",
+   "gram": "<em>It's worth it</em> = 그럴 만한 가치가 있다."
+  },
+  {
+   "id": "p12-16",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "오늘은 어제보다 더 안 좋았어요.",
+   "en": "Today was worse than yesterday.",
+   "hint": "bad - worse - worst",
+   "gram": "bad - <em>worse</em> - worst / good - better - best. more bad, more good은 쓰지 않아요."
+  },
+  {
+   "id": "p12-17",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "시도해 줘서 고마워요.",
+   "en": "I appreciate you giving it a shot.",
+   "hint": "I appreciate you -ing",
+   "gram": "<em>I appreciate you -ing</em> = ~해 줘서 고마워요. <em>give it a shot</em> = 한번 시도해 보다."
   }
  ],
  "part1": [
@@ -3314,6 +3412,96 @@
    "ko": "~에게 갑자기 화를 내다",
    "ex": "He lashed out at me.",
    "s": 11
+  },
+  {
+   "w": "at all",
+   "ko": "(부정문에서) 전혀",
+   "ex": "I didn't expect this at all.",
+   "s": 12
+  },
+  {
+   "w": "thoughtful",
+   "ko": "사려 깊은, 배려하는",
+   "ex": "That's so thoughtful of you.",
+   "s": 12
+  },
+  {
+   "w": "chaos",
+   "ko": "혼돈, 난장판",
+   "ex": "The café was chaos this morning.",
+   "s": 12
+  },
+  {
+   "w": "funny",
+   "ko": "웃긴",
+   "ex": "My friend is really funny.",
+   "s": 12
+  },
+  {
+   "w": "fun",
+   "ko": "재밌는, 즐거운",
+   "ex": "The trip was so much fun.",
+   "s": 12
+  },
+  {
+   "w": "abroad",
+   "ko": "해외에서, 해외로",
+   "ex": "I lived abroad for a year.",
+   "s": 12
+  },
+  {
+   "w": "go on a picnic",
+   "ko": "소풍을 가다",
+   "ex": "We went on a picnic last weekend.",
+   "s": 12
+  },
+  {
+   "w": "run away",
+   "ko": "도망치다",
+   "ex": "The dog ran away.",
+   "s": 12
+  },
+  {
+   "w": "it's worth it",
+   "ko": "그럴 만한 가치가 있다",
+   "ex": "It was expensive, but it was worth it.",
+   "s": 12
+  },
+  {
+   "w": "worse",
+   "ko": "더 나쁜 (bad의 비교급)",
+   "ex": "Today was worse than yesterday.",
+   "s": 12
+  },
+  {
+   "w": "quit yanking me",
+   "ko": "놀리지 마, 장난 그만해",
+   "ex": "Come on, quit yanking me.",
+   "s": 12
+  },
+  {
+   "w": "dump someone",
+   "ko": "(연인을) 차다",
+   "ex": "So when are you dumping her?",
+   "s": 12
+  },
+  {
+   "w": "can't stand",
+   "ko": "~을 도저히 못 견디다",
+   "ex": "I can't stand cold weather.",
+   "s": 12
+  },
+  {
+   "w": "give it a shot",
+   "ko": "한번 시도해 보다",
+   "ex": "I've never tried it, but I'll give it a shot.",
+   "s": 12
+  },
+  {
+   "w": "I appreciate you -ing",
+   "ko": "~해 줘서 고마워요",
+   "ex": "I appreciate you giving it a shot.",
+   "s": 12
   }
  ],
  "group": "ielts",
