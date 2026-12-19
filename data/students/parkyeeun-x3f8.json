@@ -60,6 +60,11 @@
    "no": 11,
    "date": "2026-12-13",
    "title": "Ignoring · Barista · Living abroad"
+  },
+  {
+   "no": 12,
+   "date": "2026-12-20",
+   "title": "Hotel · Video expressions"
   }
  ],
  "types": [
@@ -2208,6 +2213,42 @@
    "en": "Turns out I'd accidentally booked two flights.",
    "hint": "Turns out",
    "gram": "<em>(It) turns out</em> (that) ~ = 알고 보니 ~. <em>accidentally</em> = 실수로."
+  },
+  {
+   "id": "p12-01",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "같은 이름으로 예약하면 같은 방을 받을 수 있다고 하셨잖아요.",
+   "en": "You mentioned that if we booked under the same name, we could be given the same room.",
+   "hint": "You mentioned that ~ / under the same name",
+   "gram": "<em>You mentioned that</em> ~ = ~라고 하셨잖아요. <em>book under the same name</em> = 같은 이름으로 예약하다. 과거에 들은 말이라 booked, could로 시제를 맞춰요."
+  },
+  {
+   "id": "p12-02",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "그런데 저희는 서로 다른 방을 받았어요.",
+   "en": "But we've been given different rooms.",
+   "hint": "have been given",
+   "gram": "<em>we've been given</em> = (호텔로부터) 받았다. 주어가 받는 쪽이라 수동태 have been + p.p."
+  },
+  {
+   "id": "p12-03",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "같은 방에서 지낼 수 있게 방을 바꾸는 게 가능할까요?",
+   "en": "Would it be possible to change rooms so we can stay in the same room?",
+   "hint": "Would it be possible to ~",
+   "gram": "<em>Would it be possible to</em> + 동사 = ~하는 게 가능할까요? (정중한 부탁). <em>so we can</em> ~ = ~할 수 있게."
   }
  ],
  "part1": [
