@@ -2237,6 +2237,90 @@
    "en": "Would it be possible to change rooms so we can stay in the same room?",
    "hint": "Would it be possible to ~",
    "gram": "<em>Would it be possible to</em> + 동사 = ~하는 게 가능할까요? (정중한 부탁). <em>so we can</em> ~ = ~할 수 있게."
+  },
+  {
+   "id": "p12-03",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "너 일부러 그랬어?",
+   "en": "Did you do that on purpose?",
+   "hint": "on purpose",
+   "gram": "<em>on purpose</em> = 일부러. 반대말은 <em>accidentally</em>(실수로)."
+  },
+  {
+   "id": "p12-04",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "저는 3개월에 한 번 머리를 잘라요.",
+   "en": "I get my hair cut once every three months.",
+   "hint": "once every ~",
+   "gram": "<em>once every three months</em> = 3개월에 한 번. once every two weeks(2주에 한 번)처럼 바꿔 쓸 수 있어요."
+  },
+  {
+   "id": "p12-05",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "피곤하지만 갈 거예요.",
+   "en": "Even though I'm tired, I'll go.",
+   "hint": "Even though",
+   "gram": "<em>Even though</em> + 주어 + 동사 = ~인데도. 뒤에 문장이 와요."
+  },
+  {
+   "id": "p12-06",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "라떼는 제가 제일 자주 찾는 커피예요.",
+   "en": "A latte is my go-to coffee.",
+   "hint": "my go-to ~",
+   "gram": "<em>my go-to</em> + 명사 = 내가 늘 찾는 ~. go-to food, go-to café처럼 써요."
+  },
+  {
+   "id": "p12-07",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "손님이 빨리 말하면 저는 긴장돼요.",
+   "en": "I get nervous when customers speak fast.",
+   "hint": "get + 형용사",
+   "gram": "<em>get</em> + 형용사 = ~해지다. get nervous, get tired, get better."
+  },
+  {
+   "id": "p12-08",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "저는 우리 엄마를 존경해요.",
+   "en": "I look up to my mom.",
+   "hint": "look up to",
+   "gram": "<em>look up to</em> + 사람 = 존경하다. 비슷한 말은 <em>admire</em>."
+  },
+  {
+   "id": "p12-09",
+   "kind": "ko",
+   "sessions": [
+    12
+   ],
+   "type": "표현",
+   "ko": "5분 뒤에 만나요.",
+   "en": "Let's meet in five minutes.",
+   "hint": "in vs within",
+   "gram": "<em>in</em> five minutes = 5분 뒤에. <em>within</em> five minutes = 5분 안에."
   }
  ],
  "part1": [
