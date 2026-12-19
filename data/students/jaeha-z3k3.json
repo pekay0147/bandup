@@ -49,6 +49,12 @@
    "date": "2026-12-17",
    "title": "6회차 · A time you gave advice",
    "label": "6회"
+  },
+  {
+   "no": 8,
+   "date": "2026-12-19",
+   "title": "7회차 · An important rule",
+   "label": "7회"
   }
  ],
  "cards": [
@@ -726,6 +732,105 @@
    "en": "Advice from the internet should be taken with a pinch of salt.",
    "gram": "걸러 듣다 = <em>take ~ with a pinch of salt</em>.",
    "hint": "a pinch of salt"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    8
+   ],
+   "id": "jh801",
+   "type": "표현",
+   "ko": "저는 한 달에 한 번 머리를 잘라요.",
+   "en": "I get my hair cut once a month.",
+   "gram": "미용실에서 남이 잘라 줄 때는 <em>get my hair cut</em>. I cut my hair는 내가 직접 자른다는 뜻이에요.",
+   "hint": "get + 목적어 + p.p.",
+   "mine": "I cut my hair once a month."
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    8
+   ],
+   "id": "jh802",
+   "type": "관사·전치사",
+   "ko": "저는 지하철에서 보통 음악을 들어요.",
+   "en": "I usually listen to music on the subway.",
+   "gram": "버스·지하철·기차처럼 타고 서 있을 수 있는 교통수단은 <em>on</em>.",
+   "hint": "on the subway",
+   "mine": "in the subway"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    8
+   ],
+   "id": "jh803",
+   "type": "품사",
+   "ko": "그 소식을 듣고 놀랐어요.",
+   "en": "I was surprised to hear the news.",
+   "gram": "내 기분은 <em>-ed</em>: surprised, shocked. -ing는 놀라게 하는 것(The news was surprising).",
+   "hint": "-ed vs -ing",
+   "mine": "I was surprising."
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    8
+   ],
+   "id": "jh804",
+   "type": "단어 선택",
+   "ko": "선글라스를 잃어버려서 새것을 샀어요.",
+   "en": "I lost my sunglasses, so I bought new ones.",
+   "gram": "sunglasses는 항상 복수라서 <em>it</em>이 아니라 <em>them / ones</em>로 받아요.",
+   "hint": "sunglasses = 복수"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    8
+   ],
+   "id": "jh805",
+   "type": "표현",
+   "ko": "저는 반 친구들과 잘 지내요.",
+   "en": "I get along with my classmates.",
+   "gram": "<em>get along with</em> + 사람 = ~와 잘 지내다.",
+   "hint": "get along with"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    8
+   ],
+   "id": "jh806",
+   "type": "표현",
+   "ko": "선생님이 그를 혼내셨어요.",
+   "en": "The teacher told him off.",
+   "gram": "<em>tell someone off</em> = 혼내다. 대명사(him)는 tell과 off 사이에!",
+   "hint": "tell ~ off"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    8
+   ],
+   "id": "jh807",
+   "type": "표현",
+   "ko": "우리는 줄을 서야 해요.",
+   "en": "We have to stand in line.",
+   "gram": "<em>stand in line</em> = 줄을 서다 (영국식: queue up).",
+   "hint": "stand in line"
+  },
+  {
+   "kind": "ko",
+   "sessions": [
+    8
+   ],
+   "id": "jh808",
+   "type": "단어 선택",
+   "ko": "제 방은 좀 지저분하지만, 책상은 정돈돼 있어요.",
+   "en": "My room is a bit messy, but my desk is organized.",
+   "gram": "<em>messy</em> 지저분한 ↔ <em>tidy, organized</em> 깔끔한, 정돈된.",
+   "hint": "messy / organized"
   }
  ],
  "noGuide": true,
@@ -1111,6 +1216,96 @@
    "ko": "자존심을 내려놓다",
    "ex": "Sometimes you have to give up your pride and ask for help.",
    "s": 7
+  },
+  {
+   "w": "get along with",
+   "ko": "~와 잘 지내다",
+   "ex": "I get along with my classmates.",
+   "s": 8
+  },
+  {
+   "w": "tidy",
+   "ko": "깔끔한, 단정한",
+   "ex": "I got my hair cut to look tidy.",
+   "s": 8
+  },
+  {
+   "w": "organized",
+   "ko": "정돈된, 체계적인",
+   "ex": "My desk is always organized.",
+   "s": 8
+  },
+  {
+   "w": "messy",
+   "ko": "지저분한",
+   "ex": "My room gets messy during exam season.",
+   "s": 8
+  },
+  {
+   "w": "get one's hair cut",
+   "ko": "머리를 자르다 (미용실에서)",
+   "ex": "I get my hair cut once a month.",
+   "s": 8
+  },
+  {
+   "w": "UV rays",
+   "ko": "자외선",
+   "ex": "Sunglasses protect your eyes from UV rays.",
+   "s": 8
+  },
+  {
+   "w": "food waste",
+   "ko": "음식물 쓰레기",
+   "ex": "We should try to reduce food waste.",
+   "s": 8
+  },
+  {
+   "w": "bad-mouth",
+   "ko": "험담하다",
+   "ex": "Students shouldn't bad-mouth their classmates.",
+   "s": 8
+  },
+  {
+   "w": "stubborn",
+   "ko": "고집 센",
+   "ex": "My friend is quite stubborn.",
+   "s": 8
+  },
+  {
+   "w": "tell someone off",
+   "ko": "혼내다",
+   "ex": "The teacher told him off for being late.",
+   "s": 8
+  },
+  {
+   "w": "stand in line",
+   "ko": "줄을 서다",
+   "ex": "We had to stand in line for an hour.",
+   "s": 8
+  },
+  {
+   "w": "fine",
+   "ko": "벌금을 물리다; 벌금",
+   "ex": "People are fined if they break the rule.",
+   "s": 8
+  },
+  {
+   "w": "acquire",
+   "ko": "얻다, 습득하다",
+   "ex": "It takes time to acquire a new skill.",
+   "s": 8
+  },
+  {
+   "w": "scenery",
+   "ko": "풍경, 경치",
+   "ex": "The scenery there is beautiful.",
+   "s": 8
+  },
+  {
+   "w": "various",
+   "ko": "다양한",
+   "ex": "There are various rules at school.",
+   "s": 8
   }
  ],
  "focus": {
