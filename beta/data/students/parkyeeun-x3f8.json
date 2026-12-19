@@ -2233,18 +2233,6 @@
     12
    ],
    "type": "표현",
-   "ko": "그런데 저희는 서로 다른 방을 받았어요.",
-   "en": "But we've been given different rooms.",
-   "hint": "have been given",
-   "gram": "<em>we've been given</em> = (호텔로부터) 받았다. 주어가 받는 쪽이라 수동태 have been + p.p."
-  },
-  {
-   "id": "p12-03",
-   "kind": "ko",
-   "sessions": [
-    12
-   ],
-   "type": "표현",
    "ko": "같은 방에서 지낼 수 있게 방을 바꾸는 게 가능할까요?",
    "en": "Would it be possible to change rooms so we can stay in the same room?",
    "hint": "Would it be possible to ~",
