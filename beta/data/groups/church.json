@@ -4541,6 +4541,100 @@
      "ex": "That is the meaning of mercy — undeserved help."
     }
    ]
+  },
+  {
+   "no": 54,
+   "date": "2026-12-27",
+   "title": "Solid Joys · 오늘 당신의 목표는",
+   "link": {
+    "title": "What Is Your Aim?",
+    "url": "https://www.desiringgod.org/solid-joys/what-is-your-aim",
+    "date": "27 Dec",
+    "src": "Solid Joys"
+   },
+   "label": "27 Dec",
+   "vocab": [
+    {
+     "w": "glory",
+     "ko": "영광",
+     "ex": "Whether you eat or drink, or whatever you do, do all to the glory of God."
+    },
+    {
+     "w": "whatever",
+     "ko": "무엇이든",
+     "ex": "Whether you eat or drink, or whatever you do, do all to the glory of God."
+    },
+    {
+     "w": "face",
+     "ko": "마주하다",
+     "ex": "When you get up in the morning and you face the day, what do you say to yourself about your hopes for the day?"
+    },
+    {
+     "w": "aim at",
+     "ko": "~을 겨냥하다, 목표로 삼다",
+     "ex": "God means for us to aim consciously at something significant in our days."
+    },
+    {
+     "w": "consciously",
+     "ko": "의식적으로",
+     "ex": "God means for us to aim consciously at something significant in our days."
+    },
+    {
+     "w": "significant",
+     "ko": "의미 있는, 중요한",
+     "ex": "God means for us to aim consciously at something significant in our days."
+    },
+    {
+     "w": "source",
+     "ko": "원천",
+     "ex": "a source of guidance and strength and fruitfulness and joy."
+    },
+    {
+     "w": "guidance",
+     "ko": "인도, 지도",
+     "ex": "a source of guidance and strength and fruitfulness and joy."
+    },
+    {
+     "w": "fruitfulness",
+     "ko": "열매 맺음, 결실",
+     "ex": "a source of guidance and strength and fruitfulness and joy."
+    },
+    {
+     "w": "revealed",
+     "ko": "계시된",
+     "ex": "God’s revealed will for you is that when you get up in the morning, you don’t drift aimlessly through the day"
+    },
+    {
+     "w": "drift",
+     "ko": "표류하다, 떠돌다",
+     "ex": "God’s revealed will for you is that when you get up in the morning, you don’t drift aimlessly through the day"
+    },
+    {
+     "w": "aimlessly",
+     "ko": "목적 없이",
+     "ex": "God’s revealed will for you is that when you get up in the morning, you don’t drift aimlessly through the day"
+    },
+    {
+     "w": "be akin to",
+     "ko": "~와 비슷하다",
+     "ex": "Aimlessness is akin to lifelessness."
+    },
+    {
+     "w": "motion",
+     "ko": "움직임",
+     "ex": "They are full of motion and empty of life."
+    },
+    {
+     "w": "in one's image",
+     "ko": "~의 형상대로",
+     "ex": "God did not create humans in his image to be aimless, like lifeless leaves blown around in the backyard of life."
+    },
+    {
+     "w": "purposeful",
+     "ko": "목적 있는",
+     "ex": "He created us to be purposeful — to have a focus and an aim for all our days."
+    }
+   ]
   }
  ],
  "types": [
@@ -12128,6 +12222,150 @@
    "en": "That is the meaning of mercy — undeserved help.",
    "hint": "undeserved",
    "gram": "<em>mercy</em> = 자비. <em>undeserved</em> = 받을 자격이 없는, 과분한. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s54-01",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    54
+   ],
+   "ko": "무엇을 먹든지 마시든지 무엇을 하든지 다 하나님의 영광을 위하여 하라.",
+   "en": "Whether you eat or drink, or whatever you do, do all to the glory of God.",
+   "hint": "glory",
+   "gram": "<em>whether A or B</em> = A든 B든. <em>whatever you do</em> = 무엇을 하든지. (고린도전서 10:31) <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s54-02",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    54
+   ],
+   "ko": "아침에 일어나 하루를 마주할 때, 그날의 소망에 대해 스스로에게 뭐라고 말하는가?",
+   "en": "When you get up in the morning and you face the day, what do you say to yourself about your hopes for the day?",
+   "hint": "face",
+   "gram": "<em>face the day</em> = 하루를 마주하다. <em>say to yourself</em> = 스스로에게 말하다, 속으로 다짐하다. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s54-03",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    54
+   ],
+   "ko": "하나님은 우리가 하루하루 의미 있는 무언가를 의식적으로 겨냥하기를 원하신다.",
+   "en": "God means for us to aim consciously at something significant in our days.",
+   "hint": "consciously",
+   "gram": "<em>mean for A to ~</em> = A가 ~하기를 의도하다. <em>aim at</em> ~ = ~을 겨냥하다, 목표로 삼다. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s54-04",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    54
+   ],
+   "ko": "인도와 힘과 열매 맺음과 기쁨의 원천",
+   "en": "a source of guidance and strength and fruitfulness and joy.",
+   "hint": "guidance",
+   "gram": "<em>a source of</em> ~ = ~의 원천. <em>fruitfulness</em> = 열매 맺음, 결실. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s54-05",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    54
+   ],
+   "ko": "당신을 향한 하나님의 계시된 뜻은 아침에 일어나서 하루를 목적 없이 표류하지 않는 것이다",
+   "en": "God’s revealed will for you is that when you get up in the morning, you don’t drift aimlessly through the day",
+   "hint": "drift",
+   "gram": "<em>revealed will</em> = 계시된 뜻. <em>drift aimlessly</em> = 목적 없이 표류하다, 흘러가듯 지내다. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s54-06",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    54
+   ],
+   "ko": "나는 지금 어린이와 십대와 어른들에 대해 말하고 있다",
+   "en": "I’m talking about children here, and teenagers, and adults",
+   "hint": "teenagers",
+   "gram": "<em>be talking about</em> ~ = ~에 대해 말하는 중이다. <em>here</em> = 여기서(이 맥락에서). <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s54-07",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    54
+   ],
+   "ko": "목적 없음은 생명 없음과 비슷하다.",
+   "en": "Aimlessness is akin to lifelessness.",
+   "hint": "akin",
+   "gram": "<em>be akin to</em> ~ = ~와 비슷하다, ~에 가깝다. <em>-ness</em> = 명사를 만드는 접미사. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s54-08",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    54
+   ],
+   "ko": "그것들은 움직임으로 가득하지만 생명은 텅 비어 있다.",
+   "en": "They are full of motion and empty of life.",
+   "hint": "motion",
+   "gram": "<em>full of</em> ~ ↔ <em>empty of</em> ~ = ~으로 가득한 ↔ ~이 없는. 대구 표현. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s54-09",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    54
+   ],
+   "ko": "하나님은 인간을 자기 형상대로 지으시되, 삶의 뒤뜰에서 이리저리 날리는 생기 없는 나뭇잎처럼 목적 없이 살도록 하지 않으셨다.",
+   "en": "God did not create humans in his image to be aimless, like lifeless leaves blown around in the backyard of life.",
+   "hint": "aimless",
+   "gram": "<em>in his image</em> = 그의 형상대로. <em>blown around</em> = 이리저리 날리는(과거분사 수식). <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s54-10",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    54
+   ],
+   "ko": "그분은 우리를 목적 있게 — 모든 날에 초점과 목표를 갖도록 — 창조하셨다.",
+   "en": "He created us to be purposeful — to have a focus and an aim for all our days.",
+   "hint": "purposeful",
+   "gram": "<em>create A to be</em> ~ = A를 ~하도록 창조하다. <em>purposeful</em> = 목적 있는, 의도적인. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s54-11",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    54
+   ],
+   "ko": "오늘 당신의 목표는 무엇인가?",
+   "en": "What is yours today?",
+   "hint": "yours",
+   "gram": "<em>yours</em> = 당신의 것(여기서는 your aim). 소유대명사로 반복을 피함. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s54-12",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    54
+   ],
+   "ko": "새해를 위한 당신의 목표는 무엇인가?",
+   "en": "What is yours for the new year?",
+   "hint": "year",
+   "gram": "<em>for the new year</em> = 새해를 위한. <em>What is yours</em> ~? = 당신의 ~은 무엇인가? <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
   }
  ],
  "part1": [],
