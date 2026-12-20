@@ -4635,6 +4635,95 @@
      "ex": "He created us to be purposeful — to have a focus and an aim for all our days."
     }
    ]
+  },
+  {
+   "no": 55,
+   "date": "2026-12-28",
+   "title": "Solid Joys · 영광이 목표다",
+   "link": {
+    "title": "Glory Is the Goal",
+    "url": "https://www.desiringgod.org/solid-joys/glory-is-the-goal",
+    "date": "28 Dec",
+    "src": "Solid Joys"
+   },
+   "label": "28 Dec",
+   "vocab": [
+    {
+     "w": "rejoice",
+     "ko": "기뻐하다",
+     "ex": "we rejoice in hope of the glory of God"
+    },
+    {
+     "w": "ultimate",
+     "ko": "궁극적인",
+     "ex": "Seeing and sharing in God’s glory is our ultimate hope through the gospel of Christ."
+    },
+    {
+     "w": "share in",
+     "ko": "~에 함께 참여하다",
+     "ex": "Seeing and sharing in God’s glory is our ultimate hope through the gospel of Christ."
+    },
+    {
+     "w": "gospel",
+     "ko": "복음",
+     "ex": "Seeing and sharing in God’s glory is our ultimate hope through the gospel of Christ."
+    },
+    {
+     "w": "decisive",
+     "ko": "결정적인",
+     "ex": "has a huge and decisive effect on our present values and choices and actions."
+    },
+    {
+     "w": "have an effect on",
+     "ko": "~에 영향을 미치다",
+     "ex": "has a huge and decisive effect on our present values and choices and actions."
+    },
+    {
+     "w": "values",
+     "ko": "가치관",
+     "ex": "has a huge and decisive effect on our present values and choices and actions."
+    },
+    {
+     "w": "get to know",
+     "ko": "알아 가다",
+     "ex": "Get to know the glory of God."
+    },
+    {
+     "w": "treasure",
+     "ko": "소중히 여기다, 보배로 여기다",
+     "ex": "Treasure the glory of God in all things and above all things."
+    },
+    {
+     "w": "soul",
+     "ko": "영혼",
+     "ex": "Study your soul."
+    },
+    {
+     "w": "be seduced by",
+     "ko": "~에 유혹당하다, 홀리다",
+     "ex": "Know the glory you are seduced by, and know why you treasure glories that are not God’s glory."
+    },
+    {
+     "w": "distract A from B",
+     "ko": "A를 B에서 멀어지게 하다",
+     "ex": "Let all glories that distract you from the glory of God shatter in pitiful pieces"
+    },
+    {
+     "w": "shatter",
+     "ko": "산산이 부서지다",
+     "ex": "Let all glories that distract you from the glory of God shatter in pitiful pieces"
+    },
+    {
+     "w": "pitiful",
+     "ko": "초라한, 가련한",
+     "ex": "Let all glories that distract you from the glory of God shatter in pitiful pieces"
+    },
+    {
+     "w": "collapse",
+     "ko": "무너지다",
+     "ex": "Study your own soul to know how to make the glories of the world collapse"
+    }
+   ]
   }
  ],
  "types": [
@@ -12366,6 +12455,150 @@
    "en": "What is yours for the new year?",
    "hint": "year",
    "gram": "<em>for the new year</em> = 새해를 위한. <em>What is yours</em> ~? = 당신의 ~은 무엇인가? <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s55-01",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    55
+   ],
+   "ko": "우리는 하나님의 영광을 바라고 즐거워한다.",
+   "en": "we rejoice in hope of the glory of God",
+   "hint": "rejoice",
+   "gram": "<em>rejoice in</em> ~ = ~을 기뻐하다. <em>in hope of</em> ~ = ~을 바라며, ~에 대한 소망 안에서. (로마서 5:2) <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s55-02",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    55
+   ],
+   "ko": "하나님의 영광을 보고 그 영광에 참여하는 것이 그리스도의 복음을 통한 우리의 궁극적 소망이다.",
+   "en": "Seeing and sharing in God’s glory is our ultimate hope through the gospel of Christ.",
+   "hint": "ultimate",
+   "gram": "동명사 주어 <em>Seeing and sharing</em> = 보는 것과 참여하는 것. <em>share in</em> ~ = ~에 함께 참여하다. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s55-03",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    55
+   ],
+   "ko": "하나님의 영광을 보는 것이 우리의 궁극적 소망이다.",
+   "en": "Seeing the glory of God is our ultimate hope.",
+   "hint": "ultimate",
+   "gram": "<em>ultimate</em> = 궁극적인, 최종의. 동명사(<em>Seeing</em>)가 주어 → 단수 동사 <em>is</em>. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s55-04",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    55
+   ],
+   "ko": "우리의 현재 가치관과 선택과 행동에 크고 결정적인 영향을 미친다.",
+   "en": "has a huge and decisive effect on our present values and choices and actions.",
+   "hint": "decisive",
+   "gram": "<em>have an effect on</em> ~ = ~에 영향을 미치다. <em>decisive</em> = 결정적인. <em>A and B and C</em> 반복은 강조. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s55-05",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    55
+   ],
+   "ko": "하나님의 영광을 알아 가라.",
+   "en": "Get to know the glory of God.",
+   "hint": "know",
+   "gram": "<em>get to know</em> ~ = (차츰) ~을 알게 되다, 알아 가다. 명령문. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s55-06",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    55
+   ],
+   "ko": "하나님의 영광과 그리스도의 영광을 연구하라.",
+   "en": "Study the glory of God and the glory of Christ.",
+   "hint": "study",
+   "gram": "<em>study</em> = 공부하다, 깊이 살펴보다. 명령문으로 권면. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s55-07",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    55
+   ],
+   "ko": "모든 것 안에서, 그리고 모든 것보다 더 하나님의 영광을 보배로 여기라.",
+   "en": "Treasure the glory of God in all things and above all things.",
+   "hint": "treasure",
+   "gram": "<em>treasure</em> (동사) = 소중히 여기다. <em>in all things</em> = 모든 일에서, <em>above all things</em> = 무엇보다도. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s55-08",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    55
+   ],
+   "ko": "당신의 영혼을 살피라.",
+   "en": "Study your soul.",
+   "hint": "soul",
+   "gram": "<em>soul</em> = 영혼. <em>study</em> + 대상 = ~을 자세히 들여다보다. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s55-09",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    55
+   ],
+   "ko": "당신이 어떤 영광에 홀려 있는지 알고, 왜 하나님의 영광이 아닌 영광들을 귀히 여기는지 알라.",
+   "en": "Know the glory you are seduced by, and know why you treasure glories that are not God’s glory.",
+   "hint": "seduced",
+   "gram": "<em>be seduced by</em> ~ = ~에 유혹당하다, 홀리다. <em>the glory (that) you are seduced by</em> — 관계대명사 생략, 전치사 끝에 남음. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s55-10",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    55
+   ],
+   "ko": "하나님의 영광에서 당신을 흐트러뜨리는 모든 영광들이 산산조각 나게 하라",
+   "en": "Let all glories that distract you from the glory of God shatter in pitiful pieces",
+   "hint": "shatter",
+   "gram": "<em>let</em> + 목적어 + 동사원형 = ~가 …하게 하라. <em>distract A from B</em> = A를 B에서 멀어지게 하다. <em>shatter</em> = 산산이 부서지다. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s55-11",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    55
+   ],
+   "ko": "이 세상 모든 것보다 하나님의 영광을 귀히 여기라.",
+   "en": "Treasure the glory of God above all this world.",
+   "hint": "above",
+   "gram": "<em>above</em> ~ = ~보다 더 (가치·우선순위). <em>all this world</em> = 이 온 세상. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s55-12",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    55
+   ],
+   "ko": "세상의 영광들을 무너뜨리는 법을 알기 위해 자신의 영혼을 살피라",
+   "en": "Study your own soul to know how to make the glories of the world collapse",
+   "hint": "collapse",
+   "gram": "<em>to know</em> = 알기 위해(목적). <em>how to</em> ~ = ~하는 법. <em>make</em> + 목적어 + 동사원형 = ~가 …하게 만들다. <em>collapse</em> = 무너지다. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
   }
  ],
  "part1": [],
