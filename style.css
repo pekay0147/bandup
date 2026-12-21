@@ -1566,3 +1566,5 @@ button.grctr{cursor:pointer}
 .vqans{font-size:17px;font-weight:700;margin:0;flex:1}.vqans.ok{color:#1e9e5a}.vqans.no{color:#d23c3c}
 
 .vqsize{align-items:center;margin-top:8px}.vqsize span{flex:none}
+
+.vqday{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 10px}.vqreset{background:none;border:0;padding:4px 2px;font:inherit;font-size:.82rem;color:var(--muted,#6b7280);text-decoration:underline;cursor:pointer}
