@@ -2381,12 +2381,624 @@ function dxPick(q,pool,mode,n){ // mode 1: 보기 = 뜻, mode 2: 보기 = 영어
   for(const {x} of scored.sort(()=>Math.random()-.5)){ if(out.length>=n) break; const L=lab(x); if(used.has(L)) continue; used.add(L); out.push({...x, ko: mode===1? dxKoShort(x.ko) : x.ko}); }
   return out; }
 /* ---------- 단어장 퀴즈: 내 단어장(선생님 단어 + 내가 담은 단어) 4지선다 ---------- */
+/* 내 단어장 4지선다. 단어장만 출제하며 보기는 기기 안에서 만든다. */
+const focusedVocabulary = window.BANDUP_VOCAB_CHOICES === true;
+function quizGloss(ko){
+  const full=String(ko||"").trim();
+  const short=full.replace(/\s*\([^()]*\)\s*$/,"").split(/[,，;/·](?![^()]*\))/)[0].trim();
+  if(short==="의"&&full.includes("올바름"))return "올바름";
+  if(short==="(~에게) 돌리다"&&full.includes("전가하다"))return "전가하다";
+  return short||full;
+}
+function makeVocabPicker(pool,dict){
+  // 같은 상황에서 쓰이지만 의미가 다른 표현들. 각 줄의 첫 글자는 품사.
+  const rows=[
+    "n anxiety=불안|frustration=좌절감|guilt=죄책감|resentment=분개|despair=절망|embarrassment=당혹감",
+    "a inadequate=부족한|inappropriate=부적절한|inaccurate=부정확한|inconsistent=일관성 없는|inefficient=비효율적인|inaccessible=접근하기 어려운",
+    "n disposition=기질|motivation=동기|attitude=태도|preference=선호|conviction=신념|perception=인식",
+    "a anxious=불안해하는|frustrated=좌절한|embarrassed=당황한|disappointed=실망한|irritated=짜증이 난|relieved=안도하는",
+    "a discouraging=낙담하게 하는|distracting=집중을 방해하는|disturbing=불안하게 하는|misleading=오해를 부르는|uplifting=기분을 북돋우는|confusing=혼란을 주는",
+    "a mere=~에 불과한|sole=유일한|sheer=순전한|actual=실제의|entire=전체의",
+    "n struggle=애씀|setback=차질|burden=부담|sacrifice=희생|resistance=저항|ordeal=시련",
+    "r emphatically=단호하게|implicitly=암묵적으로|reluctantly=마지못해|deliberately=의도적으로|repeatedly=거듭해서|explicitly=명시적으로",
+    "n routine visit=정기 방문(검진)|follow-up visit=후속 진료|emergency visit=응급 진료|home visit=방문 진료|initial consultation=첫 진료",
+    "n intestine=창자|stomach=위장|liver=간|pancreas=췌장|kidney=신장|esophagus=식도",
+    "a treatable=치료할 수 있는|preventable=예방할 수 있는|contagious=전염되는|hereditary=유전되는|detectable=발견할 수 있는|reversible=원상 회복이 가능한",
+    "r to no avail=소용없이|at all costs=무슨 수를 써서라도|by sheer luck=순전히 운으로|against all odds=온갖 역경을 딛고|with ease=수월하게",
+    "v cry out=부르짖다|cry off=약속을 취소하다|speak up=의견을 밝히다|call back=다시 전화하다|cry over=슬퍼하다|speak out against=공개적으로 반대하다",
+    "n unbelief=불신|disobedience=불순종|indifference=무관심|ignorance=무지|defiance=반항",
+    "n future grace=앞으로 받을 은혜|divine mercy=신의 자비|eternal glory=영원한 영광|lasting peace=지속되는 평안|unconditional love=조건 없는 사랑",
+    "n greatness=위대함|goodness=선함|kindness=친절함|faithfulness=신실함|holiness=거룩함|righteousness=의로움",
+    "n salvation=구원|repentance=회개|forgiveness=용서|revelation=계시|resurrection=부활|temptation=유혹",
+    "v neglect=소홀히 하다|reject=거절하다|postpone=연기하다|regret=후회하다|object=반대하다|suspect=의심하다",
+    "n last will and testament=유언장|power of attorney=위임장|certificate of inheritance=상속 증명서|deed of gift=증여 증서|contract of sale=매매 계약서",
+    "n deed=(부동산) 증서|lease=임대차 계약서|warrant=영장|affidavit=진술 선서서|receipt=영수증|permit=허가증",
+    "n file drawer=서류 서랍|file folder=서류철|paper tray=서류 받침대|file divider=서류 분류판|storage box=보관 상자",
+    "a forgiven=용서받은|reconciled=화해한|condemned=정죄받은|betrayed=배신당한|blessed=축복받은",
+    "a almighty=전능한|omniscient=모든 것을 아는|eternal=영원한|merciful=자비로운|omnipresent=어디에나 존재하는",
+    "v impute=~의 탓으로 돌리다|dispute=이의를 제기하다|refute=반박하다|accuse=고발하다|exempt=면제하다",
+    "n wrath=진노|grief=비탄|contempt=경멸|regret=후회|dread=공포|envy=시기심",
+    "a indwelling=내주하는|enduring=지속되는|surrounding=주위를 에워싼|transforming=변화를 일으키는|guiding=인도하는",
+    "n radiance=광채|reflection=반사|refraction=굴절|transparency=투명도|shadow=그림자|contrast=대비",
+    "n throne=왕좌|crown=왕관|sceptre=왕홀|reign=통치 기간|palace=궁전|dynasty=왕조",
+    "a inexhaustible=무궁무진한|indispensable=없어서는 안 될|irreplaceable=대체할 수 없는|incomparable=비할 데 없는|immeasurable=측정할 수 없는|irreversible=되돌릴 수 없는",
+    "v escape=벗어나다|pursue=뒤쫓다|endure=견디다|confront=맞서다|surrender=항복하다|rescue=구출하다",
+    "n judgment=심판|testimony=증언|evidence=증거|allegation=혐의 제기|appeal=항소|defence=변호",
+    "a sour=언짢은|gloomy=우울한|hostile=적대적인|indifferent=무관심한|suspicious=의심하는",
+    "a blood-earnest=목숨 걸 만큼 진지한|half-hearted=성의가 부족한|cold-hearted=인정이 없는|strong-willed=의지가 굳은|light-hearted=마음이 가벼운",
+    "v deflect=빗나가게 하다|reflect=반사하다|refract=굴절시키다|absorb=흡수하다|diffuse=분산시키다",
+    "a fleeting=순식간에 지나가는|recurring=되풀이되는|lingering=오래 남는|gradual=점진적인|impending=임박한",
+    "v gouge out=도려내다|carve into=새겨 넣다|peel off=껍질을 벗기다|slice up=얇게 썰다|grind down=갈아서 줄이다",
+    "v lure away=꾀어 끌어내다|drive away=쫓아내다|turn away=돌려보내다|keep away=가까이 오지 못하게 하다|give away=공짜로 나눠 주다",
+    "a malicious=악의적인|reckless=무모한|deceptive=기만적인|conceited=자만하는|condescending=거들먹거리는|vindictive=복수심에 찬",
+    "v defrost=해동하다|refrigerate=냉장하다|dehydrate=건조시키다|reheat=다시 데우다|preheat=예열하다|freeze=얼리다",
+    "n mannerism=특유의 버릇|posture=자세|expression=표정|physique=체격|accent=말투의 억양",
+    "n look-alike=닮은 사람|stand-in=대역|copycat=따라 하는 사람|impostor=사칭하는 사람|onlooker=구경꾼",
+    "n application=지원서|résumé=이력서|certificate=증명서|recommendation=추천|contract=계약서|questionnaire=설문지",
+    "r on the daily=매일|on occasion=가끔|on the hour=매시 정각에|every other day=이틀에 한 번|once in a blue moon=아주 드물게|once a week=일주일에 한 번",
+    "n occupation=직업|qualification=자격|promotion=승진|vacancy=공석|recruitment=채용|resignation=사직",
+    "a singular=단수의|plural=복수의|possessive=소유격의|comparative=비교급의|passive=수동태의|countable=셀 수 있는",
+    "a burned out=완전히 지친|stressed out=스트레스에 시달리는|fed up=진저리가 난|left out=소외된|locked in=완전히 집중한|worked up=흥분한",
+    "v cross-check=교차 확인하다|double-count=중복 계산하다|cross-examine=반대 심문하다|cross out=줄을 그어 지우다|proofread=교정하다",
+    "v prioritize=우선순위를 정하다|categorize=범주별로 분류하다|delegate=업무를 위임하다|coordinate=일정을 조율하다|allocate=할당하다|schedule=일정을 잡다",
+    "v blow someone away=깜짝 놀라게 하다|let someone down=실망시키다|cheer someone up=기운을 북돋우다|wear someone out=녹초로 만들다|calm someone down=진정시키다",
+    "v tell on=고자질하다|tell off=꾸짖다|tell apart=구별하다|count on=의지하다|pick on=괴롭히다",
+    "a prosperous=번영한|impecunious=무일푼의|profitable=수익성이 있는|insolvent=지급 불능인|frugal=검소한|indebted=빚을 진",
+    "v stub one's toe=발가락을 찧다|sprain one's ankle=발목을 삐다|scrape one's knee=무릎이 까지다|bump one's head=머리를 부딪히다|bruise one's shin=정강이에 멍이 들다",
+    "v test the waters=반응을 떠보다|break the ice=어색함을 깨다|take the plunge=과감히 뛰어들다|play it safe=안전한 길을 택하다|weigh the options=선택지를 저울질하다|take the lead=주도권을 잡다",
+    "v be accustomed to=~에 익숙하다|be committed to=~에 전념하다|be opposed to=~에 반대하다|be prone to=~하는 경향이 있다|be entitled to=~할 자격이 있다|be exposed to=~에 노출되다",
+    "a goated=최고인|overrated=과대평가된|underrated=과소평가된|overhyped=과장 홍보된|trending=유행하는",
+    "n vessel=그릇|lid=뚜껑|handle=손잡이|rim=가장자리|spout=주둥이",
+    "r less and less=점점 덜|more and more=점점 더|more or less=대략|no less than=무려|at the very least=적어도",
+    "p despite=~에도 불구하고|due to=~ 때문에|instead of=~ 대신에|regardless of=~와 관계없이|apart from=~을 제외하고|prior to=~에 앞서",
+    "v link back to=~로 다시 연결하다|trace back to=~까지 거슬러 추적하다|refer back to=~을 다시 참조하다|fall back on=~에 의지하다|cut back on=~을 줄이다",
+    "a muddled=뒤죽박죽인|misguided=잘못 판단한|biased=편향된|incomplete=불완전한|exaggerated=과장된",
+    "v improvise=즉흥으로 하다|rehearse=예행연습을 하다|compose=작곡하다|revise=수정하다|recite=암송하다",
+    "n improvisation=즉흥|rehearsal=예행연습|interpretation=해석|adaptation=각색|composition=작곡",
+    "v enhance=향상시키다|maintain=유지하다|undermine=약화시키다|measure=측정하다|restrict=제한하다|restore=복원하다",
+    "v act up=말썽 부리다|act as=~의 역할을 하다|act on=~에 따라 행동하다|play along=장단을 맞추다|show off=과시하다",
+    "n stuffy nose=막힌 코|runny nose=콧물|sore throat=인후통|dry cough=마른기침|watery eyes=눈물 고임|high fever=고열",
+    "v be for real=장난치지 마|get real=현실을 직시해|take it easy=진정해|keep it down=목소리를 낮춰|hang in there=조금만 버텨",
+    "v hurt one's pride=자존심을 상하게 하다|swallow one's pride=자존심을 굽히다|lose one's temper=화를 터뜨리다|keep one's word=약속을 지키다|change one's mind=마음을 바꾸다",
+    "v annihilate=전멸시키다|assimilate=동화시키다|intimidate=겁을 주다|isolate=고립시키다|dominate=지배하다|retaliate=보복하다",
+    "n complement=보완물|compliment=칭찬|component=구성 요소|substitute=대체물|counterpart=대응물|comparison=비교",
+    "n geek=덕후|novice=초보자|prodigy=신동|slacker=게으름뱅이|critic=비평가",
+    "n nerd=공부벌레|dropout=중도 탈락자|bully=남을 괴롭히는 사람|rebel=반항아|loner=혼자 지내는 사람",
+    "n dork=괴짜|braggart=허풍쟁이|coward=겁쟁이|snob=속물|gossip=수다쟁이",
+    "v stem from=~에서 비롯되다|lead to=~로 이어지다|depend on=~에 달려 있다|contribute to=~에 기여하다|differ from=~와 다르다|consist of=~로 구성되다",
+    "v be satisfied with=~에 만족하다|be concerned with=~에 관여하다|be familiar with=~에 익숙하다|be faced with=~에 직면하다|be associated with=~와 연관되다",
+    "v end up=결국 ~하게 되다|give up=포기하다|keep up=속도를 맞추다|set up=설립하다|take up=새로 시작하다|put up=게시하다",
+    "v go out with=~와 놀러 나가다|get along with=~와 잘 지내다|fall out with=~와 사이가 틀어지다|catch up with=~와 밀린 이야기를 나누다|make up with=~와 화해하다",
+    "v hit A against B=A를 B에 부딪히다|lean A against B=A를 B에 기대다|pull A away from B=A를 B에서 떼어 내다|push A towards B=A를 B 쪽으로 밀다|wrap A around B=A로 B를 감싸다",
+    "n the chances of=~할 가능성|the risks of=~할 위험|the consequences of=~의 결과|the benefits of=~의 이점|the causes of=~의 원인",
+    "v sneeze=재채기하다|cough=기침하다|sniff=코를 훌쩍이다|yawn=하품하다|wheeze=쌕쌕거리다|hiccup=딸꾹질하다",
+    "v make a plan=계획을 세우다|make a decision=결정을 내리다|make a prediction=예측하다|make an attempt=시도하다|make a commitment=약속하다|make a request=요청하다",
+    "n Heavenly Father=하나님 아버지|Holy Spirit=성령|Guardian Angel=수호천사|Good Shepherd=선한 목자|Promised Land=약속의 땅",
+    "r the other day=며칠 전에|the following day=그다음 날|the day before=그 전날|the next morning=다음 날 아침에|the day after tomorrow=모레",
+    "r in no time=금방|in good time=여유 있게 미리|in the meantime=그동안에|from time to time=때때로|at the last minute=마지막 순간에|in due course=때가 되면",
+    "v forfeit=권리나 자격을 잃다|retain=보유하다|waive=자발적으로 포기하다|transfer=양도하다|revoke=취소하다",
+    "v reinstate=원래 자리로 복귀시키다|reassign=다른 직무로 옮기다|dismiss=해고하다|suspend=정직시키다|promote=승진시키다|demote=강등시키다",
+    "a resilient=회복력 있는|vulnerable=취약한|persistent=끈기 있는|resistant=저항력이 있는|flexible=유연한|fragile=쉽게 부서지는",
+    "a meticulous=꼼꼼한|cautious=조심스러운|decisive=결단력 있는|careless=부주의한|ambitious=야심 있는|curious=호기심 많은",
+    "a ubiquitous=어디에서나 볼 수 있는|scarce=부족한|abundant=풍부한|exclusive=독점적인|diverse=다양한|rare=희귀한",
+    "a ambiguous=여러 해석이 가능한|arbitrary=자의적인|implicit=암묵적인|explicit=명시적인|contradictory=모순되는|precise=정확한",
+    "a inevitable=불가피한|predictable=예측 가능한|unlikely=가능성이 낮은|possible=가능한|optional=선택적인|unprecedented=전례 없는",
+    "a plausible=그럴듯한|reliable=신뢰할 수 있는|relevant=관련 있는|conclusive=결정적인|controversial=논란이 되는|objective=객관적인",
+    "a substantial=상당한|marginal=미미한|moderate=중간 정도의|constant=일정한|noticeable=눈에 띄는|proportional=비례하는",
+    "a efficient=효율적인|effective=효과적인|feasible=실현 가능한|economical=경제적인|sustainable=지속 가능한|profitable=수익성이 있는",
+    "a essential=필수적인|beneficial=유익한|detrimental=해로운|significant=중요한|urgent=긴급한|sufficient=충분한",
+    "a temporary=일시적인|permanent=영구적인|frequent=빈번한|immediate=즉각적인|consecutive=연속적인|simultaneous=동시의",
+    "a reluctant=꺼리는|willing=기꺼이 하는|eager=열망하는|indecisive=우유부단한|determined=결심이 확고한",
+    "a adverse=불리한|diverse=다양한|averse=꺼리는|severe=심각한|reverse=반대의",
+    "a considerable=상당한|considerate=사려 깊은|comparable=비교할 수 있는|compatible=양립할 수 있는|comprehensive=포괄적인",
+    "v mitigate=완화하다|aggravate=악화시키다|prevent=예방하다|eliminate=제거하다|tolerate=감내하다|compensate=보상하다",
+    "v increase=증가하다|decrease=감소하다|fluctuate=변동하다|stabilize=안정되다|peak=정점에 이르다|plateau=정체되다",
+    "v expand=확장하다|reduce=줄이다|divide=나누다|combine=결합하다|distribute=분배하다|replace=대체하다",
+    "v infer=추론하다|imply=암시하다|predict=예측하다|assume=가정하다|verify=검증하다|demonstrate=입증하다",
+    "v analyze=분석하다|summarize=요약하다|compare=비교하다|classify=분류하다|evaluate=평가하다|interpret=해석하다",
+    "v adapt=적응하다|adopt=채택하다|accept=받아들이다|abandon=버리다|apply=적용하다",
+    "v affect=영향을 미치다|reflect=반영하다|detect=감지하다|select=선택하다|protect=보호하다|infect=감염시키다",
+    "v acquire=습득하다|require=필요로 하다|inquire=문의하다|inspire=영감을 주다|expire=만료되다",
+    "v imply=암시하다|emphasize=강조하다|acknowledge=인정하다|deny=부인하다|explain=설명하다|justify=정당화하다",
+    "v implement=실행하다|propose=제안하다|amend=수정하다|enforce=강제 집행하다|abolish=폐지하다|approve=승인하다",
+    "v preserve=보존하다|reserve=예약하다|observe=관찰하다|deserve=받을 자격이 있다|serve=제공하다",
+    "v accumulate=축적하다|consume=소비하다|generate=생성하다|conserve=아껴 쓰다|deplete=고갈시키다",
+    "v encourage=격려하다|persuade=설득하다|discourage=의욕을 꺾다|advise=조언하다|warn=경고하다|compel=강요하다",
+    "v borrow=빌리다|lend=빌려주다|repay=상환하다|invest=투자하다|withdraw=인출하다|deposit=예금하다",
+    "v remember=기억하다|remind=상기시키다|forget=잊다|recognize=알아보다|memorize=암기하다",
+    "v look after=돌보다|look for=찾다|look into=조사하다|look down on=얕보다|look back=회상하다|look ahead=앞을 내다보다",
+    "v put off=미루다|put on=입다|put out=불을 끄다|put away=치우다|put down=내려놓다|put aside=따로 모아 두다",
+    "v take off=이륙하다|take over=인수하다|take after=닮다|take in=흡수하다|take apart=분해하다|take back=철회하다",
+    "v give up=포기하다|give in=마지못해 따르다|give back=돌려주다|give out=나누어 주다|give off=내뿜다",
+    "v turn down=거절하다|turn up=나타나다|turn into=~로 변하다|turn to=~에 의지하다|turn over=뒤집다",
+    "v come up with=생각해 내다|put up with=참다|keep up with=보조를 맞추다|do away with=없애다|go along with=동의하다",
+    "v run out of=~을 다 써 버리다|get out of=~을 피하다|make use of=~을 활용하다|get rid of=~을 없애다|take care of=~을 돌보다",
+    "v cope with=~에 대처하다|comply with=~을 준수하다|interfere with=~을 방해하다|coincide with=~와 동시에 일어나다|collaborate with=~와 협력하다",
+    "v result in=~을 초래하다|result from=~에서 기인하다|focus on=~에 집중하다|rely on=~에 의존하다|account for=~을 설명하다",
+    "v carry out=수행하다|figure out=알아내다|rule out=배제하다|point out=지적하다|bring out=끌어내다|sort out=정리하다",
+    "v break down=고장 나다|break out=발생하다|break up=헤어지다|break in=침입하다|break through=돌파하다",
+    "v make ends meet=겨우 생계를 유지하다|cut corners=절차를 생략하다|tighten one's belt=허리띠를 졸라매다|break the bank=큰돈을 쓰다|foot the bill=비용을 부담하다",
+    "v hit the books=열심히 공부하다|learn the ropes=일의 요령을 익히다|call it a day=오늘 일을 마치다|go the extra mile=한층 더 노력하다|burn the midnight oil=밤늦게까지 일하다",
+    "n effect=효과|cause=원인|correlation=상관관계|factor=요인|mechanism=작용 원리|process=과정",
+    "n hypothesis=가설|theory=이론|conclusion=결론|observation=관찰|experiment=실험|assumption=전제",
+    "n research=연구|survey=설문 조사|analysis=분석|assessment=평가|comparison=비교|interpretation=해석",
+    "n proportion=비율|average=평균|majority=과반수|frequency=빈도|quantity=수량|density=밀도",
+    "n growth=성장|decline=감소|fluctuation=변동|stability=안정|recovery=회복|peak=정점",
+    "n advantage=이점|drawback=단점|alternative=대안|priority=우선순위|obstacle=장애물|opportunity=기회",
+    "n policy=정책|strategy=전략|regulation=규정|legislation=입법|reform=개혁|procedure=절차",
+    "n access=접근|excess=초과|success=성공|progress=진전|process=과정",
+    "n principle=원칙|principal=교장|priority=우선순위|privilege=특권|practice=관행",
+    "n revenue=수입|profit=이익|expenditure=지출|budget=예산|debt=부채|investment=투자",
+    "n inflation=물가 상승|recession=경기 침체|unemployment=실업|productivity=생산성|consumption=소비|competition=경쟁",
+    "n tuition=수업료|scholarship=장학금|curriculum=교육 과정|assignment=과제|degree=학위|enrollment=등록",
+    "n pollution=오염|emission=배출|extinction=멸종|erosion=침식|deforestation=삼림 벌채|conservation=보전",
+    "n species=종|habitat=서식지|ecosystem=생태계|population=개체군|predator=포식자|prey=먹잇감",
+    "n symptom=증상|diagnosis=진단|treatment=치료|prevention=예방|infection=감염|immunity=면역",
+    "n apple=사과|pear=배|peach=복숭아|plum=자두|grape=포도|cherry=체리|orange=오렌지",
+    "n water=물|steam=수증기|ice=얼음|mist=안개|dew=이슬|frost=서리",
+    "r frequently=자주|occasionally=가끔|rarely=드물게|usually=보통|always=항상|never=결코 ~않다",
+    "r gradually=점차적으로|rapidly=급속히|slightly=약간|significantly=상당히|steadily=꾸준히|temporarily=일시적으로",
+    "r nevertheless=그럼에도 불구하고|therefore=그러므로|moreover=게다가|otherwise=그렇지 않으면|meanwhile=그동안에|similarly=마찬가지로",
+    "p although=비록 ~이지만|unless=~하지 않는 한|because=~이기 때문에|whereas=~인 반면에|until=~할 때까지|provided that=~라는 조건으로",
+    "a stationary=움직이지 않는|mobile=이동 가능한|rotating=회전하는|adjustable=조절할 수 있는|portable=휴대할 수 있는",
+    "a diligent=근면한|creative=창의적인|punctual=시간을 잘 지키는|ambitious=야심 있는|independent=독립적인|obedient=순종적인",
+    "a pragmatic=실용적인|idealistic=이상주의적인|theoretical=이론적인|intuitive=직관적인|systematic=체계적인|analytical=분석적인",
+    "a elaborate=정교한|abstract=추상적인|superficial=피상적인|concrete=구체적인|simplistic=지나치게 단순한|conventional=관습적인",
+    "a benevolent=자비로운|humble=겸손한|grateful=감사하는|sincere=진실한|selfish=이기적인|arrogant=거만한",
+    "a sensible=분별 있는|sensitive=민감한|sociable=사교적인|optimistic=낙관적인|impulsive=충동적인|sentimental=감상적인",
+    "a delicate=섬세한|durable=내구성이 강한|rigid=단단한|transparent=투명한|smooth=매끄러운",
+    "a exhausted=지친|depressed=우울한|ashamed=부끄러운|overwhelmed=압도된|confused=혼란스러운|excited=신이 난",
+    "a under the weather=몸이 안 좋은|out of breath=숨이 찬|on edge=긴장한|in good shape=건강한|over the moon=매우 기쁜",
+    "a accurate=정확한|consistent=일관된|approximate=대략적인|detailed=상세한|representative=대표적인|biased=편향된",
+    "a crucial=결정적으로 중요한|optional=선택적인|urgent=긴급한|trivial=사소한|complex=복잡한",
+    "n cat=고양이|dog=개|rabbit=토끼|hamster=햄스터|parrot=앵무새|turtle=거북이",
+    "n colour=색깔|brightness=밝기|saturation=채도|contrast=대비|texture=질감|pattern=무늬",
+    "n sustainability=지속 가능성|biodiversity=생물 다양성|renewability=재생 가능성|efficiency=효율성|resilience=회복력|adaptability=적응력",
+    "n perseverance=인내심|ambition=야망|confidence=자신감|curiosity=호기심|creativity=창의력|independence=독립심",
+    "n increase in=~의 증가|decline in=~의 감소|change in=~의 변화|difference in=~의 차이|improvement in=~의 개선",
+    "n a piece of cake=식은 죽 먹기|a tough nut to crack=풀기 어려운 문제|a blessing in disguise=전화위복|a waste of time=시간 낭비|a close call=아슬아슬한 상황",
+    "n emission=배출|absorption=흡수|evaporation=증발|condensation=응결|radiation=복사",
+    "n infrastructure=기반 시설|transportation=교통|urbanization=도시화|architecture=건축|construction=건설|housing=주거",
+    "n solution=해결책|issue=쟁점|approach=접근 방식|purpose=목적|outcome=결과|limitation=한계",
+    "n benefit=이익|risk=위험|loss=손실|reward=보상|expense=비용|incentive=장려책",
+    "n responsibility=책임|authority=권한|freedom=자유|equality=평등|justice=정의|independence=독립",
+    "n innovation=혁신|invention=발명|discovery=발견|development=개발|imitation=모방|automation=자동화",
+    "n capacity=수용 능력|demand=수요|supply=공급|shortage=부족|surplus=잉여|resource=자원",
+    "v obtain=얻다|retain=유지하다|regain=되찾다|donate=기부하다|exchange=교환하다|distribute=배분하다",
+    "v establish=설립하다|expand=확장하다|merge=합병하다|operate=운영하다|dissolve=해산하다|reorganize=개편하다",
+    "v facilitate=촉진하다|complicate=복잡하게 만들다|regulate=규제하다|obstruct=가로막다|initiate=개시하다|monitor=관찰하다",
+    "v comply=준수하다|defy=거역하다|permit=허용하다|prohibit=금지하다|violate=위반하다|impose=부과하다",
+    "v rise=오르다|fall=떨어지다|stabilize=안정되다|fluctuate=변동하다|recover=회복하다|peak=정점에 이르다",
+    "v alleviate=경감하다|exacerbate=악화시키다|address=문제를 다루다|prevent=예방하다|eliminate=제거하다|ignore=무시하다",
+    "v assess=평가하다|estimate=추정하다|calculate=계산하다|monitor=관찰하다|record=기록하다|classify=분류하다",
+    "v concentrate=집중하다|distract=주의를 분산시키다|comprehend=이해하다|recall=기억해 내다|anticipate=예상하다",
+    "v respond=응답하다|request=요청하다|inform=알리다|describe=묘사하다|argue=주장하다|question=의문을 제기하다",
+    "v cope=대처하다|resist=저항하다|avoid=피하다|overcome=극복하다|prepare=준비하다|survive=살아남다",
+    "v look forward to=~하기를 고대하다|look back on=~을 회상하다|look up to=~을 존경하다|look out for=~을 주의하다|look down on=~을 얕보다",
+    "v take for granted=당연하게 여기다|take into account=고려하다|take advantage of=이용하다|take responsibility for=책임지다|take pride in=자랑스럽게 여기다",
+    "v get over=극복하다|get by=그럭저럭 살아가다|get away=벗어나다|get together=모이다|get ahead=앞서 나가다",
+    "v keep in touch=연락을 유지하다|lose touch=연락이 끊기다|stay on track=계획대로 진행하다|keep a promise=약속을 지키다|keep an eye on=주의 깊게 지켜보다",
+    "v bring up=화제를 꺼내다|bring about=초래하다|bring back=되가져오다|bring in=도입하다|bring down=낮추다",
+    "r on the other hand=반면에|as a result=그 결과|in addition=게다가|in other words=다시 말해서|for instance=예를 들어|in particular=특히",
+    "r in contrast=대조적으로|in fact=사실은|in general=일반적으로|in conclusion=결론적으로|in advance=미리|in practice=실제로",
+    "n color=색|brightness=밝기|saturation=채도|contrast=대비|texture=질감|pattern=무늬"
+  ];
+  // 철자 혼동 쌍은 영어 고르기에서만 사용한다.
+  const pairs=[
+    "accept except expect",
+    "access excess assess",
+    "adapt adopt adept",
+    "affect effect infect",
+    "advice advise devise",
+    "allude elude",
+    "allusion illusion",
+    "alter altar",
+    "angel angle",
+    "anticipate participate",
+    "anxious envious",
+    "appraise apprise",
+    "assent ascent accent",
+    "attitude altitude aptitude",
+    "bare bear",
+    "breath breathe",
+    "brake break",
+    "casual causal",
+    "cite site sight",
+    "climate climax",
+    "coarse course",
+    "collaborate corroborate",
+    "collective corrective",
+    "collision collusion",
+    "complement compliment component",
+    "complementary complimentary",
+    "comprehensive comprehensible",
+    "conscious conscience",
+    "consent content contest",
+    "considerable considerate",
+    "conviction convention",
+    "council counsel",
+    "credible credulous",
+    "current currency",
+    "custom costume",
+    "dairy diary",
+    "decease disease decrease",
+    "defect deflect detect",
+    "defrost deforest",
+    "desert dessert",
+    "device devise",
+    "discreet discrete",
+    "disposition deposition",
+    "distinct extinct",
+    "drought draught",
+    "economic economical",
+    "eligible illegible",
+    "emigrate immigrate",
+    "eminent imminent",
+    "empathy sympathy",
+    "emphatically empathetically",
+    "enforce reinforce",
+    "enhance entrance",
+    "ensure ensue",
+    "evidence eminence",
+    "expand expend",
+    "explicit implicit",
+    "export import",
+    "extend extent",
+    "farther father",
+    "fiction friction",
+    "fleeing fleeting",
+    "formally formerly",
+    "formulate simulate",
+    "historic historical",
+    "human humane",
+    "imply apply",
+    "impute input",
+    "improvise improve",
+    "inadequate inaccurate",
+    "inevitable invaluable",
+    "intense intensive",
+    "intention attention",
+    "later latter",
+    "lay lie",
+    "loose lose",
+    "medal metal",
+    "medication meditation",
+    "moral morale",
+    "neglect reflect",
+    "occupation operation",
+    "opponent component",
+    "persecute prosecute",
+    "perspective prospective",
+    "plain plane",
+    "precede proceed",
+    "prescribe proscribe",
+    "price prize",
+    "principal principle",
+    "privacy piracy",
+    "propose purpose",
+    "prosperous preposterous",
+    "quiet quite",
+    "raise rise",
+    "receipt recipe",
+    "reinstate restate",
+    "resilient resistant",
+    "respectable respectful respective",
+    "retain regain",
+    "reveal repeal",
+    "role roll",
+    "salvation starvation",
+    "sensible sensitive",
+    "severe sincere",
+    "singular similar",
+    "sneeze squeeze",
+    "stationary stationery",
+    "statue statute status",
+    "substantial substitute",
+    "suit suite",
+    "than then",
+    "thorough through though",
+    "throne thorn",
+    "vessel vassal",
+    "weather whether",
+    "wrath wreath",
+    "achieve archive",
+    "acquire require inquire",
+    "adequate inadequate",
+    "attain retain",
+    "assume assure",
+    "awareness wariness",
+    "adaptation adoption",
+    "alleviate aggravate",
+    "appliance compliance",
+    "argument agreement",
+    "available valuable",
+    "classification clarification",
+    "commitment committee",
+    "compete complete",
+    "comply imply",
+    "conform confirm",
+    "consume resume",
+    "diligent delicate",
+    "equality quality",
+    "efficient effective",
+    "elicit illicit",
+    "environment entertainment",
+    "exception exemption",
+    "exhausted excited",
+    "further future",
+    "feasible flexible",
+    "adverse averse",
+    "indicate dedicate",
+    "intensive extensive",
+    "integrate imitate",
+    "interpret interrupt",
+    "involve evolve",
+    "maintain contain",
+    "mitigate migrate",
+    "manner manor",
+    "merit remit",
+    "obtain retain",
+    "oppose propose",
+    "perceive receive",
+    "permanent prominent",
+    "policy police",
+    "predict protect",
+    "preserve reserve deserve",
+    "prevent present",
+    "priority property",
+    "provide prove",
+    "reduce produce",
+    "resource recourse",
+    "resource source",
+    "restrict district",
+    "scarce scare",
+    "select collect",
+    "sequence consequence",
+    "specific scientific",
+    "significant sufficient",
+    "solution pollution",
+    "stable staple",
+    "sufficient efficient",
+    "temporary contemporary",
+    "treatment treaty",
+    "visible viable"
+  ];
+  const english=s=>dxNorm(s).replace(/[’‘]/g,"'").replace(/[.!?]+$/,"").replace(/[-‐‑–]/g," ");
+  const korean=s=>dxNorm(s).replace(/\([^)]*\)|\[[^\]]*\]|[\s~…·.!?]/g,"");
+  const label=s=>korean(quizGloss(s));
+  const meanings=s=>String(s||"").replace(/\([^)]*\)/g,"").split(/[,，;·/]/).map(korean).filter(Boolean);
+  const shared=(a,b)=>a.some(k=>b.includes(k));
+  const add=(map,k,v)=>{ if(!k)return; if(!map.has(k)) map.set(k,[]); map.get(k).push(v); };
+  const groups=[];
+  const byWord=new Map(), byMeaning=new Map(), traps=new Map(), bank=new Map(), saved=new Set();
+  const remember=(w,ko,pos="")=>{
+    const en=english(w), key=label(ko);
+    if(!en||!key) return;
+    const item={w,ko,en,key,pos};
+    if(!bank.has(en)) bank.set(en,item);
+    return item;
+  };
+  for(const o of pool){ saved.add(english(o.w)); remember(o.w,o.ko); }
+  rows.forEach(row=>{
+    const members=row.slice(2).split("|").map(pair=>remember(...pair.split("="),row[0]));
+    groups.push(members);
+    for(const item of members){ add(byWord,item.en,members); add(byMeaning,item.key,members); }
+  });
+  for(const row of pairs){
+    const words=row.split(" ");
+    for(const en of words) for(const w of words) if(en!==w) add(traps,en,w);
+  }
+  // 원형·영미 표기·띄어쓰기 차이와 자주 쓰이는 동의 표현은 오답에서 제외한다.
+  const aliases=new Map();
+  for(const group of [
+    "obtain|attain|acquire|get|gain","stationary|still|motionless|fixed","find out|figure out|discover",
+    "alleviate|mitigate|ease|relieve|lessen|reduce|decrease|diminish","increase|rise|grow|go up|climb",
+    "decrease|decline|shrink|fall|drop|go down|reduce","give up|quit|abandon|surrender|give in",
+    "stem from|arise from|result from|originate from|come from|derive from",
+    "bring about|result in|lead to|cause","look after|take care of|care for",
+    "be accustomed to|be used to|be familiar with","take off|remove","establish|found|set up|start","rise|arise|stand up|get up","put off|delay|postpone",
+    "look into|investigate|examine","look for|seek|search for","turn down|reject|refuse|decline",
+    "affect|influence|impact","essential|necessary|vital|crucial|important|indispensable|significant",
+    "brief|temporary|ephemeral|transient|fleeting","anxiety|worry|concern|unease|fear",
+    "anxious|nervous|worried|uneasy|afraid","happy|glad|delighted|joyful|pleased",
+    "benefit|advantage|merit","disadvantage|drawback|downside","evidence|proof",
+    "complement|supplement","geek|nerd|dork","occupation|job|profession|career",
+    "tired|exhausted|drained|worn out|burned out|burnt out","improve|boost|enhance|strengthen",
+    "in no time|right away|immediately|instantly","often|regularly|frequently",
+    "rarely|seldom|hardly ever|once in a blue moon","occasionally|sometimes|on occasion|from time to time"
+  ]) for(const w of group.split("|")) add(aliases,w,group);
+  const base=en=>english(IRREG[en]?.[0]||en).replace(/([a-z]{3,})ies$/,"$1y").replace(/([a-z]{3,}[^siu])s$/,"$1");
+  const forms=en=>[en,base(en),en.replace(/(?:ing|ed)$/,""),en.replace(/(?:ing|ed)$/,"e")];
+  function posOf(o){
+    if(o.pos) return o.pos;
+    const k=o.key, g=G[o.en]?.[0]||"";
+    if(/다$/.test(k)) return "v";
+    if(/(으로|하게|하게끔|하게도|없이|로써|로서|히|씩|롭게|스레)$/.test(k))return "r";
+    if(g==="명사"||/(ness|ment|tion|ity|ism|ship|ance|ence)$/.test(o.en))return "n";
+    if(k.length>1&&/(한|된|은|운|진|난|픈|른|할|낼|긴|란|는|던|적인|뿐인|중인|같은|능력있는)$/.test(k))return "a";
+    if(/(접속사|전치사)/.test(g)||/^~.*(에|에서|지만|동안|에도|까지)$/.test(quizGloss(o.ko))) return "p";
+    if(/부사/.test(g)||/ly$/.test(o.en)&&!/(family|supply|apply|friendly|likely|lovely)$/.test(o.en)) return "r";
+    if(/^형용사/.test(g)||/(able|ible|ous|ful|less|ive|ical|ant|ent)$/.test(o.en)&&!/(ment|plant|event|student|parent|client|agent|element|present|resident|accident|accountant|relative|alternative|incentive|representative)$/.test(o.en))return "a";
+    if(/(에서|에게|으로|에|게|로)$/.test(k)&&k.length>=3&&/\s/.test(o.en))return "r";
+    return "n";
+  }
+  const root=k=>k.replace(/(시키다|해지다|하다|되다|하는|되는|적인|스럽다|하기|한|된|을|를|다)$/,"");
+  const shape=o=>o.en.split(" ").length;
+  const posForm=o=>/(았|었|였|했|랐|렸|났|갔|왔|졌|켰|쳤|줬|봤|췄|됐)다$/.test(o.key)?"past":
+    /ing$/.test(o.en)?"ing":/ed$/.test(o.en)?"ed":/들$/.test(o.key)?"plural":"base";
+  const topics=[
+    /식물|씨앗|작물|관목|나무|잎사귀|열매|뿌리|토양|경작|재배|농업|농사|가축/,
+    /기술|발명|혁신|개발|디지털|장치|기기|시스템|전자|자동화|통신|통합|인터넷|물리적|소프트웨어|장비/,
+    /대학|교육|학생|학습|시험|과제|평가|장학|졸업|교수|학위|수업|강의|공부|자격|능력|학문|학술/,
+    /일정|동시|동일|유사|같은|다른|반대|비슷|일치|차이|달라|대조|비교|유일|독특|단독/,
+    /정보|내용|문서|자료|데이터|수치|숫자|계산|비율|추정|통계|조사|측정|비중|평균|분석|정도|분포/,
+    /이용|사용|활용|적용|실행|실천|운영|확립|설립|대체|공급|제공|배포|배분|제작|획득|얻다|제출|생산/,
+    /사회|정치|공동체|인구|도시|건설|건축|시설|교통|도로|건물|주택|지역|국가|나라|문화|전통|역사|민족/,
+    /목표|야망|자신감|꿈|동기|태도|감각|인내|호기심|열정|근면|성실|꾸준|신중|꼼꼼|성격|집중|노력|의지|도전|결심|태도/,
+    /그러나|따라서|반면|그런데|그래서|결국|예를들|불구|게다가|한편|실제로|말해서|대조|결론|추가로/,
+    /효율|비효|생산적|실용|유용|효과적|방식|방법|절차|단계|과정|전략|기법|기술적|가능성/,
+    /사과$|포도|과일|딸기|파인애플|채소|과일|복숭아|오렌지|자두|레몬|과즙|망고/,
+    /지적|제시|표시|가리키다|분류|정리|포함|구분|나누|결합|구성|분리|통합|혼합|묶다/,
+    /기본|필수|근본|주요|주된|부분|전체|완전|최종|결정적|핵심|중요|특정|위주/,
+    /경향|취향|특징|특성|방향|방식|유형|선택|습관|단점|장점|결점|이점|다양성|취약|장애물/,
+    /완화|악화|경감|줄이|감소|약화|억제|예방|방지|제거|해소|해결|덜어|부작용|위험|피해/,
+    /증가|감소|상승|하락|늘어|늘리|줄어|감축|확대|하강|안정|변화|변동|급등|급락|전환|성장|추세|확장|축소/,
+    /오염|기후|지구|온난|자연|보호|환경|생태|지속가능|자원(?!봉사)|배출|탄소|에너지|재활용|생물|동물|멸종|보존|보전/,
+    /이익|수익|수입|수출|비용|물가|지출|가격|저축|투자|경제|예산|세금|재정|임금|금융|소비|대출|거래|지불|부채/,
+    /확실|명확|정확|정밀|구체적|모호|불분명|분명|뚜렷|애매|확인|추상|객관|주관|논리|타당|근거|증명|증거|입증|가설/,
+    /판단|생각|분석|예상|예측|상상|믿다|추측|추론|이해|인지|기억|추정|가정|결론|평가|연구|검토|비교|해석|조사|관찰|검증/,
+    /발생|기인|영향|유발|결과|야기|초래|이어지|원인|기여|효과|요인|비롯|상관|관계/,
+    /성격|성향|태도|친절|친근|관대|이기적|침착|성실|사교|겸손|정직|인내|엄격|대담|신중|적극|자신감|열정|꼼꼼|배려/,
+    /감정|고통|싫어|행복|슬픔|분노|두려|우울|실망|불안|기쁨|기대|당황|긴장|들뜬|초조|괴로|지친|좌절|짜증|두근|분개|걱정|후회|만족/,
+    /의무|금지|허용|제한|필수|중요|핵심|필요|선택|강요|통제|규제|권리|자유|법률|정책|법적|제도|법안/,
+    /지속(?!가능)|일시|영원|기간|오랫|잠깐|순간|매일|마침내|갑자기|우연히|천천히|빠르|자주|가끔|서서히|점차|한동안|나중|갑작|드물|항상|시간|즉시/,
+    /부족|충분|풍부|많은|드문|희귀|적은|상당|수많|다양|과도|흔한|널리|빈번|보편|고갈|수량|이상|최소|최대|규모/,
+    /대응(?!물)|대처|견디|참다|버티|저항|회복|극복|끈기|적응|감당|관리|다루|처리|인내|대비|준비/,
+    /찬성|동의|거부|거절|제안|반대|지지|반박|요구|주장|강조|인정|언급|설명|설득|비난|비판|조언|논의|요청|전달|요약|의견|논쟁|암시|표현/,
+    /신체|통증|감염|염증|기침|콧물|두통|증상|질병|치료|질환|환자|병원|건강|의료|통증|약물|수술|진단|검사|질환|진료/,
+    /개선|강화|발전|달성|발달|촉진|성공|성취|장려|기여|높이다|향상|지원|유지|실패|방해|돕다|막다/,
+    /직업|직장|근무|직무|고용|노동|사업|산업|업무|임무|계약|지원서|이력서|승진|관리자|상사|조직|계획|경영|회사|전략|배정/,
+    /구원|회개|죄악|영광|은혜|예배|기도|하나님|거룩|믿음|긍휼|진노|용서|자비|신앙|영혼/
+  ];
+  let expanded=false;
+  function expand(){
+    if(expanded)return;
+    for(const [w,entry] of Object.entries(dict||{})) if(entry?.ko)remember(w,entry.ko);
+    for(const [w,entry] of Object.entries(G)) if(entry?.[1]&&!DX_SKIP.has(entry[0])&&!/숫자|수사|고유명사|줄임말|축약/.test(entry[0]))remember(w,entry[1]);
+    for(const [en,ko] of IDIOMS)remember(en,ko);
+    expanded=true;
+  }
+  function fields(o){
+    if(!o.fields){
+      o.fields=[...dxFields(o.w,quizGloss(o.ko))].filter(t=>t!=="animal"||!/^종(류|말|일|교|합|목)/.test(o.key));
+      topics.forEach((re,i)=>{if(re.test(o.key))o.fields.push(i);});
+    }
+    return o.fields;
+  }
+  function pick(q,mode){
+    const en=english(q.w), key=label(q.ko), target={en,key,w:q.w,ko:q.ko};
+    const pos=posOf(target), count=shape(target), form=posForm(target);
+    const banned=new Set([...forms(en),english(q.base)]);
+    const senses=meanings(q.ko), forbidden=new Set(senses.map(root).filter(Boolean));
+    const known=new Set([...senses,key]), seenEn=new Set([en]), selected=[];
+    const put=o=>{
+      if(!o||selected.length>=3||seenEn.has(o.en)||banned.has(o.en)||vqSame(q.w,o.w)) return;
+      if(shared(aliases.get(en)||[],aliases.get(o.en)||[]))return;
+      if(o.key){
+        if(known.has(o.key)||forbidden.has(root(o.key))||shared(senses,meanings(o.ko)))return;
+        if(senses.some(k=>k.length>1&&o.key.length>1&&(k.includes(o.key)||o.key.includes(k))))return;
+        known.add(o.key);
+      }
+      if(mode===2&&saved.has(o.en)&&shared(senses,meanings(bank.get(o.en).ko)))return;
+      if(selected.some(t=>vqSame(t.w,o.w)))return;
+      seenEn.add(o.en); selected.push(o);
+    };
+    // 같은 철자에 직접 입력한 다른 뜻이 있으면 저장한 뜻과 품사를 먼저 본다.
+    const exact=byWord.get(en)||[], translated=(byMeaning.get(key)||[]).filter(row=>
+      mode===1 || row.some(o=>o.key===key&&(shape(o)===1)===(count===1)));
+    const native=exact.filter(row=>row[0].pos===pos);
+    const direct=exact.filter(row=>row.some(o=>o.en===en&&o.key===key));
+    const matching=direct.length ? direct : native.length && !q.own ? native : translated.length ? translated : native;
+    const related=new Set(matching.flat());
+    const sameFamily=o=>shared(forms(o.en),[en,english(q.base)])||banned.has(base(o.en));
+    if(mode===2){
+      for(const word of (traps.get(en)||[])){
+        put(bank.get(word)||{w:word,en:word,key:""});
+        if(selected.length===2)break;
+      }
+    }
+    const score=o=>{
+      const a=mode===2?en:key, b=mode===2?o.en:o.key;
+      let points=(saved.has(o.en)?2:0)+Math.random()*5;
+      points+=Math.max(0,3-Math.abs(a.length-b.length));
+      if(mode===2){
+        const aw=en.split(" "),bw=o.en.split(" ");
+        if(aw.length===bw.length)points+=2;
+        if(count>1){
+          points+=aw.filter(w=>bw.includes(w)).length*5;
+          if(aw[0]===bw[0])points+=4;
+        } else {
+          if(en.slice(0,3)===o.en.slice(0,3))points+=5;
+          if(en.slice(-3)===o.en.slice(-3))points+=4;
+          if(en[0]===o.en[0])points+=2;
+          if(a.length>=4&&a.length<30&&Math.abs(a.length-b.length)<=2){
+            const d=dxLev(a,b); if(d<=2)points+=d===1?16:11;
+          }
+        }
+      } else {
+        if(key.slice(-2)===o.key.slice(-2))points+=2;
+        if(quizGloss(q.ko).includes("~")===quizGloss(o.ko).includes("~"))points+=2;
+      }
+      return points;
+    };
+    const rank=(items,bonus)=>items.map(o=>({o,s:score(o)+bonus(o)})).sort((a,b)=>b.s-a.s);
+    // 저장한 단어에 한두 글자만 다른 짝이 있으면 첫 번째 후보로 쓴다.
+    if(mode===2&&!selected.length&&count===1&&en.length>=4&&en.length<=30){
+      const close=[];
+      for(const w of saved){
+        const o=bank.get(w);
+        if(!o||shape(o)!==1||posOf(o)!==pos||sameFamily(o)||Math.abs(w.length-en.length)>2)continue;
+        if(w[0]!==en[0]&&w.slice(-3)!==en.slice(-3))continue;
+        if(dxLev(w,en)>(en.length<6?1:2)||dxSimilar(target,o))continue;
+        close.push(o);
+      }
+      for(const {o} of rank(close,()=>0)){put(o);if(selected.length)break;}
+    }
+    for(const {o} of rank([...related],()=>0))put(o);
+    if(selected.length===3)return selected;
+    expand();
+    // 사전에 없는 새 단어도 뜻의 분야·품사·활용형과 구동사 틀을 비교한다.
+    const candidates=[], qFields=fields(target);
+    const qParts=en.split(" "), anchors=qParts.filter(w=>!["to","a","the","my","one's","an","of","in","on","for","be"].includes(w));
+    for(const o of bank.values()){
+      if(o.en===en||!/[가-힣]/.test(o.key)||o.key.length>24||!/^[a-z]/.test(o.en)||/[\d=]/.test(o.ko)||o.en.length>60)continue;
+      if(o.pos!==pos&&posOf(o)!==pos)continue;
+      if(banned.has(base(o.en))||o.en.length<=2&&en.length>3)continue;
+      const length=shape(o);
+      if((length===1)!==(count===1)&&pos!=="p")continue;
+      if((form==="past") !== (posForm(o)==="past"))continue;
+      if(pos==="v"&&count===1&&/[^sui]s$/.test(o.en)!==/[^sui]s$/.test(en))continue;
+      candidates.push(o);
+    }
+    const bonus=o=>{
+      let s=form===posForm(o)?6:0;
+      if(qFields.length){
+        for(const t of fields(o)) if(qFields.includes(t))s+=typeof t==="number"?25:14;
+      }
+      if(count>1){
+        const parts=o.en.split(" ");
+        if(anchors.some(a=>parts.includes(a)))s+=18;
+        if(parts[0]===qParts[0]&&parts[0]!=="be")s+=10;
+        if(parts.at(-1)===qParts.at(-1))s+=6;
+        s-=Math.abs(parts.length-count)*4;
+      } else {
+        if(en.length>6&&o.en.length<5)s-=9;
+        if(o.key.endsWith("들")!==key.endsWith("들"))s-=12;
+      }
+      if(o.key.length>key.length*2+2)s-=6;
+      return s;
+    };
+    for(const {o} of rank(candidates,bonus)){
+      if(selected.length===3)break;
+      if(sameFamily(o)||dxSimilar(target,o))continue;
+      put(o);
+    }
+    // 사전이 없는 오프라인 환경에서도 4지선다를 유지한다.
+    if(selected.length<3){
+      const backup=groups.filter(row=>row[0].pos===pos).flat();
+      for(const {o} of rank(backup,bonus)){if(selected.length===3)break;put(o);}
+    }
+    return selected;
+  }
+  return {pick,dict};
+}
+
 let VQ=null;
 function vqShuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function vocQuiz(app,W){
   const seenW=new Set(); const pool=W.filter(w=>{ if(!w.w||!w.ko) return false; const k=String(w.w).toLowerCase().trim(); if(seenW.has(k)) return false; seenW.add(k); return true; }); // 같은 단어 중복 제거
   if(pool.length<4){ app.append(el("p","muted small","뜻이 있는 단어가 4개 이상 모이면 퀴즈를 풀 수 있어요.")); return; }
-  const key=pool.map(w=>w.w).join("|");
+  const key=focusedVocabulary? JSON.stringify(pool.map(w=>[w.w,w.ko])) : pool.map(w=>w.w).join("|");
   /* 철자 쓰기(vocSpell 학생): 뜻을 보고 영어를 직접 써요. ~, -ing, someone 처럼 빈칸이 있는 표현은 빼요 */
   const spPool=D.vocSpell? pool.filter(w=>!/[~\/()…]|-ing\b|\bone's\b|\bsome(one|thing)\b|\bvs\b/i.test(w.w) && w.w.trim().length<=40) : [];
   const vqSize=()=>{ const n=Number(store.get(`bandup-vqsize-${slug}`,100)); return [10,20,50,100,0].includes(n)? n : 100; };
@@ -2424,15 +3036,19 @@ function vocQuiz(app,W){
     const b=el("button","btn primary",(Q.mode===3||D.vocSpell)?"새 단어로 다시":"처음부터"); b.type="button"; b.onclick=()=>{ VQ= (Q.mode===3||D.vocSpell)? fresh(Q.mode) : null; render(); }; r.append(b); c.append(r); app.append(c); return; }
   const q=Q.deck[Q.i];
   if(Q.mode===3){ vqSpell(app,Q,q); return; }
-  const lab=o=>String(Q.mode===1?o.ko:o.w).trim().toLowerCase();
-  if(!Q.opts){ Q.opts=vqShuffle([q,...dxPick(q,pool.filter(x=>x!==q),Q.mode,3)]); } // 그럴싸한 오답 (품사·철자 모양 비슷한 것)
+  if(!Q.opts){
+    if(focusedVocabulary && (!Q.picker || Q.picker.dict!==DICT)) Q.picker=makeVocabPicker(pool,DICT);
+    const others=focusedVocabulary? Q.picker.pick(q,Q.mode) : dxPick(q,pool.filter(x=>x!==q),Q.mode,3);
+    Q.opts=vqShuffle([q,...others]);
+  }
+  const showKo=o=>focusedVocabulary&&!Q.picked?quizGloss(o.ko):o.ko;
   const pg=el("div","prog"); pg.append(el("span",null,`${Q.i+1} / ${Q.deck.length}`), el("span",null,`맞힘 ${Q.score}`)); app.append(pg);
   const bar=el("div","bar"); const bi=el("i"); bi.style.width=(Q.i/Q.deck.length*100)+"%"; bar.append(bi); app.append(bar);
   const c=el("div","panel vqcard");
-  const top=el("div","vqtop"); top.append(el("p","vqw",Q.mode===1?q.w:q.ko)); if(Q.mode===1) top.append(speakBtn(q.w)); c.append(top);
+  const top=el("div","vqtop"); top.append(el("p","vqw",Q.mode===1?q.w:showKo(q))); if(Q.mode===1) top.append(speakBtn(q.w)); c.append(top);
   if(Q.mode===1 && q.ex) c.append(el("p","muted small",q.ex)); else if(Q.mode===2) c.append(el("p","muted small","알맞은 영어 표현을 골라 보세요"));
   const box=el("div","vqopts");
-  Q.opts.forEach(o=>{ const b=el("button",null,Q.mode===1?o.ko:o.w); b.type="button";
+  Q.opts.forEach(o=>{ const b=el("button",null,Q.mode===1?showKo(o):o.w); b.type="button";
     if(Q.picked){ if(o===q) b.classList.add("ok"); else if(o===Q.picked) b.classList.add("no"); b.disabled=true; }
     b.onclick=()=>{ if(Q.picked) return; Q.picked=o; if(o===q){ Q.score++; Q.mark(q); } else Q.wrong.push(q); touchDay(); render(); };
     box.append(b); });
