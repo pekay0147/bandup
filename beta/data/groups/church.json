@@ -4724,6 +4724,95 @@
      "ex": "Study your own soul to know how to make the glories of the world collapse"
     }
    ]
+  },
+  {
+   "no": 56,
+   "date": "2026-12-29",
+   "title": "Solid Joys · 구원받은 떨리는 기쁨",
+   "link": {
+    "title": "A Horrible Destiny",
+    "url": "https://www.desiringgod.org/solid-joys/a-horrible-destiny",
+    "date": "29 Dec",
+    "src": "Solid Joys"
+   },
+   "label": "29 Dec",
+   "vocab": [
+    {
+     "w": "wrath",
+     "ko": "진노",
+     "ex": "Jesus who delivers us from the wrath to come"
+    },
+    {
+     "w": "deliver",
+     "ko": "건지다, 구해 내다",
+     "ex": "Jesus who delivers us from the wrath to come"
+    },
+    {
+     "w": "precipice",
+     "ko": "벼랑, 절벽",
+     "ex": "Do you remember the time you were lost as a child, or slipping over a precipice, or about to drown?"
+    },
+    {
+     "w": "drown",
+     "ko": "물에 빠져 죽다, 익사하다",
+     "ex": "Do you remember the time you were lost as a child, or slipping over a precipice, or about to drown?"
+    },
+    {
+     "w": "be about to",
+     "ko": "막 ~하려던 참이다",
+     "ex": "Do you remember the time you were lost as a child, or slipping over a precipice, or about to drown?"
+    },
+    {
+     "w": "tremble",
+     "ko": "떨다",
+     "ex": "You trembled for what you almost lost."
+    },
+    {
+     "w": "shudder",
+     "ko": "몸서리치다",
+     "ex": "I pulled back and shuddered at the horrendous thought of the wrath of God against sin in hell."
+    },
+    {
+     "w": "horrendous",
+     "ko": "끔찍한, 무시무시한",
+     "ex": "I pulled back and shuddered at the horrendous thought of the wrath of God against sin in hell."
+    },
+    {
+     "w": "unspeakably",
+     "ko": "말할 수 없이",
+     "ex": "Oh, how unspeakably horrible that will be!"
+    },
+    {
+     "w": "My heart broke for",
+     "ko": "~ 때문에 마음이 찢어지다",
+     "ex": "My heart broke for her."
+    },
+    {
+     "w": "fitting",
+     "ko": "알맞은, 어울리는",
+     "ex": "Is this trembling joy a fitting way to end the year?"
+    },
+    {
+     "w": "sorrow",
+     "ko": "슬픔",
+     "ex": "No more tears, no more pain, no more depression, no more sorrow, no more death, no more sin (Revelation 21:4)."
+    },
+    {
+     "w": "repent",
+     "ko": "회개하다",
+     "ex": "But oh, the horror of not repenting and not holding fast to the testimony of Jesus!"
+    },
+    {
+     "w": "hold fast to",
+     "ko": "~을 굳게 붙들다",
+     "ex": "But oh, the horror of not repenting and not holding fast to the testimony of Jesus!"
+    },
+    {
+     "w": "testimony",
+     "ko": "증언, 증거",
+     "ex": "But oh, the horror of not repenting and not holding fast to the testimony of Jesus!"
+    }
+   ]
   }
  ],
  "types": [
@@ -12599,6 +12688,150 @@
    "en": "Study your own soul to know how to make the glories of the world collapse",
    "hint": "collapse",
    "gram": "<em>to know</em> = 알기 위해(목적). <em>how to</em> ~ = ~하는 법. <em>make</em> + 목적어 + 동사원형 = ~가 …하게 만들다. <em>collapse</em> = 무너지다. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s56-01",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    56
+   ],
+   "ko": "예수님은 장차 올 진노에서 우리를 건지시는 분이다.",
+   "en": "Jesus who delivers us from the wrath to come",
+   "hint": "wrath",
+   "gram": "<em>deliver A from B</em> = A를 B에서 건지다. <em>the wrath to come</em> = 장차 올 진노 (to부정사가 뒤에서 수식). (데살로니가전서 1:10) <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s56-02",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    56
+   ],
+   "ko": "어릴 때 길을 잃었거나, 벼랑에서 미끄러지거나, 물에 빠질 뻔했던 때를 기억하나요?",
+   "en": "Do you remember the time you were lost as a child, or slipping over a precipice, or about to drown?",
+   "hint": "precipice",
+   "gram": "<em>remember the time (that) ~</em> = ~했던 때를 기억하다. <em>be about to</em> + 동사 = 막 ~하려던 참이다. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s56-03",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    56
+   ],
+   "ko": "당신은 거의 잃을 뻔했던 것 때문에 떨었다.",
+   "en": "You trembled for what you almost lost.",
+   "hint": "trembled",
+   "gram": "<em>what</em> = ~한 것 (관계대명사). <em>almost</em> + 과거동사 = 거의 ~할 뻔했다. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s56-04",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    56
+   ],
+   "ko": "그리고 당신은 기쁨으로 떨었다.",
+   "en": "And you trembled with joy.",
+   "hint": "trembled",
+   "gram": "<em>tremble with</em> + 감정 = (감정)으로 떨다: tremble with fear / joy. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s56-05",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    56
+   ],
+   "ko": "나는 몸을 뒤로 빼며 지옥에서 죄를 향해 쏟아질 하나님의 진노라는 끔찍한 생각에 몸서리쳤다.",
+   "en": "I pulled back and shuddered at the horrendous thought of the wrath of God against sin in hell.",
+   "hint": "shuddered",
+   "gram": "<em>shudder at</em> ~ = ~에 몸서리치다. <em>the thought of</em> ~ = ~라는 생각. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s56-06",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    56
+   ],
+   "ko": "아, 그것은 말할 수 없이 끔찍할 것이다!",
+   "en": "Oh, how unspeakably horrible that will be!",
+   "hint": "unspeakably",
+   "gram": "감탄문 <em>How</em> + 형용사 + 주어 + 동사! = 얼마나 ~한가! <em>unspeakably</em> = 말로 다 할 수 없이. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s56-07",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    56
+   ],
+   "ko": "성탄절 오후에 나는 몸의 87퍼센트에 화상을 입은 한 여성을 방문했다.",
+   "en": "Christmas afternoon I visited a woman who had been burned over 87 percent of her body.",
+   "hint": "burned",
+   "gram": "<em>had been burned</em> = 과거완료 수동 (그 전에 이미 화상을 입은 상태). <em>over</em> ~ percent of = ~퍼센트에 걸쳐. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s56-08",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    56
+   ],
+   "ko": "내 마음이 그녀 때문에 찢어졌다.",
+   "en": "My heart broke for her.",
+   "hint": "broke",
+   "gram": "<em>My heart broke for</em> ~ = ~ 때문에 마음이 아팠다, 가슴이 찢어졌다. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s56-09",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    56
+   ],
+   "ko": "이 떨리는 기쁨이 한 해를 마무리하는 알맞은 방법일까?",
+   "en": "Is this trembling joy a fitting way to end the year?",
+   "hint": "fitting",
+   "gram": "<em>a fitting way to</em> + 동사 = ~하기에 알맞은 방법. <em>trembling joy</em> = 떨리는 기쁨 (현재분사 수식). <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s56-10",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    56
+   ],
+   "ko": "더 이상 눈물도, 고통도, 우울도, 슬픔도, 죽음도, 죄도 없다 (요한계시록 21:4).",
+   "en": "No more tears, no more pain, no more depression, no more sorrow, no more death, no more sin (Revelation 21:4).",
+   "hint": "sorrow",
+   "gram": "<em>No more</em> + 명사 = 더 이상 ~이 없다. 반복으로 강조하는 표현. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s56-11",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    56
+   ],
+   "ko": "그러나 아, 회개하지 않고 예수님의 증언을 굳게 붙들지 않는 것의 공포여!",
+   "en": "But oh, the horror of not repenting and not holding fast to the testimony of Jesus!",
+   "hint": "repenting",
+   "gram": "<em>the horror of</em> + 동명사 = ~하는 것의 공포. 동명사 부정은 <em>not</em> + -ing. <em>hold fast to</em> ~ = ~을 굳게 붙들다. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
+  },
+  {
+   "id": "s56-12",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    56
+   ],
+   "ko": "나는 구원받았기에 기쁨으로 떤다!",
+   "en": "I tremble with joy that I am saved!",
+   "hint": "tremble",
+   "gram": "<em>tremble with joy that</em> ~ = ~해서 기뻐 떨다. <em>be saved</em> = 구원받다. <br><small>출처: John Piper, Desiring God (Solid Joys)</small>"
   }
  ],
  "part1": [],
