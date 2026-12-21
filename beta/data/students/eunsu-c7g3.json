@@ -2463,5 +2463,6 @@
   "vocQuiz": true,
   "gparse": true,
   "spell2": true,
-  "ideaProg": true
+  "ideaProg": true,
+  "reading": true
 }
