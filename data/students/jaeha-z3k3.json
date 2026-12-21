@@ -1331,5 +1331,6 @@
  "noP3Count": true,
  "p1Mock": true,
  "sendRec": true,
- "vocQuiz": true
+ "vocQuiz": true,
+ "vocSpell": true
 }

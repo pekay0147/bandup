@@ -2320,10 +2320,13 @@ function vocQuiz(app,W){
   const seenW=new Set(); const pool=W.filter(w=>{ if(!w.w||!w.ko) return false; const k=String(w.w).toLowerCase().trim(); if(seenW.has(k)) return false; seenW.add(k); return true; }); // 같은 단어 중복 제거
   if(pool.length<4){ app.append(el("p","muted small","뜻이 있는 단어가 4개 이상 모이면 퀴즈를 풀 수 있어요.")); return; }
   const key=pool.map(w=>w.w).join("|");
+  /* 철자 쓰기(vocSpell 학생): 뜻을 보고 영어를 직접 써요. ~, -ing, someone 처럼 빈칸이 있는 표현은 빼요 */
+  const spPool=D.vocSpell? pool.filter(w=>!/[~\/()…]|-ing\b|\bone's\b|\bsome(one|thing)\b|\bvs\b/i.test(w.w) && w.w.trim().length<=40) : [];
   if(!VQ || VQ.key!==key){ VQ={key, mode:1, deck:vqShuffle(pool), i:0, score:0, wrong:[], picked:null, opts:null}; }
   const Q=VQ;
-  const ms=el("div","vqmode"); for(const [m,l] of [[1,"영어 보고 뜻 고르기"],[2,"뜻 보고 영어 고르기"]]){ const b=el("button",Q.mode===m?"on":null,l); b.type="button"; b.onclick=()=>{ VQ={key, mode:m, deck:vqShuffle(pool), i:0, score:0, wrong:[], picked:null, opts:null}; render(); }; ms.append(b); }
+  const ms=el("div","vqmode"); for(const [m,l] of (D.vocSpell? [[1,"뜻 고르기"],[2,"영어 고르기"],[3,"철자 쓰기"]] : [[1,"영어 보고 뜻 고르기"],[2,"뜻 보고 영어 고르기"]])){ const b=el("button",Q.mode===m?"on":null,l); b.type="button"; b.onclick=()=>{ VQ={key, mode:m, deck:vqShuffle(m===3?spPool:pool), i:0, score:0, wrong:[], picked:null, opts:null}; render(); }; ms.append(b); }
   app.append(ms);
+  if(Q.mode===3 && !Q.deck.length){ app.append(el("p","muted small","철자 쓰기로 낼 수 있는 단어가 아직 없어요.")); return; }
   if(Q.i>=Q.deck.length){
     const c=el("div","panel vqres"); c.append(el("p","muted small","결과"), el("p","vqbig",`${Q.score} / ${Q.deck.length}`));
     if(Q.wrong.length){ c.append(el("p","muted small",`틀린 단어 ${Q.wrong.length}개`)); const l=el("div","vqwl"); Q.wrong.forEach(w=>l.append(el("div",null,`${w.w} — ${w.ko}`))); c.append(l); }
@@ -2331,6 +2334,7 @@ function vocQuiz(app,W){
     if(Q.wrong.length){ const a=el("button","nav","틀린 것만 다시"); a.type="button"; a.onclick=()=>{ VQ={...Q, deck:vqShuffle(Q.wrong), i:0, score:0, wrong:[], picked:null, opts:null}; render(); }; r.append(a); }
     const b=el("button","btn primary","처음부터"); b.type="button"; b.onclick=()=>{ VQ=null; render(); }; r.append(b); c.append(r); app.append(c); return; }
   const q=Q.deck[Q.i];
+  if(Q.mode===3){ vqSpell(app,Q,q); return; }
   const lab=o=>String(Q.mode===1?o.ko:o.w).trim().toLowerCase();
   if(!Q.opts){ Q.opts=vqShuffle([q,...dxPick(q,pool.filter(x=>x!==q),Q.mode,3)]); } // 그럴싸한 오답 (품사·철자 모양 비슷한 것)
   const pg=el("div","prog"); pg.append(el("span",null,`${Q.i+1} / ${Q.deck.length}`), el("span",null,`맞힘 ${Q.score}`)); app.append(pg);
@@ -2346,6 +2350,27 @@ function vocQuiz(app,W){
   c.append(box);
   if(Q.picked){ if(Q.mode===2 && q.ex) c.append(el("p","muted small",q.ex));
     const n=el("button","btn primary",Q.i+1<Q.deck.length?"다음":"결과 보기"); n.type="button"; n.onclick=()=>{ Q.i++; Q.picked=null; Q.opts=null; render(); }; c.append(n); }
+  app.append(c);
+}
+const vqNorm=t=>String(t).toLowerCase().replace(/[’`]/g,"'").replace(/[.!?,]+$/,"").replace(/\s+/g," ").trim();
+function vqSpell(app,Q,q){
+  const pg=el("div","prog"); pg.append(el("span",null,`${Q.i+1} / ${Q.deck.length}`), el("span",null,`맞힘 ${Q.score}`)); app.append(pg);
+  const bar=el("div","bar"); const bi=el("i"); bi.style.width=(Q.i/Q.deck.length*100)+"%"; bar.append(bi); app.append(bar);
+  const c=el("div","panel vqcard"), ans=q.w.trim(), done=Q.picked;
+  c.append(el("p","vqw",q.ko), el("p","muted small","뜻에 맞는 영어를 직접 써 보세요"));
+  const mask=h=>ans.split(" ").map(wd=>[...wd].map((ch,i)=>/[a-z0-9]/i.test(ch)? (h&&i===0? ch : "_") : ch).join(" ")).join("   ");
+  const hint=el("p","vqmask",mask(Q.hint)); c.append(hint);
+  const inp=document.createElement("input"); inp.type="text"; inp.className="vqin"; inp.autocomplete="off"; inp.autocapitalize="none"; inp.spellcheck=false; inp.setAttribute("autocorrect","off"); inp.setAttribute("aria-label","영어로 쓰기"); inp.placeholder="여기에 써요";
+  const next=()=>{ Q.i++; Q.picked=null; Q.opts=null; Q.hint=false; render(); };
+  const check=()=>{ if(Q.picked) return; const v=inp.value; if(!v.trim()){ inp.focus(); return; } const ok=vqNorm(v)===vqNorm(ans); Q.picked={ok,typed:v.trim()}; if(ok) Q.score++; else Q.wrong.push(q); touchDay(); render(); };
+  if(done){ inp.value=done.typed; inp.disabled=true; inp.classList.add(done.ok?"ok":"no"); }
+  c.append(inp);
+  if(!done){ const r=el("div","acts arrows"); const h=el("button","nav",Q.hint?"힌트 보는 중":"힌트 (첫 글자)"); h.type="button"; h.disabled=!!Q.hint; h.onclick=()=>{ Q.hint=true; hint.textContent=mask(true); h.disabled=true; h.textContent="힌트 보는 중"; inp.focus(); };
+    const b=el("button","btn primary","확인"); b.type="button"; b.onclick=check; r.append(h,b); c.append(r);
+    inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); check(); } }; setTimeout(()=>{ try{ inp.focus({preventScroll:true}); }catch(_){ } },60); }
+  else{ const res=el("div","vqtop"); res.append(el("p","vqans "+(done.ok?"ok":"no"),(done.ok?"정답! ":"정답: ")+ans), speakBtn(ans)); c.append(res);
+    if(q.ex) c.append(el("p","muted small",q.ex));
+    const n=el("button","btn primary",Q.i+1<Q.deck.length?"다음":"결과 보기"); n.type="button"; n.onclick=next; c.append(n); setTimeout(()=>{ try{ n.focus({preventScroll:true}); }catch(_){ } },60); }
   app.append(c);
 }
 /* ---------- 젤리 로비 (담은 단어·북마크로 하는 퀴즈 놀이) ---------- */

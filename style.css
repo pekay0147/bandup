@@ -1557,3 +1557,10 @@ button.grctr{cursor:pointer}
 .icnt{font:600 12px var(--body);color:var(--muted)}
 .icnt.full,.idea.seen .icnt{color:var(--mint)}
 .p2chk{margin-top:6px}.p2chk.on{color:var(--mint)}
+
+/* 단어 퀴즈 — 철자 쓰기 (vocSpell) */
+.vqmask{font:600 17px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.06em;margin:0;white-space:pre-wrap;color:var(--muted)}
+.vqin{font:inherit;font-size:18px;width:100%;box-sizing:border-box;padding:12px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.vqin:focus{outline:none;border-color:var(--blue)}
+.vqin.ok{border-color:#1e9e5a;color:#1e9e5a}.vqin.no{border-color:#d23c3c;color:#d23c3c;text-decoration:line-through}
+.vqans{font-size:17px;font-weight:700;margin:0;flex:1}.vqans.ok{color:#1e9e5a}.vqans.no{color:#d23c3c}
