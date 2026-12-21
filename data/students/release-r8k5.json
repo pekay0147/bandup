@@ -31,7 +31,6 @@
  "noP2Search": true,
  "idiom3": true,
  "noIdCard": true,
- "noMonth": true,
  "noP3Search": true,
  "p3Cat": true,
  "noP3Tips": true,
@@ -39,5 +38,7 @@
  "noP2Count": true,
  "noP2Prog": true,
  "noP3Count": true,
- "mockCards": true
+ "mockCards": true,
+ "vocQuiz": true,
+ "vocSpell": true
 }
