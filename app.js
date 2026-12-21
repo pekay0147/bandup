@@ -2362,7 +2362,7 @@ function vqSpell(app,Q,q){
   const hint=el("p","vqmask",mask(Q.hint)); c.append(hint);
   const inp=document.createElement("input"); inp.type="text"; inp.className="vqin"; inp.autocomplete="off"; inp.autocapitalize="none"; inp.spellcheck=false; inp.setAttribute("autocorrect","off"); inp.setAttribute("aria-label","영어로 쓰기"); inp.placeholder="여기에 써요";
   const next=()=>{ Q.i++; Q.picked=null; Q.opts=null; Q.hint=false; render(); };
-  const check=()=>{ if(Q.picked) return; const v=inp.value; if(!v.trim()){ inp.focus(); return; } const ok=vqNorm(v)===vqNorm(ans); Q.picked={ok,typed:v.trim()}; if(ok) Q.score++; else Q.wrong.push(q); touchDay(); render(); };
+  const check=()=>{ if(Q.picked) return; const v=inp.value; if(!v.trim()){ inp.focus(); return; } const ok=vqNorm(v)===vqNorm(ans) || spSame(ans,v); Q.picked={ok,typed:v.trim()}; if(ok) Q.score++; else Q.wrong.push(q); touchDay(); render(); };
   if(done){ inp.value=done.typed; inp.disabled=true; inp.classList.add(done.ok?"ok":"no"); }
   c.append(inp);
   if(!done){ const r=el("div","acts arrows"); const h=el("button","nav",Q.hint?"힌트 보는 중":"힌트 (첫 글자)"); h.type="button"; h.disabled=!!Q.hint; h.onclick=()=>{ Q.hint=true; hint.textContent=mask(true); h.disabled=true; h.textContent="힌트 보는 중"; inp.focus(); };
@@ -3061,7 +3061,30 @@ function renderWords(app){
 }
 
 /* ---------- listening spelling ---------- */
-const ALT={centre:["center"],theatre:["theater"],licence:["license"],civilisation:["civilization"],behaviour:["behavior"],organisation:["organization"],aluminum:["aluminium"],airplane:["aeroplane"],cooperation:["co-operation"],mathematics:["maths","math"],"physical education":["pe"],"check up":["check-up","checkup"],"bachelor's":["bachelors"],"master's":["masters"],"bush fires":["bushfires"],"hydro electrical power":["hydroelectric power"],"united kingdom":["the united kingdom","uk"],colour:["color"]};
+/* 철자 채점: 영국식·미국식 철자와 붙여쓰기·하이픈 차이는 둘 다 정답 (어느 쪽이 문제로 나와도 같게) */
+const SP_OUR="colo favo behavio neighbo labo hono humo harbo flavo rumo vapo odo endeavo savo armo vigo".split(" ");
+const SP_IZE="organ real recogn apolog critic emphas memor special summar civil modern minim maxim priorit social util visual general final categor character custom econom familiar global industrial standard symbol sympath author central colon comput digit fertil harmon hospital immun legal local mobil normal optim personal popular privat public urban".split(" ");
+const SP_WORD={}; /* 영국식 → 미국식 (비교할 때만 한쪽으로 맞춰요) */
+("centre:center theatre:theater metre:meter litre:liter fibre:fiber calibre:caliber kilometre:kilometer centimetre:centimeter millimetre:millimeter millilitre:milliliter "+
+ "licence:license defence:defense offence:offense pretence:pretense catalogue:catalog dialogue:dialog analogue:analog monologue:monolog "+
+ "travelling:traveling travelled:traveled traveller:traveler cancelled:canceled cancelling:canceling modelling:modeling labelled:labeled labelling:labeling counsellor:counselor jewellery:jewelry marvellous:marvelous fuelled:fueled signalling:signaling levelled:leveled woollen:woolen "+
+ "fulfil:fulfill enrol:enroll enrolment:enrollment instalment:installment skilful:skillful wilful:willful "+
+ "grey:gray programme:program tyre:tire aluminium:aluminum aeroplane:airplane archaeology:archeology archaeologist:archeologist paediatric:pediatric anaemia:anemia anaesthetic:anesthetic oestrogen:estrogen foetus:fetus diarrhoea:diarrhea manoeuvre:maneuver encyclopaedia:encyclopedia "+
+ "mum:mom pyjamas:pajamas plough:plow sceptical:skeptical judgement:judgment ageing:aging acknowledgement:acknowledgment cosy:cozy doughnut:donut yoghurt:yogurt moustache:mustache sulphur:sulfur mould:mold smoulder:smolder practise:practice "+
+ "learnt:learned dreamt:dreamed spelt:spelled burnt:burned analyse:analyze analysed:analyzed analysing:analyzing paralyse:paralyze catalyse:catalyze speciality:specialty maths:math")
+ .split(" ").forEach(p=>{ const [uk,us]=p.split(":"); SP_WORD[uk]=us; SP_WORD[uk+"s"]=us+"s"; });
+function spTok(t){
+  if(SP_WORD[t]) return SP_WORD[t];
+  for(const st of SP_OUR){ if(t.startsWith(st+"ur")) return st+"r"+t.slice(st.length+2); }
+  for(const st of SP_IZE){ if(t.startsWith(st+"is") && /^is(e|es|ed|ing|er|ers|ation|ations|ational)$/.test(t.slice(st.length))) return st+"iz"+t.slice(st.length+2); }
+  return t;
+}
+const spCanon=x=>norm(x).replace(/-/g," ").split(" ").filter(Boolean).map(spTok).join(" ");
+/* 같은 답으로 치는 묶음 (붙여쓰기·줄임말) */
+const SP_GROUP={}; [["mathematics","maths","math"],["physical education","pe"],["check up","checkup"],["bachelor's","bachelors"],["master's","masters"],["bush fires","bushfires","bushfire"],["hydro electrical power","hydroelectric power","hydroelectrical power"],["united kingdom","the united kingdom","uk"],
+ ["cooperation","co operation"],["postcode","post code"],["ecosystem","eco system"],["midday","mid day"],["non renewable","nonrenewable"],["per cent","percent"],["teamwork","team work"],["windmill","wind mill"],["proofreading","proof reading"]]
+ .forEach((g,i)=>g.forEach(w=>{ SP_GROUP[spCanon(w)]=i; }));
+function spSame(a,b){ const x=spCanon(a), y=spCanon(b); if(!x||!y) return false; return x===y || (SP_GROUP[x]!=null && SP_GROUP[x]===SP_GROUP[y]); }
 let lsPart="Part 1", lsCat=null, LD=null;
 const SPEAK_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const canSpeak = ()=> "speechSynthesis" in window && typeof SpeechSynthesisUtterance!=="undefined";
@@ -3142,7 +3165,7 @@ function saveDaily(L){
 }
 function startDictation(words, title){ LD={words, title, i:0, res:[], checked:false, typed:""}; wordMode="spell"; go("words"); setTimeout(()=>speak(words[0][0]),250); }
 function norm(x){ return String(x||"").normalize("NFKC").trim().toLowerCase().replace(/[\u2018\u2019\u02bc`´]/g,"'").replace(/[\u2010-\u2015]/g,"-").replace(/[.!?,]+$/,"").replace(/\s+/g," "); } // 대소문자·아이폰 둥근 따옴표(’)·끝 마침표 무시
-function isRight(word, typed){ const t=norm(typed); return t===norm(word) || (ALT[word.toLowerCase()]||[]).includes(t); }
+function isRight(word, typed){ return norm(typed)===norm(word) || spSame(word,typed); }
 function diffSpans(correct, typed){
   // align typed to correct (edit distance) and mark letters of the correct word that were missed or wrong
   const a=correct.toLowerCase(), b=norm(typed); const n=a.length, m=b.length;
