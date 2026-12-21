@@ -50,7 +50,7 @@
     [
      "October",
      "10월",
-     "Octo-ber, ober 아님"
+     "Oct-o-ber, 끝은 -ober"
     ],
     [
      "November",
@@ -231,7 +231,7 @@
     [
      "luggage",
      "짐",
-     "g 두 개"
+     "gg 연속 (g는 모두 3개)"
     ],
     [
      "passport",
@@ -385,7 +385,7 @@
     [
      "beginning",
      "시작",
-     "n 두 개"
+     "nn 연속 (n은 모두 3개)"
     ],
     [
      "business",
@@ -440,7 +440,7 @@
     [
      "rhythm",
      "리듬",
-     "모음 없음"
+     "a, e, i, o, u 없음. y가 모음 역할"
     ]
    ]
   },
@@ -688,7 +688,7 @@
     [
      "development",
      "발달",
-     "-ment, e 없음"
+     "develop + ment, p 뒤에 e 없음"
     ]
    ]
   },
@@ -1052,7 +1052,7 @@
     [
      "dining room",
      "식당 방",
-     "dining은 n 하나"
+     "dining은 nn 아님 (din-ing)"
     ],
     [
      "lounge",
@@ -1196,7 +1196,7 @@
     [
      "between",
      "~ 사이에",
-     "e 두 개"
+     "ee 연속 (e는 모두 3개)"
     ],
     [
      "beside",
@@ -1370,7 +1370,7 @@
     [
      "running track",
      "육상 트랙",
-     "n 두 개"
+     "running은 nn 연속"
     ],
     [
      "swimming pool",
@@ -1596,7 +1596,7 @@
     [
      "Engineering",
      "공학",
-     "e 두 개: -neer-"
+     "ee 연속: -neer-"
     ],
     [
      "Marketing",
@@ -1693,7 +1693,7 @@
     [
      "degree",
      "학위",
-     "e 두 개"
+     "ee 연속 (e는 모두 3개)"
     ],
     [
      "certificate",
@@ -1812,7 +1812,7 @@
     [
      "mammals",
      "포유류",
-     "m 두 개"
+     "mm 연속 (m은 모두 3개)"
     ],
     [
      "reptile",
