@@ -788,6 +788,14 @@ button.calcard{width:100%;text-align:left;font:inherit;color:inherit;cursor:poin
 .cal-chev{font-style:normal;margin-left:6px;font-size:11px}
 .cal-d.other{opacity:.4}
 
+.quote.notice.daily-idiom{grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:13px 15px}
+.daily-idiom .n-line{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center;gap:7px 14px}
+.daily-idiom .n-tag{grid-column:1/-1;justify-self:start}
+.daily-idiom .n-idiom,.daily-idiom .n-mean{overflow-wrap:anywhere;line-height:1.45;text-wrap:pretty}
+.daily-idiom .n-idiom{font-size:16px;word-break:normal;letter-spacing:0}
+.daily-idiom .n-mean{font-size:14px;font-weight:500;word-break:keep-all;text-align:right}
+.daily-idiom .n-next{align-self:center;padding-top:22px}
+
 /* IDIOM PAGE */
 .idlist{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .idrow{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 16px;cursor:pointer}
