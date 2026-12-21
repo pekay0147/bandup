@@ -23,6 +23,7 @@ let srs={}, marks={}, days=[];
 let view={tab:"home"};   // home | cards(deck?) | review | notes
 let deckState=null, reviewState=null, picked=null, flipped=false, noteFilter="전체", noteSession="all", cardMode="session", selSession=null, selPod=null, randCount=10, randKind="all";
 
+const READING_COUNT = 214;
 let readingPractice; // 리딩 연습 (학생 파일 "reading": true)
 /* ---------- boot ---------- */
 async function boot(){
@@ -65,6 +66,7 @@ async function boot(){
   document.title= D.demo? "밴드업 체험하기" : !D.name? "밴드업 아이엘츠" : `${D.name}님 · 밴드업 아이엘츠`;
   $("#who").textContent=new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"}); const br=document.querySelector(".brand"); if(br) br.innerHTML="Band<span>up</span>";
 
+  if (D.reading && new URLSearchParams(location.search).get("tab")==="reading") view.tab="reading";
   buildTabs(); render();
 }
 function save(){ store.set(`bandup-srs-${slug}`,srs); store.set(`bandup-marks-${slug}`,marks); store.set(`bandup-days-${slug}`,days); }
@@ -185,8 +187,8 @@ function renderInner(){
   if(view.tab==="words") renderWords(app);
   if(view.tab==="reading" && D.reading){ /* 리딩 True / False / Not Given 연습 */
     const bk=el("button","back rd-home","‹ 홈"); bk.type="button"; bk.onclick=()=>go("home"); app.append(bk);
-    if(!readingPractice) readingPractice=createReadingPractice({ el, store, slug, touchDay,
-      load: async()=>{ const r=await fetch("data/reading.json",{cache:"no-cache"}); if(!r.ok) throw new Error("Reading "+r.status); return r.json(); } });
+    if(!readingPractice) readingPractice=createStudentReading({ el, store, slug, touchDay,
+      load: async()=>{ const r=await fetch("reading-214.json",{cache:"no-cache"}); if(!r.ok) throw new Error("Reading "+r.status); return r.json(); } });
     readingPractice.mount(app);
   }
   if(view.tab==="mock") renderMock(app);
@@ -383,6 +385,7 @@ function renderPodPick(app){
   app.append(f);
 }
 const LIC={
+  reading:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/><path d="M5.5 9h3m7 0h3m-13 4h3"/></svg>',
   gram:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1.2"/><rect x="3" y="16" width="6" height="5" rx="1.2"/><rect x="15" y="16" width="6" height="5" rx="1.2"/><path d="M12 8v4M6 16v-2.5a1.5 1.5 0 0 1 1.5-1.5h9a1.5 1.5 0 0 1 1.5 1.5V16"/></svg>',
   cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/></svg>',
   spell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19l4-12 4 12M5.5 15h5"/><path d="M14 13l2.5 2.5L21 10"/></svg>',
@@ -745,7 +748,7 @@ function renderHome(app){
   if(LS && !D.enUI){ const st=dailySpell(); const r=listRow(LIC.spell,"오늘의 철자", st.ok? `오늘 ${st.cnt}개 완료 ✓ · 다음 5개 하기` : `5개씩 듣고 쓰기 · ${st.done.length}/${spAll().length} 완료`,()=>startDaily(true)); if(st.ok) r.classList.add("spdone"); list.prepend(r); }
   if(!D.homeMock && !D.noMock && (D.group==="ielts" || D.group==="common" || D.demo || D.keepMock)) list.append(listRow(LIC.mock,"모의고사","Part 1·2·3 랜덤 · 약 12분",()=>{ MT=null; go("mock"); }));
   if(D.grammar) list.append(listRow(LIC.gram,"문법 지도","문장 성분 다섯 개로 보는 문법 한 장",()=>{ grAt={c:null,g:null,h:null,l:null,i:null}; go("grammar"); }));
-  if(D.reading) list.append(listRow(LIC.voc,"리딩 연습","True / False / Not Given",()=>go("reading")));
+  if(D.reading) list.append(listRow(LIC.reading,"리딩 연습",`True / False / Not Given · ${READING_COUNT}문항`,()=>go("reading")));
   { const n=vocAll().length; list.append(listRow(LIC.voc,"내 단어장", n? `단어 ${n}개` : "모르는 단어를 모아 보세요",()=>{ vcState=null; vcAdd=false; vcOcr=null; go("vocab"); })); }
   if(D.inbox){ const sc=store.get(`bandup-screens-${slug}`,[]); if(sc.length) list.append(listRow(LIC.voc,"📸 캡쳐한 글",`${sc.length}개 · 모르는 단어를 눌러 담아요`,()=>go("screens"))); else if((D.capLink || D.capOn) && /iPhone|iPad/i.test(navigator.userAgent||"")) list.append(listRow(LIC.voc,"📸 뒷면 톡톡 캡쳐","보던 화면의 단어를 바로 담기 · 설정 1분",()=>go("inbox"))); }
   if(D.inbox && D.yt){ const nv=store.get(`bandup-yt-${slug}`,[]).length; list.append(listRow(LIC.pod,"🎬 영상으로 공부", (()=>{ const nc=store.get(`bandup-clips-${slug}`,[]).length; return nc? `클립 ${nc}개 · 쉐도잉하러 가기` : nv? `영상 ${nv}개 · 이중자막으로 보고 안 들린 문장 담기` : "유튜브 보다가 뒷면 톡톡으로 클립 저장"; })(),()=>{ ytState=null; go("yt"); })); }
@@ -3088,6 +3091,140 @@ function renderWords(app){
   return renderListen(app);
 }
 
+// The public site holds only an encrypted pack. The access code stays on the device.
+function createStudentReading({ el, store, slug, touchDay, load }) {
+  let practice, activeHost, pendingPack;
+  const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function deviceKey(id, key) {
+    // CryptoKeys are non-extractable. Keep them out of study backups and cloud sync.
+    const db = await new Promise((resolve, reject) => {
+      const r = indexedDB.open('bandup-reading-device', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('keys');
+      r.onerror = r.onblocked = () => reject(new Error('Storage unavailable'));
+      r.onsuccess = () => resolve(r.result);
+    });
+    try {
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction('keys', key ? 'readwrite' : 'readonly');
+        const keys = tx.objectStore('keys');
+        const req = key ? keys.put(key, id) : keys.get(id);
+        tx.oncomplete = () => resolve(req.result);
+        tx.onabort = () => reject(tx.error);
+      });
+    } finally { db.close(); }
+  }
+  async function derive(code, pack) {
+    const input = await crypto.subtle.importKey('raw', new TextEncoder().encode(code),
+      'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2', salt:bytes(pack.salt),
+      iterations:600000, hash:'SHA-256'}, input, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  }
+  async function unpack(key, pack) {
+    const raw = await crypto.subtle.decrypt({name:'AES-GCM', iv:bytes(pack.iv)}, key, bytes(pack.payload));
+    return JSON.parse(new TextDecoder().decode(raw));
+  }
+  const current = host => host === activeHost && host.isConnected;
+  function show(host, app, data) {
+    if (!current(host)) return;
+    practice = createReadingPractice({el, store, slug, touchDay, load:async()=>data});
+    host.remove();
+    pendingPack = null;
+    practice.mount(app);
+  }
+  function promptCode(host, app, pack, id) {
+    const form = el('form','rd-overview');
+    form.autocomplete = 'off';
+    const label = el('label','pfield','리딩 코드');
+    const field = el('input');
+    field.type = 'text';
+    field.placeholder = '코드 붙여넣기';
+    field.autocomplete='off';
+    field.autocapitalize='characters';
+    field.spellcheck=false;
+    field.maxLength=64;
+    field.required=true;
+    field.style.cssText='width:100%;min-width:0;font-size:16px';
+    label.style.minWidth='0';
+    label.append(field);
+    const error = el('p','rd-warning');
+    error.setAttribute('role','alert');
+    const submit = el('button','rd-primary','리딩 시작하기');
+    submit.type='submit';
+    const remember = el('input');
+    remember.type='checkbox';
+    remember.checked=true;
+    const option=el('label','rd-sub');
+    option.append(remember,document.createTextNode(' 이 기기에서 기억하기'));
+    form.append(label,option,error,submit);
+    host.replaceChildren(el('h1','','리딩 연습'), el('p','rd-sub','214문항을 열려면 개인 리딩 코드를 입력해 주세요. 코드는 이 기기에서만 확인해요.'),form);
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(submit.disabled) return;
+      const code = field.value.toUpperCase().replace(/[\s-]/g,'');
+      if (!/^[A-Z2-9]{20}$/.test(code)) {
+        error.textContent='영문과 숫자로 된 20자 코드를 확인해 주세요.';
+        field.focus();return;
+      }
+      submit.disabled=true;
+      submit.textContent='확인 중…';
+      error.textContent='';
+      try {
+        const key=await derive(code,pack);
+        const data=await unpack(key,pack);
+        field.value='';
+        if (!current(host)) return;
+        if (remember.checked) {
+          try { await deviceKey(id,key); }
+          catch (_) {
+            const next=el('button','rd-primary','계속하기');
+            next.type='button';next.onclick=()=>show(host,app,data);
+            host.replaceChildren(el('p','','이 기기에는 코드를 저장할 수 없어요. 다음에 열 때 다시 입력해 주세요.'),next);
+            return;
+          }
+        }
+        show(host,app,data);
+      } catch (_) {
+        submit.disabled=false;
+        submit.textContent='리딩 시작하기';
+        error.textContent='코드가 일치하지 않아요. 다시 확인해 주세요.';
+        field.select();
+      }
+    };
+  }
+  async function mount(app) {
+    if (practice) return practice.mount(app);
+    const host = el('div','rd');
+    activeHost = host;
+    app.append(host);
+    host.append(el('p','rd-sub','리딩 지문을 불러오는 중…'));
+    if (!window.crypto?.subtle) {
+      host.replaceChildren(el('p','','보안 연결이 필요해요. 기존 밴드업 앱 주소에서 다시 열어 주세요.'));
+      return;
+    }
+    try {
+      pendingPack ||= load();
+      const pack = await pendingPack;
+      if (pack?.format !== 'bandup-reading-v1' || !pack.payload || !pack.iv || !pack.salt) throw Error('Reading pack unavailable');
+      const id = slug + '/' + pack.salt;
+      const key = await deviceKey(id).catch(()=>null);
+      if(!current(host))return;
+      if (key) {
+        const data = await unpack(key,pack).catch(()=>null);
+        if(data) return show(host,app,data);
+      }
+      if(current(host))promptCode(host,app,pack,id);
+    } catch (_) {
+      if(!current(host))return;
+      pendingPack=null;
+      const retry=el('button','rd-secondary','다시 시도');
+      retry.type='button';
+      retry.onclick=()=>{host.remove(); mount(app);};
+      host.replaceChildren(el('p','','리딩 지문을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'), retry);
+    }
+  }
+  return { mount };
+}
+
 /* Reading practice. A record stores only the most recent attempt at each original question. */
 function createReadingPractice({ el, store, slug, touchDay, load }) {
   const key = 'bandup-reading-' + slug;
@@ -3113,7 +3250,7 @@ function createReadingPractice({ el, store, slug, touchDay, load }) {
     return (record?.round || 0) === round && options.includes(record?.choice) ? record.choice : null;
   };
   const wrong = q => saved(q) && saved(q) !== q.answer;
-  const label = q => 'Bandup 연습 지문 ' + q.pack.part + ' · ' + q.pack.title;
+  const label = q => 'Cambridge IELTS ' + q.pack.book + ' · Test ' + q.pack.test + ' · Passage ' + q.pack.part + ' · Q' + q.no;
   function shuffled(items, changeFirst = false) {
     const result = items.slice();
     for (let i = result.length - 1; i > 0; i--) {
@@ -3156,6 +3293,7 @@ function createReadingPractice({ el, store, slug, touchDay, load }) {
     library();
     window.scrollTo(0, y);
     root.querySelector('.rd-shuffle')?.focus({preventScroll:true});
+    root.querySelector('.rd-shuffle-status').textContent = '다시 섞었어요';
   }
   function newRound() {
     round = Date.now();
@@ -3183,17 +3321,6 @@ function createReadingPractice({ el, store, slug, touchDay, load }) {
     const h = root.querySelector('h1');
     if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   }
-  function guide() {
-    const hint = el('details', 'rd-guide');
-    hint.append(el('summary', '', '세 가지 답은 어떻게 구분하나요?'));
-    ['지문이 진술을 뒷받침해요.', '지문이 진술과 모순돼요.', '맞는지 틀리는지 판단할 정보가 부족해요.'].forEach((text,i) => {
-      const line = el('p');
-      line.append(en('b', '', options[i]), document.createTextNode(text));
-      hint.append(line);
-    });
-    hint.append(el('p', '', '문제마다 관련된 단락만 보여 줘요.'));
-    return hint;
-  }
   function library() {
     session = null;
     reset(false);
@@ -3201,8 +3328,7 @@ function createReadingPractice({ el, store, slug, touchDay, load }) {
     const missed = bank.filter(wrong);
     const done = bank.filter(saved).length;
     const head = el('header', 'rd-intro');
-    head.append(el('div', 'rd-eyebrow', '리딩 연습'), en('h1', '', 'True / False / Not Given'),
-      el('p', 'rd-sub', '지문을 읽고 답을 고르면 핵심 표현이 노란색으로 표시돼요.'));
+    head.append(el('div', 'rd-eyebrow', '리딩 연습'), en('h1', '', 'True / False / Not Given'));
     const panel = el('section', 'rd-overview');
     const progress = el('div','rd-progress');
     progress.append(el('b', '', '학습 진도'), el('span', '', done + ' / ' + n + '문항'));
@@ -3216,48 +3342,33 @@ function createReadingPractice({ el, store, slug, touchDay, load }) {
       const mix = btn('rd-secondary rd-shuffle', done ? '남은 문제 섞기' : '다시 섞기', reshuffleRemaining);
       tools.append(mix);
     }
-    panel.append(progress, meter(done, n), begin, tools);
-    const picker = el('section', 'rd-picker');
-    const line = el('div','rd-progress');
-    const legend = el('div','rd-legend');
-    legend.append(el('span','rd-ok', '정답 ' + (done - missed.length)), el('span','rd-error','오답 ' + missed.length));
-    line.append(el('h2', '', '랜덤 출제 순서'), legend);
-    const grid = el('div','rd-grid');
-    const firstPending = bank.findIndex(q => !saved(q));
-    bank.forEach((q,i) => {
-      const result = wrong(q) ? '오답' : saved(q) ? '정답' : '미풀이';
-      const cls = wrong(q) ? ' rd-missed' : saved(q) ? ' rd-done' : '';
-      const jump = btn('rd-number' + cls, q.number, () => start(bank, 'learn', i));
-      jump.setAttribute('aria-label', q.number + '번 문제 · ' + result);
-      jump.title = q.number + '번 · ' + result;
-      if (i === firstPending) jump.setAttribute('aria-current', 'step');
-      grid.append(jump);
-    });
-    const note = el('p','rd-sub rd-order-info', firstPending < 0
-      ? '모든 문제를 풀었어요. 번호를 눌러 해설을 확인하세요.'
-      : '다음은 ' + bank[firstPending].number + '번이에요. 번호를 눌러 바로 풀 수도 있어요.');
-    note.setAttribute('aria-live','polite');
-    picker.append(line, note, grid);
-    root.append(head, panel, guide(), picker);
+    const stats = el('div', 'rd-progress');
+    const counts = el('div', 'rd-legend');
+    counts.append(el('span','rd-ok', '정답 ' + (done - missed.length)), el('span','rd-error','오답 ' + missed.length));
+    const status = el('span','rd-shuffle-status');
+    status.setAttribute('role', 'status');
+    stats.append(counts, status);
+    panel.append(progress, meter(done, n), stats, begin, tools);
+    root.append(head, panel);
     window.scrollTo(0, listScroll);
   }
-  function start(questions, mode, at) {
+  function start(questions, mode) {
     if (!questions.length) return;
     if (!session) listScroll = window.scrollY;
     if (mode === 'retry') questions = shuffled(questions);
     const choices = mode === 'learn' ? questions.map(saved) : questions.map(() => null);
-    session = { questions, choices, mode, index: at ?? choices.indexOf(null) };
+    session = { questions, choices, mode, index: choices.indexOf(null) };
     if (session.index < 0) summary();
     else question();
   }
   function source(q) {
-    return document.createTextNode('');
+    return el('p', 'rd-source', 'PDF 지문 ' + q.pages.join('·') + '쪽  ·  문제 ' + q.pack.questionPage + '쪽  ·  정답 ' + q.pack.keyPage + '쪽');
   }
   function excerpt(q, answered = false) {
     const article = el('div', 'rd-excerpt');
     const heading = el('div', 'rd-excerpt-head');
     const kind = q.answer === 'Not Given' ? '관련 표현' : '정답 근거';
-    const caption = el('span', 'rd-label', '지문');
+    const caption = el('span', 'rd-label', '지문 발췌');
     heading.append(caption);
     article.append(heading);
     function paint(on) {
@@ -3283,7 +3394,7 @@ function createReadingPractice({ el, store, slug, touchDay, load }) {
     if (answered && q.evidence?.length) {
       const toggle = btn('rd-pen', '', () => show(toggle.getAttribute('aria-pressed') !== 'true'));
       function show(on) {
-        caption.textContent = on ? kind : '지문';
+        caption.textContent = on ? kind : '지문 발췌';
         toggle.textContent = on ? '형광펜 끄기' : '형광펜 켜기';
         toggle.setAttribute('aria-pressed', String(on));
         paint(on);
@@ -3312,7 +3423,7 @@ function createReadingPractice({ el, store, slug, touchDay, load }) {
     head.append(en('h1', '', q.pack.title));
     const article = excerpt(q);
     const task = el('div', 'rd-claim');
-    task.append(el('span', 'rd-label', (run.mode === 'retry' ? '오답 복습 · ' : '') + '문제 ' + q.number), en('p', '', q.claim));
+    task.append(el('span', 'rd-label', run.mode === 'retry' ? '오답 복습' : '문제'), en('p', '', q.claim));
     const buttons = el('div', 'rd-options');
     buttons.setAttribute('role', 'group');
     buttons.setAttribute('aria-label', '지문과 일치하는지 선택하세요');
@@ -3394,20 +3505,23 @@ function createReadingPractice({ el, store, slug, touchDay, load }) {
       mode === 'retry' ? btn('rd-secondary', '다시 풀기', () => start(questions, 'retry'))
         : btn('rd-secondary', '새로 섞어 풀기', newRound));
     root.append(actions);
+    root.append(answerList(questions, choices));
+    focusTop();
+  }
+  function answerList(questions, choices) {
     const list = el('div','rd-list');
     questions.forEach((q,i) => {
       const d = el('details', 'rd-detail');
       const h = el('summary');
       const ok = choices[i] === q.answer;
-      h.append(el('b', ok ? 'rd-ok' : 'rd-error', '문제 ' + q.number + ' · ' + (ok ? '정답' : '오답')), en('span', '', q.claim));
+      h.append(el('b', ok ? 'rd-ok' : 'rd-error', ok ? '정답' : '오답'), en('span', '', q.claim));
       const inside = el('div', 'rd-detailbody');
       inside.append(excerpt(q, true),
         el('b', '', '내 답 ' + choices[i] + ' · 정답 ' + q.answer), el('p', '', q.why), source(q));
       d.append(h, inside);
       list.append(d);
     });
-    root.append(list);
-    focusTop();
+    return list;
   }
   async function mount(app) {
     const host = el('div', 'rd');
@@ -3417,14 +3531,20 @@ function createReadingPractice({ el, store, slug, touchDay, load }) {
       host.append(el('p', 'rd-sub', '리딩 지문을 불러오는 중…'));
       try {
         pending ||= load().then(data => {
-          if (!Array.isArray(data) || !data.length) throw new Error('No reading sets');
-          // The original source key stays stable across the unified numbering.
+          if (!Array.isArray(data) || !data.every(p => Number.isInteger(p.book) &&
+              p.book >= 13 && p.book <= 20 && Array.isArray(p.questions))) {
+            throw new Error('Invalid Cambridge reading data');
+          }
+          // Progress is keyed by source, independently of shuffled position.
           const items = [];
           for (const {questions, ...pack} of data) {
             for (const q of questions) {
               const id = [pack.book, pack.test, pack.part, q.no].join('.');
-              items.push({...q, pack, id, number:items.length + 1});
+              items.push({...q, pack, id});
             }
+          }
+          if (items.length !== READING_COUNT || new Set(items.map(q => q.id)).size !== READING_COUNT) {
+            throw new Error('Incomplete reading data');
           }
           return items;
         });
