@@ -98,7 +98,12 @@ function statCard(id,ok){ statAdd(b=>{ const r=b.c[id]||[0,0]; r[ok?0:1]++; b.c[
 function statSpell(w,typed,ok){ statAdd(b=>{ if(ok) b.sp.ok++; else if(b.sp.ng.length<60) b.sp.ng.push([w,String(typed||"").slice(0,40)]); }); }
 function statFlush(force){
   if(!statOn()) return; const b=statBuf();
-  const snap={voc:store.get(`bandup-myvoc-${slug}`,[]).slice(-300).map(x=>[x.w,x.ko||""]), bm:cbmList().filter(id=>getCard(id)).slice(-60), bmt:cbmList().map(getCard).filter(Boolean).slice(-60).map(c=>[c.en,c.ko||""]), qbm:qbmList().map(x=>x.q).slice(-40), weak:Object.keys(marks).filter(id=>marks[id]==="again").slice(-60)};
+  /* 직접 담은 단어는 전부 보내요. 한 번에 보낼 수 있는 크기(약 64KB)를 넘으면 오래된 단어부터 뜻을 빼고 단어만 보내요. vocN = 실제 전체 개수 */
+  const myv=store.get(`bandup-myvoc-${slug}`,[]); let voc=myv.map(x=>[x.w,x.ko||""]);
+  { const fit=v=>{ const t=JSON.stringify(v); return t.length<=42000 && encodeURIComponent(t).length<=52000; };
+    if(!fit(voc)){ const step=Math.max(20,Math.ceil(voc.length/20)); for(let k=0;k<voc.length && !fit(voc);k+=step){ for(let q=k;q<Math.min(voc.length,k+step);q++) voc[q]=[voc[q][0]]; }
+      while(voc.length>50 && !fit(voc)) voc=voc.slice(Math.ceil(voc.length/10)); } }
+  const snap={voc, vocN:myv.length, bm:cbmList().filter(id=>getCard(id)).slice(-60), bmt:cbmList().map(getCard).filter(Boolean).slice(-60).map(c=>[c.en,c.ko||""]), qbm:qbmList().map(x=>x.q).slice(-40), weak:Object.keys(marks).filter(id=>marks[id]==="again").slice(-60)};
   const sig=JSON.stringify(snap), changed=sig!==store.get(STK()+"-snap","");
   const n=Object.keys(b.c).length+b.sp.ok+b.sp.ng.length+b.rec+(changed?1:0); if(!n) return;
   const last=store.get(STK()+"-at",0); if(!force && Date.now()-last<60*1000) return;
