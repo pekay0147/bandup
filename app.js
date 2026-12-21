@@ -2315,17 +2315,24 @@ function vocQuiz(app,W){
   const key=pool.map(w=>w.w).join("|");
   /* 철자 쓰기(vocSpell 학생): 뜻을 보고 영어를 직접 써요. ~, -ing, someone 처럼 빈칸이 있는 표현은 빼요 */
   const spPool=D.vocSpell? pool.filter(w=>!/[~\/()…]|-ing\b|\bone's\b|\bsome(one|thing)\b|\bvs\b/i.test(w.w) && w.w.trim().length<=40) : [];
+  const vqSize=()=>{ const n=Number(store.get(`bandup-vqsize-${slug}`,100)); return [10,20,50,100,0].includes(n)? n : 100; };
+  const spDeck=()=>{ const n=vqSize(); const d=vqShuffle(spPool); return n? d.slice(0,n) : d; };
   if(!VQ || VQ.key!==key){ VQ={key, mode:1, deck:vqShuffle(pool), i:0, score:0, wrong:[], picked:null, opts:null}; }
   const Q=VQ;
-  const ms=el("div","vqmode"); for(const [m,l] of (D.vocSpell? [[1,"뜻 고르기"],[2,"영어 고르기"],[3,"철자 쓰기"]] : [[1,"영어 보고 뜻 고르기"],[2,"뜻 보고 영어 고르기"]])){ const b=el("button",Q.mode===m?"on":null,l); b.type="button"; b.onclick=()=>{ VQ={key, mode:m, deck:vqShuffle(m===3?spPool:pool), i:0, score:0, wrong:[], picked:null, opts:null}; render(); }; ms.append(b); }
+  const ms=el("div","vqmode"); for(const [m,l] of (D.vocSpell? [[1,"뜻 고르기"],[2,"영어 고르기"],[3,"철자 쓰기"]] : [[1,"영어 보고 뜻 고르기"],[2,"뜻 보고 영어 고르기"]])){ const b=el("button",Q.mode===m?"on":null,l); b.type="button"; b.onclick=()=>{ VQ={key, mode:m, deck:m===3?spDeck():vqShuffle(pool), i:0, score:0, wrong:[], picked:null, opts:null}; render(); }; ms.append(b); }
   app.append(ms);
+  if(Q.mode===3 && spPool.length>10){ /* 한 번에 풀 개수: 매번 단어장에서 무작위로 뽑아요 */
+    const row=el("div","pchips vqsize"); row.append(el("span","muted small","한 번에"));
+    for(const n of [10,20,50,100,0]){ if(n && n>spPool.length && n!==100) continue; const b=el("button",null,n? n+"개" : `전체 ${spPool.length}개`); b.type="button"; b.setAttribute("aria-pressed",String(vqSize()===n));
+      b.onclick=()=>{ store.set(`bandup-vqsize-${slug}`,n); VQ={key, mode:3, deck:spDeck(), i:0, score:0, wrong:[], picked:null, opts:null}; render(); }; row.append(b); }
+    app.append(row); }
   if(Q.mode===3 && !Q.deck.length){ app.append(el("p","muted small","철자 쓰기로 낼 수 있는 단어가 아직 없어요.")); return; }
   if(Q.i>=Q.deck.length){
     const c=el("div","panel vqres"); c.append(el("p","muted small","결과"), el("p","vqbig",`${Q.score} / ${Q.deck.length}`));
     if(Q.wrong.length){ c.append(el("p","muted small",`틀린 단어 ${Q.wrong.length}개`)); const l=el("div","vqwl"); Q.wrong.forEach(w=>l.append(el("div",null,`${w.w} — ${w.ko}`))); c.append(l); }
     const r=el("div","acts arrows");
     if(Q.wrong.length){ const a=el("button","nav","틀린 것만 다시"); a.type="button"; a.onclick=()=>{ VQ={...Q, deck:vqShuffle(Q.wrong), i:0, score:0, wrong:[], picked:null, opts:null}; render(); }; r.append(a); }
-    const b=el("button","btn primary","처음부터"); b.type="button"; b.onclick=()=>{ VQ=null; render(); }; r.append(b); c.append(r); app.append(c); return; }
+    const b=el("button","btn primary",Q.mode===3?"새 단어로 다시":"처음부터"); b.type="button"; b.onclick=()=>{ VQ= Q.mode===3? {key, mode:3, deck:spDeck(), i:0, score:0, wrong:[], picked:null, opts:null} : null; render(); }; r.append(b); c.append(r); app.append(c); return; }
   const q=Q.deck[Q.i];
   if(Q.mode===3){ vqSpell(app,Q,q); return; }
   const lab=o=>String(Q.mode===1?o.ko:o.w).trim().toLowerCase();

@@ -1564,3 +1564,5 @@ button.grctr{cursor:pointer}
 .vqin:focus{outline:none;border-color:var(--blue)}
 .vqin.ok{border-color:#1e9e5a;color:#1e9e5a}.vqin.no{border-color:#d23c3c;color:#d23c3c;text-decoration:line-through}
 .vqans{font-size:17px;font-weight:700;margin:0;flex:1}.vqans.ok{color:#1e9e5a}.vqans.no{color:#d23c3c}
+
+.vqsize{align-items:center;margin-top:8px}.vqsize span{flex:none}
