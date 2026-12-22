@@ -3860,7 +3860,7 @@ function renderP2Saved(app){
 function renderP2(app){
   if(D.noP2){ if(P2X) return renderP2X(app); const e=el("div","empty"); e.append(el("p",null,"Part 2 자료가 아직 없어요.")); app.append(e); return; }
   if(P2X){ const sw=el("div","pchips");
-    for(const [k,l,n] of [["main","9~12월 예상 기출",P2?P2.items.length:0],["extra","추가 주제",P2X.items.length]]){ const b=el("button",null,l); b.type="button"; b.append(el("small",null,String(n))); b.setAttribute("aria-pressed",String(p2Set===k)); b.onclick=()=>{ p2Set=k; openKey=null; render(); }; sw.append(b); }
+    for(const [k,l,n] of [["main",D.pub? "자주 나오는 주제" : "9~12월 예상 기출",P2?P2.items.length:0],["extra","추가 주제",P2X.items.length]]){ const b=el("button",null,l); b.type="button"; b.append(el("small",null,String(n))); b.setAttribute("aria-pressed",String(p2Set===k)); b.onclick=()=>{ p2Set=k; openKey=null; render(); }; sw.append(b); }
     app.append(sw);
     if(p2Set==="extra") return renderP2X(app);
   }
@@ -3879,8 +3879,8 @@ function renderP2(app){
   const hay=it=>(it.topic+" "+it.answer+" "+it.points.join(" ")+" "+(it.alts||[]).join(" ")).toLowerCase();
   const list=P2.items;
   const shown=list.filter(it=>!q || hay(it).includes(q)).length;
-  const cnt=el("p","muted small",`9~12월 예상 기출 ${shown}개`); cnt.id="p2count"; if(D.noP2Count) cnt.hidden=true; app.append(cnt);
-  if(D.p3Cat) catChips(app,"p2",list,".idea.p2main",cnt,n=>`9~12월 예상 기출 ${n}개`);
+  const cnt=el("p","muted small",`${D.pub? "자주 나오는 주제" : "9~12월 예상 기출"} ${shown}개`); cnt.id="p2count"; if(D.noP2Count) cnt.hidden=true; app.append(cnt);
+  if(D.p3Cat) catChips(app,"p2",list,".idea.p2main",cnt,n=>`${D.pub? "자주 나오는 주제" : "9~12월 예상 기출"} ${n}개`);
   if(D.ideaProg){ const seen=p2Seen(), n=list.filter(it=>seen.includes(it.no)).length;
     ideaHead(app,n,list.length,"주제",()=>{ const st=Math.max(0,list.findIndex(x=>x.no===ideaLast().p2)); for(let k=0;k<list.length;k++){ const it=list[(st+k)%list.length]; if(!seen.includes(it.no)){ ideaFilter.p2="all"; p2Query=""; catSel.p2="all"; ideaSetLast("p2",it.no); return ideaGo("p2-"+it.no,"p2c-"+it.no); } } },"p2",false); }
   else if(D.p2save && !D.noP2Prog){ const seen=p2Seen(), n=list.filter(it=>seen.includes(it.no)).length; const pr=el("div","p2prog"); const t=el("div","p2prog-t"); t.append(el("b",null,`${n} / ${list.length} 봤어요`)); const nx=list.find(it=>!seen.includes(it.no));
