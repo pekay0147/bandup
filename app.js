@@ -60,10 +60,11 @@ async function boot(){
     if(s.grammar) await grLoad();
     NOTICE=await fetch("data/notice.json",{cache:"no-cache"}).then(r=>r.ok? r.json():null).catch(()=>null);
   }catch(e){ app.textContent=""; const x=el("div","empty"); x.append(el("h2",null,"카드를 불러오지 못했어요"), el("p",null,"인터넷 연결을 확인하고 다시 열어 주세요. 계속 안 되면 선생님께 링크를 다시 받아 주세요.")); app.append(x); return; }
-  if(D.pub) await pubAuthReturn();
+  if(D.pub){ pubFrom(); await pubAuthReturn(); }
   store.set("bandup-slug",slug);
   srs=store.get(`bandup-srs-${slug}`,{}); marks=store.get(`bandup-marks-${slug}`,{}); days=store.get(`bandup-days-${slug}`,[]);
   PROFILE=store.get(`bandup-profile-${slug}`,null); if((D.common||D.pub) && PROFILE && PROFILE.name) D.name=PROFILE.name;
+  if(D.pub) pubVisit();
   document.title= D.demo? "밴드업 체험하기" : !D.name? "밴드업 아이엘츠" : `${D.name}님 · 밴드업 아이엘츠`;
   $("#who").textContent=new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"}); const br=document.querySelector(".brand"); if(br) br.innerHTML="Band<span>up</span>";
 
@@ -180,7 +181,7 @@ function renderInner(){
   const needOnboard = D.common && !(PROFILE && PROFILE.name);
   document.body.classList.toggle("onboard", needLogin || needOnboard || view.tab==="profile");
   if(needLogin){ renderGate(app); updateTabs(); return; }
-  if(D.pub && (!(PROFILE && PROFILE.name) || view.tab==="login")){ document.body.classList.add("onboard"); if(PROFILE && PROFILE.name) pubLogin(app); else pubName(app); updateTabs(); return; }
+  if(D.pub && (pubNeed() || view.tab==="login")){ document.body.classList.add("onboard"); if(pubNeed()) pubName(app); else pubLogin(app); updateTabs(); return; }
   if(needOnboard || view.tab==="profile"){ renderProfile(app, !needOnboard); updateTabs(); return; }
   if(view.tab==="home") renderHome(app);
   if(view.tab==="cards") (D.mockCards? renderMockCards(app) : view.deck!=null? renderDeck(app) : renderDecks(app));
@@ -194,6 +195,7 @@ function renderInner(){
     readingPractice.mount(app);
   }
   if(view.tab==="mock") renderMock(app);
+  if(view.tab==="pubset" && D.pub) pubSet(app);
   if(view.tab==="bm") renderBmTab(app);
   if(view.tab==="barista") renderBarista(app);
   if(view.tab==="gparse") renderParser(app);
@@ -757,6 +759,7 @@ function renderHome(app){
   if(D.inbox && D.yt){ const nv=store.get(`bandup-yt-${slug}`,[]).length; list.append(listRow(LIC.pod,"🎬 영상으로 공부", (()=>{ const nc=store.get(`bandup-clips-${slug}`,[]).length; return nc? `클립 ${nc}개 · 쉐도잉하러 가기` : nv? `영상 ${nv}개 · 이중자막으로 보고 안 들린 문장 담기` : "유튜브 보다가 뒷면 톡톡으로 클립 저장"; })(),()=>{ ytState=null; go("yt"); })); }
   list.append(listRow(LIC.bm,"북마크",`${cbmList().filter(id=>getCard(id)).length+qbmList().length}개`,()=>go("bm")));
   if(D.cloud){ const se=cloudSess(); list.append(listRow(LIC.cloud,"계정 · 기록 저장", se? `${se.email||"로그인됨"} · 자동 저장 중` : "로그인하면 폰을 바꿔도 기록이 이어져요",()=>go("transfer"))); }
+  if(D.pubAsk) list.append(listRow(LIC.cloud,"내 정보 · 의견 보내기","이름 바꾸기, 개인정보, 불편한 점 알려 주기",()=>go("pubset")));
   s2.append(list); app.append(s2);
   // 이번 주
   if(!D.noMonth){ const st=streak(); const s3=el("section","sec"); const h3=secHead("이번 달"); if(st){ const fl=el("span","streak"); fl.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="f-out" d="M12 2c.5 3.2 3 4.6 4.4 7 1.3 2.2 1.6 4.6.8 6.8A6 6 0 0 1 6 14.6c0-2.2 1-3.6 2.3-4.8.2 1.5.9 2.6 2 3.1-.6-3.5.4-7.6 1.7-10.9z" fill="#ff7a1a"/><path class="f-in" d="M12.2 11.5c1.3 1.4 2.3 2.7 2.3 4.4a2.5 2.5 0 0 1-5 0c0-1.3.7-2.3 1.6-3 .1.8.5 1.3 1.1 1.5-.3-1-.3-1.9 0-2.9z" fill="#ffc94a"/></svg>'; fl.append(document.createTextNode(`${st}일 연속`)); h3.append(fl); } s3.append(h3); s3.append(weekCard()); app.append(s3); }
@@ -893,8 +896,8 @@ function stopRec(send){ if(REC){ REC.send=!!send; REC.user=true; try{ if(REC.mr.
 async function aiPost(path, body, type, baseOver){
   const base=baseOver||aiBase(), headers={"Content-Type":type};
   if(base.startsWith(SB_URL)){ headers.apikey=SB_KEY; headers.Authorization="Bearer "+SB_KEY; if(D && D.pub && D.pubOpen) headers["x-user-token"]=pubDev(); else if(D && D.pub){ const se=await cloudToken(); if(!se) throw new Error("need_login"); headers["x-user-token"]=se.at; } } // Supabase 함수 호출용 공개 키 (비밀 아님)
-  const r=await fetch(base+path,{method:"POST",headers,body}); const j=await r.json().catch(()=>({}));
-  if(!r.ok || (j.error && j.error!=="no_speech")) throw new Error(j.error||("http "+r.status));
+  const r=await fetch(base+path,{method:"POST",headers,body}).catch(e=>{ if(D && D.pub) pubEv("err",{c:"network"}); throw e; }); const j=await r.json().catch(()=>({}));
+  if(!r.ok || (j.error && j.error!=="no_speech")){ if(D && D.pub) pubEv("err",{c:String(j.error||("http "+r.status)).slice(0,30)}); throw new Error(j.error||("http "+r.status)); }
   return j;
 }
 const mockFix=t=>{ const bad=/as fast you/i.test(t); return {corrected:t.replace(/\b(um+|uh+)\b,?\s*/gi,"").replace(/as fast you/i,"as fast as you"),
@@ -1220,7 +1223,7 @@ function renderMock(app){
   if(MT.review){ renderMockReview(app); return; }
   if(!st){
     { const md=store.get(`bandup-mockday-${slug}`,{}); if(md.d!==today()) { md.d=today(); md.n=0; } if(!MT.counted){ md.n=(md.n||0)+1; MT.counted=1; } store.set(`bandup-mockday-${slug}`,md); }
-    if(!MT.saved){ MT.saved=1; saveMockHist(MT); }
+    if(!MT.saved){ MT.saved=1; saveMockHist(MT); if(D.pub && MT.steps.length) pubEv("done"); }
     const e=el("div","empty"); e.append(el("div","big","✓"), el("h2",null,"모의고사 끝!"), el("p",null, MT.p1only? `Part 1 ${S.length}문제를 풀었어요.` : `Part 1 ${S.filter(x=>x.part===1).length}문제 · Part 2 1문제 · Part 3 ${S.filter(x=>x.part===3).length}문제를 풀었어요.`));
     const again=el("button","btn primary","새 모의고사 보기"); again.type="button"; again.onclick=()=>{ MT=buildMock(); render(); window.scrollTo(0,0); };
     const bm=el("button","btn","내 모의고사 기록 보기"); bm.type="button"; bm.onclick=()=>{ const id=MT.id; MT=null; MH_OPEN=id; render(); window.scrollTo(0,0); };
@@ -1267,12 +1270,44 @@ function renderMock(app){
 
 /* ---------- 공개용 앱 (학생 파일 "pub": true): 이름 → 카카오·구글 로그인 → 모의고사 하루 1번 ---------- */
 const IN_APP=/Instagram|FBAN|FBAV|KAKAOTALK|NAVER\(|Line\//i.test(navigator.userAgent||"");
+const PUB_V=1; // 안내 문구가 크게 바뀌면 올려요. 그러면 다시 동의를 받아요
+const pubNeed=()=> !(PROFILE && PROFILE.name) || !!(D.pubAsk && !(PROFILE.agree && PROFILE.agree.v===PUB_V));
 function pubName(app){
-  const f=el("form","onb"); f.append(el("h1",null,"반가워요!\n이름을 알려 주세요"), el("p","onb-lead","앱에서 이 이름으로 불러 드려요."));
-  const l=el("label","onb-f"), nm=el("input"); nm.id="p-name"; nm.placeholder="이름 또는 닉네임"; nm.maxLength=12; nm.autocomplete="nickname"; l.append(el("span",null,"이름"),nm);
-  const err=el("p","onb-err","이름을 적어 주세요."); err.hidden=true; const b=el("button","btn primary vstart","시작하기"); b.type="submit"; f.append(l,err,b);
-  f.onsubmit=e=>{ e.preventDefault(); const n=nm.value.trim(); if(!n){ err.hidden=false; nm.focus(); return; } PROFILE={...(PROFILE||{}),name:n,at:today()}; store.set(`bandup-profile-${slug}`,PROFILE); D.name=n; go("home"); };
+  const had=!!(PROFILE && PROFILE.name);
+  const f=el("form","onb"); f.append(el("h1",null, had? "시작하기 전에\n확인해 주세요" : "반가워요!\n이름을 알려 주세요"), el("p","onb-lead", had? "녹음을 어떻게 쓰는지 알려 드려요." : "앱에서 이 이름으로 불러 드려요."));
+  const l=el("label","onb-f"), nm=el("input"); nm.id="p-name"; nm.placeholder="이름 또는 닉네임"; nm.maxLength=12; nm.autocomplete="nickname"; if(had) nm.value=PROFILE.name; l.append(el("span",null,"이름"),nm); if(!had) f.append(l);
+  let ck=null;
+  if(D.pubAsk){ const box=el("div","agbox"); const mk=(id,t,sub)=>{ const w=el("label","agrow"), i=el("input"); i.type="checkbox"; i.id=id; const x=el("span"); x.append(el("b",null,t)); if(sub) x.append(el("small",null,sub)); w.append(i,x); box.append(w); return i; };
+    const all=mk("ag-all","모두 동의해요"); all.parentElement.classList.add("agall");
+    ck={ai:mk("ag-ai","(필수) 녹음과 답변을 AI로 첨삭하기","모의고사에서 녹음한 목소리와 답변이 미국 AI 회사(Groq)로 전달돼요. 밴드업 서버에는 녹음을 저장하지 않아요. 하루 횟수는 이 기기에서 만든 무작위 번호로 세요."), age:mk("ag-age","(필수) 만 14세 이상이에요"), stat:mk("ag-stat","(선택) 이용 기록 보내기","방문한 날과 모의고사를 끝냈는지를 이름 없이 번호로만 모아요. 동의하지 않아도 모두 쓸 수 있어요.")};
+    const L=Object.values(ck); all.onchange=()=>L.forEach(i=>i.checked=all.checked); L.forEach(i=>i.onchange=()=>{ all.checked=L.every(x=>x.checked); });
+    const a=el("a","aglink","개인정보 처리방침 전체 보기 ›"); a.href="privacy/"; f.append(box,a); }
+  const err=el("p","onb-err"); err.hidden=true; f.addEventListener("input",()=>{ err.hidden=true; }); const say=t=>{ err.textContent=t; err.hidden=false; }; const b=el("button","btn primary vstart","시작하기"); b.type="submit"; f.append(err,b);
+  f.onsubmit=e=>{ e.preventDefault(); const n=nm.value.trim(); if(!n){ say("이름을 적어 주세요."); nm.focus(); return; } if(ck && !(ck.ai.checked && ck.age.checked)){ say("필수 항목 두 개에 동의하면 시작할 수 있어요."); return; }
+    PROFILE={...(PROFILE||{}),name:n,at:(PROFILE&&PROFILE.at)||today()}; if(ck) PROFILE.agree={v:PUB_V,at:new Date().toISOString(),stat:ck.stat.checked}; store.set(`bandup-profile-${slug}`,PROFILE); D.name=n; pubVisit(); go("home"); };
   app.append(f);
+}
+/* 이용 기록 (선택 동의한 사람만): 이름·녹음·답변은 보내지 않아요. 임의 번호 u, 한 일 e, 날짜 d 만 보내요 */
+const pubUid=()=>{ let u=""; try{ u=localStorage.getItem("bandup-uid")||""; if(!/^[0-9a-f]{8}$/.test(u)){ u=[...crypto.getRandomValues(new Uint8Array(4))].map(x=>("0"+x.toString(16)).slice(-2)).join(""); localStorage.setItem("bandup-uid",u); } }catch(_){} return u; };
+function pubSend(o){ try{ const u=new URL(D.statForm), ids=[...u.searchParams.keys()].filter(k=>k.startsWith("entry.")), fd=new URLSearchParams(); fd.set(ids[0],slug); fd.set(ids[1],"pub"); fd.set(ids[2],JSON.stringify(o));
+    const to=D.statForm.split("/viewform")[0]+"/formResponse"; if(!(navigator.sendBeacon && navigator.sendBeacon(to,fd))) fetch(to,{method:"POST",mode:"no-cors",body:fd,keepalive:true}).catch(()=>{}); }catch(_){} }
+function pubEv(e,x){ if(!D || !D.statForm || !(PROFILE && PROFILE.agree && PROFILE.agree.stat) || localStorage.getItem("bandup-me")) return;
+  const k=`bandup-stat-pv-${slug}`, t=today(); let c=store.get(k,{}); if(c.d!==t) c={d:t}; if((c[e]||0)>=(e==="err"?5:1)) return; c[e]=(c[e]||0)+1; store.set(k,c); pubSend({v:1,u:pubUid(),e,d:t,...(x||{})}); }
+function pubVisit(){ if(!D || !D.pub || pubNeed()) return; const seen=store.get(`bandup-stat-first-${slug}`,0); pubEv("visit",{...(seen? {} : {n:1}), f:store.get("bandup-from","")||undefined}); if(PROFILE.agree && PROFILE.agree.stat) store.set(`bandup-stat-first-${slug}`,1); }
+/* 링크 끝의 ?f=reel1 은 어디서 왔는지, ?me=1 은 운영자 기기라서 기록에서 빼는 표시 */
+function pubFrom(){ const q=new URLSearchParams(location.search), f=(q.get("f")||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,20); if(f && !store.get("bandup-from","")) store.set("bandup-from",f); if(q.get("me")==="1") localStorage.setItem("bandup-me","1"); if(f || q.get("me")) history.replaceState(null,"",location.pathname); }
+function pubSet(app){
+  const back=el("button","back","‹ 홈"); back.type="button"; back.onclick=()=>go("home"); app.append(back); pageHead(app,"내 정보 · 의견 보내기","");
+  const p1=el("div","panel txbox"), nm=el("input","txin"), m1=el("p","small txmsg",""), b1=el("button","btn","이름 바꾸기"); nm.value=D.name||""; nm.maxLength=12; nm.setAttribute("aria-label","이름"); b1.type="button";
+  b1.onclick=()=>{ const n=nm.value.trim(); if(!n) return; PROFILE.name=D.name=n; store.set(`bandup-profile-${slug}`,PROFILE); m1.textContent="바꿨어요."; }; p1.append(el("b",null,"이름"),nm,b1,m1); app.append(p1);
+  const p2=el("div","panel txbox"), ta=el("textarea","txin"), m2=el("p","small txmsg",""), b2=el("button","btn primary","의견 보내기"); ta.rows=4; ta.maxLength=500; ta.placeholder="불편한 점이나 있었으면 하는 기능을 적어 주세요."; ta.setAttribute("aria-label","의견"); b2.type="button";
+  b2.onclick=()=>{ const t=ta.value.trim(); if(t.length<2) return; pubSend({v:1,u:PROFILE.agree&&PROFILE.agree.stat? pubUid() : "",e:"say",d:today(),t}); ta.value=""; m2.textContent="보냈어요. 고마워요!"; }; p2.append(el("b",null,"의견"),el("p","small muted","이름은 함께 보내지 않아요. 전화번호 같은 개인정보는 적지 말아 주세요."),ta,b2,m2); app.append(p2);
+  const p3=el("div","panel txbox"); p3.append(el("b",null,"개인정보")); const w=el("label","agrow"), i=el("input"), x=el("span"); i.type="checkbox"; i.checked=!!(PROFILE.agree&&PROFILE.agree.stat); x.append(el("b",null,"이용 기록 보내기"),el("small",null,"끄면 더 이상 보내지 않아요.")); w.append(i,x);
+  i.onchange=()=>{ PROFILE.agree={...PROFILE.agree,stat:i.checked}; store.set(`bandup-profile-${slug}`,PROFILE); render(); }; p3.append(w);
+  if(i.checked) p3.append(el("p","small muted",`내 번호: ${pubUid()} · 보낸 기록을 지우고 싶으면 이 번호를 인스타그램 @ielts_tim 으로 알려 주세요.`));
+  const a=el("a","aglink","개인정보 처리방침 보기 ›"); a.href="privacy/"; p3.append(a);
+  const d=el("button","linkbtn txdel","이 기기의 기록 모두 지우기"); d.type="button"; let sure=0; d.onclick=()=>{ if(!sure){ sure=1; d.textContent="한 번 더 누르면 녹음, 카드, 단어장이 모두 지워져요"; return; }
+    try{ const keep=["bandup-dev","bandup-me",`bandup-mockone-${slug}`]; Object.keys(localStorage).filter(k=>k.startsWith("bandup-") && !keep.includes(k)).forEach(k=>localStorage.removeItem(k)); }catch(_){} const go2=()=>location.reload(); try{ const q=indexedDB.deleteDatabase(`bandup-mock-${slug}`); q.onsuccess=q.onerror=q.onblocked=go2; }catch(_){ go2(); } }; p3.append(d); app.append(p3);
 }
 /* 로그인: Supabase PKCE. 카카오·구글 화면에 다녀오면 주소에 ?code= 가 붙어서 돌아와요 */
 async function pubGo(provider,msg){
@@ -1304,7 +1339,7 @@ const pubDev=()=>{ let d=""; try{ d=localStorage.getItem("bandup-dev")||""; if(!
 const pubIn=()=> !!(D.pubOpen || cloudSess());
 /* 하루 1번: 첫 답변이 글로 바뀐 순간에 세요. 다 못 끝내면 그날 안에 이어서 볼 수 있어요 */
 const pubOne=()=>store.get(`bandup-mockone-${slug}`,{});
-function pubCount(){ if(!MT) return; const o=pubOne(), t=today(); if(o[t]) return; const n={}; Object.keys(o).sort().slice(-6).forEach(k=>n[k]=o[k]); n[t]=MT.id; store.set(`bandup-mockone-${slug}`,n); }
+function pubCount(){ if(!MT) return; const o=pubOne(), t=today(); if(o[t]) return; const n={}; Object.keys(o).sort().slice(-6).forEach(k=>n[k]=o[k]); n[t]=MT.id; store.set(`bandup-mockone-${slug}`,n); pubEv("start"); }
 function pubKeep(){ if(!D || !D.pub || !MT || !MT.steps[MT.i] || !pubOne()[today()]) return;
   const ai={}; for(const [k,a] of Object.entries(MT.ai||{})) if(a && a.text) ai[k]={text:a.text}; const fix={}; for(const [k,f] of Object.entries(MT.fix||{})) if(f && f.items) fix[k]=f;
   store.set(`bandup-mtsave-${slug}`,{d:today(),id:MT.id,i:MT.i,review:MT.review||null,phase:MT.phase==="done"?"done":null,steps:MT.steps,ai,fix}); }
