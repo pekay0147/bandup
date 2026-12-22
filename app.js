@@ -1275,38 +1275,44 @@ const PUB_V=2; // 안내 문구가 크게 바뀌면 올려요. 그러면 다시 
 const pubNeed=()=> !(PROFILE && PROFILE.name) || !!(D.pubAsk && !(PROFILE.agree && PROFILE.agree.v===PUB_V));
 function pubName(app){
   const had=!!(PROFILE && PROFILE.name);
-  const f=el("form","onb"); f.append(el("h1",null, had? "시작하기 전에\n확인해 주세요" : "반가워요!\n이름을 알려 주세요"), el("p","onb-lead", had? "녹음을 어떻게 쓰는지 알려 드려요." : "앱에서 이 이름으로 불러 드려요."));
-  const l=el("label","onb-f"), nm=el("input"); nm.id="p-name"; nm.placeholder="이름 또는 닉네임"; nm.maxLength=12; nm.autocomplete="nickname"; if(had) nm.value=PROFILE.name; l.append(el("span",null,"이름"),nm); if(!had) f.append(l);
+  const f=el("form","onb ob2"); f.append(obTop(1), el("h1",null, had? "시작하기 전에\n확인해 주세요" : "반가워요!\n뭐라고 부를까요?"));
+  const nm=el("input","obname"); nm.id="p-name"; nm.placeholder="이름 또는 닉네임"; nm.maxLength=12; nm.autocomplete="nickname"; nm.setAttribute("aria-label","이름"); if(had) nm.value=PROFILE.name; else f.append(nm);
   let ck=null;
-  if(D.pubAsk){ const box=el("div","agbox"); const mk=(id,t,sub)=>{ const w=el("label","agrow"), i=el("input"); i.type="checkbox"; i.id=id; const x=el("span"); x.append(el("b",null,t)); if(sub) x.append(el("small",null,sub)); w.append(i,x); box.append(w); return i; };
-    const all=mk("ag-all","모두 동의해요"); all.parentElement.classList.add("agall");
-    ck={ai:mk("ag-ai","(필수) 녹음과 답변을 AI로 첨삭하기","모의고사에서 녹음한 목소리와 답변이 미국 AI 회사(Groq)로 전달돼요. 밴드업 서버에는 녹음을 저장하지 않아요. 하루 횟수는 이 기기에서 만든 무작위 번호로 세요."), age:mk("ag-age","(필수) 만 14세 이상이에요"), stat:mk("ag-stat","(선택) 내 정보와 이용 기록 보내기","이름, 목표 점수, 목적, 시험 날짜와 방문·모의고사 기록을 밴드업 운영자가 볼 수 있어요. 앱을 고치고 공부 자료를 만드는 데 써요. 동의하지 않아도 모두 쓸 수 있어요.")};
+  if(D.pubAsk){ const box=el("div","aglist"); const mk=(id,t,sub)=>{ const r=el("div","agr"), w=el("label"), i=el("input"); i.type="checkbox"; i.id=id; w.append(i,el("span",null,t)); r.append(w);
+      if(sub){ const m=el("button","agm"), d=el("p",null,sub); m.type="button"; m.setAttribute("aria-label",t+" 자세히 보기"); m.setAttribute("aria-expanded","false"); d.hidden=true; m.onclick=()=>{ d.hidden=!d.hidden; m.setAttribute("aria-expanded",String(!d.hidden)); }; r.append(m,d); } box.append(r); return i; };
+    const all=mk("ag-all","모두 동의하기"); all.closest(".agr").classList.add("agall");
+    ck={ai:mk("ag-ai","[필수] 녹음을 AI 회사(Groq, 미국)로 보내 첨삭","모의고사에서 녹음한 목소리와 답변을 글로 바꾸고 첨삭하려고 보내요. 밴드업 서버에는 녹음을 저장하지 않아요. 하루 횟수는 이 기기에서 만든 무작위 번호로 세요."), age:mk("ag-age","[필수] 만 14세 이상이에요"), stat:mk("ag-stat","[선택] 내 정보와 이용 기록 보내기","이름, 목표 점수, 목적, 시험 날짜, 지금 점수와 방문·모의고사 기록을 밴드업 운영자가 볼 수 있어요. 앱을 고치고 공부 자료를 만드는 데 써요. 동의하지 않아도 모두 쓸 수 있어요.")};
     const L=Object.values(ck); all.onchange=()=>L.forEach(i=>i.checked=all.checked); L.forEach(i=>i.onchange=()=>{ all.checked=L.every(x=>x.checked); });
-    const a=el("a","aglink","개인정보 처리방침 전체 보기 ›"); a.href="privacy/"; f.append(box,a); }
-  const err=el("p","onb-err"); err.hidden=true; f.addEventListener("input",()=>{ err.hidden=true; }); const say=t=>{ err.textContent=t; err.hidden=false; }; const b=el("button","btn primary vstart","시작하기"); b.type="submit"; f.append(err,b);
+    const a=el("a","aglink","개인정보 처리방침"); a.href="privacy/"; box.append(a); f.append(box); }
+  const err=el("p","onb-err"); err.hidden=true; f.addEventListener("input",()=>{ err.hidden=true; }); const say=t=>{ err.textContent=t; err.hidden=false; }; const b=el("button","btn primary","다음"); b.type="submit"; const ft=el("div","obfoot"); ft.append(err,b); f.append(ft);
   f.onsubmit=e=>{ e.preventDefault(); const n=nm.value.trim(); if(!n){ say("이름을 적어 주세요."); nm.focus(); return; } if(ck && !(ck.ai.checked && ck.age.checked)){ say("필수 항목 두 개에 동의하면 시작할 수 있어요."); return; }
-    PROFILE={...(PROFILE||{}),name:n,at:(PROFILE&&PROFILE.at)||today()}; if(ck) PROFILE.agree={v:PUB_V,at:new Date().toISOString(),stat:ck.stat.checked}; store.set(`bandup-profile-${slug}`,PROFILE); D.name=n; pubVisit(); pubInfo(); go("home"); };
+    PROFILE={...(PROFILE||{}),name:n,at:(PROFILE&&PROFILE.at)||today()}; if(ck) PROFILE.agree={v:PUB_V,at:new Date().toISOString(),stat:ck.stat.checked}; store.set(`bandup-profile-${slug}`,PROFILE); D.name=n; pubVisit(); pubInfo(); go("home"); window.scrollTo(0,0); };
   app.append(f);
 }
+function obTop(n,skip){ const t=el("div","obtop"), d=el("div","obdots"); d.setAttribute("aria-label",`2단계 중 ${n}단계`); d.setAttribute("role","img"); for(let i=1;i<=2;i++) d.append(el("i",i<=n?"on":null)); t.append(d); if(skip) t.append(skip); return t; }
 /* 목표: 점수 기준(오버롤·이치·둘 다·과목별), 목적, 시험 날짜, 지금 점수. 건너뛰면 {skip:1} */
 const pubAskGoal=()=> !!(D.pubAsk && PROFILE && !PROFILE.goal);
-const GK=[["o","오버롤"],["e","이치 (each)"],["b","둘 다"],["s","과목별로 달라요"],["x","아직 몰라요"]], GW=["유학","이민·비자","취업","교환학생","그냥 공부","기타"], GS=[["L","리스닝"],["R","리딩"],["W","라이팅"],["S","스피킹"]];
+const GW=["유학","이민·비자","취업","교환학생","그냥 공부","기타"], GS=[["L","리스닝"],["R","리딩"],["W","라이팅"],["S","스피킹"]];
 const goalTxt=g=>{ if(!g || g.skip || !g.k || g.k==="x") return ""; if(g.k==="s") return GS.filter(x=>g[x[0]]).map(x=>x[1]+" "+g[x[0]]).join(", "); return [["o","b"].includes(g.k)&&g.o? "오버롤 "+g.o : "",["e","b"].includes(g.k)&&g.e? "이치 "+g.e : ""].filter(Boolean).join(", "); };
 function pubGoal(app){
   const old=(PROFILE.goal && !PROFILE.goal.skip)? PROFILE.goal : {}, G={...old}, first=!PROFILE.goal;
-  if(!first){ const bk=el("button","back","‹ 뒤로"); bk.type="button"; bk.onclick=()=>go("pubset"); app.append(bk); }
-  const f=el("form","onb"); f.append(el("h1",null,"목표를 알려 주세요"), el("p","onb-lead","나중에 ‘내 정보’에서 바꿀 수 있어요."));
-  const sec=(t,sub)=>{ const b=el("div","onb-f"); b.append(el("span",null,t)); if(sub) b.append(el("small",null,sub)); f.append(b); return b; };
-  const chips=(box,list,key,cb)=>{ const c=el("div","onb-chips"); list.forEach(([v,t])=>{ const b=el("button",null,t); b.type="button"; b.setAttribute("aria-pressed",String(G[key]===v)); b.onclick=()=>{ G[key]= G[key]===v? undefined : v; [...c.children].forEach((x,i)=>x.setAttribute("aria-pressed",String(list[i][0]===G[key]))); if(cb) cb(); }; c.append(b); }); box.append(c); };
-  const pick=(box,label,key,from,none)=>{ const w=el("label","goalpick"), sl=el("select","txin"); sl.id="g-"+key; const o0=el("option",null,none||"점수 고르기"); o0.value=""; sl.append(o0); for(let v=from;v<=9;v+=.5){ const o=el("option",null,v.toFixed(1)); o.value=v.toFixed(1); sl.append(o); } sl.value=G[key]||""; sl.onchange=()=>{ G[key]=sl.value||undefined; }; w.append(el("span",null,label),sl); box.append(w); };
-  const s1=sec("목표 점수","이치(each)는 네 과목이 모두 넘어야 하는 점수예요."), sc=el("div","goalrow"); chips(s1,GK,"k",()=>draw()); s1.append(sc);
-  const draw=()=>{ sc.textContent=""; const L= G.k==="o"? [["오버롤","o"]] : G.k==="e"? [["이치","e"]] : G.k==="b"? [["오버롤","o"],["이치","e"]] : G.k==="s"? GS.map(x=>[x[1],x[0]]) : []; L.forEach(([t,k])=>pick(sc,t,k,5)); sc.hidden=!L.length; }; draw();
-  chips(sec("목적"),GW.map(x=>[x,x]),"w");
-  const s3=sec("시험 날짜","정해지지 않았으면 비워 두세요."), dt=el("input","txin"); dt.type="date"; dt.id="g-x"; dt.min=today(); dt.value=G.x||""; dt.setAttribute("aria-label","시험 날짜"); dt.onchange=()=>{ G.x=dt.value||undefined; }; s3.append(dt);
-  const s4=sec("지금 점수","시험을 본 적이 없으면 그대로 두세요."), nr=el("div","goalrow"); pick(nr,"오버롤","no",3,"없음"); pick(nr,"스피킹","ns",3,"없음"); s4.append(nr);
-  const ok=el("button","btn primary","저장하기"); ok.type="submit"; f.append(ok);
   const save=g=>{ PROFILE.goal=g; store.set(`bandup-profile-${slug}`,PROFILE); pubInfo(); go(first?"home":"pubset"); window.scrollTo(0,0); };
-  if(first){ const sk=el("button","linkbtn","건너뛰기"); sk.type="button"; sk.onclick=()=>save({skip:1}); f.append(sk); }
+  const f=el("form","onb ob2");
+  if(first){ const sk=el("button","obskip","건너뛰기"); sk.type="button"; sk.onclick=()=>save({skip:1}); f.append(obTop(2,sk)); }
+  else { const bk=el("button","back","‹ 뒤로"); bk.type="button"; bk.onclick=()=>go("pubset"); f.append(bk); }
+  f.append(el("h1",null,"목표가 뭐예요?"));
+  const pickBtns=(cls,list,key,label,cb)=>{ const c=el("div",cls); c.setAttribute("role","group"); c.setAttribute("aria-label",label); list.forEach(([v,t])=>{ const b=el("button",null,t); b.type="button"; b.setAttribute("aria-pressed",String(G[key]===v)); b.onclick=()=>{ G[key]= G[key]===v? undefined : v; [...c.children].forEach((x,i)=>x.setAttribute("aria-pressed",String(list[i][0]===G[key]))); if(cb) cb(); }; c.append(b); }); return c; };
+  /* 한 줄: 왼쪽 이름, 오른쪽 값. 줄 전체를 누르면 기기의 고르기 창이 열려요 */
+  const line=(label,ctl,show)=>{ const w=el("label","obrow"), v=el("span","obv"); const up=()=>{ const t=show(); v.textContent=t||"선택"; v.classList.toggle("no",!t); }; ctl.setAttribute("aria-label",label); ctl.addEventListener("change",up); up(); w.append(el("span",null,label),v,ctl); return w; };
+  const score=(label,key,from)=>{ const sl=el("select"); sl.id="g-"+key; const o0=el("option",null,"선택 안 함"); o0.value=""; sl.append(o0); for(let v=9;v>=from;v-=.5){ const o=el("option",null,v.toFixed(1)); o.value=v.toFixed(1); sl.append(o); } sl.value=G[key]||""; sl.onchange=()=>{ G[key]=sl.value||undefined; }; return line(label,sl,()=>sl.value); };
+  const sec=t=>{ const b=el("section","obsec"); b.append(el("h2",null,t)); f.append(b); return b; };
+  const s1=sec("목표 점수"), rows=el("div","obrows"), tip=el("p","obtip","이치(each)는 네 과목이 모두 넘어야 하는 점수예요.");
+  const draw=()=>{ rows.textContent=""; const L={o:[["오버롤","o"]],e:[["이치","e"]],b:[["오버롤","o"],["이치","e"]],s:GS.map(x=>[x[1],x[0]])}[G.k]||[]; L.forEach(([t,k])=>rows.append(score(t,k,4))); rows.hidden=!L.length; tip.hidden=!["e","b"].includes(G.k); };
+  s1.append(pickBtns("obseg",[["o","오버롤"],["e","이치"],["b","둘 다"],["s","과목별"],["x","미정"]],"k","목표 점수 기준",()=>draw()),rows,tip); draw();
+  sec("목적").append(pickBtns("obgrid",GW.map(x=>[x,x]),"w","목적"));
+  const dt=el("input"); dt.type="date"; dt.id="g-x"; dt.min=today(); dt.value=G.x||""; dt.onchange=()=>{ G.x=dt.value||undefined; }; dt.onclick=()=>{ try{ dt.showPicker(); }catch(_){} };
+  const nr=el("div","obrows"); nr.append(line("시험 날짜",dt,()=>{ if(!dt.value) return ""; const [y,m,d]=dt.value.split("-"); return `${y}년 ${+m}월 ${+d}일`; }),score("지금 오버롤","no",3),score("지금 스피킹","ns",3)); const s3=sec("시험"); s3.append(nr);
+  const ok=el("button","btn primary",first?"시작하기":"저장하기"); ok.type="submit"; const ft=el("div","obfoot"); ft.append(ok); f.append(ft);
   f.onsubmit=e=>{ e.preventDefault(); const use={o:["o"],e:["e"],b:["o","e"],s:["L","R","W","S"]}[G.k]||[], g={}; if(G.k) g.k=G.k; [...use,"w","x","no","ns"].forEach(k=>{ if(G[k]) g[k]=G[k]; }); save(Object.keys(g).length? g : {skip:1}); };
   app.append(f);
 }
