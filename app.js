@@ -1204,7 +1204,7 @@ function renderMock(app){
   if(!MT && MH_OPEN){ renderMockHist(app); return; }
   if(!MT){
     const back=el("button","back","‹ 홈"); back.type="button"; back.onclick=()=>go("home"); app.append(back);
-    pageHead(app,"아이엘츠 모의고사","실제 시험처럼 Part 1 → 2 → 3 순서로 랜덤 질문이 나와요.");
+    pageHead(app,"아이엘츠 모의고사",D.noMockSub? "" : "실제 시험처럼 Part 1 → 2 → 3 순서로 랜덤 질문이 나와요.");
     const info=el("div","panel mockinfo");
     for(const [k,v] of [["Part 1","주제 3개 · 질문 12개 (4~5분)"],["Part 2","큐카드 1장 · 준비 1분 + 말하기 2분"],["Part 3","Part 2 주제 심화 질문 5개 (4~5분)"]]){ const r=el("div","mrow2"); r.append(el("b",null,k), el("span",null,v)); info.append(r); }
     app.append(info);

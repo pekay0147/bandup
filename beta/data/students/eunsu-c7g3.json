@@ -2465,5 +2465,6 @@
   "spell2": true,
   "ideaProg": true,
   "reading": true,
-  "p1Mock": true
+  "p1Mock": true,
+  "noMockSub": true
 }
