@@ -42,7 +42,7 @@ async function boot(){
     if(s.group==="church" && s.sessions){ const td=today(); const hide=new Set(s.sessions.filter(x=>x.date && x.date>td).map(x=>x.no)); if(hide.size){ s.sessions=s.sessions.filter(x=>!hide.has(x.no)); s.cards=(s.cards||[]).filter(c=>!(c.sessions||[]).length || (c.sessions||[]).some(n=>!hide.has(n))); } }
     D=s; G=g||{};
     if(s.enUI) enUIStart(s.nameEn);
-    if(s.release || s.pub) s.cloud=true;
+    if(s.release || (s.pub && !s.pubOpen)) s.cloud=true;
     D.podSessions=[];
     if(s.rvCards) D.cards.push(...s.rvCards);
     if(!s.common && !s.demo && !s.enUI){ const TR=store.get("bandup-tr",{}); for(const w of store.get(`bandup-myvoc-${s.slug}`,[])){ if(!w.ex || !/[A-Za-z]/.test(w.ex)) continue; D.cards.push({id:"rvm-"+w.t, kind:"ko", type:"표현", sessions:[], plabel:"단어장 복습 · "+w.w, en:w.ex, hint:w.w, ko: TR[w.ex] || `'${w.ko||w.w}' 표현을 넣어 영어로 말해 보세요`, gram:`<em>${String(w.w).replace(/[<>&]/g,"")}</em> = ${String(w.ko||"").replace(/[<>&]/g,"")}`}); }
@@ -892,7 +892,7 @@ const aiErrMsg=e=>AI_ERR[e && e.message] || "연결하지 못했어요. 인터�
 function stopRec(send){ if(REC){ REC.send=!!send; REC.user=true; try{ if(REC.mr.state!=="inactive") REC.mr.stop(); }catch(_){} } }
 async function aiPost(path, body, type, baseOver){
   const base=baseOver||aiBase(), headers={"Content-Type":type};
-  if(base.startsWith(SB_URL)){ headers.apikey=SB_KEY; headers.Authorization="Bearer "+SB_KEY; if(D && D.pub){ const se=await cloudToken(); if(!se) throw new Error("need_login"); headers["x-user-token"]=se.at; } } // Supabase 함수 호출용 공개 키 (비밀 아님)
+  if(base.startsWith(SB_URL)){ headers.apikey=SB_KEY; headers.Authorization="Bearer "+SB_KEY; if(D && D.pub && D.pubOpen) headers["x-user-token"]=pubDev(); else if(D && D.pub){ const se=await cloudToken(); if(!se) throw new Error("need_login"); headers["x-user-token"]=se.at; } } // Supabase 함수 호출용 공개 키 (비밀 아님)
   const r=await fetch(base+path,{method:"POST",headers,body}); const j=await r.json().catch(()=>({}));
   if(!r.ok || (j.error && j.error!=="no_speech")) throw new Error(j.error||("http "+r.status));
   return j;
@@ -1299,6 +1299,9 @@ function pubLogin(app){
   const back=el("button","back","‹ 뒤로"); back.type="button"; back.onclick=()=>go("home"); app.append(back);
   const w=el("div","gate"); w.append(el("h1","gate-t","로그인하면 모의고사를\n볼 수 있어요"), el("p","gate-s","하루 한 번 AI가 첨삭해 줘요. 내 실수 카드와 단어장도 계정에 저장돼요.")); const b=el("div","socbox"); pubButtons(b); w.append(b); app.append(w);
 }
+/* 로그인 없이 쓰는 시험 기간 ("pubOpen": true): 이 기기에서 만든 임의 번호로만 하루 횟수를 세요 */
+const pubDev=()=>{ let d=""; try{ d=localStorage.getItem("bandup-dev")||""; if(!/^dev-[0-9a-f]{32}$/.test(d)){ d="dev-"+[...crypto.getRandomValues(new Uint8Array(16))].map(x=>("0"+x.toString(16)).slice(-2)).join(""); localStorage.setItem("bandup-dev",d); } }catch(_){} return d; };
+const pubIn=()=> !!(D.pubOpen || cloudSess());
 /* 하루 1번: 첫 답변이 글로 바뀐 순간에 세요. 다 못 끝내면 그날 안에 이어서 볼 수 있어요 */
 const pubOne=()=>store.get(`bandup-mockone-${slug}`,{});
 function pubCount(){ if(!MT) return; const o=pubOne(), t=today(); if(o[t]) return; const n={}; Object.keys(o).sort().slice(-6).forEach(k=>n[k]=o[k]); n[t]=MT.id; store.set(`bandup-mockone-${slug}`,n); }
@@ -1315,9 +1318,10 @@ function pubStart(app){
   if(!m && done){ const p=el("div","panel pubdone"); p.append(el("b",null,"오늘 모의고사는 끝났어요"), el("p","muted small","하루에 한 번 볼 수 있어요. 밤 12시가 지나면 새 모의고사가 열려요."));
     const a=el("button","btn primary","내 실수 카드 연습하기"), b=el("button","btn","철자 연습하기"); a.type=b.type="button"; a.onclick=()=>go("cards"); b.onclick=()=>go("words"); p.append(a,b); app.append(p); return; }
   if(IN_APP) app.append(el("p","panel small","녹음이 안 되면 화면 위나 아래의 ⋯ 메뉴에서 ‘외부 브라우저에서 열기’를 눌러 주세요."));
-  const b=el("button","btn primary vstart", m? "이어서 보기" : cloudSess()? "모의고사 시작" : "로그인하고 시작하기"); b.type="button";
-  b.onclick=()=>{ if(!cloudSess()){ go("login"); return; } if(m){ pubResume(m); return; } MT=buildMock(); render(); window.scrollTo(0,0); };
+  const b=el("button","btn primary vstart", m? "이어서 보기" : pubIn()? "모의고사 시작" : "로그인하고 시작하기"); b.type="button";
+  b.onclick=()=>{ if(!pubIn()){ go("login"); return; } if(m){ pubResume(m); return; } MT=buildMock(); render(); window.scrollTo(0,0); };
   app.append(b, el("p","muted small","하루에 한 번 볼 수 있어요. 첫 답변을 녹음하면 오늘 횟수로 세요."));
+  if(D.pubOpen) app.append(el("p","muted small","기록은 이 기기에만 저장돼요. 브라우저 기록을 지우면 함께 사라져요."));
 }
 
 /* ---------- first-run profile (common app) ---------- */

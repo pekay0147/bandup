@@ -138,6 +138,8 @@ async function bump(key: string, limit: number): Promise<boolean> {
 // 수강생 한도와 따로 세요. 비용이 나가는 곳이라 횟수를 셀 수 없으면 막아요 (bump 와 반대).
 const PUBLIC_SLUG = "public";
 const PUB = { stt: [num("AI_PUB_STT_DAILY", 30), num("AI_PUB_STT_TOTAL", 1800)], fix: [num("AI_PUB_FIX_DAILY", 5), num("AI_PUB_FIX_TOTAL", 300)] };
+const OPEN_ON = Deno.env.get("AI_PUB_OPEN") !== "0"; // 카카오 로그인을 켠 뒤에는 AI_PUB_OPEN=0 으로 닫아요
+const OPEN = { stt: num("AI_OPEN_STT_TOTAL", 600), fix: num("AI_OPEN_FIX_TOTAL", 100) }; // 하루 모의고사 약 30번
 const users = new Map<string, { id: string; at: number }>();
 async function publicUser(req: Request): Promise<string> {
   const t = req.headers.get("x-user-token") ?? "";
@@ -158,11 +160,13 @@ async function bumpStrict(key: string, limit: number): Promise<boolean> {
   return (await r.json()) === true;
 }
 async function publicGate(req: Request, kind: "stt" | "fix"): Promise<Response | null> {
-  const id = await publicUser(req);
+  // 시험 기간에는 로그인 없이 기기 번호(dev-…)로도 받아요. 번호는 바꿀 수 있으니 전체 한도(OPEN)를 더 낮게 둬요.
+  const dev = req.headers.get("x-user-token") ?? "", open = OPEN_ON && /^dev-[0-9a-f]{32}$/.test(dev);
+  const id = open ? dev : await publicUser(req);
   if (!id) return reply(401, { error: "need_login" });
-  const day = KST().toISOString().slice(0, 10), [mine, all] = PUB[kind];
+  const day = KST().toISOString().slice(0, 10), mine = PUB[kind][0], all = open ? OPEN[kind] : PUB[kind][1];
   if (!(await bumpStrict(`pub:${kind}:${id}:${day}`, mine))) return reply(429, { error: "daily_limit" });
-  if (!(await bumpStrict(`pub:${kind}:total:${day}`, all))) return reply(503, { error: "full" });
+  if (!(await bumpStrict(`pub:${kind}:${open ? "open" : "total"}:${day}`, all))) return reply(503, { error: "full" });
   return null;
 }
 
