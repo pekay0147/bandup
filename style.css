@@ -1700,3 +1700,4 @@ button.grctr{cursor:pointer}
 .agrow{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:12px 14px;cursor:pointer}.agbox .agrow+.agrow{border-top:1px solid var(--line)}
 .agrow input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--blue)}.agrow b{display:block;font-size:15px;font-weight:600;line-height:1.45}.agrow small{display:block;margin-top:3px;font-size:13px;line-height:1.5;color:var(--muted)}
 .agall{background:var(--blue-soft)}.agall b{font-weight:700}.aglink{font-size:14px;color:var(--blue);text-decoration:none;padding:4px 0}.txbox .agrow{padding:4px 0}
+.goalrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.goalpick{display:grid;gap:4px;font-size:14px;color:var(--muted)}.goalpick select{appearance:auto;color:var(--ink);min-height:48px}.onb .txin[type=date]{min-height:48px;-webkit-appearance:none}.goalline{margin:-6px 0 0;font-size:15px;font-weight:600;color:var(--blue)}
