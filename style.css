@@ -1717,3 +1717,5 @@ button.grctr{cursor:pointer}
 .obtip{margin:0;font-size:13px;color:var(--muted)}.obgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.obgrid button{font:inherit;font-size:14px;font-weight:600;min-height:46px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.obgrid button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
 .obfoot{display:grid;gap:10px;margin-top:auto;padding-top:4px}.aglist+.obfoot{margin-top:0}
 body:has(.ob2){padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.ob2{min-height:calc(100dvh - 82px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.cal-next{display:block;font-size:16px;font-weight:700;margin-top:8px;padding-top:14px;border-top:1px solid var(--line)}
+.cal-d.empty{visibility:hidden;background:none;border:0;box-shadow:none;padding:0;margin:0;min-height:0;height:0}.cal-d.exam::after{line-height:1;bottom:-12px}.cal-grid:has(.exam){row-gap:7px}

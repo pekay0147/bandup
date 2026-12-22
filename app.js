@@ -786,7 +786,7 @@ function weekCard(){
   const set=new Set(days); const now=new Date(); const y=now.getFullYear(), m=now.getMonth(), td=now.getDate(); const t0=new Date(y,m,td);
   const isoOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   const hd=el("div","cal-hd"); hd.append(el("b",null,`${y}년 ${m+1}월`)); const cnt=[...set].filter(s=>s.startsWith(`${y}-${String(m+1).padStart(2,"0")}-`)).length;
-  const EX=(D.common&&PROFILE&&PROFILE.exam)||""; const exN=dday(EX);
+  const EX=(D.common&&PROFILE&&PROFILE.exam)||(D.pubAsk&&PROFILE&&PROFILE.goal&&PROFILE.goal.x)||""; const exN=dday(EX);
   const rt=el("span",null,`이번 달 ${cnt}일 공부`); rt.append(el("i","cal-chev",calOpen?"▴":"▾"));
   if(exN!=null && exN>=0){ const hl=el("div","cal-hl"); hl.append(el("b",null,`${y}년 ${m+1}월`), el("em","cal-dday", exN? `시험 D-${exN}` : "오늘 시험!")); hd.textContent=""; hd.append(hl, rt); } else hd.append(rt);
   w.append(hd);
@@ -798,6 +798,9 @@ function weekCard(){
     for(let d=1;d<=last;d++) g.append(cell(new Date(y,m,d))); }
   else { const s=new Date(t0); s.setDate(td-t0.getDay()); for(let k=0;k<7;k++){ const d=new Date(s); d.setDate(s.getDate()+k); g.append(cell(d)); } }
   w.append(g);
+  /* 시험이 다음 달 이후면 펼쳤을 때 시험 있는 달도 아래에 보여줘요 */
+  if(D.pubAsk && calOpen && exN>0 && EX.slice(0,7)!==isoOf(t0).slice(0,7)){ const [ey,em]=EX.split("-").map(Number), g2=el("div","cal-grid"); w.append(el("b","cal-next",`${ey}년 ${em}월`));
+    for(let i=0,n=new Date(ey,em-1,1).getDay();i<n;i++) g2.append(el("span","cal-d empty")); for(let d=1,n=new Date(ey,em,0).getDate();d<=n;d++){ const iso=`${ey}-${String(em).padStart(2,"0")}-${String(d).padStart(2,"0")}`, c=el("span","cal-d future"+(iso===EX?" exam":""),String(d)); if(iso===EX) c.title="시험"; g2.append(c); } w.append(g2); }
   w.onclick=()=>{ calOpen=!calOpen; w.replaceWith(weekCard()); };
   return w;
 }
