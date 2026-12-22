@@ -114,7 +114,7 @@ class Busy extends Error {}
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-rec-key",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-rec-key, x-user-token",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 const reply = (status: number, obj: unknown) =>
@@ -132,6 +132,38 @@ async function bump(key: string, limit: number): Promise<boolean> {
     if (!r.ok) { console.error("ai_bump", r.status, await r.text()); return true; }
     return (await r.json()) === true;
   } catch (e) { console.error("ai_bump", e); return true; }
+}
+
+// ---------- 공개용 앱 (s=public): 로그인한 사람만, 사람마다 하루 모의고사 1번 분량 ----------
+// 수강생 한도와 따로 세요. 비용이 나가는 곳이라 횟수를 셀 수 없으면 막아요 (bump 와 반대).
+const PUBLIC_SLUG = "public";
+const PUB = { stt: [num("AI_PUB_STT_DAILY", 30), num("AI_PUB_STT_TOTAL", 1800)], fix: [num("AI_PUB_FIX_DAILY", 5), num("AI_PUB_FIX_TOTAL", 300)] };
+const users = new Map<string, { id: string; at: number }>();
+async function publicUser(req: Request): Promise<string> {
+  const t = req.headers.get("x-user-token") ?? "";
+  if (t.length < 40 || t.length > 4000) return "";
+  const c = users.get(t);
+  if (c && Date.now() - c.at < 300_000) return c.id;
+  const r = await fetch(`${SB_URL}/auth/v1/user`, { headers: { apikey: SB_SERVICE, Authorization: `Bearer ${t}` } });
+  const id = r.ok ? String((await r.json())?.id ?? "") : "";
+  if (id) { if (users.size > 2000) users.clear(); users.set(t, { id, at: Date.now() }); }
+  return id;
+}
+async function bumpStrict(key: string, limit: number): Promise<boolean> {
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/ai_bump`, {
+    method: "POST", headers: { apikey: SB_SERVICE, Authorization: `Bearer ${SB_SERVICE}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_k: key, p_lim: limit }),
+  });
+  if (!r.ok) { console.error("ai_bump", r.status, await r.text()); return false; }
+  return (await r.json()) === true;
+}
+async function publicGate(req: Request, kind: "stt" | "fix"): Promise<Response | null> {
+  const id = await publicUser(req);
+  if (!id) return reply(401, { error: "need_login" });
+  const day = KST().toISOString().slice(0, 10), [mine, all] = PUB[kind];
+  if (!(await bumpStrict(`pub:${kind}:${id}:${day}`, mine))) return reply(429, { error: "daily_limit" });
+  if (!(await bumpStrict(`pub:${kind}:total:${day}`, all))) return reply(503, { error: "full" });
+  return null;
 }
 
 // 학생 코드가 GitHub Pages 의 학생 명단(data/students/)에 있는지 확인 (10분 동안 기억)
@@ -504,9 +536,12 @@ Deno.serve(async (req) => {
       const audio = await req.blob();
       if (!audio.size) return reply(400, { error: "no_audio" });
       if (audio.size > MAX_AUDIO) return reply(413, { error: "too_long" });
-      if (!(await isStudent(slug))) return reply(403, { error: "not_student" });
-      if (!(await bump(`stt:${slug}`, STT_DAILY))) return reply(429, { error: "daily_limit" });
-      if (!(await bump("stt:total", STT_TOTAL))) return reply(503, { error: "busy" });
+      if (slug === PUBLIC_SLUG) { const no = await publicGate(req, "stt"); if (no) return no; }
+      else {
+        if (!(await isStudent(slug))) return reply(403, { error: "not_student" });
+        if (!(await bump(`stt:${slug}`, STT_DAILY))) return reply(429, { error: "daily_limit" });
+        if (!(await bump("stt:total", STT_TOTAL))) return reply(503, { error: "busy" });
+      }
       const ctype = (req.headers.get("content-type") ?? "audio/webm").split(";")[0].trim();
       const r: Record<string, unknown> = await transcribe(audio, ctype, url.searchParams.get("q") ?? "");
       if (String(r.transcript).split(" ").filter(Boolean).length < 2) r.error = "no_speech";
@@ -535,9 +570,12 @@ Deno.serve(async (req) => {
         vocab: Array.isArray(x.vocab) ? x.vocab.slice(0, 128).filter((w): w is string => typeof w === "string").map(w => w.slice(0, 80)) : [],
       }));
     if (!items.length || !items.every((x: { text: string }) => x.text)) return reply(400, { error: "no_text" });
-    if (!(await isStudent(slug))) return reply(403, { error: "not_student" });
-    if (!(await bump(`fix:${slug}`, FIX_DAILY))) return reply(429, { error: "daily_limit" });
-    if (!(await bump("fix:total", FIX_TOTAL))) return reply(503, { error: "busy" });
+    if (slug === PUBLIC_SLUG) { const no = await publicGate(req, "fix"); if (no) return no; }
+    else {
+      if (!(await isStudent(slug))) return reply(403, { error: "not_student" });
+      if (!(await bump(`fix:${slug}`, FIX_DAILY))) return reply(429, { error: "daily_limit" });
+      if (!(await bump("fix:total", FIX_TOTAL))) return reply(503, { error: "busy" });
+    }
     const out = await correct(part, items, b.lesson === true && ["kihyun-m4p7", "eunsu-c7g3"].includes(slug) ? 3 : b.v === 2 ? 2 : 1, b.lang === "en");
     if (b.keep === true && await wantsRec(slug)) { try { await keepFix(slug, String(b.m ?? ""), part, items, out as Record<string, unknown>); } catch (e) { console.error("keepfix", e); } }
     return reply(200, out);

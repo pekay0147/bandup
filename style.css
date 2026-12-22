@@ -1691,3 +1691,7 @@ button.grctr{cursor:pointer}
 .rd .rd-order-info {margin-top:4px}
 @media(max-width:360px){.rd .rd-tools button{font-size:12px}}
 #app:has(.rd-study) .rd-home{display:none}
+/* 공개용 앱: 로그인·하루 1번 */
+.gate-t{white-space:pre-line;line-height:1.35}.socbox{display:grid;gap:10px;max-width:340px;margin:0 auto}.txbox .soc{width:100%}
+.btn.soc{min-height:52px;font-weight:700}.btn.kakao{background:#fee500;color:#191919;border-color:#fee500}.btn.google{background:#fff;color:#1f1f1f;border:1px solid #747775}
+.pubdone{display:grid;gap:10px}

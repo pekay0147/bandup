@@ -42,7 +42,7 @@ async function boot(){
     if(s.group==="church" && s.sessions){ const td=today(); const hide=new Set(s.sessions.filter(x=>x.date && x.date>td).map(x=>x.no)); if(hide.size){ s.sessions=s.sessions.filter(x=>!hide.has(x.no)); s.cards=(s.cards||[]).filter(c=>!(c.sessions||[]).length || (c.sessions||[]).some(n=>!hide.has(n))); } }
     D=s; G=g||{};
     if(s.enUI) enUIStart(s.nameEn);
-    if(s.release) s.cloud=true;
+    if(s.release || s.pub) s.cloud=true;
     D.podSessions=[];
     if(s.rvCards) D.cards.push(...s.rvCards);
     if(!s.common && !s.demo && !s.enUI){ const TR=store.get("bandup-tr",{}); for(const w of store.get(`bandup-myvoc-${s.slug}`,[])){ if(!w.ex || !/[A-Za-z]/.test(w.ex)) continue; D.cards.push({id:"rvm-"+w.t, kind:"ko", type:"표현", sessions:[], plabel:"단어장 복습 · "+w.w, en:w.ex, hint:w.w, ko: TR[w.ex] || `'${w.ko||w.w}' 표현을 넣어 영어로 말해 보세요`, gram:`<em>${String(w.w).replace(/[<>&]/g,"")}</em> = ${String(w.ko||"").replace(/[<>&]/g,"")}`}); }
@@ -60,9 +60,10 @@ async function boot(){
     if(s.grammar) await grLoad();
     NOTICE=await fetch("data/notice.json",{cache:"no-cache"}).then(r=>r.ok? r.json():null).catch(()=>null);
   }catch(e){ app.textContent=""; const x=el("div","empty"); x.append(el("h2",null,"카드를 불러오지 못했어요"), el("p",null,"인터넷 연결을 확인하고 다시 열어 주세요. 계속 안 되면 선생님께 링크를 다시 받아 주세요.")); app.append(x); return; }
+  if(D.pub) await pubAuthReturn();
   store.set("bandup-slug",slug);
   srs=store.get(`bandup-srs-${slug}`,{}); marks=store.get(`bandup-marks-${slug}`,{}); days=store.get(`bandup-days-${slug}`,[]);
-  PROFILE=store.get(`bandup-profile-${slug}`,null); if(D.common && PROFILE && PROFILE.name) D.name=PROFILE.name;
+  PROFILE=store.get(`bandup-profile-${slug}`,null); if((D.common||D.pub) && PROFILE && PROFILE.name) D.name=PROFILE.name;
   document.title= D.demo? "밴드업 체험하기" : !D.name? "밴드업 아이엘츠" : `${D.name}님 · 밴드업 아이엘츠`;
   $("#who").textContent=new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"}); const br=document.querySelector(".brand"); if(br) br.innerHTML="Band<span>up</span>";
 
@@ -179,6 +180,7 @@ function renderInner(){
   const needOnboard = D.common && !(PROFILE && PROFILE.name);
   document.body.classList.toggle("onboard", needLogin || needOnboard || view.tab==="profile");
   if(needLogin){ renderGate(app); updateTabs(); return; }
+  if(D.pub && (!(PROFILE && PROFILE.name) || view.tab==="login")){ document.body.classList.add("onboard"); if(PROFILE && PROFILE.name) pubLogin(app); else pubName(app); updateTabs(); return; }
   if(needOnboard || view.tab==="profile"){ renderProfile(app, !needOnboard); updateTabs(); return; }
   if(view.tab==="home") renderHome(app);
   if(view.tab==="cards") (D.mockCards? renderMockCards(app) : view.deck!=null? renderDeck(app) : renderDecks(app));
@@ -722,7 +724,7 @@ function renderHome(app){
   if(D.homePod){ const sp=el("section","sec"); sp.append(secHead("오늘의 팟캐스트")); const bx=el("div","box list2"); bx.append(podBlock()); sp.append(bx); app.append(sp); }
   if(D.homeMock){ const sm=el("section","sec"); sm.append(secHead("오늘의 모의고사"));
     const md=store.get(`bandup-mockday-${slug}`,{}); const nm= md.d===today()? (md.n||0) : 0;
-    const b=el("button","btn primary", nm? "✓ 오늘 완료 · 한 번 더" : "모의고사 시작하기  ›"); b.type="button"; b.onclick=()=>{ MT=null; go("mock"); };
+    const b=el("button","btn primary", D.pub? pubHomeLabel() : nm? "✓ 오늘 완료 · 한 번 더" : "모의고사 시작하기  ›"); b.type="button"; b.onclick=()=>{ MT=null; go("mock"); };
     sm.append(b);
     if(D.sendRec){ const n=newComments(); if(n){ const c=el("button","btn","💬 선생님 코멘트가 도착했어요 ("+n+")"); c.type="button"; c.style.marginTop="8px"; c.onclick=()=>{ MT=null; const seen=store.get(recSeenKey(),""); const nw=(MYREC||[]).filter(m=>m.review&&hasFb(m.review)&&String(m.review.at)>seen).sort((a,b)=>String(b.review.at).localeCompare(String(a.review.at)))[0]; MH_OPEN=nw? nw.m : null; go("mock"); }; sm.append(c); } else if(!MYREC) loadMyRec().then(()=>{ if(newComments() && view.tab==="home") render(); }); }
     app.append(sm); }
@@ -754,7 +756,7 @@ function renderHome(app){
   if(D.inbox){ const sc=store.get(`bandup-screens-${slug}`,[]); if(sc.length) list.append(listRow(LIC.voc,"📸 캡쳐한 글",`${sc.length}개 · 모르는 단어를 눌러 담아요`,()=>go("screens"))); else if(!homeOptions.hideCaptureSetup && (D.capLink || D.capOn) && /iPhone|iPad/i.test(navigator.userAgent||"")) list.append(listRow(LIC.voc,"📸 뒷면 톡톡 캡쳐","보던 화면의 단어를 바로 담기 · 설정 1분",()=>go("inbox"))); }
   if(D.inbox && D.yt){ const nv=store.get(`bandup-yt-${slug}`,[]).length; list.append(listRow(LIC.pod,"🎬 영상으로 공부", (()=>{ const nc=store.get(`bandup-clips-${slug}`,[]).length; return nc? `클립 ${nc}개 · 쉐도잉하러 가기` : nv? `영상 ${nv}개 · 이중자막으로 보고 안 들린 문장 담기` : "유튜브 보다가 뒷면 톡톡으로 클립 저장"; })(),()=>{ ytState=null; go("yt"); })); }
   list.append(listRow(LIC.bm,"북마크",`${cbmList().filter(id=>getCard(id)).length+qbmList().length}개`,()=>go("bm")));
-  if(D.cloud){ const se=cloudSess(); list.append(listRow(LIC.cloud,"계정 · 기록 저장", se? `${se.email} · 자동 저장 중` : "로그인하면 폰을 바꿔도 기록이 이어져요",()=>go("transfer"))); }
+  if(D.cloud){ const se=cloudSess(); list.append(listRow(LIC.cloud,"계정 · 기록 저장", se? `${se.email||"로그인됨"} · 자동 저장 중` : "로그인하면 폰을 바꿔도 기록이 이어져요",()=>go("transfer"))); }
   s2.append(list); app.append(s2);
   // 이번 주
   if(!D.noMonth){ const st=streak(); const s3=el("section","sec"); const h3=secHead("이번 달"); if(st){ const fl=el("span","streak"); fl.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="f-out" d="M12 2c.5 3.2 3 4.6 4.4 7 1.3 2.2 1.6 4.6.8 6.8A6 6 0 0 1 6 14.6c0-2.2 1-3.6 2.3-4.8.2 1.5.9 2.6 2 3.1-.6-3.5.4-7.6 1.7-10.9z" fill="#ff7a1a"/><path class="f-in" d="M12.2 11.5c1.3 1.4 2.3 2.7 2.3 4.4a2.5 2.5 0 0 1-5 0c0-1.3.7-2.3 1.6-3 .1.8.5 1.3 1.1 1.5-.3-1-.3-1.9 0-2.9z" fill="#ffc94a"/></svg>'; fl.append(document.createTextNode(`${st}일 연속`)); h3.append(fl); } s3.append(h3); s3.append(weekCard()); app.append(s3); }
@@ -883,14 +885,14 @@ const aiBase=()=>{ let o=""; try{ o=localStorage.getItem("bandup-ai-url")||""; }
   if(/^(localhost|127\.0\.0\.1)$|\.ts\.net$/.test(location.hostname)) return "/api/"; // 내 PC 서버
   return (AI_LIVE || (D && D.ai))? aiRemote() : ""; }; // 학생 파일에 "ai": true 가 있으면 그 학생만 먼저 켜짐
 const aiOn=()=>aiMock() || !!(aiBase() && D && !D.demo && D.group!=="common"); // 체험·공용 링크에서는 숨김
-const AI_ERR={daily_limit:"오늘 쓸 수 있는 횟수를 다 썼어요. 내일 다시 해 주세요.", busy:"지금 쓰는 사람이 많아요. 잠시 후 다시 해 주세요.",
+const AI_ERR={need_login:"로그인이 풀렸어요. 홈의 '계정'에서 다시 로그인해 주세요.", full:"오늘 준비된 AI 첨삭이 모두 끝났어요. 내일 다시 열려요.", daily_limit:"오늘 쓸 수 있는 횟수를 다 썼어요. 내일 다시 해 주세요.", busy:"지금 쓰는 사람이 많아요. 잠시 후 다시 해 주세요.",
   too_long:"녹음이 너무 길어요. 3분 안으로 답해 주세요.", server_not_ready:"첨삭 서버에 Groq 키가 아직 없어요.",
   not_student:"수강생 전용 기능이에요. 선생님께 받은 내 링크로 들어와 주세요."};
 const aiErrMsg=e=>AI_ERR[e && e.message] || "연결하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.";
 function stopRec(send){ if(REC){ REC.send=!!send; REC.user=true; try{ if(REC.mr.state!=="inactive") REC.mr.stop(); }catch(_){} } }
 async function aiPost(path, body, type, baseOver){
   const base=baseOver||aiBase(), headers={"Content-Type":type};
-  if(base.startsWith(SB_URL)){ headers.apikey=SB_KEY; headers.Authorization="Bearer "+SB_KEY; } // Supabase 함수 호출용 공개 키 (비밀 아님)
+  if(base.startsWith(SB_URL)){ headers.apikey=SB_KEY; headers.Authorization="Bearer "+SB_KEY; if(D && D.pub){ const se=await cloudToken(); if(!se) throw new Error("need_login"); headers["x-user-token"]=se.at; } } // Supabase 함수 호출용 공개 키 (비밀 아님)
   const r=await fetch(base+path,{method:"POST",headers,body}); const j=await r.json().catch(()=>({}));
   if(!r.ok || (j.error && j.error!=="no_speech")) throw new Error(j.error||("http "+r.status));
   return j;
@@ -900,7 +902,7 @@ const mockFix=t=>{ const bad=/as fast you/i.test(t); return {corrected:t.replace
   better: bad? "Yes, you can run as fast as you like." : "", upgrades: bad? [{from:"as fast as you can",to:"as fast as you like",ko:"원하는 만큼 빠르게",why:"테스트용 가짜 설명이에요."}] : [], good:"질문에 바로 답했어요."}; };
 function aiSTT(blob,q){
   if(aiMock()) return new Promise(r=>setTimeout(()=>r({transcript:"Yes, um, you can run as fast you can.",duration:5}),700));
-  return aiPost("stt?s="+encodeURIComponent(slug)+"&q="+encodeURIComponent(String(q||"").slice(0,300)), blob, (blob.type||"audio/webm").split(";")[0]);
+  return aiPost("stt?s="+encodeURIComponent(slug)+"&q="+encodeURIComponent(String(q||"").slice(0,300)), blob, (blob.type||"audio/webm").split(";")[0]).then(r=>{ if(D.pub && !r.error) pubCount(); return r; });
 }
 function aiFix(part, items){
   if(aiMock()) return new Promise(r=>setTimeout(()=>r({items:items.map(x=>mockFix(x.text)),mock:true}),1200));
@@ -975,7 +977,7 @@ function fixView(text,res){
 function recBox(st,key,timed){ // timed = Part 2: 녹음은 타이머 버튼(바로 말하기 시작 / 말하기 끝)이 켜고 꺼요
   MT.ai=MT.ai||{}; const S=()=>MT.ai[key]||(MT.ai[key]={});
   const w=el("div","recbox"); const alive=()=>document.body.contains(w);
-  const setText=t=>{ const s=S(); s.text=t; if(MT.fix) delete MT.fix[st.part]; if(MT.onAns) MT.onAns(); mhSaveSoon(); }; // 답이 바뀌면 그 Part 첨삭을 다시 받게
+  const setText=t=>{ const s=S(); s.text=t; if(MT.fix) delete MT.fix[st.part]; if(MT.onAns) MT.onAns(); mhSaveSoon(); pubKeep(); }; // 답이 바뀌면 그 Part 첨삭을 다시 받게
   const start=async()=>{
     let wasPlaying=false; try{ speechSynthesis.cancel(); }catch(_){} try{ if(spAudio && !spAudio.paused){ wasPlaying=true; spAudio.pause(); spAudio.currentTime=0; } }catch(_){} stopRec(); // 질문 음성이 나오는 중에 누르면 음성을 먼저 끄고 녹음 (iOS 는 재생 중엔 마이크가 막혀요)
     if(wasPlaying) await new Promise(r=>setTimeout(r,250));
@@ -1074,7 +1076,7 @@ function renderMockReview(app){
       .then(r=>{
         const items=r.items||[];
         items.forEach((item,i)=>{ for(const u of item?.upgrades||[]) u.source=sources[i]?.get(u.idea); });
-        if(MT && MT.fix) MT.fix[part]={keys:sent,items,mock:r.mock}; mhSaveSoon();
+        if(MT && MT.fix) MT.fix[part]={keys:sent,items,mock:r.mock}; mhSaveSoon(); pubKeep();
       })
       .catch(e=>{ if(MT && MT.fix) MT.fix[part]={err:aiErrMsg(e)}; })
       .finally(()=>{ if(MT && MT.review===part && view.tab==="mock") render(); }); }
@@ -1209,11 +1211,12 @@ function renderMock(app){
     for(const [k,v] of [["Part 1","주제 3개 · 질문 12개 (4~5분)"],["Part 2","큐카드 1장 · 준비 1분 + 말하기 2분"],["Part 3","Part 2 주제 심화 질문 5개 (4~5분)"]]){ const r=el("div","mrow2"); r.append(el("b",null,k), el("span",null,v)); info.append(r); }
     app.append(info);
     if(D.sendRec && aiOn()) app.append(el("p","muted small","🎙️ 모의고사가 끝나면 원하는 답변을 골라 선생님께 보낼 수 있어요."));
-    const st=el("button","btn primary vstart","모의고사 시작"); st.type="button"; st.onclick=()=>{ MT=buildMock(); render(); window.scrollTo(0,0); }; app.append(st);
+    if(D.pub) pubStart(app); else {
+    const st=el("button","btn primary vstart","모의고사 시작"); st.type="button"; st.onclick=()=>{ MT=buildMock(); render(); window.scrollTo(0,0); }; app.append(st); }
     if(D.p1Mock && P1Q) p1MockPanel(app);
     mockHistPanel(app); return;
   }
-  const S=MT.steps, st=S[MT.i];
+  const S=MT.steps, st=S[MT.i]; pubKeep();
   if(MT.review){ renderMockReview(app); return; }
   if(!st){
     { const md=store.get(`bandup-mockday-${slug}`,{}); if(md.d!==today()) { md.d=today(); md.n=0; } if(!MT.counted){ md.n=(md.n||0)+1; MT.counted=1; } store.set(`bandup-mockday-${slug}`,md); }
@@ -1223,7 +1226,7 @@ function renderMock(app){
     const bm=el("button","btn","내 모의고사 기록 보기"); bm.type="button"; bm.onclick=()=>{ const id=MT.id; MT=null; MH_OPEN=id; render(); window.scrollTo(0,0); };
     const home=el("button","btn","홈으로"); home.type="button"; home.onclick=()=>{ MT=null; go("home"); };
     if(D.sendRec && aiOn()){ const sd=el("button","btn primary","🎙️ 선생님께 녹음 보내기"); sd.type="button"; sd.onclick=bm.onclick; e.append(sd,again,bm,home); } else
-    e.append(again,bm,home); app.append(e); return;
+    if(D.pub){ pubDrop(); e.append(el("p","muted small","다음 모의고사는 내일 열려요. 오늘 틀린 문장은 큐카드에서 다시 연습해 보세요."), bm, home); } else e.append(again,bm,home); app.append(e); return;
   }
   app.append(lessonBar(()=>{ MT=null; endMock(); try{ speechSynthesis.cancel(); }catch(_){} render(); }, MT.i, S.length));
   const box=el("div","mockq");
@@ -1260,6 +1263,61 @@ function renderMock(app){
     if(review()){ endMock(); MT.review=st.part; render(); window.scrollTo(0,0); return; }
     endMock(); MT.i++; MT.phase=null; MT.left=0; render(); window.scrollTo(0,0); const n=MT.steps[MT.i]; if(n && canSpeak()) setTimeout(()=>speak(n.q),250); };
   const bar=el("div","mockbar"); bar.append(nx); app.append(el("div","mockbar-sp"), bar); // 다음 버튼은 화면 맨 아래 고정
+}
+
+/* ---------- 공개용 앱 (학생 파일 "pub": true): 이름 → 카카오·구글 로그인 → 모의고사 하루 1번 ---------- */
+const IN_APP=/Instagram|FBAN|FBAV|KAKAOTALK|NAVER\(|Line\//i.test(navigator.userAgent||"");
+function pubName(app){
+  const f=el("form","onb"); f.append(el("h1",null,"반가워요!\n이름을 알려 주세요"), el("p","onb-lead","앱에서 이 이름으로 불러 드려요."));
+  const l=el("label","onb-f"), nm=el("input"); nm.id="p-name"; nm.placeholder="이름 또는 닉네임"; nm.maxLength=12; nm.autocomplete="nickname"; l.append(el("span",null,"이름"),nm);
+  const err=el("p","onb-err","이름을 적어 주세요."); err.hidden=true; const b=el("button","btn primary vstart","시작하기"); b.type="submit"; f.append(l,err,b);
+  f.onsubmit=e=>{ e.preventDefault(); const n=nm.value.trim(); if(!n){ err.hidden=false; nm.focus(); return; } PROFILE={...(PROFILE||{}),name:n,at:today()}; store.set(`bandup-profile-${slug}`,PROFILE); D.name=n; go("home"); };
+  app.append(f);
+}
+/* 로그인: Supabase PKCE. 카카오·구글 화면에 다녀오면 주소에 ?code= 가 붙어서 돌아와요 */
+async function pubGo(provider,msg){
+  try{ const v=[...crypto.getRandomValues(new Uint8Array(48))].map(x=>("0"+x.toString(16)).slice(-2)).join("");
+    const h=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v))); const c=btoa(String.fromCharCode(...h)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    localStorage.setItem("bandup-pkce",v); if(view.tab==="login") localStorage.setItem("bandup-after","mock"); else localStorage.removeItem("bandup-after");
+    location.href=SB_URL+"/auth/v1/authorize?provider="+provider+"&redirect_to="+encodeURIComponent(location.origin+location.pathname)+"&code_challenge="+c+"&code_challenge_method=s256"; }
+  catch(_){ msg.textContent="로그인을 시작하지 못했어요. 사파리나 크롬에서 다시 열어 주세요."; }
+}
+let PUB_ERR="";
+async function pubAuthReturn(){
+  const q=new URLSearchParams(location.search), h=new URLSearchParams(location.hash.replace(/^#/,"")), code=q.get("code"), bad=q.get("error")||h.get("error"); if(!code && !bad) return;
+  history.replaceState(null,"",location.pathname); const v=localStorage.getItem("bandup-pkce"), after=localStorage.getItem("bandup-after"); localStorage.removeItem("bandup-pkce"); localStorage.removeItem("bandup-after");
+  if(code && v){ try{ cloudSave(await sbAuth("token?grant_type=pkce",{auth_code:code,code_verifier:v})); await cloudSync(false); if(after) view={tab:after}; return; }catch(_){ } }
+  PUB_ERR= bad==="access_denied"? "로그인을 취소했어요." : "로그인하지 못했어요. 한 번 더 눌러 주세요."; view={tab:"login"};
+}
+function pubButtons(box){
+  const msg=el("p","small txmsg",PUB_ERR); PUB_ERR=""; const k=el("button","btn soc kakao","카카오로 시작하기"), g=el("button","btn soc google","Google로 시작하기"); k.type=g.type="button";
+  k.onclick=()=>pubGo("kakao",msg); g.onclick=()=>pubGo("google",msg); box.append(k);
+  if(IN_APP) box.append(el("p","muted small","Google 로그인은 사파리나 크롬에서 열었을 때 쓸 수 있어요.")); else box.append(g);
+  box.append(msg);
+}
+function pubLogin(app){
+  const back=el("button","back","‹ 뒤로"); back.type="button"; back.onclick=()=>go("home"); app.append(back);
+  const w=el("div","gate"); w.append(el("h1","gate-t","로그인하면 모의고사를\n볼 수 있어요"), el("p","gate-s","하루 한 번 AI가 첨삭해 줘요. 내 실수 카드와 단어장도 계정에 저장돼요.")); const b=el("div","socbox"); pubButtons(b); w.append(b); app.append(w);
+}
+/* 하루 1번: 첫 답변이 글로 바뀐 순간에 세요. 다 못 끝내면 그날 안에 이어서 볼 수 있어요 */
+const pubOne=()=>store.get(`bandup-mockone-${slug}`,{});
+function pubCount(){ if(!MT) return; const o=pubOne(), t=today(); if(o[t]) return; const n={}; Object.keys(o).sort().slice(-6).forEach(k=>n[k]=o[k]); n[t]=MT.id; store.set(`bandup-mockone-${slug}`,n); }
+function pubKeep(){ if(!D || !D.pub || !MT || !MT.steps[MT.i] || !pubOne()[today()]) return;
+  const ai={}; for(const [k,a] of Object.entries(MT.ai||{})) if(a && a.text) ai[k]={text:a.text}; const fix={}; for(const [k,f] of Object.entries(MT.fix||{})) if(f && f.items) fix[k]=f;
+  store.set(`bandup-mtsave-${slug}`,{d:today(),id:MT.id,i:MT.i,review:MT.review||null,phase:MT.phase==="done"?"done":null,steps:MT.steps,ai,fix}); }
+function pubDrop(){ try{ localStorage.removeItem(`bandup-mtsave-${slug}`); }catch(_){} }
+function pubSaved(){ const m=store.get(`bandup-mtsave-${slug}`,null); return m && m.d===today() && Array.isArray(m.steps) && m.steps[m.i]? m : null; }
+const pubHomeLabel=()=> pubSaved()? "모의고사 이어서 보기  ›" : pubOne()[today()]? "✓ 오늘 모의고사 완료" : "모의고사 시작하기  ›";
+async function pubResume(m){ const old=(await mhAll()).find(x=>x.id===m.id); if(old) for(const a of old.answers){ const t=m.ai[a.i]||(a.text? m.ai[a.i]={text:a.text} : null); if(t && a.blob){ t.blob=a.blob; t.url=URL.createObjectURL(a.blob); } }
+  MT={...m,left:0}; delete MT.d; render(); window.scrollTo(0,0); }
+function pubStart(app){
+  const m=pubSaved(), done=pubOne()[today()];
+  if(!m && done){ const p=el("div","panel pubdone"); p.append(el("b",null,"오늘 모의고사는 끝났어요"), el("p","muted small","하루에 한 번 볼 수 있어요. 밤 12시가 지나면 새 모의고사가 열려요."));
+    const a=el("button","btn primary","내 실수 카드 연습하기"), b=el("button","btn","철자 연습하기"); a.type=b.type="button"; a.onclick=()=>go("cards"); b.onclick=()=>go("words"); p.append(a,b); app.append(p); return; }
+  if(IN_APP) app.append(el("p","panel small","녹음이 안 되면 화면 위나 아래의 ⋯ 메뉴에서 ‘외부 브라우저에서 열기’를 눌러 주세요."));
+  const b=el("button","btn primary vstart", m? "이어서 보기" : cloudSess()? "모의고사 시작" : "로그인하고 시작하기"); b.type="button";
+  b.onclick=()=>{ if(!cloudSess()){ go("login"); return; } if(m){ pubResume(m); return; } MT=buildMock(); render(); window.scrollTo(0,0); };
+  app.append(b, el("p","muted small","하루에 한 번 볼 수 있어요. 첫 답변을 녹음하면 오늘 횟수로 세요."));
 }
 
 /* ---------- first-run profile (common app) ---------- */
@@ -1990,7 +2048,7 @@ function renderVocab(app){
 
 /* ---------- 공부 기록 옮기기 (계정 없이 새 폰으로) ---------- */
 const TX_MERGE={myvoc:"voc", days:"set", cbm:"set", qbm:"qbm", vochide:"set", poddone:"set", mycards:"arr", clips:"byid", screens:"byid", yt:"byvid"};
-function txKeys(){ const out=[]; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.startsWith("bandup-") && k.endsWith("-"+slug) && !k.startsWith("bandup-stat-")) out.push(k); } }catch(_){ } return out; }
+function txKeys(){ const out=[]; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.startsWith("bandup-") && k.endsWith("-"+slug) && !k.startsWith("bandup-stat-") && !k.startsWith("bandup-mtsave-")) out.push(k); } }catch(_){ } return out; }
 async function txPack(){ const data={}; for(const k of txKeys()) data[k.slice(7,-(slug.length+1))]=store.get(k,null);
   const json=JSON.stringify({v:1,slug,at:Date.now(),data}); let bytes=new TextEncoder().encode(json), z="0";
   try{ if(window.CompressionStream){ bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()); z="1"; } }catch(_){ }
@@ -2019,7 +2077,7 @@ async function sbAuth(path,body){ const r=await fetch(SB_URL+"/auth/v1/"+path,{m
 async function cloudToken(){ let se=cloudSess(); if(!se) return null; if(Date.now()>se.exp){ try{ se=cloudSave(await sbAuth("token?grant_type=refresh_token",{refresh_token:se.rt})); }catch(e){ return null; } } return se; }
 async function sbRest(path,opt){ const se=await cloudToken(); if(!se) throw new Error("로그인이 필요해요"); const r=await fetch(SB_URL+"/rest/v1/"+path,{...opt,headers:{apikey:SB_KEY,Authorization:"Bearer "+se.at,"Content-Type":"application/json",...((opt||{}).headers||{})}}); if(!r.ok){ const t=await r.text(); throw new Error(t||("오류 "+r.status)); } const t=await r.text(); return t? JSON.parse(t) : null; }
 const cloudDirty=new Set(); let cloudTimer=null, cloudBusy=false, cloudPulling=false, cloudLast=0, cloudErr="";
-function cloudKeyOk(k){ return D && D.cloud && k && k.startsWith("bandup-") && k.endsWith("-"+slug) && !k.startsWith("bandup-stat-"); }
+function cloudKeyOk(k){ return D && D.cloud && k && k.startsWith("bandup-") && k.endsWith("-"+slug) && !k.startsWith("bandup-stat-") && !k.startsWith("bandup-mtsave-"); }
 window.__bsSet=k=>{ if(cloudPulling || !cloudKeyOk(k) || !cloudSess()) return; cloudDirty.add(k); clearTimeout(cloudTimer); cloudTimer=setTimeout(cloudPush,2500); };
 async function cloudPush(){ if(cloudBusy || !cloudDirty.size) return; const se=cloudSess(); if(!se) return; cloudBusy=true; const ks=[...cloudDirty]; cloudDirty.clear();
   try{ const now=new Date().toISOString(); await sbRest("progress?on_conflict=user_id,k",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(ks.map(k=>({user_id:se.uid,k,v:store.get(k,null),updated_at:now})))}); cloudLast=Date.now(); cloudErr=""; }
@@ -2039,6 +2097,7 @@ function cloudBoot(){ if(!D || !D.cloud || !cloudSess()) return; cloudSync(false
   let lastPull=Date.now(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"){ cloudPush(); return; } if(Date.now()-lastPull<60000) return; lastPull=Date.now(); cloudSync(false).then(ch=>{ if(ch && !MT && !REC) location.reload(); }); }); }
 function renderCloud(app){
   const se=cloudSess(); const p=el("div","panel txbox");
+  if(!se && D.pub){ pubButtons(p); app.append(p); return; }
   if(!se){
     p.append(el("b",null,"이메일로 로그인"), el("p","small muted","로그인하면 단어장, 복습 일정, 북마크, 공부한 날이 자동으로 저장돼요. 폰을 바꿔도 같은 이메일로 로그인하면 그대로 이어져요."));
     const ie=el("input","txin"); ie.type="email"; ie.placeholder="이메일"; ie.autocomplete="email"; ie.autocapitalize="off";
@@ -2054,7 +2113,7 @@ function renderCloud(app){
     bIn.onclick=()=>act(false); bUp.onclick=()=>act(true); ip.onkeydown=e=>{ if(e.key==="Enter") act(false); };
     row.append(bUp,bIn); p.append(ie,ip,row,msg); app.append(p); return;
   }
-  p.append(el("b",null,"☁️ 자동 저장 중"), el("p","small muted",`${se.email} 계정에 공부 기록이 자동으로 저장돼요. 다른 폰에서도 같은 이메일로 로그인하면 이어서 공부할 수 있어요.`));
+  p.append(el("b",null,"☁️ 자동 저장 중"), el("p","small muted",`${se.email||"로그인한"} 계정에 공부 기록이 자동으로 저장돼요. 다른 폰에서도 같은 ${D.pub?"계정으":"이메일"}로 로그인하면 이어서 공부할 수 있어요.`));
   const st=el("p","small txmsg", cloudErr || (cloudLast? `마지막 저장: ${new Date(cloudLast).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})}` : ""));
   const row=el("div","acts arrows"); const bS=el("button","btn primary","지금 동기화"); bS.type="button";
   bS.onclick=async()=>{ bS.disabled=true; st.textContent="동기화하는 중…"; const ch=await cloudSync(true); if(ch){ location.reload(); return; } st.textContent= cloudErr || "최신 상태예요."; bS.disabled=false; };
