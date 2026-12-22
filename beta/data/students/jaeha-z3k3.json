@@ -750,18 +750,6 @@
    "sessions": [
     9
    ],
-   "id": "jh903",
-   "type": "표현",
-   "ko": "기술은 우리 삶에서 점점 필수가 되고 있어요.",
-   "en": "Technology is becoming essential in our lives.",
-   "gram": "<em>be becoming</em> + 형용사 = 점점 ~해지고 있다.",
-   "hint": "is becoming + 형용사"
-  },
-  {
-   "kind": "ko",
-   "sessions": [
-    9
-   ],
    "id": "jh904",
    "type": "문장 구조",
    "ko": "누가 제 사진을 찍어 줬어요.",
@@ -775,37 +763,12 @@
    "sessions": [
     9
    ],
-   "id": "jh905",
-   "type": "동사·시제",
-   "ko": "제 목표는 마라톤을 완주하는 거예요.",
-   "en": "My goal is finishing a marathon.",
-   "gram": "'~하는 것'은 <em>-ing</em>. My goal is to finish a marathon도 돼요.",
-   "hint": "My goal is -ing",
-   "mine": "finished marathon"
-  },
-  {
-   "kind": "ko",
-   "sessions": [
-    9
-   ],
    "id": "jh906",
    "type": "표현",
    "ko": "한 번도 완주해 본 적이 없어서 정말 뿌듯할 거예요.",
    "en": "It will satisfy me because I've never finished one before.",
    "gram": "It will satisfy me에서 멈추지 말고 <em>because</em>로 이유까지 말해요.",
    "hint": "because로 이유까지"
-  },
-  {
-   "kind": "ko",
-   "sessions": [
-    9
-   ],
-   "id": "jh907",
-   "type": "표현",
-   "ko": "저는 제 심폐 지구력을 시험해 보고 싶어요.",
-   "en": "I want to test my cardio.",
-   "gram": "<em>cardio</em> = 유산소 운동, 심폐 지구력.",
-   "hint": "test my cardio"
   },
   {
    "kind": "ko",
@@ -831,45 +794,6 @@
    "en": "Children can set goals without their parents' intervention.",
    "gram": "<em>intervention</em> = 개입. interaction은 '상호 작용'이라 뜻이 달라요.",
    "hint": "intervention"
-  },
-  {
-   "kind": "ko",
-   "sessions": [
-    9
-   ],
-   "id": "jh910",
-   "type": "단어 선택",
-   "ko": "저는 스포츠에 대해 많이 알아요.",
-   "en": "I know a lot about sport.",
-   "gram": "<em>well known</em>은 '유명한'. 많이 안다는 know a lot about.",
-   "hint": "know a lot about",
-   "mine": "I'm really well known about sport."
-  },
-  {
-   "kind": "ko",
-   "sessions": [
-    9
-   ],
-   "id": "jh911",
-   "type": "동사·시제",
-   "ko": "부모는 아이들을 돌봐야 해요.",
-   "en": "Parents should take care of their children.",
-   "gram": "<em>should</em> + 동사원형. be를 넣지 않아요.",
-   "hint": "should + 동사원형",
-   "mine": "Parents should be take care"
-  },
-  {
-   "kind": "ko",
-   "sessions": [
-    9
-   ],
-   "id": "jh912",
-   "type": "관사·전치사",
-   "ko": "저는 매운 음식을 좋아해요.",
-   "en": "I like spicy food.",
-   "gram": "음식 전체를 말할 때 <em>food</em>는 셀 수 없어요.",
-   "hint": "food (s 없이)",
-   "mine": "foods"
   },
   {
    "kind": "ko",
