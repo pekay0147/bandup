@@ -2465,5 +2465,6 @@
   "gparse": true,
   "spell2": true,
   "ideaProg": true,
-  "reading": true
+  "reading": true,
+  "p1Mock": true
 }
