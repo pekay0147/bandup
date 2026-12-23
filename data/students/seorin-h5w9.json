@@ -1915,6 +1915,66 @@
    "en": "I've made a lot of progress in English.",
    "hint": "make progress",
    "gram": "<em>make progress</em> = 발전하다, 늘다. progress는 셀 수 없어서 s를 붙이지 않아요."
+  },
+  {
+   "id": "s11b1",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    11
+   ],
+   "ko": "야간 근무를 자주 하세요?",
+   "en": "Do you often work night shifts?",
+   "hint": "'일하다'는 동사",
+   "gram": "'일하다(<em>work</em>)'라는 동사가 있으니까 <em>Do you</em>. Are you work라고 하지 않아요."
+  },
+  {
+   "id": "s11b2",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    11
+   ],
+   "ko": "퇴근하고 나면 피곤하세요?",
+   "en": "Are you tired after work?",
+   "hint": "tired는 형용사",
+   "gram": "<em>tired</em>는 동사가 아니라 형용사예요. 동사가 없으니까 be동사로 <em>Are you</em>."
+  },
+  {
+   "id": "s11b3",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    11
+   ],
+   "ko": "아침을 드세요?",
+   "en": "Do you have breakfast?",
+   "hint": "'먹다'는 동사",
+   "gram": "'먹다(<em>have</em>)'가 동사라서 <em>Do you</em>. breakfast 앞에 a는 붙이지 않아요."
+  },
+  {
+   "id": "s11b4",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    11
+   ],
+   "ko": "해외에서 일하는 데 관심 있으세요?",
+   "en": "Are you interested in working abroad?",
+   "hint": "interested는 형용사",
+   "gram": "<em>interested</em>는 형용사라서 <em>Are you</em>. in 뒤에는 -ing가 와요."
+  },
+  {
+   "id": "s11b5",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    11
+   ],
+   "ko": "대학원에 가고 싶으세요?",
+   "en": "Do you want to go to graduate school?",
+   "hint": "'원하다'는 동사",
+   "gram": "<em>want</em>는 동사라서 <em>Do you</em>. Are you want라고 하지 않아요. 대답도 I want to ~예요."
   }
  ],
  "part1": [
