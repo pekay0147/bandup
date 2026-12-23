@@ -55,6 +55,11 @@
    "no": 10,
    "date": "2026-12-18",
    "title": "Vietnam's coffee · A time you had to wait"
+  },
+  {
+   "no": 11,
+   "date": "2026-12-22",
+   "title": "How to enjoy winter · A goal to achieve"
   }
  ],
  "types": [
@@ -1873,6 +1878,169 @@
    "en": "Are you a student or a worker?",
    "hint": "Are you a ~ or a ~?",
    "gram": "<em>Do</em>가 아니라 <em>Are</em>를 쓰는 이유: 뒤에 동사가 없어서예요. student, worker는 명사라서 '~이다'를 뜻하는 be동사가 필요해요. study, work처럼 동사로 물을 때만 <em>Do you</em>를 써요."
+  },
+  {
+   "id": "s11a1",
+   "kind": "ko",
+   "type": "관사·전치사",
+   "sessions": [
+    11
+   ],
+   "ko": "저는 출근 전에 아침을 먹으려고 해요.",
+   "en": "I try to have breakfast before work.",
+   "hint": "have breakfast",
+   "gram": "breakfast, lunch, dinner 앞에는 <em>a</em>를 붙이지 않아요. 단, a big breakfast처럼 꾸며 주는 말이 있으면 붙여요.",
+   "mine": "Do you have a breakfast?"
+  },
+  {
+   "id": "s11a2",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    11
+   ],
+   "ko": "제 일은 에너지가 많이 필요해요.",
+   "en": "My work needs a lot of energy.",
+   "hint": "My work needs ~",
+   "gram": "need 뒤에 <em>명사</em>가 오면 to가 필요 없어요. my work는 단수라서 need<em>s</em>.",
+   "mine": "My work need to a lot of energy."
+  },
+  {
+   "id": "s11a3",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    11
+   ],
+   "ko": "그건 일할 때 저에게 도움이 될 수 있어요.",
+   "en": "It can help me when I'm working.",
+   "hint": "can + 동사원형",
+   "gram": "<em>can</em> 뒤에는 동사원형(help). be를 넣지 않아요. when I<em>'m</em> working에서는 be동사 챙기기!",
+   "mine": "It can be help me because when I working."
+  },
+  {
+   "id": "s11a4",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    11
+   ],
+   "ko": "주말에 무슨 계획 있어요?",
+   "en": "Do you have any plans for the weekend?",
+   "hint": "any + 복수명사",
+   "gram": "질문에서는 <em>any</em>, 셀 수 있는 명사는 복수로 plan<em>s</em>."
+  },
+  {
+   "id": "s11a5",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    11
+   ],
+   "ko": "예전에는 택시를 타곤 했어요.",
+   "en": "I used to take a taxi.",
+   "hint": "used to + 동사원형",
+   "gram": "<em>used to</em> + 동사원형 = 예전에는 ~하곤 했다. 지금은 안 한다는 뜻이에요."
+  },
+  {
+   "id": "s11a6",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    11
+   ],
+   "ko": "저는 졸업한 뒤로 계속 간호사로 일하고 있어요.",
+   "en": "I have been working as a nurse since I graduated.",
+   "hint": "have been -ing",
+   "gram": "과거부터 지금까지 계속하는 일은 <em>have been -ing</em>."
+  },
+  {
+   "id": "s11a7",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    11
+   ],
+   "ko": "저는 앞으로 제 목표를 이루고 싶어요.",
+   "en": "I would like to achieve my goal in the future.",
+   "hint": "would like to + 동사원형",
+   "gram": "<em>would like to</em> 뒤에는 동사가 와요. achieve(동사: 이루다), achievement(명사: 성취).",
+   "mine": "I would like achievement in the future."
+  },
+  {
+   "id": "s11a8",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    11
+   ],
+   "ko": "저는 대학원에 들어가고 싶어요.",
+   "en": "I want to enter graduate school.",
+   "hint": "enter (동사)",
+   "gram": "<em>enter</em>는 동사(들어가다), entrance는 명사(입학, 입구)예요. enter 뒤에는 to를 붙이지 않아요.",
+   "mine": "entrance graduate school"
+  },
+  {
+   "id": "s11a9",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    11
+   ],
+   "ko": "저는 더 나아지고 싶어요.",
+   "en": "I want to get better.",
+   "hint": "want to + 동사원형",
+   "gram": "want는 일반동사라 <em>I'm</em>이 필요 없어요. I'm wanted는 '수배 중이다'처럼 들려요.",
+   "mine": "I'm wanted get better."
+  },
+  {
+   "id": "s11a10",
+   "kind": "ko",
+   "type": "관사·전치사",
+   "sessions": [
+    11
+   ],
+   "ko": "저는 더 좋은 환경에서 일하고 싶어요.",
+   "en": "I want to work in a better environment.",
+   "hint": "a better environment",
+   "gram": "environment는 셀 수 있는 명사라 <em>a</em> better environment.",
+   "mine": "I'm wanted to work in better environment."
+  },
+  {
+   "id": "s11a11",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    11
+   ],
+   "ko": "저는 제 자신이 자랑스러워졌어요.",
+   "en": "I became proud of myself.",
+   "hint": "become proud of",
+   "gram": "<em>become</em> + 형용사 = ~해지다. be proud of의 변화를 말할 때 써요. myself는 붙여 써요."
+  },
+  {
+   "id": "s11a12",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    11
+   ],
+   "ko": "저는 제 자신에게 기준이 높아요.",
+   "en": "I have high standards for myself.",
+   "hint": "high standards",
+   "gram": "기준이 높다는 <em>have high standards</em>. 보통 복수로 써요."
+  },
+  {
+   "id": "s11a13",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    11
+   ],
+   "ko": "영어가 많이 늘었어요.",
+   "en": "I've made a lot of progress in English.",
+   "hint": "make progress",
+   "gram": "<em>make progress</em> = 발전하다, 늘다. progress는 셀 수 없어서 s를 붙이지 않아요."
   }
  ],
  "part1": [
@@ -2642,6 +2810,78 @@
    "ko": "~하는 편이다",
    "ex": "I tend to make decisions quickly.",
    "s": 10
+  },
+  {
+   "w": "reformed",
+   "ko": "예전과 달리 바뀐",
+   "ex": "I'm a reformed coffee addict.",
+   "s": 11
+  },
+  {
+   "w": "embrace",
+   "ko": "기꺼이 받아들이다",
+   "ex": "I'm trying to embrace the cold weather.",
+   "s": 11
+  },
+  {
+   "w": "tough it out",
+   "ko": "힘들어도 버티다",
+   "ex": "I had a cold, but I toughed it out at work.",
+   "s": 11
+  },
+  {
+   "w": "feel down",
+   "ko": "우울하다, 기분이 처지다",
+   "ex": "I often feel down after a night shift.",
+   "s": 11
+  },
+  {
+   "w": "fallacy",
+   "ko": "잘못된 믿음",
+   "ex": "It's a fallacy that nurses are never tired.",
+   "s": 11
+  },
+  {
+   "w": "-centric",
+   "ko": "~ 중심의",
+   "ex": "My life is very work-centric these days.",
+   "s": 11
+  },
+  {
+   "w": "year round",
+   "ko": "일 년 내내",
+   "ex": "The hospital is busy year round.",
+   "s": 11
+  },
+  {
+   "w": "achieve",
+   "ko": "이루다, 달성하다",
+   "ex": "I would like to achieve my goal in the future.",
+   "s": 11
+  },
+  {
+   "w": "graduate school",
+   "ko": "대학원",
+   "ex": "I want to enter graduate school.",
+   "s": 11
+  },
+  {
+   "w": "environment",
+   "ko": "환경",
+   "ex": "I want to work in a better environment.",
+   "s": 11
+  },
+  {
+   "w": "high standards",
+   "ko": "높은 기준",
+   "ex": "I have high standards for myself.",
+   "s": 11
+  },
+  {
+   "w": "progress",
+   "ko": "발전, 진전",
+   "ex": "I've made a lot of progress in English.",
+   "s": 11
   }
  ],
  "podFiles": [
