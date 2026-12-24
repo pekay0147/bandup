@@ -46,7 +46,7 @@ function renderAskCards(app){
   const all=acCards();
   const foot=()=>{ if(ACDEMO || !(D.cards||[]).length) return; const b=el("button","linkbtn acold","수업 큐카드 보기 ›"); b.type="button"; b.onclick=()=>{ ACOLD=true; render(); scrollTo(0,0); }; app.append(b); };
   if(!all.length){ const p=el("div","panel"); p.append(el("p",null,"아직 카드가 없어요."), el("p","muted small","모의고사 Part 1에 답하면 그 질문이 여기에 카드로 쌓여요."));
-    const b=el("button","btn primary","모의고사 보러 가기"); b.type="button"; b.onclick=()=>go("home"); p.append(b); const dm=el("button","btn","예시로 먼저 보기"); dm.type="button"; dm.onclick=()=>acDemo(true); p.append(dm); app.append(p); foot(); return; }
+    const b=el("button","btn primary","모의고사 보러 가기"); b.type="button"; b.onclick=()=>go("home"); p.append(b); app.append(p); foot(); return; }
   const list=all;
   let i=Math.max(0,list.findIndex(c=>c.k===ACK)); const c=list[i], a=c.a; ACK=c.k;
   const move=d=>{ const n=i+d; if(n<0||n>=list.length) return; ACK=list[n].k; ACBACK=false; ACERR=""; if(!ACDEMO) touchDay(); render(); };
