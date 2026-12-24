@@ -870,6 +870,28 @@ function buildP1Mock(T){
   const k=new Date(Date.now()+9*3600e3).toISOString();
   return {steps,i:0,phase:null,left:0,p1only:true,id:k.slice(0,10).replace(/-/g,"")+"-"+k.slice(11,19).replace(/:/g,"")};
 }
+/* ---------- 파트별 연습 (학생 파일 "partMock": true) — Part 1·2·3 을 따로. p1Mock 대신 써요 ---------- */
+let PMK=1, PMS={2:null,3:null}, PMC={2:"",3:""};
+const pmId=()=>{ const k=new Date(Date.now()+9*3600e3).toISOString(); return k.slice(0,10).replace(/-/g,"")+"-"+k.slice(11,19).replace(/:/g,""); };
+const pmList=part=>{ const L=[...(P2?P2.items:[]),...(P2X?P2X.items:[])]; return part===2? L : L.filter(c=>P3 && P3.items.some(x=>x.no===c.no && x.qs && x.qs.length)); };
+function buildPart(part){ // Part 2: 큐카드 1장, Part 3: 한 주제의 질문 최대 5개
+  const all=pmList(part), pool=PMC[part]? all.filter(c=>c.cat===PMC[part]) : all, c=all.find(x=>x.no===PMS[part]) || pool[Math.floor(Math.random()*pool.length)]; if(!c) return null;
+  const steps= part===2? [{part:2,topic:"Part 2",q:c.topic,say:c.say||[],no:c.no}] : P3.items.find(x=>x.no===c.no).qs.slice(0,5).map(q=>({part:3,topic:c.topic,q}));
+  return {steps,i:0,phase:null,left:0,only:part,id:pmId()};
+}
+function partMockPanel(app){
+  const box=el("div","panel p1mock"), hd=el("div","p1mh"); hd.append(el("b",null,"파트별 연습"), el("span","muted small","연습할 파트만 골라서 풀어요")); box.append(hd);
+  const seg=el("div","pmseg"); seg.setAttribute("role","group"); seg.setAttribute("aria-label","파트 고르기"); const body=el("div","pmbody"); box.append(seg,body);
+  const draw=()=>{ seg.textContent=""; [1,2,3].forEach(n=>{ const b=el("button",null,"Part "+n); b.type="button"; b.setAttribute("aria-pressed",String(PMK===n)); b.onclick=()=>{ PMK=n; draw(); }; seg.append(b); });
+    body.textContent=""; if(PMK===1){ if(P1Q){ p1MockPanel(body); body.firstElementChild.className="p1mock pmin"; body.querySelector(".p1mh").remove(); body.querySelector(".p1tools button").className="linkbtn"; } return; }
+    const part=PMK, all=pmList(part), cats=CAT5.filter(([k])=>all.some(c=>c.cat===k)), cname=k=>(CAT5.find(x=>x[0]===k)||["",""])[1];
+    const chips=el("div","p1chips"); [["","전체"],...cats].forEach(([v,t])=>{ const b=el("button","p1chip"+(PMC[part]===v?" on":""),t); b.type="button"; b.onclick=()=>{ PMC[part]=v; PMS[part]=null; draw(); }; chips.append(b); });
+    const ls=el("div","pmlist"); all.filter(c=>!PMC[part]||c.cat===PMC[part]).forEach(c=>{ const b=el("button",null,c.topic); b.type="button"; b.setAttribute("aria-pressed",String(PMS[part]===c.no)); b.onclick=()=>{ PMS[part]= PMS[part]===c.no? null : c.no; ls.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false")); if(PMS[part]!=null) b.setAttribute("aria-pressed","true"); upd(); }; ls.append(b); });
+    const cnt=el("p","muted small", part===2? "큐카드 1장 · 준비 1분 + 말하기 2분" : "한 주제에 질문 5개"), go1=el("button","btn primary",""); go1.type="button";
+    const upd=()=>{ go1.textContent= PMS[part]!=null? "고른 주제로 시작" : PMC[part]? `${cname(PMC[part])} 랜덤으로 시작` : "랜덤 주제로 시작"; }; upd();
+    go1.onclick=()=>{ const m=buildPart(part); if(!m) return; MT=m; render(); window.scrollTo(0,0); }; const w=el("div","p1mock pmin"); w.append(chips,ls,cnt,go1); body.append(w); };
+  draw(); app.append(box);
+}
 function stopMockTimer(){ if(mtTimer){ clearInterval(mtTimer); mtTimer=null; } }
 function endMock(){ stopMockTimer(); stopRec(); } // 질문을 떠날 때: 타이머 + 녹음 모두 정리 (녹음은 보내지 않고 버림)
 /* ---------- 말하기 첨삭: 답할 때마다 받아쓰기 → Part가 끝나면 한 번에 문법·단어·표현 교정 ----------
@@ -1220,16 +1242,16 @@ function renderMock(app){
     if(D.sendRec && aiOn()) app.append(el("p","muted small","🎙️ 모의고사가 끝나면 원하는 답변을 골라 선생님께 보낼 수 있어요."));
     if(D.pub) pubStart(app); else {
     const st=el("button","btn primary vstart","모의고사 시작"); st.type="button"; st.onclick=()=>{ MT=buildMock(); render(); window.scrollTo(0,0); }; app.append(st); }
-    if(D.p1Mock && P1Q) p1MockPanel(app);
+    if(D.partMock) partMockPanel(app); else if(D.p1Mock && P1Q) p1MockPanel(app);
     mockHistPanel(app); return;
   }
   const S=MT.steps, st=S[MT.i]; pubKeep();
   if(MT.review){ renderMockReview(app); return; }
   if(!st){
-    { const md=store.get(`bandup-mockday-${slug}`,{}); if(md.d!==today()) { md.d=today(); md.n=0; } if(!MT.counted){ md.n=(md.n||0)+1; MT.counted=1; } store.set(`bandup-mockday-${slug}`,md); }
+    if(!(D.partMock && (MT.only || MT.p1only))){ const md=store.get(`bandup-mockday-${slug}`,{}); if(md.d!==today()) { md.d=today(); md.n=0; } if(!MT.counted){ md.n=(md.n||0)+1; MT.counted=1; } store.set(`bandup-mockday-${slug}`,md); }
     if(!MT.saved){ MT.saved=1; saveMockHist(MT); if(D.pub && MT.steps.length) pubEv("done"); }
-    const e=el("div","empty"); e.append(el("div","big","✓"), el("h2",null,"모의고사 끝!"), el("p",null, MT.p1only? `Part 1 ${S.length}문제를 풀었어요.` : `Part 1 ${S.filter(x=>x.part===1).length}문제 · Part 2 1문제 · Part 3 ${S.filter(x=>x.part===3).length}문제를 풀었어요.`));
-    const again=el("button","btn primary","새 모의고사 보기"); again.type="button"; again.onclick=()=>{ MT=buildMock(); render(); window.scrollTo(0,0); };
+    const e=el("div","empty"); e.append(el("div","big","✓"), el("h2",null, D.partMock && (MT.only || MT.p1only)? "연습 끝!" : "모의고사 끝!"), el("p",null, MT.p1only? `Part 1 ${S.length}문제를 풀었어요.` : MT.only===2? "Part 2 큐카드 1장을 풀었어요." : MT.only===3? `Part 3 ${S.length}문제를 풀었어요.` : `Part 1 ${S.filter(x=>x.part===1).length}문제 · Part 2 1문제 · Part 3 ${S.filter(x=>x.part===3).length}문제를 풀었어요.`));
+    const one=D.partMock && (MT.only || (MT.p1only&&1)), again=el("button","btn primary", one? `Part ${one} 하나 더 연습하기` : "새 모의고사 보기"); again.type="button"; again.onclick=()=>{ if(one>1) PMS[one]=null; MT= one===1? buildP1Mock(P1Q.topics.filter(t=>t.qs && t.qs.length)) : one? buildPart(one) : buildMock(); render(); window.scrollTo(0,0); };
     const bm=el("button","btn","내 모의고사 기록 보기"); bm.type="button"; bm.onclick=()=>{ const id=MT.id; MT=null; MH_OPEN=id; render(); window.scrollTo(0,0); };
     const home=el("button","btn","홈으로"); home.type="button"; home.onclick=()=>{ MT=null; go("home"); };
     if(D.sendRec && aiOn()){ const sd=el("button","btn primary","🎙️ 선생님께 녹음 보내기"); sd.type="button"; sd.onclick=bm.onclick; e.append(sd,again,bm,home); } else
@@ -1238,6 +1260,7 @@ function renderMock(app){
   app.append(lessonBar(()=>{ MT=null; endMock(); try{ speechSynthesis.cancel(); }catch(_){} render(); }, MT.i, S.length));
   const box=el("div","mockq");
   box.append(el("span","mpart",`Part ${st.part}`+(st.part===1? ` · ${st.topic}` : "")));
+  if(MT.only===3) box.append(el("p","muted small","주제: "+st.topic));
   box.append(el("p","mq",st.q));
   if(st.part===2 && st.say.length){ box.append(el("span","idea-lab","You should say")); const ul=el("ul","say"); st.say.forEach(x=>ul.append(el("li",null,x))); box.append(ul); }
   const tools=el("div","mtools");
@@ -1263,7 +1286,7 @@ function renderMock(app){
   app.append(box);
   if(st.choose && !st.chosen) app.append(el("p","muted small introhint","학생인지 일하는지 영어로 답하면, 거기에 맞는 질문이 이어져요."));
   const partEnd=!S[MT.i+1] || S[MT.i+1].part!==st.part, live=()=>partEnd && aiOn() && partAnswers(st.part).length>0, first=live(), review=()=> D.p2rec? live() : first; // p2rec 학생(은수·기현): 받아쓰기가 끝나면 다시 판단 (Part 2 는 답이 이 질문 하나뿐)
-  const label=()=> review()? `Part ${st.part} 첨삭 받기` : MT.i+1<S.length? (S[MT.i+1].part!==st.part? `Part ${S[MT.i+1].part}로 넘어가기` : "다음 질문") : "모의고사 끝내기";
+  const label=()=> review()? `Part ${st.part} 첨삭 받기` : MT.i+1<S.length? (S[MT.i+1].part!==st.part? `Part ${S[MT.i+1].part}로 넘어가기` : "다음 질문") : D.partMock && (MT.only || MT.p1only)? "연습 끝내기" : "모의고사 끝내기";
   const nx=el("button","btn primary vstart", label()); nx.type="button"; nx.classList.add("mocknx");
   MT.onAns= D.p2rec? ()=>{ if(document.body.contains(nx)) nx.textContent=label(); } : null;
   nx.onclick=()=>{ if(st.choose && !st.chosen) chooseIntro(introKind(MT.ai&&MT.ai[MT.i]&&MT.ai[MT.i].text),true);

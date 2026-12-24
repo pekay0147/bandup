@@ -2467,5 +2467,6 @@
   "ideaProg": true,
   "reading": true,
   "p1Mock": true,
-  "noMockSub": true
+  "noMockSub": true,
+  "partMock": true
 }
