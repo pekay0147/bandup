@@ -26,18 +26,158 @@ let deckState=null, reviewState=null, picked=null, flipped=false, noteFilter="�
 const READING_COUNT = 214;
 let readingPractice; // 리딩 연습 (학생 파일 "reading": true)
 /* ---------- boot ---------- */
-async function boot(){
-  slug=window.BANDUP_SLUG || (location.hash||"").replace(/^#/,"") || new URLSearchParams(location.search).get("s") || store.get("bandup-slug",null) || window.BANDUP_DEFAULT || null;
-  // old links (…/bandup/#slug) move to the student's own page, so 'Add to Home Screen' keeps the student
-  if(!window.BANDUP_SLUG && !window.BANDUP_DEFAULT && slug && /^[a-z0-9-]{3,40}$/.test(slug) && /\/bandup\/(index\.html)?$/.test(location.pathname)){
-    location.replace(`u/${slug}/`); return;
-  }
-  if(slug && !/^[a-z0-9-]{3,40}$/.test(slug)) slug=null;
-  const app=$("#app");
-  if(!slug){ app.textContent=""; const e=el("div","empty"); e.append(el("h2",null,"내 카드를 찾지 못했어요"), el("p",null,"홈 화면에 예전 아이콘이 있다면 길게 눌러 삭제한 뒤, 선생님께 받은 새 링크를 Safari(또는 Chrome)로 열어 '홈 화면에 추가'를 다시 해 주세요. 한 번만 하면 다음부터는 아이콘만 누르면 바로 열려요.")); app.append(e); return; }
+/* ---------- 학생 본인인증 ---------- */
+// The public URL, an old bookmark and a cached profile never authorise a student.
+// This key is intentionally outside the bandup-*-<slug> progress/backup namespace.
+const ACCESS_KEY="bu.student.session.v1";
+let studentToken="", entrySlug="";
+const sessionHeader=()=>studentToken? {"x-student-session":studentToken} : {};
+async function accessRequest(action,fields={},token=studentToken){
+  const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),15000);
   try{
-    const [s,g]=await Promise.all([fetch(`data/students/${slug}.json`,{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }),
+    const r=await fetch(SB_URL+"/functions/v1/speak-fix/access",{
+      method:"POST",cache:"no-store",signal:controller.signal,
+      headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,
+               ...(token? {"x-student-session":token} : {})},
+      body:JSON.stringify({action,...fields})
+    });
+    const j=await r.json();
+    if(!r.ok || !j || j.error) throw new Error(j?.error||"unavailable");
+    return j;
+  }finally{ clearTimeout(timeout); }
+}
+function forgetStudent(){
+  try{ if(store.get(ACCESS_KEY,"")===studentToken) localStorage.removeItem(ACCESS_KEY); }catch(_){}
+}
+async function signOut(){
+  const token=studentToken;
+  forgetStudent();
+  document.body.classList.add("onboard");
+  $("#app").textContent="로그아웃 중…";
+  try{ await accessRequest("logout",{},token); }catch(_){}
+  if(entrySlug) location.replace(new URL("./",document.baseURI).href); else location.reload();
+}
+function studentLogin(message=""){
+  const app=$("#app"), f=el("form","onb ob2 student-login");
+  document.body.classList.add("onboard");
+  document.title="본인인증 · 밴드업 아이엘츠";
+  $("#who").textContent="";
+  const title=el("div","access-title");
+  title.append(el("h1",null,"본인인증"),el("p","muted","선생님께 등록한 이름과 받은 코드를 입력해 주세요."));
+  f.append(obTop(1),title);
+  function field(text,type,hint,max,autocomplete){
+    const label=el("div","onb-f"), input=el("input"), caption=el("label",null,text);
+    Object.assign(input,{type,placeholder:hint,maxLength:max,autocomplete,required:true,spellcheck:false,id:"student-"+type});
+    caption.htmlFor=input.id;
+    input.setAttribute("aria-label",text);
+    label.append(caption,input); f.append(label);
+    return input;
+  }
+  const name=field("이름","text","이름을 입력해 주세요",40,"username");
+  const code=field("코드","password","발급받은 코드",32,"current-password");
+  code.autocapitalize="off"; code.setAttribute("autocorrect","off");
+  const show=el("button","access-show","보기"); show.type="button";
+  show.setAttribute("aria-label","코드 보기"); show.setAttribute("aria-pressed","false");
+  show.onclick=()=>{
+    const visible=code.type==="password";
+    code.type=visible?"text":"password"; show.textContent=visible?"숨기기":"보기";
+    show.setAttribute("aria-pressed",String(visible));
+  };
+  const wrap=el("div","access-code"); code.replaceWith(wrap); wrap.append(code,show);
+  const err=el("p","onb-err",message); err.hidden=!message; err.setAttribute("role","alert");
+  const say=text=>{ err.hidden=false; err.textContent=text; };
+  const next=el("button","btn primary","다음"); next.type="submit";
+  const foot=el("div","obfoot"); foot.append(el("p","obtip","코드를 받지 못했거나 잊어버렸다면 선생님께 문의해 주세요."),next);
+  f.append(err,foot);
+  f.addEventListener("input",()=>{ err.hidden=true; });
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    if(next.disabled) return;
+    if(!name.value.trim()){ name.focus(); return say("이름을 입력해 주세요."); }
+    if(!code.value.trim()){ code.focus(); return say("코드를 입력해 주세요."); }
+    next.disabled=name.disabled=code.disabled=true; next.textContent="확인 중…"; err.hidden=true;
+    try{
+      const result=await accessRequest("login",{name:name.value.trim(),code:code.value,slug:entrySlug},"");
+      if(!/^[A-Z2-9]{52}$/.test(result.token)) throw new Error("unavailable");
+      code.value="";
+      await studentReady(result,result.token);
+    }catch(e){
+      say(e.message==="invalid"?"이름과 코드를 확인해 주세요.":e.message==="rate_limit"?
+        "여러 번 틀렸어요. 10분 뒤에 다시 시도해 주세요.":"인증 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    }finally{ next.disabled=name.disabled=code.disabled=false; next.textContent="다음"; }
+  };
+  app.replaceChildren(f);
+}
+async function studentReady(result,token){
+  if(!/^[A-Z2-9]{52}$/.test(token) || typeof result.slug!=="string" || !/^[a-z0-9-]{3,40}$/.test(result.slug) || (entrySlug && entrySlug!==result.slug) ||
+     !result.name || !Object.hasOwn(result,"goal")) throw new Error("unavailable");
+  studentToken=token;
+  store.set(ACCESS_KEY,token);
+  slug=result.slug;
+  PROFILE={name:result.name,goal:result.goal};
+  if(!PROFILE.goal){
+    const app=$("#app"); app.replaceChildren(); document.body.classList.add("onboard");
+    document.title="목표 설정 · 밴드업 아이엘츠";
+    pubGoal(app); window.scrollTo(0,0); return;
+  }
+  await openStudent();
+}
+async function boot(){
+  const link=window.BANDUP_SLUG || window.BANDUP_DEFAULT || "";
+  entrySlug=/^[a-z0-9-]{3,40}$/.test(link)?link:"";
+  slug=entrySlug;
+  // Shared examples and the separate public sign-up flow have no individual student account.
+  if(["demo","common","jelly-demo","public"].includes(entrySlug)) return openStudent();
+  document.body.classList.add("onboard");
+  document.title="밴드업 아이엘츠";
+  $(".brand").innerHTML="Band<span>up</span>";
+  $("#app").textContent="로그인 확인 중…";
+  const saved=store.get(ACCESS_KEY,"");
+  if(!saved && !entrySlug) return studentLogin();
+  try{
+    const result=await accessRequest("session",{slug:entrySlug},saved);
+    if(result.legacy===true && entrySlug && !entrySlug.startsWith("bu-")){
+      return openStudent();
+    }
+    await studentReady(result,saved);
+  }catch(e){
+    if(e.message==="expired"){
+      if(!entrySlug) try{ localStorage.removeItem(ACCESS_KEY); }catch(_){}
+      return studentLogin(saved?"이 링크에 맞는 이름과 코드로 다시 인증해 주세요.":"");
+    }
+    const retry=el("button","btn primary","다시 시도"); retry.type="button"; retry.onclick=()=>boot();
+    $("#app").replaceChildren(el("p","muted","인증 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요."),retry);
+  }
+}
+window.addEventListener("storage",e=>{
+  if(studentToken && (e.key===ACCESS_KEY || e.key===null) && store.get(ACCESS_KEY,"")!==studentToken) location.reload();
+});
+async function verifyStudent(){
+  if(!studentToken || document.hidden) return;
+  try{
+    const j=await accessRequest("session",{slug});
+    if(j.slug!==slug){ forgetStudent(); location.reload(); }
+  }catch(e){ if(e.message==="expired"){ forgetStudent(); location.reload(); } }
+}
+window.addEventListener("pageshow",e=>{ if(e.persisted) verifyStudent(); });
+document.addEventListener("visibilitychange",verifyStudent);
+
+async function openStudent(){
+  // Keep the student's own page settings and installed-app identity. A browser
+  // with storage disabled can still study in this tab without a redirect loop.
+  if(studentToken && !entrySlug && !slug.startsWith("bu-") && store.get(ACCESS_KEY,"")===studentToken){
+    location.replace("u/"+slug+"/"); return;
+  }
+  const app=$("#app");
+  app.replaceChildren(el("div","loading","카드를 불러오는 중…"));
+  try{
+    const fresh=studentToken && slug.startsWith("bu-");
+    const source=fresh?"starter":slug;
+    const [s,g]=await Promise.all([fetch(fresh?"data/starter.json":`data/students/${source}.json`,{cache:studentToken?"no-store":"no-cache"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }),
                                    fetch("data/glossary.json",{cache:"no-cache"}).then(r=>r.ok? r.json():{}).catch(()=>({}))]);
+    if(s.slug!==source) throw new Error("wrong student");
+    if(fresh) s.slug=slug;
+    if(studentToken) s.name=PROFILE.name;
     if(s.group==="church" || s.group==="other"){ const gr=await fetch("data/groups/"+s.group+".json",{cache:"no-cache"}).then(r=>r.ok? r.json():null).catch(()=>null); if(gr) for(const k of Object.keys(gr)) if(!["slug","name","form","group"].includes(k) && !(k==="words" && s.words && s.words.length) && !(s.lessons && ["sessions","cards","podDaily"].includes(k))) s[k]=gr[k]; if(s.lessons){ s.sessions=s.sessions||[]; s.cards=s.cards||[]; } }
     if(s.group==="church" && s.sessions){ const td=today(); const hide=new Set(s.sessions.filter(x=>x.date && x.date>td).map(x=>x.no)); if(hide.size){ s.sessions=s.sessions.filter(x=>!hide.has(x.no)); s.cards=(s.cards||[]).filter(c=>!(c.sessions||[]).length || (c.sessions||[]).some(n=>!hide.has(n))); } }
     D=s; G=g||{};
@@ -63,13 +203,14 @@ async function boot(){
   if(D.pub){ pubFrom(); await pubAuthReturn(); }
   store.set("bandup-slug",slug);
   srs=store.get(`bandup-srs-${slug}`,{}); marks=store.get(`bandup-marks-${slug}`,{}); days=store.get(`bandup-days-${slug}`,[]);
-  PROFILE=store.get(`bandup-profile-${slug}`,null); if((D.common||D.pub) && PROFILE && PROFILE.name) D.name=PROFILE.name;
+  if(!studentToken) PROFILE=store.get(`bandup-profile-${slug}`,null);
+  if((D.common||D.pub) && PROFILE && PROFILE.name) D.name=PROFILE.name;
   if(D.pub) pubVisit();
   document.title= D.demo? "밴드업 체험하기" : !D.name? "밴드업 아이엘츠" : `${D.name}님 · 밴드업 아이엘츠`;
   $("#who").textContent=new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"}); const br=document.querySelector(".brand"); if(br) br.innerHTML="Band<span>up</span>";
 
   if (D.reading && new URLSearchParams(location.search).get("tab")==="reading") view.tab="reading";
-  buildTabs(); render();
+  buildTabs(); render(); startBackground();
 }
 function save(){ store.set(`bandup-srs-${slug}`,srs); store.set(`bandup-marks-${slug}`,marks); store.set(`bandup-days-${slug}`,days); }
 function touchDay(){ const t=today(); if(!days.includes(t)){ days.push(t); days=days.slice(-120); save(); } }
@@ -180,6 +321,7 @@ function renderInner(){
   const needLogin = D.release && !cloudSess();
   const needOnboard = D.common && !(PROFILE && PROFILE.name);
   document.body.classList.toggle("onboard", needLogin || needOnboard || view.tab==="profile");
+  if(studentToken && view.tab==="studentgoal"){ document.body.classList.add("onboard"); pubGoal(app); return; }
   if(needLogin){ renderGate(app); updateTabs(); return; }
   if(D.pub && (pubNeed() || pubAskGoal() || view.tab==="login" || view.tab==="pubgoal")){ document.body.classList.add("onboard"); if(pubNeed()) pubName(app); else if(view.tab==="login") pubLogin(app); else pubGoal(app); updateTabs(); return; }
   if(needOnboard || view.tab==="profile"){ renderProfile(app, !needOnboard); updateTabs(); return; }
@@ -719,7 +861,7 @@ function renderHome(app){
   if(!D.cards.length || (due && !goalDone)){ h1.append(document.createTextNode("오늘도 화이팅!")); }
   else h1.append(document.createTextNode("꾸준함이 실력이 돼요. 오늘도 완료! 👏"));
   app.append(h1);
-  if(D.pubAsk && PROFILE && PROFILE.goal){ const g=PROFILE.goal, dd=g.x? dday(g.x) : null, T=[dd!=null && dd>=0 && (dd? "시험 D-"+dd : "오늘 시험이에요"), goalTxt(g) && "목표 "+goalTxt(g)].filter(Boolean); if(T.length) app.append(el("p","goalline",T.join(" · "))); }
+  if((D.pubAsk || studentToken) && PROFILE && PROFILE.goal){ const g=PROFILE.goal, dd=g.x? dday(g.x) : null, T=[dd!=null && dd>=0 && (dd? "시험 D-"+dd : "오늘 시험이에요"), goalTxt(g) && "목표 "+goalTxt(g)].filter(Boolean); if(T.length) app.append(el("p","goalline",T.join(" · "))); }
   noticeBox(app);
   app.append(quoteBox()); startIdiomTimer();
   studyGuide(app);
@@ -760,10 +902,15 @@ function renderHome(app){
   if(D.inbox && D.yt){ const nv=store.get(`bandup-yt-${slug}`,[]).length; list.append(listRow(LIC.pod,"🎬 영상으로 공부", (()=>{ const nc=store.get(`bandup-clips-${slug}`,[]).length; return nc? `클립 ${nc}개 · 쉐도잉하러 가기` : nv? `영상 ${nv}개 · 이중자막으로 보고 안 들린 문장 담기` : "유튜브 보다가 뒷면 톡톡으로 클립 저장"; })(),()=>{ ytState=null; go("yt"); })); }
   list.append(listRow(LIC.bm,"북마크",`${cbmList().filter(id=>getCard(id)).length+qbmList().length}개`,()=>go("bm")));
   if(D.cloud){ const se=cloudSess(); list.append(listRow(LIC.cloud,"계정 · 기록 저장", se? `${se.email||"로그인됨"} · 자동 저장 중` : "로그인하면 폰을 바꿔도 기록이 이어져요",()=>go("transfer"))); }
+  if(studentToken) list.append(listRow(LIC.cloud,"내 목표",goalTxt(PROFILE.goal)||"목표 점수와 시험 날짜 설정",()=>go("studentgoal")));
   if(D.pubAsk) list.append(listRow(LIC.cloud,"내 정보 · 의견 보내기","이름 바꾸기, 개인정보, 불편한 점 알려 주기",()=>go("pubset")));
   s2.append(list); app.append(s2);
   // 이번 주
   if(!D.noMonth){ const st=streak(); const s3=el("section","sec"); const h3=secHead("이번 달"); if(st){ const fl=el("span","streak"); fl.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="f-out" d="M12 2c.5 3.2 3 4.6 4.4 7 1.3 2.2 1.6 4.6.8 6.8A6 6 0 0 1 6 14.6c0-2.2 1-3.6 2.3-4.8.2 1.5.9 2.6 2 3.1-.6-3.5.4-7.6 1.7-10.9z" fill="#ff7a1a"/><path class="f-in" d="M12.2 11.5c1.3 1.4 2.3 2.7 2.3 4.4a2.5 2.5 0 0 1-5 0c0-1.3.7-2.3 1.6-3 .1.8.5 1.3 1.1 1.5-.3-1-.3-1.9 0-2.9z" fill="#ffc94a"/></svg>'; fl.append(document.createTextNode(`${st}일 연속`)); h3.append(fl); } s3.append(h3); s3.append(weekCard()); app.append(s3); }
+  if(studentToken){
+    const out=el("button","guidelink student-logout","로그아웃"); out.type="button";
+    out.onclick=signOut; app.append(out);
+  }
   if(D.common && PROFILE){ const pe=el("button","guidelink","내 정보 (이름·시험 날짜·목표) 고치기 ›"); pe.type="button"; pe.style.cssText="border:0;background:none;width:100%;cursor:pointer;font:inherit;font-size:13px"; pe.onclick=()=>go("profile"); app.append(pe); }
   if(D.form && D.form.url && !D.demo) app.append(el("p","muted small sharenote","공부 기록과 내 단어장은 선생님께 전달돼요. 수업 준비에만 써요."));
   if(D.group==="church"||D.group==="other"){ const mg=el("a","guidelink","앱 사용 설명서 ›"); mg.href="guide/"+D.group+".html"; app.append(mg); }
@@ -786,7 +933,7 @@ function weekCard(){
   const set=new Set(days); const now=new Date(); const y=now.getFullYear(), m=now.getMonth(), td=now.getDate(); const t0=new Date(y,m,td);
   const isoOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   const hd=el("div","cal-hd"); hd.append(el("b",null,`${y}년 ${m+1}월`)); const cnt=[...set].filter(s=>s.startsWith(`${y}-${String(m+1).padStart(2,"0")}-`)).length;
-  const EX=(D.common&&PROFILE&&PROFILE.exam)||(D.pubAsk&&PROFILE&&PROFILE.goal&&PROFILE.goal.x)||""; const exN=dday(EX);
+  const EX=(D.common&&PROFILE&&PROFILE.exam)||((D.pubAsk||studentToken)&&PROFILE&&PROFILE.goal&&PROFILE.goal.x)||""; const exN=dday(EX);
   const rt=el("span",null,`이번 달 ${cnt}일 공부`); rt.append(el("i","cal-chev",calOpen?"▴":"▾"));
   if(exN!=null && exN>=0){ const hl=el("div","cal-hl"); hl.append(el("b",null,`${y}년 ${m+1}월`), el("em","cal-dday", exN? `시험 D-${exN}` : "오늘 시험!")); hd.textContent=""; hd.append(hl, rt); } else hd.append(rt);
   w.append(hd);
@@ -799,7 +946,7 @@ function weekCard(){
   else { const s=new Date(t0); s.setDate(td-t0.getDay()); for(let k=0;k<7;k++){ const d=new Date(s); d.setDate(s.getDate()+k); g.append(cell(d)); } }
   w.append(g);
   /* 시험이 다음 달 이후면 펼쳤을 때 시험 있는 달도 아래에 보여줘요 */
-  if(D.pubAsk && calOpen && exN>0 && EX.slice(0,7)!==isoOf(t0).slice(0,7)){ const [ey,em]=EX.split("-").map(Number), g2=el("div","cal-grid"); w.append(el("b","cal-next",`${ey}년 ${em}월`));
+  if((D.pubAsk || studentToken) && calOpen && exN>0 && EX.slice(0,7)!==isoOf(t0).slice(0,7)){ const [ey,em]=EX.split("-").map(Number), g2=el("div","cal-grid"); w.append(el("b","cal-next",`${ey}년 ${em}월`));
     for(let i=0,n=new Date(ey,em-1,1).getDay();i<n;i++) g2.append(el("span","cal-d empty")); for(let d=1,n=new Date(ey,em,0).getDate();d<=n;d++){ const iso=`${ey}-${String(em).padStart(2,"0")}-${String(d).padStart(2,"0")}`, c=el("span","cal-d future"+(iso===EX?" exam":""),String(d)); if(iso===EX) c.title="시험"; g2.append(c); } w.append(g2); }
   w.onclick=()=>{ calOpen=!calOpen; w.replaceWith(weekCard()); };
   return w;
@@ -921,7 +1068,7 @@ const aiErrMsg=e=>AI_ERR[e && e.message] || "연결하지 못했어요. 인터�
 function stopRec(send){ if(REC){ REC.send=!!send; REC.user=true; try{ if(REC.mr.state!=="inactive") REC.mr.stop(); }catch(_){} } }
 async function aiPost(path, body, type, baseOver){
   const base=baseOver||aiBase(), headers={"Content-Type":type};
-  if(base.startsWith(SB_URL)){ headers.apikey=SB_KEY; headers.Authorization="Bearer "+SB_KEY; if(D && D.pub && D.pubOpen) headers["x-user-token"]=pubDev(); else if(D && D.pub){ const se=await cloudToken(); if(!se) throw new Error("need_login"); headers["x-user-token"]=se.at; } } // Supabase 함수 호출용 공개 키 (비밀 아님)
+  if(base.startsWith(SB_URL+"/")){ headers.apikey=SB_KEY; headers.Authorization="Bearer "+SB_KEY; Object.assign(headers,sessionHeader()); if(D && D.pub && D.pubOpen) headers["x-user-token"]=pubDev(); else if(D && D.pub){ const se=await cloudToken(); if(!se) throw new Error("need_login"); headers["x-user-token"]=se.at; } } // Supabase 함수 호출용 공개 키 (비밀 아님)
   const r=await fetch(base+path,{method:"POST",headers,body}).catch(e=>{ if(D && D.pub) pubEv("err",{c:"network"}); throw e; }); const j=await r.json().catch(()=>({}));
   if(!r.ok || (j.error && j.error!=="no_speech")){ if(D && D.pub) pubEv("err",{c:String(j.error||("http "+r.status)).slice(0,30)}); throw new Error(j.error||("http "+r.status)); }
   return j;
@@ -1131,7 +1278,7 @@ const recSeenKey=()=>`bandup-recseen-${slug}`;
 async function loadMyRec(force){
   if(MYREC_LOADING || (MYREC && !force)) return MYREC;
   MYREC_LOADING=true;
-  try{ const r=await fetch(SB_URL+"/functions/v1/speak-fix/mine?s="+encodeURIComponent(slug)+"&days=60",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}}); const j=await r.json(); MYREC= r.ok? (j.mocks||[]) : []; }
+  try{ const r=await fetch(SB_URL+"/functions/v1/speak-fix/mine?s="+encodeURIComponent(slug)+"&days=60",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,...sessionHeader()}}); const j=await r.json(); MYREC= r.ok? (j.mocks||[]) : []; }
   catch(_){ MYREC=MYREC||[]; }
   MYREC_LOADING=false; return MYREC;
 }
@@ -1167,7 +1314,7 @@ async function mhSend(m,a){
   const fd=new FormData(); fd.append("s",slug); fd.append("m",m.id); fd.append("p",String(a.part||0)); fd.append("i",String(a.i||0)); fd.append("q",a.q||""); fd.append("text",a.text||"");
   if(a.fix) fd.append("fix",JSON.stringify(a.fix));
   const t=(a.blob.type||"audio/webm").split(";")[0]; fd.append("audio",a.blob,"answer."+(/mp4|m4a/.test(t)?"m4a":/ogg/.test(t)?"ogg":/wav/.test(t)?"wav":"webm"));
-  const base=aiBase(), headers={}; if(base.startsWith(SB_URL)){ headers.apikey=SB_KEY; headers.Authorization="Bearer "+SB_KEY; }
+  const base=aiBase(), headers={}; if(base.startsWith(SB_URL+"/")){ headers.apikey=SB_KEY; headers.Authorization="Bearer "+SB_KEY; Object.assign(headers,sessionHeader()); }
   const r=await fetch(base+"send",{method:"POST",headers,body:fd}); const j=await r.json().catch(()=>({}));
   if(!r.ok||!j.ok) throw new Error(j.error||("http "+r.status)); MYREC=null; return j; }
 function mockHistPanel(app){
@@ -1322,10 +1469,28 @@ const GW=["유학","이민·비자","취업","교환학생","그냥 공부","기
 const goalTxt=g=>{ if(!g || g.skip || !g.k || g.k==="x") return ""; if(g.k==="s") return GS.filter(x=>g[x[0]]).map(x=>x[1]+" "+g[x[0]]).join(", "); return [["o","b"].includes(g.k)&&g.o? "오버롤 "+g.o : "",["e","b"].includes(g.k)&&g.e? "이치 "+g.e : ""].filter(Boolean).join(", "); };
 function pubGoal(app){
   const old=(PROFILE.goal && !PROFILE.goal.skip)? PROFILE.goal : {}, G={...old}, first=!PROFILE.goal;
-  const save=g=>{ PROFILE.goal=g; store.set(`bandup-profile-${slug}`,PROFILE); pubInfo(); go(first?"home":"pubset"); window.scrollTo(0,0); };
+  const err=el("p","onb-err"); err.setAttribute("role","alert"); err.hidden=true;
+  const save=async g=>{
+    if(!studentToken){
+      PROFILE.goal=g; store.set(`bandup-profile-${slug}`,PROFILE); pubInfo(); go(first?"home":"pubset"); return;
+    }
+    if(ok.disabled) return;
+    err.hidden=true;
+    const fields=Array.from(f.elements); fields.forEach(c=>c.disabled=true); ok.textContent="저장 중…";
+    try{
+      const j=await accessRequest("goal",{slug,goal:g,first});
+      if(j.slug!==slug || !j.goal) throw new Error("unavailable");
+      PROFILE.goal=j.goal;
+      if(first){ window.scrollTo(0,0); await openStudent(); } else go("home");
+    }catch(e){
+      if(e.message==="expired"){ forgetStudent(); location.reload(); return; }
+      err.hidden=false; err.textContent="저장하지 못했어요. 입력한 내용은 그대로예요. 다시 시도해 주세요.";
+      fields.forEach(c=>c.disabled=false); ok.textContent=first?"시작하기":"저장하기";
+    }
+  };
   const f=el("form","onb ob2");
   if(first){ const sk=el("button","obskip","건너뛰기"); sk.type="button"; sk.onclick=()=>save({skip:1}); f.append(obTop(2,sk)); }
-  else { const bk=el("button","back","‹ 뒤로"); bk.type="button"; bk.onclick=()=>go("pubset"); f.append(bk); }
+  else { const bk=el("button","back","‹ 뒤로"); bk.type="button"; bk.onclick=()=>go(studentToken?"home":"pubset"); f.append(bk); }
   f.append(el("h1",null,"목표가 뭐예요?"));
   const pickBtns=(cls,list,key,label,cb)=>{ const c=el("div",cls); c.setAttribute("role","group"); c.setAttribute("aria-label",label); list.forEach(([v,t])=>{ const b=el("button",null,t); b.type="button"; b.setAttribute("aria-pressed",String(G[key]===v)); b.onclick=()=>{ G[key]= G[key]===v? undefined : v; [...c.children].forEach((x,i)=>x.setAttribute("aria-pressed",String(list[i][0]===G[key]))); if(cb) cb(); }; c.append(b); }); return c; };
   /* 한 줄: 왼쪽 이름, 오른쪽 값. 줄 전체를 누르면 기기의 고르기 창이 열려요 */
@@ -1336,9 +1501,11 @@ function pubGoal(app){
   const draw=()=>{ rows.textContent=""; const L={o:[["오버롤","o"]],e:[["이치","e"]],b:[["오버롤","o"],["이치","e"]],s:GS.map(x=>[x[1],x[0]])}[G.k]||[]; L.forEach(([t,k])=>rows.append(score(t,k,4))); rows.hidden=!L.length; tip.hidden=!["e","b"].includes(G.k); };
   s1.append(pickBtns("obseg",[["o","오버롤"],["e","이치"],["b","둘 다"],["s","과목별"],["x","미정"]],"k","목표 점수 기준",()=>draw()),rows,tip); draw();
   sec("목적").append(pickBtns("obgrid",GW.map(x=>[x,x]),"w","목적"));
-  const dt=el("input"); dt.type="date"; dt.id="g-x"; dt.min=today(); dt.value=G.x||""; dt.onchange=()=>{ G.x=dt.value||undefined; }; dt.onclick=()=>{ try{ dt.showPicker(); }catch(_){} };
+  const dt=el("input"); dt.type="date"; dt.id="g-x"; dt.min=G.x && G.x<today()?G.x:today(); dt.value=G.x||""; dt.onchange=()=>{ G.x=dt.value||undefined; }; dt.onclick=()=>{ try{ dt.showPicker(); }catch(_){} };
   const nr=el("div","obrows"); nr.append(line("시험 날짜",dt,()=>{ if(!dt.value) return ""; const [y,m,d]=dt.value.split("-"); return `${y}년 ${+m}월 ${+d}일`; }),score("지금 오버롤","no",3),score("지금 스피킹","ns",3)); const s3=sec("시험"); s3.append(nr);
-  const ok=el("button","btn primary",first?"시작하기":"저장하기"); ok.type="submit"; const ft=el("div","obfoot"); ft.append(ok); f.append(ft);
+  const ok=el("button","btn primary",first?"시작하기":"저장하기"); ok.type="submit"; const ft=el("div","obfoot");
+  if(studentToken) ft.append(el("p","obtip","입력한 목표와 시험 정보는 강은수 선생님이 수업 준비를 위해 확인해요."),err);
+  ft.append(ok); f.append(ft);
   f.onsubmit=e=>{ e.preventDefault(); const use={o:["o"],e:["e"],b:["o","e"],s:["L","R","W","S"]}[G.k]||[], g={}; if(G.k) g.k=G.k; [...use,"w","x","no","ns"].forEach(k=>{ if(G[k]) g[k]=G[k]; }); save(Object.keys(g).length? g : {skip:1}); };
   app.append(f);
 }
@@ -4609,7 +4776,7 @@ window.addEventListener("hashchange",()=>{ if(window.BANDUP_SLUG) return; const 
 if("serviceWorker" in navigator && location.protocol==="https:" && !/claude|claudeusercontent/.test(location.hostname)){
   navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
-setTimeout(function waitD(){ if(typeof D!=="undefined" && D && D.slug){ capPending(); inboxPull(); cloudBoot(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && Date.now()-inboxLast>3000) inboxPull(); }); window.addEventListener("bandup-open",()=>{ if(Date.now()-inboxLast>1500) inboxPull(); }); } else setTimeout(waitD,150); },150);
+function startBackground(){ capPending(); inboxPull(); cloudBoot(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && Date.now()-inboxLast>3000) inboxPull(); }); window.addEventListener("bandup-open",()=>{ if(Date.now()-inboxLast>1500) inboxPull(); }); }
 (function autoUpdate(){
   const cur=((document.querySelector('script[src*="app.js?v="]')||{}).src||"").split("v=")[1]; if(!cur) return; let last=0; const day0=today();
   const check=()=>{ if(document.visibilityState!=="visible") return; if(MT || REC) return; /* 모의고사·녹음 중에는 새로고침하지 않아요 */ if(today()!==day0){ const a=document.activeElement; if(!(a && /INPUT|TEXTAREA/.test(a.tagName))){ location.reload(); return; } } if(Date.now()-last<60000) return; last=Date.now();

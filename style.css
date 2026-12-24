@@ -1721,3 +1721,20 @@ body:has(.ob2){padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.ob2{
 .cal-d.empty{visibility:hidden;background:none;border:0;box-shadow:none;padding:0;margin:0;min-height:0;height:0}.cal-d.exam::after{line-height:1;bottom:-12px}.cal-grid:has(.exam){row-gap:7px}
 .pmseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:13px;background:var(--line)}.pmseg button{border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--muted);min-height:42px;border-radius:10px;cursor:pointer}.pmseg button[aria-pressed="true"]{background:var(--surface);color:var(--blue);box-shadow:0 1px 3px rgba(31,27,58,.12)}
 .pmin{margin-top:0}.pmlist{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:14px}.pmlist button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:14px;line-height:1.45;color:var(--ink);padding:11px 14px;cursor:pointer}.pmlist button:first-child{border-top:0}.pmlist button[aria-pressed="true"]{background:var(--blue-soft);color:var(--blue);font-weight:700}
+
+/* 학생 인증 */
+.student-login .access-title{display:grid;gap:8px;margin:10px 0 6px}
+.access-title p{margin:0;font-size:15px;line-height:1.55;word-break:keep-all}
+.student-login .onb-f{gap:9px;min-width:0}
+.student-login .onb-f input{min-height:54px;min-width:0}
+.student-login input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.access-code{position:relative}
+.student-login .access-code input:not([type=checkbox]){padding-right:62px}
+.access-show,.student-logout{border:none;cursor:pointer;background:none;font:inherit}
+.access-show{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-width:50px;min-height:44px;font-size:14px;color:var(--blue);font-weight:600}
+.student-logout{justify-self:center;color:var(--muted);font-size:14px;min-height:44px}
+.student-login .obfoot .obtip{text-align:center;word-break:keep-all}
+.ob2 .obfoot .btn{min-height:50px}
+.ob2 .obfoot .btn:disabled{opacity:.65}
+.obrow:focus-within{box-shadow:inset 0 0 0 2px var(--blue)}
+.student-login .onb-f label{font-size:15px;font-weight:700}
