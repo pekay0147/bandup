@@ -778,7 +778,7 @@ let grCache;
 /* 분석 API와 검증기는 요청 한 건에 문장 하나만 처리한다. */
 function grSentences(raw){
   const out=[];
-  for(const paragraph of raw.trim().split(/\n\s*\n/)){
+  for(const paragraph of raw.trim().split(/\n\s*\n|\r?\n(?=\s*["“(]?[A-Z])/)){
     const s=paragraph.replace(/\s+/g," ").trim();
     if(!s) continue;
     let from=0;
@@ -865,14 +865,43 @@ function grErrorMessage(code,seconds){
   }
 }
 const grBatch={text:"",rows:[],job:null,paint:null};
+// 공통 화면은 한 번에 한 문장만 보내고 분당 한도에 막힌 문장에서 한 번만 재개해요.
+async function grSequentialRequest(send,job,active,report){
+  const pause=async seconds=>{
+    const until=Date.now()+seconds*1000;
+    while(active()&&Date.now()<until){
+      const left=until-Date.now();
+      report("AI 요청 한도에 도달했어요. "+Math.ceil(left/1000)+"초 후 이 문장부터 이어서 분석해요.");
+      await new Promise(ok=>setTimeout(ok,Math.min(1000,left)));
+    }
+  };
+  if(job.sent)await new Promise(ok=>setTimeout(ok,700));
+  for(let attempt=0;attempt<2;attempt++){
+    if(!active())throw new Error("cancelled");
+    job.sent=true;
+    report("분석하는 중…");
+    try{return await send();}
+    catch(e){
+      if(attempt||!["parse_rate_limit","http 429"].includes(e?.message))throw e;
+      const delay=Number.isInteger(e.retryAfter)&&e.retryAfter>0?e.retryAfter:60;
+      if(delay>60)throw e;
+      await pause(delay);
+    }
+  }
+}
 function renderSentenceParser(app){
   const state=grBatch, key="bandup-parse-"+slug+"-v5";
+  const shared=window.BANDUP_START===true;
   if(!grCache){const old=store.get(key,[]);grCache=Array.isArray(old)?old:[];}
   const cached=t=>grCache.find(item=>item?.text===t&&grValid(item.A,t))?.A;
   const read=async t=>{
     const hit=cached(t);
     if(hit)return hit;
-    const A=aiMock()?GR_SAMPLE:await aiPost("parse",JSON.stringify({s:slug,text:t}),"application/json",aiBase()||aiRemote());
+    const send=()=>aiPost("parse",JSON.stringify({s:slug,text:t}),"application/json",aiBase()||aiRemote());
+    const job=state.job;
+    const A=aiMock()?GR_SAMPLE:shared?await grSequentialRequest(send,job,
+      ()=>state.job===job&&box.isConnected,
+      msg=>{job.msg=job.prefix+msg;status.textContent=job.msg;status.hidden=false;}):await send();
     if(!grValid(A,t)) throw new Error("invalid_analysis");
     if(!aiMock()){
       grCache=[{text:t,A},...grCache.filter(o=>o?.text!==t)].slice(0,100);
@@ -887,8 +916,14 @@ function renderSentenceParser(app){
     const b=el("button","btn"+(primary?" primary":""),label);b.type="button";b.onclick=fn;return b;
   };
   const controls=el("div","gpzrow"),goB=button("분석하기",()=>start(),true);
+  const stopB=button("중지",()=>{
+    if(!state.job)return;
+    for(const r of state.rows)if(!r.fix&&!r.error&&!(r.pair||[r]).every(p=>p.A))r.started=false;
+    state.job=null;paint();
+  });
   const status=el("p","small muted"), results=el("div","gpzresults");
   status.setAttribute("role","status");controls.append(goB);box.append(ta,controls,status,results);app.append(box);
+  if(shared)controls.append(stopB);
   const fit=()=>{ta.style.height="auto";ta.style.height=Math.min(230,Math.max(102,ta.scrollHeight+3))+"px";};
   fit();
   function diagram(host,t,A){
@@ -903,6 +938,7 @@ function renderSentenceParser(app){
     if(!box.isConnected)return;
     const rows=state.rows, job=state.job;
     goB.disabled=!!job;
+    stopB.hidden=!job;
     status.textContent=job?.msg||"";
     status.hidden=!status.textContent;
     if(!rows.length)results.replaceChildren();
@@ -947,7 +983,8 @@ function renderSentenceParser(app){
     const pending=rows.filter(r=>!r.started);
     if(!job&&pending.length){
       const more=el("div","gpzrow");
-      more.append(button("다음 "+Math.min(3,pending.length)+"문장 분석하기",()=>start(pending.slice(0,3)),true));results.append(more);
+      const next=shared?pending:pending.slice(0,3);
+      more.append(button("다음 "+next.length+"문장 분석하기",()=>start(next),true));results.append(more);
     }
   }
   state.paint=paint;
@@ -960,9 +997,8 @@ function renderSentenceParser(app){
       if(!texts.length){status.hidden=false;status.textContent="문장을 먼저 넣어 주세요.";ta.focus();return;}
       state.rows=texts.map(text=>({text}));
     }
-    // 한 번에 세 문장씩 순서대로 처리해 긴 지문으로 일일 한도를 모두 쓰지 않도록 한다.
-    const queue=retry||state.rows.slice(0,3), job={msg:""};state.job=job;
-    const active=()=>state.job===job;
+    const queue=retry||(shared?state.rows:state.rows.slice(0,3)), job={msg:"",prefix:"",sent:false};state.job=job;
+    const active=()=>state.job===job&&box.isConnected;
     const fallback=e=>["invalid_analysis","parse_too_large"].includes(e?.message);
     const stop=e=>["daily_limit","parse_daily_limit","not_student","full","need_login","server_not_ready",
       "parse_rate_limit","parse_unavailable","busy","failed","http 429","http 500","http 502","http 503","http 504"].includes(e?.message);
@@ -970,6 +1006,7 @@ function renderSentenceParser(app){
       for(const r of queue){
         if(!active())return;
         const prefix=state.rows.length>1?(state.rows.indexOf(r)+1)+" / "+state.rows.length+" · ":"";
+        job.prefix=prefix;
         r.started=true;r.error="";
         job.msg=prefix+"분석하는 중…";state.paint();
         if(!/[a-z]/i.test(r.text)){r.error="bad_text";continue;}
@@ -1023,7 +1060,7 @@ function renderSentenceParser(app){
 
 function renderParser(app){
   if(!D.gparse){ go("home"); return; }
-  if(window.BANDUP_SENTENCES===true){ renderSentenceParser(app); return; }
+  if(window.BANDUP_START===true||window.BANDUP_SENTENCES===true){ renderSentenceParser(app); return; }
   const box=el("section","sec gpz"); box.append(secHead("문법 분석기","문장성분 · 품사"));
   const ta=el("textarea","gpzin"); ta.placeholder="The young teacher gave her students a difficult test yesterday."; ta.value=GMR.text; ta.rows=2;
   const row=el("div","gpzrow"), goB=el("button","btn primary","분석하기"); goB.type="button"; row.append(goB);
