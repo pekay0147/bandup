@@ -637,7 +637,7 @@ function grValid(A,text){
     return c.words.every(w=>typeof w?.w==="string" && grTokens(w.w) && !/\s/.test(w.w) && GR_POS.includes(w.pos_ko) &&
       (w.head===undefined || typeof w.head==="boolean") && (w.note==null || typeof w.note==="string")) &&
       c.words.filter(w=>w.head).length===1 && grTokens(c.text)===grTokens(c.words.map(w=>w.w).join(" "));
-  }) && grTokens(A.chunks.map(c=>c.text).join(" "))===grTokens(text) && grOneVerb(A);
+  }) && grTokens(A.chunks.map(c=>c.text).join(" "))===grTokens(text) && (A.loose===true || grOneVerb(A)); // loose: 절 나누기만 확실하지 않은 답
 }
 // 연결어로 절을 나눠요. "When she left, I cried"처럼 연결어가 앞에 오면 두 번째 주어에서 나눠요.
 function grClauses(chunks){
@@ -958,7 +958,7 @@ function renderSentenceParser(app){
         job.msg=prefix+"분석하는 중…";state.paint();
         if(!/[a-z]/i.test(r.text)){r.error="bad_text";continue;}
         const pair=grClausePair(r.text);
-        if(!r.pair&&!cached(r.text)&&pair&&(r.text.length>300||pair.every(t=>cached(t))))r.pair=pair.map(text=>({text}));
+        if(!r.pair&&!cached(r.text)&&pair&&r.text.length>300)r.pair=pair.map(text=>({text}));
         if(!r.pair){
           if(r.text.length>300){r.error="too_long_text";continue;}
           try{

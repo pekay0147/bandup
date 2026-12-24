@@ -646,7 +646,7 @@ function grValid(A,text){
     return c.words.every(w=>typeof w?.w==="string" && grTokens(w.w) && !/\s/.test(w.w) && GR_POS.includes(w.pos_ko) &&
       typeof w.head==="boolean" && /[가-힣]/.test(w.ko||"") && /[가-힣]/.test(w.note||"")) &&
       c.words.filter(w=>w.head).length===1 && grTokens(c.text)===grTokens(c.words.map(w=>w.w).join(" "));
-  }) && grTokens(A.chunks.map(c=>c.text).join(" "))===grTokens(text) && grOneVerb(A);
+  }) && grTokens(A.chunks.map(c=>c.text).join(" "))===grTokens(text) && (A.loose===true || grOneVerb(A)); // loose: 절 나누기만 확실하지 않은 답
 }
 // 연결어로 절을 나눠요. "When she left, I cried"처럼 연결어가 앞에 오면 두 번째 주어에서 나눠요.
 function grClauses(chunks){
@@ -812,7 +812,7 @@ function grValidV5(A,text){
     return c.words.every(w=>typeof w?.w==="string" && grTokens(w.w) && !/\s/.test(w.w) && GR_POS.includes(w.pos_ko) &&
       (w.head===undefined || typeof w.head==="boolean") && (w.note==null || typeof w.note==="string")) &&
       c.words.filter(w=>w.head).length===1 && grTokens(c.text)===grTokens(c.words.map(w=>w.w).join(" "));
-  }) && grTokens(A.chunks.map(c=>c.text).join(" "))===grTokens(text) && grOneVerbV5(A);
+  }) && grTokens(A.chunks.map(c=>c.text).join(" "))===grTokens(text) && (A.loose===true || grOneVerbV5(A)); // loose: 절 나누기만 확실하지 않은 답
 }
 function grOneVerbV5(A){
   return grClauses(A.chunks).every(clause=>{
@@ -889,6 +889,37 @@ function grClausePair(text){
   const {a,b}=pairs.sort((x,y)=>x.weight-y.weight)[0];
   return [a,b];
 }
+// 목적어가 없는 연결동사 문장에서 형용사를 보충하는 to부정사를 목적격 보어로 표시하지 않는다.
+// 원문과 저장된 응답은 그대로 두고, 분석 그림의 상위 묶음만 정리한다.
+function grDisplayChunks(chunks){
+  const join=new Set();
+  for(const clause of grClauses(chunks)){
+    if(clause.some(c=>["O","IO","DO"].includes(c.role)))continue;
+    for(let i=1;i<clause.length;i++){
+      const adj=clause[i-1],inf=clause[i];
+      if(adj.role!=="C"||inf.role!=="OC"||!adj.words.some(w=>w.head&&w.pos_ko==="형용사"))continue;
+      if(inf.words[0]?.w.toLowerCase()!=="to"||!inf.words.slice(1).some(w=>w.pos_ko==="동사"))continue;
+      if(!clause.slice(0,i-1).some(c=>c.role==="V"&&c.words.some(w=>/^(?:am|is|are|was|were|be|been|being|'m|'s|'re|feel|feels|felt|seem|seems|seemed|appear|appears|appeared|become|becomes|became|look|looks|looked|remain|remains|remained)$/i.test(w.w))))continue;
+      join.add(inf);
+    }
+  }
+  const out=[];
+  for(const c of chunks){
+    if(!join.has(c)){out.push({...c});continue;}
+    const adj=out[out.length-1];
+    adj.parts=[
+      {n:adj.words.length,phrase_ko:adj.phrase_ko,func_ko:"보어",ko:adj.ko},
+      {n:c.words.length,phrase_ko:"to부정사구",func_ko:"형용사 보충",ko:c.ko}
+    ];
+    adj.text+=" "+c.text;
+    adj.phrase_ko="형용사구";
+    adj.words=adj.words.concat(c.words.map((w,i)=>({...w,head:false,
+      pos_ko:i===0?"부정사 표지":w.pos_ko,
+      note:i===0?"형용사의 내용을 보충하는 to부정사를 이끌어요.":w.note})));
+    adj.ko=[adj.ko,c.ko].filter(Boolean).join(" · ");
+  }
+  return out;
+}
 const grBatch={text:"",rows:[],job:null,paint:null};
 function renderSentenceParser(app){
   const state=grBatch, key="bandup-parse-"+slug+"-v6b", ok=(A,t)=>A&&A.source? grValid(A,t) : grValidV5(A,t);
@@ -924,7 +955,7 @@ function renderSentenceParser(app){
     return aiErrMsg(new Error(m));
   };
   function diagram(host,t,A){
-    const display={...A,chunks:A.chunks.map(c=>({...c}))};
+    const display={...A,chunks:grDisplayChunks(A.chunks)};
     grPunct(display,t);
     const wrap=el("div","gpzscroll"),note=el("p","muted small gpznote","");
     host.append(el("p","muted small",A.ko),wrap,note);grDraw(wrap,display,note);
@@ -1005,7 +1036,7 @@ function renderSentenceParser(app){
         job.msg=prefix+"분석하는 중…";state.paint();
         if(!/[a-z]/i.test(r.text)){r.error="bad_text";continue;}
         const pair=grClausePair(r.text);
-        if(!r.pair&&!cached(r.text)&&pair&&(r.text.length>300||pair.every(t=>cached(t))))r.pair=pair.map(text=>({text}));
+        if(!r.pair&&!cached(r.text)&&pair&&r.text.length>300)r.pair=pair.map(text=>({text}));
         if(!r.pair){
           if(r.text.length>300){r.error="too_long_text";continue;}
           try{

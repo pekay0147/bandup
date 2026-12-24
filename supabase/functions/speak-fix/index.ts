@@ -311,7 +311,7 @@ phrase_ko: ${PARSE_PHRASES.join("|")}
 pos_ko: ${PARSE_POS.join("|")}
 
 - Identify main predicates and clause boundaries first. Output contiguous non-overlapping chunks in surface order covering all original words exactly once, preserving spelling and case. Ignore sentence punctuation. Split contractions into grammatical parts without expanding (I'm => I + 'm, don't => do + n't). Use a separate entry in words for each part.
-- First assign sentence components for highlighting, then annotate words inside them. Never number roles. Give each clause its own S and V when a connector joins explicit subject-predicate pairs, with or without a comma. Mark the connector as a separate CONJ (including linking adverbs such as however). "I called but she left" => S V CONJ S V. "I cried because she left" => S V CONJ S V. "When she left, I cried" => CONJ S V S V. "I know that she left" => S V CONJ S V.
+- First assign sentence components for highlighting, then annotate words inside them. Never number roles. For coordinating and adverbial conjunctions with explicit subject-predicate pairs, give each clause its own S and V, with or without a comma. Keep a content clause functioning as subject, object or complement together as ONE noun clause, with or without an overt complementizer. Mark the connector as a separate CONJ (including linking adverbs such as however). "I called but she left" => S V CONJ S V. "I cried because she left" => S V CONJ S V. "When she left, I cried" => CONJ S V S V. "I know that she left" => I/S know/V [that she left]/O 명사절. An infinitive that completes an adjective stays with it: "She feels confident to cancel" => She/S feels/V [confident to cancel]/C 형용사구.
 - One predicate per clause. Never invent a subject for a shared predicate: "I sing and dance" => S V CONJ V. Keep unmarked reported clauses intact: "He said the plan could work, but costs needed to fall." => He/S + said/V + [the plan could work]/O 명사절 + but/CONJ + costs/S + needed/V + [to fall]/O to부정사구. Keep relative clauses inside their antecedent phrase: "[The book that I bought] is good" S 명사구 headed by book. Explain embedded roles in word notes.
 - ONLY the main clause (and each clause joined by a CONJ) owns S, V, O, IO, DO, C, OC chunks. Anything inside a participle phrase, to-infinitive phrase, gerund phrase or relative clause is NEVER a separate top-level chunk: its objects and complements appear only in that chunk's parts. A participle phrase that modifies a noun stays INSIDE that noun's chunk; a participle phrase added after a comma is ONE M chunk (분사구). "Anthropic has published hundreds of discoveries generated with the help of Claude, inviting scientists to investigate the findings with grants." => Anthropic/S + has published/V + [hundreds of discoveries generated with the help of Claude]/O 명사구 with parts hundreds of discoveries(핵심 명사구) + generated with the help of Claude(분사구, 명사 수식) + [inviting scientists to investigate the findings with grants]/M 분사구 with parts inviting(분사) + scientists(목적어) + to investigate the findings(to부정사구, 목적격 보어) + with grants(전치사구, 수식어). Never output O together with IO or DO in one clause, and never IO without DO. verb + person + to-infinitive (invite/ask/tell/want/allow A to do) is O + OC, not IO + DO.
 - Coordinated items form ONE chunk, never one chunk per item: "can include [fridges, central heating, and even washing machines]" => V + O 병렬구조 (and/even are words inside it).
@@ -326,7 +326,70 @@ pos_ko: ${PARSE_POS.join("|")}
 // Compare word boundaries too, allowing punctuation and split contractions.
 const parseTokens = (s: string) => (s.replace(/’/g, "'").replace(/(n't|'(?:m|s|re|ve|ll|d))\b/gi, " $1")
   .match(/'?[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*/gu) ?? []).join(" ");
-function cleanParse(o: Record<string, unknown>, text: string) {
+// 사소한 형식 실수(묶음 이름, 중심어 표시, 단어 하나 차이)는 버리지 않고 고쳐 써요. 단어가 빠진 답은 고칠 수 없어 다시 물어봐요.
+type RawWord = { w: string; pos_ko: string; head?: unknown };
+function guessPhrase(role: string, words: RawWord[]): string {
+  if (words.length === 1) return "한 단어";
+  if (role === "V") return "동사구";
+  const p = words[0].pos_ko;
+  if (p === "전치사") return "전치사구";
+  if (p === "부정사 표지") return "to부정사구";
+  if (p === "동명사") return "동명사구";
+  if (p === "접속사" || p === "의문사") return role === "M" ? "부사절" : "명사절";
+  if (p === "현재분사" || p === "과거분사") return "분사구";
+  const has = (...x: string[]) => words.some(w => x.includes(w.pos_ko));
+  return has("명사", "고유명사", "대명사") ? "명사구" : has("형용사") ? "형용사구" : has("부사") ? "부사구" : "명사구";
+}
+function alignWords(chunks: { words: RawWord[] }[], text: string) {
+  const src = parseTokens(text).split(" "), got: { c: number; w: RawWord; t: string[] }[] = [];
+  chunks.forEach((c, i) => c.words.forEach(w => got.push({ c: i, w, t: parseTokens(w.w).split(" ") })));
+  if (got.flatMap(g => g.t).join(" ") === src.join(" ")) return;
+  // 가장 긴 공통 순서로 맞추고, 남은 자리에서 1:1 로 바뀐 단어만 원래 단어로 되돌려요
+  const n = got.length, m = src.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  const hit = (i: number, j: number) => got[i].t.every((t, k) => src[j + k]?.toLowerCase() === t.toLowerCase());
+  for (let i = n - 1; i >= 0; i--) for (let j = m; j >= 0; j--)
+    L[i][j] = Math.max(L[i + 1][j], j < m ? L[i][j + 1] : 0, hit(i, j) ? L[i + 1][j + got[i].t.length] + got[i].t.length : 0);
+  const keep = new Set<RawWord>(); let i = 0, j = 0, gi: number[] = [], sj: number[] = [];
+  const flush = () => {
+    if (sj.length && gi.length !== sj.length) throw new Error("missing words");
+    sj.forEach((x, k) => { got[gi[k]].w.w = src[x]; keep.add(got[gi[k]].w); });
+    gi = []; sj = [];
+  };
+  while (i < n || j < m) {
+    if (i < n && hit(i, j) && L[i][j] === L[i + 1][j + got[i].t.length] + got[i].t.length) { flush(); keep.add(got[i].w); got[i].w.w = got[i].t.length === 1 ? src[j] : got[i].w.w; j += got[i].t.length; i++; }
+    else if (i < n && L[i][j] === L[i + 1][j]) gi.push(i++);
+    else sj.push(j++);
+  }
+  flush();
+  for (const c of chunks) c.words = c.words.filter(w => keep.has(w));
+}
+function repairParse(o: Record<string, unknown>, text: string) {
+  if (!Array.isArray(o?.chunks)) return o;
+  let chunks = o.chunks.filter((c: Record<string, unknown>) => c && typeof c === "object" && Array.isArray(c.words)) as (Record<string, unknown> & { words: RawWord[] })[];
+  for (const c of chunks) c.words = c.words.filter(w => typeof w?.w === "string" && parseTokens(w.w)).flatMap(w => w.w.trim().split(/\s+/).map(x => ({ ...w, w: x })));
+  alignWords(chunks, text);
+  chunks = chunks.filter(c => c.words.length);
+  for (const c of chunks) {
+    const role = String(c.role);
+    const joined = c.words.map(w => w.w).join(" ");
+    if (typeof c.text !== "string" || parseTokens(c.text) !== parseTokens(joined)) c.text = joined.replace(/ (n't|'(?:m|s|re|ve|ll|d))\b/gi, "$1");
+    const n = c.words.length;
+    if (role === "CONJ" && !c.words.some(w => ["접속사", "부사"].includes(w.pos_ko))) c.words[n - 1].pos_ko = "접속사";
+    if (typeof c.phrase_ko !== "string" || !PARSE_PHRASES.includes(c.phrase_ko) || (n === 1) !== (c.phrase_ko === "한 단어") || (role === "V" && n > 1)) c.phrase_ko = guessPhrase(role, c.words);
+    const want = role === "V" ? ["동사", "현재분사", "과거분사", "조동사"] : role === "CONJ" ? ["접속사", "부사"]
+      : c.phrase_ko === "명사구" ? ["명사", "고유명사", "대명사"] : c.phrase_ko === "전치사구" ? ["전치사"] : c.phrase_ko === "형용사구" ? ["형용사"] : c.phrase_ko === "부사구" ? ["부사"] : ["동사", "동명사", "현재분사", "과거분사"];
+    const heads = c.words.filter(w => w.head === true), strict = role === "V" || role === "CONJ";
+    if (heads.length !== 1 || (strict && !want.includes(heads[0].pos_ko))) {
+      const pool = heads.length > 1 ? heads : c.words;
+      let h: RawWord | undefined;
+      for (const p of want) if (!h) h = pool.find(w => w.pos_ko === p) ?? c.words.find(w => w.pos_ko === p);
+      h ??= heads[0] ?? c.words[n - 1];
+      for (const w of c.words) w.head = w === h;
+    }
+  }
+  return { ...o, chunks };
+}
+function cleanParse(o: Record<string, unknown>, text: string, loose = false) {
   if (typeof o?.ko !== "string" || !o.ko.trim() || !Array.isArray(o.chunks) || !o.chunks.length) throw new Error("missing analysis");
   if (!/[가-힣]/.test(o.ko)) throw new Error("ko not korean"); // 해석이 영어 그대로 오면 버려요
   const chunks = o.chunks.map((c: Record<string, unknown>) => {
@@ -368,34 +431,59 @@ function cleanParse(o: Record<string, unknown>, text: string) {
   };
   for (const c of chunks) {
     if (c.role === "CONJ" || (leading && c.role === "S" && clause.some(x => x.role === "S") && clause.some(x => x.role === "V"))) {
-      checkClause();
+      if (!loose) checkClause();
       leading = c === chunks[0] && c.role === "CONJ";
       clause = [];
     }
     if (c.role !== "CONJ") clause.push(c);
   }
-  checkClause();
+  if (!loose) checkClause();
   const f = o.fix as Record<string, unknown> | null;
   const corrected = typeof f?.corrected === "string" ? f.corrected.trim() : "";
   const fix = corrected && corrected.length <= 300 && typeof f?.why === "string" && f.why.trim()
     ? { corrected, why: f.why.trim().slice(0, 80) } : null;
-  return { ko: o.ko.trim().slice(0, 300), fix, chunks };
+  return { ko: o.ko.trim().slice(0, 300), fix, chunks, ...(loose ? { loose: true } : {}) };
 }
 async function parseSentence(text: string) {
-  let last = "";
-  for (const model of LLM_MODELS) {
-    const body: Record<string, unknown> = { model, temperature: 0, seed: 42, max_completion_tokens: 3000, response_format: { type: "json_object" },
-      messages: [{ role: "system", content: PARSE_SYSTEM }, { role: "user", content: "Sentence: " + JSON.stringify(text) }] };
-    if (model === "openai/gpt-oss-120b") body.reasoning_effort = "medium"; // 절 경계를 틀리지 않게 조금 더 생각하게 해요
-    else if (model.startsWith("openai/gpt-oss")) body.reasoning_effort = "low";
-    else if (model.startsWith("qwen/")) body.reasoning_format = "hidden";
-    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${GROQ_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    if (!r.ok) { last = `${model} ${r.status} ${(await r.text()).slice(0, 200)}`; console.error("parse", last); continue; }
-    try {
-      const j = await r.json();
-      const content = String(j.choices?.[0]?.message?.content ?? "").replace(/<think>[\s\S]*?<\/think>/g, "");
-      return { ...cleanParse(JSON.parse(content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1)), text), llm: model };
-    } catch (e) { last = `${model} bad json ${e}`; console.error("parse", last); }
+  const words = parseTokens(text).split(" "), t0 = Date.now();
+  // 무료 한도는 1분에 쓴 토큰으로 세요. 문장 길이에 맞춰 필요한 만큼만 잡아요.
+  const room = Math.min(4200, 1300 + words.length * 85);
+  const ask = "Sentence: " + JSON.stringify(text) + "\nWords, each used exactly once in this order and never changed: " + JSON.stringify(words);
+  let last = "", hint = "", spare: Record<string, unknown> | null = null;
+  for (let round = 0; round < 2; round++) {
+    let wait = 0;
+    for (const model of LLM_MODELS) {
+      const body: Record<string, unknown> = { model, temperature: round ? 0.3 : 0, seed: 42 + round, max_completion_tokens: room, response_format: { type: "json_object" },
+        messages: [{ role: "system", content: PARSE_SYSTEM }, { role: "user", content: ask + hint }] };
+      if (model === "openai/gpt-oss-120b") body.reasoning_effort = words.length > 28 ? "low" : "medium"; // 긴 문장은 답이 중간에 끊기지 않게 해요
+      else if (model.startsWith("openai/gpt-oss")) body.reasoning_effort = "low";
+      else if (model.startsWith("qwen/")) body.reasoning_format = "hidden";
+      let r: Response;
+      try { r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${GROQ_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+      catch (e) { last = `${model} ${e}`; console.error("parse", last); continue; }
+      if (!r.ok) {
+        last = `${model} ${r.status} ${(await r.text()).slice(0, 300)}`; console.error("parse", last);
+        const sec = Number(r.headers.get("retry-after"));
+        if (r.status === 429 && sec > 0 && sec <= 25) wait = wait ? Math.min(wait, sec) : sec;
+        continue;
+      }
+      let raw: Record<string, unknown> | null = null;
+      try {
+        const j = await r.json();
+        const content = String(j.choices?.[0]?.message?.content ?? "").replace(/<think>[\s\S]*?<\/think>/g, "");
+        raw = repairParse(JSON.parse(content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1)), text);
+        return { ...cleanParse(raw!, text), llm: model };
+      } catch (e) {
+        const why = e instanceof Error ? e.message : String(e);
+        last = `${model} rejected: ${why}`; console.error("parse", last);
+        hint = `\nA previous answer was rejected (${why.slice(0, 80)}). Check that rule carefully.`;
+        if (raw && !spare) try { spare = { ...cleanParse(raw, text, true), llm: model }; } catch { /* 이 답은 쓸 수 없어요 */ }
+      }
+    }
+    // 절 나누기만 어긋난 답이 있으면 분석 실패 대신 보여 줘요. 한도에 걸렸을 때만 조금 기다렸다가 한 번 더 해요.
+    if (spare) return spare;
+    if (round || (wait && Date.now() - t0 + wait * 1000 > 45_000)) break;
+    if (wait) await new Promise(ok => setTimeout(ok, wait * 1000 + 300));
   }
   throw new Busy(last);
 }
