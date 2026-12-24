@@ -20,7 +20,7 @@ const GROQ_KEY = Deno.env.get("GROQ_API_KEY") ?? "";
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SB_SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const num = (k: string, d: number) => Number(Deno.env.get(k) ?? d);
-// Groq 무료(2026-11 콘솔): LLM 모델마다 하루 20만 토큰·분당 8천 토큰, Whisper 모델마다 하루 음성 28,800초.
+// 앱 요청 횟수 한도입니다. 실제 모델별 요청·음성 시간 한도는 Groq 조직의 Limits에서 확인하세요.
 const STT_DAILY = num("AI_STT_DAILY", 80);    // 학생 1명당 받아쓰기 (모의고사 1회 ≈ 18번)
 const STT_TOTAL = num("AI_STT_TOTAL", 1000);  // 모든 학생 합계 받아쓰기
 const FIX_DAILY = num("AI_FIX_DAILY", 9);     // 학생 1명당 Part 첨삭 (모의고사 1회 = 3번)
@@ -114,11 +114,11 @@ class Busy extends Error {}
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-rec-key, x-user-token",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-rec-key, x-user-token, x-student-session",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 const reply = (status: number, obj: unknown) =>
-  new Response(JSON.stringify(obj), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
+  new Response(JSON.stringify(obj), { status, headers: { ...CORS, "Cache-Control": "no-store", "Content-Type": "application/json; charset=utf-8" } });
 
 // ---------- 하루 사용 횟수 (ai_usage 표, supabase/ai_usage.sql) ----------
 // 표가 없거나 오류가 나면 제한 없이 통과시켜요 (기능이 멈추지 않게). Groq 자체 한도는 그대로 적용돼요.
@@ -401,6 +401,7 @@ async function parseSentence(text: string) {
 }
 
 async function wantsRec(slug: string): Promise<boolean> {
+  if (sharedStudent(slug)) return false; // No teacher recording uploads from the shared page.
   const c = flags.get(slug);
   if (c && Date.now() - c.at < 600_000) return c.rec;
   let rec = false;
@@ -484,11 +485,115 @@ async function listMocks(slugs: string[], days: number, maxMocks = 40) {
 async function recSlugs(only: string) { return only ? [only] : (await sbList("")).filter((x) => x.id === null).map((x) => x.name); }
 const adminOk = (req: Request, url: URL) => !!REC_KEY && (req.headers.get("x-rec-key") ?? url.searchParams.get("key")) === REC_KEY;
 
+// Student access. Personal links are identifiers, never credentials.
+// Keep this in the same file for the dashboard's single-file deployment.
+const sharedStudent = (s: string) => /^bu-[a-f0-9]{32}$/.test(s);
+const studentName = (s: unknown) => typeof s === "string" ? s.trim().normalize("NFC").replace(/\s+/g, " ") : "";
+const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const randomString = (length: number) => Array.from(crypto.getRandomValues(new Uint8Array(length)), n => alphabet[n % 32]).join("");
+async function digest(value: string) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, "0")).join("");
+}
+async function accessDb(action: string, params: Record<string, unknown>) {
+  const r = await fetch(SB_URL + "/rest/v1/rpc/bu_access", {
+    method: "POST", headers: sbHead("application/json"),
+    body: JSON.stringify({ p_action: action, ...params }),
+  });
+  if (!r.ok) throw new Error("access unavailable");
+  const result = await r.json();
+  if (!result || typeof result !== "object" || Array.isArray(result)) throw new Error("bad access response");
+  return result;
+}
+async function sessionHash(req: Request) {
+  const token = req.headers.get("x-student-session") || "";
+  return /^[A-Z2-9]{52}$/.test(token) ? await digest(token) : "";
+}
+function studentGoal(input: unknown) {
+  if (!input || Array.isArray(input) || typeof input !== "object") return null;
+  const g = input as Record<string, unknown>;
+  const scores: Record<string, string[]> = { o: ["o"], e: ["e"], b: ["o","e"], s: ["L","R","W","S"] };
+  if ("skip" in g || typeof g.k !== "string" || !Object.hasOwn(scores, g.k)) return null;
+  if (typeof g.w !== "string" || !["유학","이민·비자","취업","교환학생","그냥 공부","기타"].includes(g.w)) return null;
+  if (scores[g.k].some(key => typeof g[key] !== "string")) return null;
+  const out: Record<string, string> = { k: g.k, w: g.w };
+  if (g.x !== undefined) {
+    if (typeof g.x !== "string" || !/^\d{4}-\d\d-\d\d$/.test(g.x) ||
+        !Number.isFinite(Date.parse(g.x)) || new Date(g.x).toISOString().slice(0,10) !== g.x) return null;
+    out.x = g.x;
+  }
+  for (const key of [...(scores[out.k] || []), "no", "ns"]) {
+    const v = g[key];
+    if (v === undefined) continue;
+    if (typeof v !== "string" || !/^[3-9]\.[05]$/.test(v) || +v > 9 || (+v < 4 && key.length === 1)) return null;
+    out[key] = v;
+  }
+  return out;
+}
+async function studentAccess(req: Request) {
+  const b = await req.json().catch(() => null);
+  if (!b || typeof b !== "object") return reply(400, { error: "bad_request" });
+  const action = b.action, slug = b.slug ?? "";
+  if (typeof slug !== "string" || (slug && !sharedStudent(slug))) return reply(400, { error: "bad_request" });
+  const args: Record<string, unknown> = { p_slug: slug };
+  let code = "", token = "";
+  if (["list","issue","rotate","disable"].includes(action)) {
+    if (!REC_KEY || req.headers.get("x-rec-key") !== REC_KEY) return reply(401, { error: "bad_key" });
+    if (action === "issue") {
+      const name = studentName(b.name);
+      if (!name || name.length > 40) return reply(400, { error: "bad_name" });
+      if (slug) return reply(400, { error: "bad_request" });
+      args.p_slug = "bu-" + crypto.randomUUID().replaceAll("-", "");
+      args.p_name = name;
+    }
+    if (action === "issue" || action === "rotate") {
+      code = randomString(16);
+      args.p_code_hash = await digest(code);
+    }
+  } else if (action === "login") {
+    const name = studentName(b.name);
+    const entered = typeof b.code === "string" ? b.code.replace(/[-\s]/g, "").toUpperCase() : "";
+    if (!name || name.length > 40 || !/^[A-Z2-9]{16}$/.test(entered)) return reply(401, { error: "invalid" });
+    token = randomString(52);
+    args.p_name = name;
+    args.p_code_hash = await digest(entered);
+    args.p_session_hash = await digest(token);
+  } else if (["session","goal","logout"].includes(action)) {
+    args.p_session_hash = await sessionHash(req);
+    if (action === "goal") {
+      args.p_goal = studentGoal(b.goal);
+      if (!args.p_goal || !slug) return reply(400, { error: "bad_goal" });
+      args.p_first = b.first === true;
+    }
+  } else return reply(400, { error: "bad_request" });
+
+  const result = await accessDb(action, args);
+  if (result.error) return reply(result.error === "rate_limit" ? 429 :
+    ["invalid","expired"].includes(result.error) ? 401 : 400, { error: result.error });
+  if (code) result.code = code.match(/.{4}/g)!.join("-");
+  if (token) result.token = token;
+  return reply(200, result);
+}
+
+// Existing personal links use their original check. Shared accounts require a server session.
+async function hasStudentAccess(req: Request, slug: string) {
+  if (!sharedStudent(slug)) return isStudent(slug);
+  if (BLOCK.has(slug)) return false;
+  try {
+    const result = await accessDb("session", { p_slug: slug, p_session_hash: await sessionHash(req) });
+    return !result.error && result.slug === slug && !!studentGoal(result.goal);
+  } catch { return false; }
+}
+
 // ---------- HTTP ----------
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "");
+  if (req.method === "POST" && path.endsWith("/access")) {
+    try { return await studentAccess(req); }
+    catch { return reply(503, { error: "access_unavailable" }); }
+  }
   const onlySlug = (url.searchParams.get("s") ?? "").replace(/[^a-z0-9-]/g, "");
   const days = Math.min(90, Number(url.searchParams.get("days")) || 30);
   if (req.method === "GET" && path.endsWith("/recs")) { // 선생님: 학생별 모의고사 녹음
@@ -497,7 +602,7 @@ Deno.serve(async (req) => {
     catch (e) { console.error("recs", e); return reply(500, { error: "failed" }); }
   }
   if (req.method === "GET" && path.endsWith("/mine")) { // 학생: 내 모의고사 녹음 + 선생님 코멘트
-    if (!onlySlug || !(await isStudent(onlySlug)) || !(await wantsRec(onlySlug))) return reply(403, { error: "not_allowed" });
+    if (!onlySlug || !(await hasStudentAccess(req, onlySlug)) || !(await wantsRec(onlySlug))) return reply(403, { error: "not_allowed" });
     try { return reply(200, { mocks: await listMocks([onlySlug], days, 20) }); }
     catch (e) { console.error("mine", e); return reply(500, { error: "failed" }); }
   }
@@ -515,7 +620,7 @@ Deno.serve(async (req) => {
     const fd = await req.formData().catch(() => null);
     if (!fd) return reply(400, { error: "bad_request" });
     const slug = String(fd.get("s") ?? "").replace(/[^a-z0-9-]/g, "");
-    if (!slug || !(await isStudent(slug)) || !(await wantsRec(slug))) return reply(403, { error: "not_allowed" });
+    if (!slug || !(await hasStudentAccess(req, slug)) || !(await wantsRec(slug))) return reply(403, { error: "not_allowed" });
     const audio = fd.get("audio"), m = safeId(String(fd.get("m") ?? ""));
     if (!(audio instanceof Blob) || !audio.size || !m) return reply(400, { error: "bad_request" });
     if (audio.size > MAX_AUDIO) return reply(413, { error: "too_long" });
@@ -542,7 +647,7 @@ Deno.serve(async (req) => {
       if (audio.size > MAX_AUDIO) return reply(413, { error: "too_long" });
       if (slug === PUBLIC_SLUG) { const no = await publicGate(req, "stt"); if (no) return no; }
       else {
-        if (!(await isStudent(slug))) return reply(403, { error: "not_student" });
+        if (!(await hasStudentAccess(req, slug))) return reply(403, { error: "not_student" });
         if (!(await bump(`stt:${slug}`, STT_DAILY))) return reply(429, { error: "daily_limit" });
         if (!(await bump("stt:total", STT_TOTAL))) return reply(503, { error: "busy" });
       }
@@ -561,7 +666,7 @@ Deno.serve(async (req) => {
       const text = (typeof b?.text === "string" ? b.text : "").replace(/\s+/g, " ").trim();
       if (!text) return reply(400, { error: "no_text" });
       if (text.length > 300) return reply(413, { error: "too_long_text" });
-      if (!(await isStudent(slug))) return reply(403, { error: "not_student" });
+      if (!(await hasStudentAccess(req, slug))) return reply(403, { error: "not_student" });
       if (!(await bump(`parse:${slug}`, PARSE_DAILY))) return reply(429, { error: "daily_limit" });
       if (!(await bump("parse:total", PARSE_TOTAL))) return reply(503, { error: "busy" });
       return reply(200, await parseSentence(text));
@@ -576,7 +681,7 @@ Deno.serve(async (req) => {
     if (!items.length || !items.every((x: { text: string }) => x.text)) return reply(400, { error: "no_text" });
     if (slug === PUBLIC_SLUG) { const no = await publicGate(req, "fix"); if (no) return no; }
     else {
-      if (!(await isStudent(slug))) return reply(403, { error: "not_student" });
+      if (!(await hasStudentAccess(req, slug))) return reply(403, { error: "not_student" });
       if (!(await bump(`fix:${slug}`, FIX_DAILY))) return reply(429, { error: "daily_limit" });
       if (!(await bump("fix:total", FIX_TOTAL))) return reply(503, { error: "busy" });
     }

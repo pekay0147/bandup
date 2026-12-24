@@ -29,14 +29,41 @@ audio{width:100%}.err{color:var(--red);font-size:14px}
 .rev textarea{min-height:70px;resize:vertical}
 textarea.note{min-height:44px;resize:vertical;font-size:14px}.rev label{display:flex;gap:8px;align-items:center;font-size:14px}
 .rev label input{flex:none;width:18px;height:18px}.saved{font-size:13px;color:var(--green)}
+[hidden]{display:none!important}
+#members,#issue,#issued,#students,.student-card,#issue label{display:grid;gap:10px;min-width:0}
+#members h2{margin:12px 0 0;font-size:19px}
+#issue,.student-card,#issued{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+#issue input{min-width:0;width:100%}
+#issue label{font-size:14px;font-weight:600;gap:5px}
+#issue input{font-size:16px;font-weight:400}
+#issued{background:var(--soft);overflow-wrap:anywhere}
+#issued code{font-size:18px;font-weight:700;color:var(--blue);letter-spacing:.02em}
+.student-card{gap:5px;font-size:15px}
+.student-card .bar{justify-content:space-between;align-items:center}
+.student-card .bar:last-child{justify-content:flex-start;margin-top:8px}
+.student-card button{font-size:14px}
 </style></head><body>
 <main class="wrap">
   <div><h1>밴드업 녹음함</h1><p class="sub">모의고사 1회씩 묶어서 보여요. 들어 보고 코멘트를 남기면 학생 앱에 바로 보여요.</p></div>
   <form class="bar" id="f">
     <input id="key" type="password" placeholder="관리자 키 (REC_ADMIN_KEY)" autocomplete="current-password" aria-label="관리자 키">
     <select id="who" aria-label="학생"><option value="">전체 학생</option></select>
-    <button class="pri" type="submit">불러오기</button>
+    <button class="pri" type="submit">녹음 불러오기</button>
+    <button type="button" id="showMembers">학생 코드 · 목표 조회</button>
+    <button type="button" id="clearKey">관리자 로그아웃</button>
   </form>
+  <section id="members" hidden>
+    <h2>공통 학습 페이지 · 학생 관리</h2>
+    <form id="issue">
+      <label>학생 이름<input id="studentName" maxlength="40" required autocomplete="off" placeholder="학생이 인증할 때 쓸 이름"></label>
+      <p class="sub">같은 학습 링크를 모두에게 공유하세요. 이름과 코드는 학생마다 따로 안내해 주세요. 기존 개인 페이지는 그대로 유지돼요.</p>
+      <a href="start.html" target="_blank" rel="noopener">공통 학습 페이지 열기 ↗</a>
+      <button type="submit" class="pri">코드 발급</button>
+    </form>
+    <div id="issued" hidden></div>
+    <p id="status" class="sub" role="status"></p>
+    <div id="students"></div>
+  </section>
   <div id="out"><p class="sub">관리자 키를 넣고 불러오기를 눌러 주세요.</p></div>
 </main>
 <script>
@@ -47,9 +74,97 @@ const $=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e;};
 const hdr=()=>({apikey:ANON,Authorization:"Bearer "+ANON,"x-rec-key":$("#key").value.trim()});
 const fmt=a=>a? `${+a.slice(5,7)}/${+a.slice(8,10)} ${a.slice(11,16)}` : "";
-try{ $("#key").value=localStorage.getItem("bandup-reckey")||""; }catch(_){}
+$("#clearKey").onclick=()=>{
+  $("#key").value="";
+  try{ localStorage.removeItem("bandup-reckey"); }catch(_){}
+  location.reload();
+};
 for(const [sl,nm] of Object.entries(NAMES)){ const o=document.createElement("option"); o.value=sl; o.textContent=nm; $("#who").append(o); } // 학생 목록은 NAMES에서 자동으로
-{ const qs=new URLSearchParams(location.search).get("s"); if(qs) $("#who").value=qs; if($("#key").value) setTimeout(()=>$("#f").requestSubmit(),0); }
+{ const qs=new URLSearchParams(location.search).get("s"); if(qs) $("#who").value=qs; }
+// 관리자 키는 이 탭에서만 사용해요. 발급된 코드는 다시 조회할 수 없어요.
+const accessErrors={bad_key:"관리자 키를 확인해 주세요.",
+  bad_name:"학생 이름을 확인해 주세요."};
+async function memberRequest(action,fields={}){
+  if(!$("#key").value.trim()) throw new Error("bad_key");
+  const r=await fetch(BASE+"access",{method:"POST",cache:"no-store",signal:AbortSignal.timeout(15000),
+    headers:{...hdr(),"Content-Type":"application/json"},body:JSON.stringify({action,...fields})});
+  const j=await r.json();
+  if(!r.ok || j.error) throw new Error(j.error||"unavailable");
+  return j;
+}
+function goalLines(g){
+  if(!g) return ["아직 입력하지 않았어요."];
+  const labels={o:"오버롤",e:"이치",L:"리스닝",R:"리딩",W:"라이팅",S:"스피킹"};
+  const scores=Object.entries(labels).filter(([k])=>g[k]).map(([k,t])=>t+" "+g[k]);
+  const mode={o:"오버롤",e:"이치",b:"오버롤과 이치",s:"과목별"};
+  return ["목표 · "+(scores.join(" / ")||mode[g.k]||"미입력"),g.w&&"목적 · "+g.w,
+    g.x&&"시험일 · "+g.x, g.no&&"현재 오버롤 · "+g.no,g.ns&&"현재 스피킹 · "+g.ns].filter(Boolean);
+}
+function renderMembers(students){
+  const box=$("#students"); box.replaceChildren();
+  if(!students.length) box.append(el("p","sub","아직 발급한 코드가 없어요."));
+  for(const s of students){
+    const row=el("article","student-card"), head=el("div","bar");
+    head.append(el("strong","",s.name),el("span","tag",!s.active?"사용 중지":!s.goal?"입력 전":"입력 완료"));
+    row.append(head,el("span","sub","학생 번호 · "+s.slug.slice(-8)));
+    goalLines(s.goal).forEach(t=>row.append(el("div","",t)));
+    const actions=el("div","bar");
+    const actionButton=(op,title,ask)=>{
+      const b=el("button","",title); b.type="button";
+      b.onclick=()=>{ if(confirm(s.name+" 학생의 "+ask)) manageMembers(op,{slug:s.slug},s.name); };
+      actions.append(b);
+    };
+    actionButton("rotate",s.active?"코드 재발급":"새 코드로 다시 사용","새 코드를 발급할까요? 기존 코드와 로그인은 해제돼요.");
+    if(s.active) actionButton("disable","사용 중지","이용을 중지할까요? 기존 코드와 로그인은 해제되고 목표는 남아요.");
+    row.append(actions); box.append(row);
+  }
+}
+function clearIssued(){ $("#issued").replaceChildren(); $("#issued").hidden=true; }
+function showCode(name,code){
+  clearIssued();
+  const box=$("#issued"), copy=el("button","","안내 복사"), close=el("button","","닫기");
+  const url=new URL("start.html",location.href).href;
+  copy.type=close.type="button";
+  copy.onclick=async()=>{
+    try{ await navigator.clipboard.writeText("밴드업 아이엘츠\n"+url+"\n이름 "+name+"\n코드 "+code); copy.textContent="복사했어요"; }
+    catch{ copy.textContent="코드와 주소를 직접 복사해 주세요"; }
+  };
+  close.onclick=clearIssued;
+  box.append(el("b","",name+" 학생의 코드"),el("code","",code),el("span","sub",url),
+    el("span","sub","이 화면에서만 볼 수 있어요. 학생 본인에게만 전달해 주세요."),copy,close);
+  box.hidden=false;
+}
+let memberBusy=false;
+async function manageMembers(action="list",fields={},name=""){
+  if(memberBusy) return;
+  memberBusy=true; clearIssued();
+  const status=$("#status"); status.textContent="확인 중…"; status.className="sub";
+  $("#members").hidden=false;
+  if(action==="list") $("#students").replaceChildren();
+  const controls=document.querySelectorAll("#members button,#showMembers,#key");
+  controls.forEach(b=>b.disabled=true);
+  try{
+    const result=await memberRequest(action,fields);
+    if(result.code) showCode(name,result.code);
+    if(action==="issue") $("#issue").reset();
+    const {students}=action==="list"?result:await memberRequest("list");
+    renderMembers(students);
+    status.textContent="등록 학생 "+students.length+"명";
+  }catch(e){
+    $("#students").replaceChildren();
+    status.textContent=accessErrors[e.message]||"처리 결과를 확인하지 못했어요. 학생 코드를 다시 조회해 주세요.";
+    status.className="err";
+  }finally{ controls.forEach(b=>b.disabled=false); memberBusy=false; }
+}
+$("#key").oninput=()=>{ clearIssued(); $("#members").hidden=true; $("#students").replaceChildren(); $("#out").replaceChildren(); };
+$("#showMembers").onclick=()=>manageMembers();
+$("#issue").onsubmit=e=>{
+  e.preventDefault();
+  const name=$("#studentName").value.trim();
+  if(!name){ $("#status").className="err"; $("#status").textContent=accessErrors.bad_name; return; }
+  manageMembers("issue",{name},name);
+};
+
 function mockCard(m){
   const d=el("details","mock"); const sm=el("summary"); const st=el("div","st");
   const parts=[1,2,3].map(n=>[n,m.answers.filter(a=>a.part===n).length]).filter(x=>x[1]).map(([n,c])=>`Part ${n} · ${c}`).join("  ");
@@ -75,7 +190,7 @@ function mockCard(m){
   rev.append(sv,msg); body.append(rev); d.append(body); return d;
 }
 $("#f").onsubmit=async e=>{ e.preventDefault(); const out=$("#out"); out.textContent=""; out.append(el("p","sub","불러오는 중…"));
-  try{ localStorage.setItem("bandup-reckey",$("#key").value.trim()); }catch(_){}
+
   try{ const r=await fetch(`${BASE}recs?s=${encodeURIComponent($("#who").value)}&days=30`,{headers:hdr()});
     const j=await r.json().catch(()=>({})); out.textContent="";
     if(!r.ok){ out.append(el("p","err", j.error==="bad_key"? "관리자 키가 맞지 않아요." : `불러오지 못했어요 (${r.status} ${j.error||j.msg||j.message||""}). 화면을 캡처해서 보내 주세요.`)); return; }
