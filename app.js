@@ -625,17 +625,23 @@ const grTokens = s => (s.replace(/’/g, "'").replace(/(n't|'(?:m|s|re|ve|ll|d))
   .match(/'?[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*/gu) ?? []).join(" ");
 function grValid(A,text){
   if(typeof A?.ko!=="string" || !A.ko.trim() || !Array.isArray(A.chunks) || !A.chunks.length) return false;
-  if(!/[가-힣]/.test(A.ko)) return false; // 해석이 영어 그대로 오면 버려요
+  if(!/[가-힣]/.test(A.ko) || (!A.chunks.some(c=>c?.role==="V") && !A.fix?.corrected)) return false;
+  if(A.fix!=null && (typeof A.fix.corrected!=="string" || !A.fix.corrected.trim() || typeof A.fix.why!=="string" || !/[가-힣]/.test(A.fix.why))) return false;
   return A.chunks.every(c=>{
     if(typeof c?.text!=="string" || typeof c.role!=="string" || !Object.hasOwn(GR_ROLES,c.role) ||
        !GR_PHRASES.includes(c.phrase_ko) || !Array.isArray(c.words) || !c.words.length ||
        (c.words.length===1)!==(c.phrase_ko==="한 단어")) return false;
+    if(!/[가-힣]/.test(c.ko||"") || !Array.isArray(c.parts) || c.parts.length===1 || c.parts.length>5) return false;
+    if(c.parts.length && (c.parts.some(p=>!Number.isInteger(p?.n)||p.n<1||!GR_PHRASES.includes(p.phrase_ko)||
+       (p.n===1)!==(p.phrase_ko==="한 단어")||!/[가-힣]/.test(p.func_ko||"")||!/[가-힣]/.test(p.ko||"")) ||
+       c.parts.reduce((n,p)=>n+p.n,0)!==c.words.length)) return false;
     const head=c.words.find(w=>w?.head===true);
+    if(c.role==="S" && ["관사","전치사","조동사","접속사"].includes(head?.pos_ko)) return false;
     if(!head || (c.role==="V" && (!["한 단어","동사구"].includes(c.phrase_ko) ||
        !["동사","조동사","현재분사","과거분사"].includes(head.pos_ko))) ||
        (c.role==="CONJ" && !["접속사","부사"].includes(head.pos_ko))) return false;
     return c.words.every(w=>typeof w?.w==="string" && grTokens(w.w) && !/\s/.test(w.w) && GR_POS.includes(w.pos_ko) &&
-      (w.head===undefined || typeof w.head==="boolean") && (w.note==null || typeof w.note==="string")) &&
+      typeof w.head==="boolean" && /[가-힣]/.test(w.ko||"") && /[가-힣]/.test(w.note||"")) &&
       c.words.filter(w=>w.head).length===1 && grTokens(c.text)===grTokens(c.words.map(w=>w.w).join(" "));
   }) && grTokens(A.chunks.map(c=>c.text).join(" "))===grTokens(text) && grOneVerb(A);
 }
@@ -655,12 +661,16 @@ function grClauses(chunks){
   return clauses;
 }
 function grOneVerb(A){
+  if(A.chunks.some((c,i)=>c.role==="CONJ" && /^that$/i.test(c.text) && A.chunks[i-1]?.role==="V" &&
+      /\b(know|knows|knew|think|thinks|thought|believe|believes|believed|say|says|said)$/i.test(A.chunks[i-1].text))) return false;
   return grClauses(A.chunks).every(clause=>{
     const sv=clause.filter(c=>c.role==="S" || c.role==="V");
     const inverted=sv.map(c=>c.role).join("")==="VSV" && sv[0].words.some(w=>w.head && w.pos_ko==="조동사");
     const has=r=>clause.some(c=>c.role===r);
-    if((has("O") && (has("IO") || has("DO"))) || (has("IO") && !has("DO"))) return false; // 목적어가 주절 밖(분사구문 안 등)에서 새어 나온 분석
-    return ["S","O","DO","IO"].every(r=>clause.filter(c=>c.role===r).length<=1) &&
+    if((!has("V")&&!A.fix?.corrected) || has("IO")!==has("DO") || (has("O")&&has("DO")) ||
+       (has("C")&&(has("O")||has("DO")||has("OC"))) ||
+       (has("OC")&&(!has("O")||clause.findIndex(c=>c.role==="OC")<clause.findIndex(c=>c.role==="O")))) return false;
+    return ["S","O","DO","IO","C","OC"].every(r=>clause.filter(c=>c.role===r).length<=1) &&
       (inverted || sv.filter(c=>c.role==="V").length<=1);
   });
 }
@@ -773,8 +783,100 @@ function grDraw(host, A, note){
       key(p,()=>set(!g.classList.contains("open"))); }); });
   return sets;
 }
-// 학생별로 최근 분석을 기기에만 보관해요. 저장 공간이 부족해도 현재 페이지에서는 재사용해요.
-let grCache;
+// One analysis powers both views. Expanding a word or switching views never requests AI.
+const GR_EXAMPLES = {
+  "관계절":"The book that I bought yesterday was very interesting.",
+  "명사절":"I know that she left.",
+  "두 목적어":"The young teacher gave her students a difficult test yesterday.",
+  "목적격 보어":"They elected me team captain.",
+  "동명사":"Reading books every day improves concentration.",
+  "의문문":"Did you finish the report?"
+};
+const grCourse = text=>Object.values(GR_EXAMPLES).includes(text);
+function grExplore(host,A,note){
+  host.textContent=note.textContent="";
+  const bar=el("div","gr-switch"), body=el("div","gr-reader");
+  const simple=el("button",null,"주성분"), tree=el("button",null,"전체 구조");
+  simple.type=tree.type="button"; bar.setAttribute("role","group"); bar.setAttribute("aria-label","분석 보기");
+  bar.append(simple,tree); host.append(bar,body);
+  const chunks=grLabels(A.chunks);
+  function read(){
+    const groups=el("div","gr-groups"), panel=el("div","gr-detail");
+    const hint=el("p","gr-hint","성분을 누르면 그 안의 단어와 역할을 볼 수 있어요.");
+    panel.hidden=true;
+    const buttons=[];
+    function open(i){
+      const c=chunks[i], k=GR_COL[c.role], was=buttons[i].getAttribute("aria-expanded")==="true";
+      buttons.forEach((b,j)=>b.setAttribute("aria-expanded",String(!was&&i===j)));
+      panel.replaceChildren(); panel.hidden=was; hint.hidden=!was;
+      if(was) return;
+      panel.style.setProperty("--gr-t","var(--g"+k+"-t)");
+      panel.style.setProperty("--gr-b","var(--g"+k+"-b)");
+      const top=el("div","gr-top"), close=el("button","gr-close","접기");
+      close.type="button"; close.onclick=()=>{open(i);buttons[i].focus();};
+      top.append(el("b",null,c.label+" · "+c.phrase_ko),close);
+      panel.append(top,el("div","gr-en",c.show||c.text));
+      if(c.ko) panel.append(el("div","gr-gloss",c.ko));
+      const parts=grParts(c);
+      if(parts){
+        const ul=el("div","gr-phrases");
+        parts.forEach((p,j)=>{
+          const r=el("div","gr-phrase");
+          r.append(el("strong",null,p.text),el("span",null,c.parts[j].phrase_ko+" · "+c.parts[j].func_ko));
+          ul.append(r);
+        });
+        panel.append(ul);
+      }
+      const words=el("div","gr-words");
+      for(const w of c.words){
+        const r=el("div","gr-word"), info=el("div","gr-info"), term=el("div","gr-term");
+        term.append(el("b",null,w.w));
+        if(w.head && c.words.length>1) term.append(el("small",null,"중심어"));
+        info.append(el("strong",null,w.pos_ko+(w.ko?" · "+w.ko:"")));
+        if(w.note) info.append(el("div",null,w.note));
+        r.append(term,info); words.append(r);
+      }
+      panel.append(words);
+    }
+    chunks.forEach((c,i)=>{
+      const b=el("button","gr-unit"), minor=["CONJ","M"].includes(c.role), k=GR_COL[c.role];
+      b.type="button";b.setAttribute("aria-expanded","false");
+      b.style.setProperty("--gr-b","var(--g"+k+"-b)");b.style.setProperty("--gr-t","var(--g"+k+"-t)");
+      if(minor) b.classList.add("gr-minor");
+      b.append(el("strong",null,c.show||c.text),el("span",null,c.label));
+      b.onclick=()=>open(i); buttons.push(b); groups.append(b);
+    });
+    body.append(groups,hint,panel);
+  }
+  function select(full){
+    simple.setAttribute("aria-pressed",String(!full)); tree.setAttribute("aria-pressed",String(full));
+    body.replaceChildren(); note.textContent=""; note.hidden=!full;
+    if(full) grDraw(body,A,note); else read();
+  }
+  simple.onclick=()=>select(false); tree.onclick=()=>select(true); select(false);
+}
+// Private results stay on this student's device. Public examples always check the current edition.
+async function grLookup(text,student,request){
+  const key="bandup-parse-"+student+"-v6";
+  const course=grCourse(text);
+  const recent=()=>{
+    const xs=store.get(key,[]);
+    return Array.isArray(xs)?xs:[];
+  };
+  if(!course){
+    const hit=recent().find(item=>item?.text===text && item.A?.source==="ai" && grValid(item.A,text));
+    if(hit) return hit.A;
+  }
+  const A=await request();
+  if(!grValid(A,text) || (course && A.source!=="course")) throw new Error("invalid_analysis");
+  if(!course && A.source==="ai"){
+    const entries=recent().filter(item=>item?.text!==text);
+    entries.unshift({text,A});
+    try{localStorage.setItem(key,JSON.stringify(entries.slice(0,100)));}catch(_){}
+  }
+  return A;
+}
+
 function renderParser(app){
   if(!D.gparse){ go("home"); return; }
   const box=el("section","sec gpz"); box.append(secHead("문법 분석기","문장성분 · 품사"));
@@ -783,14 +885,26 @@ function renderParser(app){
   const msg=el("p","small "+(GMR.err?"gpzerr":"muted"),GMR.msg||"");
   const ko=el("p","muted small"), wrap=el("div","gpzscroll"), note=el("p","muted small gpznote","");
   const fx=el("div","gpzfix"); fx.hidden=true;
-  box.append(ta,row,msg,fx,ko,wrap,note); app.append(box);
+  ta.setAttribute("aria-label","분석할 영어 문장");
+  msg.setAttribute("role","status");
+  const examples=el("div","gr-examples"), badge=el("span","gr-origin","공통 예문");
+  badge.hidden=true;
+  examples.append(el("span",null,"예문"));
+  for(const [name,sentence] of Object.entries(GR_EXAMPLES)){
+    const b=el("button",null,name); b.type="button";b.title=sentence;
+    b.onclick=()=>{if(!GMR.busy){ta.value=sentence;run();}};
+    examples.append(b);
+  }
+  box.append(examples,ta,row,msg,fx,badge,ko,wrap,note); app.append(box);
   const norm=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-  let shown=null; const show=A=>{ shown=A; ko.textContent=A.ko||""; grDraw(wrap,A,note); };
-  let rz=0; const onRz=()=>{ if(!document.body.contains(wrap)){ removeEventListener("resize",onRz); return; } clearTimeout(rz); rz=setTimeout(()=>{ if(shown) show(shown); },200); }; addEventListener("resize",onRz);
+  let shown=null; const show=A=>{ shown=A; badge.hidden=A.source!=="course"; ko.textContent=A.ko||""; grExplore(wrap,A,note); };
+  let rz=0; const onRz=()=>{ if(!document.body.contains(wrap)){ removeEventListener("resize",onRz); return; } clearTimeout(rz); rz=setTimeout(()=>{ if(shown&&wrap.querySelector(".gr-switch button:last-child[aria-pressed=true]")){
+    const tree=wrap.querySelector(".gr-reader"); if(tree) grDraw(tree,shown,note);
+  } },200); }; addEventListener("resize",onRz);
   if(GMR.A) show(GMR.A);
   else if(!GMR.text.trim()) show(GR_SAMPLE);
   const say=(t,err)=>{ GMR.msg=t; GMR.err=!!err; msg.textContent=t; msg.className="small "+(err?"gpzerr":"muted"); };
-  const clearResult=()=>{ GMR.A=shown=null; fx.hidden=true; ko.textContent=wrap.textContent=note.textContent=""; };
+  const clearResult=()=>{ GMR.A=shown=null; fx.hidden=badge.hidden=true; ko.textContent=wrap.textContent=note.textContent=""; };
   ta.oninput=()=>{ GMR.text=ta.value; clearResult(); say(""); if(!ta.value.trim()) show(GR_SAMPLE); };
   const inputText=()=>GMR.text.replace(/\s+/g," ").trim();
   const run=async skipFix=>{ GMR.text=ta.value; const t=inputText();
@@ -800,20 +914,8 @@ function renderParser(app){
     if(t.length>300){ say("문장이 너무 길어요. 한 문장만 넣어 주세요 (300자까지).",true); return; }
     GMR.busy=true; goB.disabled=true; say("분석하는 중…");
     try{
-      const key="bandup-parse-"+slug+"-v5", mock=aiMock();
-      if(!grCache){
-        const saved=store.get(key,[]);
-        grCache=Array.isArray(saved)?saved:[];
-      }
-      const cached=!mock && grCache.find(item=>item?.text===t && grValid(item.A,t));
-      const A=mock?GR_SAMPLE:cached?cached.A:await aiPost("parse",JSON.stringify({s:slug,text:t}),"application/json",aiBase()||aiRemote());
+      const A=aiMock()?GR_SAMPLE:await grLookup(t,slug,()=>aiPost("parse",JSON.stringify({s:slug,text:t}),"application/json",aiBase()||aiRemote()));
       if(inputText()!==t) return;
-      if(!grValid(A,t)){ say("분석 결과를 읽지 못했어요. 다시 눌러 주세요.",true); return; }
-      if(!mock && !cached){
-        grCache.unshift({text:t,A});
-        grCache.length=Math.min(grCache.length,100);
-        try{ localStorage.setItem(key,JSON.stringify(grCache)); }catch(_){}
-      }
       grPunct(A,t);
       const f=A.fix;
       if(skipFix!==true && f && typeof f.corrected==="string" && f.corrected.trim() && f.corrected.trim().length<=300 && norm(f.corrected)!==norm(t)){ // 틀린 문장이면 먼저 물어봐요
@@ -822,7 +924,11 @@ function renderParser(app){
         yes.onclick=()=>{ ta.value=GMR.text=f.corrected.trim(); run(true); }; no.onclick=()=>{ fx.hidden=true; GMR.A=A; show(A); };
         return; }
       GMR.A=A; show(A); say(""); touchDay();
-    }catch(e){ if(inputText()!==t) return; const m=e&&e.message; say(m==="http 404"||m==="not_found"? "분석 서버가 아직 준비되지 않았어요. (Supabase 함수 배포가 필요해요)" : m==="too_long_text"? "문장이 너무 길어요." : aiErrMsg(e),true); }
+    }catch(e){ if(inputText()!==t) return; const m=e&&e.message;
+      if(m==="example_unavailable" || m==="invalid_analysis"){
+        say(m==="example_unavailable"?"공통 예문을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.":"문장 구조를 확인하지 못했어요. 다시 분석해 주세요.",true);return;
+      }
+      say(m==="http 404"||m==="not_found"? "분석 서버가 아직 준비되지 않았어요. (Supabase 함수 배포가 필요해요)" : m==="too_long_text"? "문장이 너무 길어요." : aiErrMsg(e),true); }
     finally{ GMR.busy=false; goB.disabled=false; } };
   goB.onclick=()=>run(); ta.onkeydown=e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); run(); } };
 }
