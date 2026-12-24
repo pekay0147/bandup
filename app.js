@@ -615,12 +615,12 @@ const GR_ROLES = { S:"주어", V:"동사", IO:"간접목적어", DO:"직접목�
 const GR_PHRASES = "한 단어|명사구|동사구|형용사구|부사구|전치사구|to부정사구|동명사구|분사구|명사절|부사절|관계절|병렬구조".split("|");
 const GR_POS = "명사|고유명사|대명사|동사|조동사|형용사|부사|전치사|접속사|관사|한정사|소유한정사|관계대명사|관계부사|의문사|부정사 표지|동명사|현재분사|과거분사|불변화사|감탄사|수사".split("|");
 const GR_COL={S:"S",V:"V",IO:"IO",DO:"DO",O:"DO",C:"C",OC:"C",M:"M",CONJ:"M"};
-const GR_SAMPLE={ko:"그 젊은 선생님은 어제 학생들에게 어려운 시험을 냈어요.",chunks:[
- {text:"The young teacher",ko:"그 젊은 선생님은",role:"S",role_ko:"주어",phrase_ko:"명사구",words:[{w:"The",pos_ko:"관사",note:"teacher를 특정해요"},{w:"young",pos_ko:"형용사",note:"teacher를 꾸며요"},{w:"teacher",pos_ko:"명사",head:true,note:"주어의 중심 단어예요"}]},
- {text:"gave",ko:"주었다",role:"V",role_ko:"동사",phrase_ko:"한 단어",words:[{w:"gave",pos_ko:"동사",head:true,note:"give의 과거형, 목적어 두 개를 받아요"}]},
- {text:"her students",ko:"그녀의 학생들에게",role:"IO",role_ko:"간접목적어",phrase_ko:"명사구",words:[{w:"her",pos_ko:"소유한정사",note:"누구의 학생인지 알려 줘요"},{w:"students",pos_ko:"명사",head:true,note:"받는 사람이에요"}]},
- {text:"a difficult test",ko:"어려운 시험을",role:"DO",role_ko:"직접목적어",phrase_ko:"명사구",words:[{w:"a",pos_ko:"관사",note:"하나의 test"},{w:"difficult",pos_ko:"형용사",note:"test를 꾸며요"},{w:"test",pos_ko:"명사",head:true,note:"주어진 것이에요"}]},
- {text:"yesterday",ko:"어제",role:"M",role_ko:"수식어",phrase_ko:"한 단어",words:[{w:"yesterday",pos_ko:"부사",head:true,note:"동사 gave를 꾸며요 (언제)"}]}]};
+const GR_SAMPLE={ko:"그 젊은 선생님은 어제 학생들에게 어려운 시험을 냈어요.",fix:null,chunks:[
+ {"text":"The young teacher","role":"S","ko":"그 젊은 선생님은","phrase_ko":"명사구","parts":[],"words":[{"w":"The","ko":"그","pos_ko":"관사","head":false,"note":"특정 선생님을 가리켜요"},{"w":"young","ko":"젊은","pos_ko":"형용사","head":false,"note":"teacher를 꾸며요"},{"w":"teacher","ko":"선생님","pos_ko":"명사","head":true,"note":"주어의 중심 명사예요"}]},
+ {"text":"gave","role":"V","ko":"냈어요","phrase_ko":"한 단어","parts":[],"words":[{"w":"gave","ko":"주었다","pos_ko":"동사","head":true,"note":"give의 과거형으로 목적어가 두 개예요"}]},
+ {"text":"her students","role":"IO","ko":"자기 학생들에게","phrase_ko":"명사구","parts":[],"words":[{"w":"her","ko":"그녀의","pos_ko":"소유한정사","head":false,"note":"누구의 학생인지 알려 줘요"},{"w":"students","ko":"학생들","pos_ko":"명사","head":true,"note":"시험을 받은 사람들이에요"}]},
+ {"text":"a difficult test","role":"DO","ko":"어려운 시험을","phrase_ko":"명사구","parts":[],"words":[{"w":"a","ko":"하나의","pos_ko":"관사","head":false,"note":"시험 하나를 가리켜요"},{"w":"difficult","ko":"어려운","pos_ko":"형용사","head":false,"note":"test를 꾸며요"},{"w":"test","ko":"시험","pos_ko":"명사","head":true,"note":"무엇을 주었는지 알려 줘요"}]},
+ {"text":"yesterday","role":"M","ko":"어제","phrase_ko":"한 단어","parts":[],"words":[{"w":"yesterday","ko":"어제","pos_ko":"부사","head":true,"note":"시험을 낸 때를 알려 줘요"}]}]};
 const grTokens = s => (s.replace(/’/g, "'").replace(/(n't|'(?:m|s|re|ve|ll|d))\b/gi, " $1")
   .match(/'?[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*/gu) ?? []).join(" ");
 function grValid(A,text){
@@ -783,7 +783,7 @@ function grDraw(host, A, note){
       key(p,()=>set(!g.classList.contains("open"))); }); });
   return sets;
 }
-// One analysis powers both views. Expanding a word or switching views never requests AI.
+// Course examples always use the latest shared analysis.
 const GR_EXAMPLES = {
   "관계절":"The book that I bought yesterday was very interesting.",
   "명사절":"I know that she left.",
@@ -793,68 +793,6 @@ const GR_EXAMPLES = {
   "의문문":"Did you finish the report?"
 };
 const grCourse = text=>Object.values(GR_EXAMPLES).includes(text);
-function grExplore(host,A,note){
-  host.textContent=note.textContent="";
-  const bar=el("div","gr-switch"), body=el("div","gr-reader");
-  const simple=el("button",null,"주성분"), tree=el("button",null,"전체 구조");
-  simple.type=tree.type="button"; bar.setAttribute("role","group"); bar.setAttribute("aria-label","분석 보기");
-  bar.append(simple,tree); host.append(bar,body);
-  const chunks=grLabels(A.chunks);
-  function read(){
-    const groups=el("div","gr-groups"), panel=el("div","gr-detail");
-    const hint=el("p","gr-hint","성분을 누르면 그 안의 단어와 역할을 볼 수 있어요.");
-    panel.hidden=true;
-    const buttons=[];
-    function open(i){
-      const c=chunks[i], k=GR_COL[c.role], was=buttons[i].getAttribute("aria-expanded")==="true";
-      buttons.forEach((b,j)=>b.setAttribute("aria-expanded",String(!was&&i===j)));
-      panel.replaceChildren(); panel.hidden=was; hint.hidden=!was;
-      if(was) return;
-      panel.style.setProperty("--gr-t","var(--g"+k+"-t)");
-      panel.style.setProperty("--gr-b","var(--g"+k+"-b)");
-      const top=el("div","gr-top"), close=el("button","gr-close","접기");
-      close.type="button"; close.onclick=()=>{open(i);buttons[i].focus();};
-      top.append(el("b",null,c.label+" · "+c.phrase_ko),close);
-      panel.append(top,el("div","gr-en",c.show||c.text));
-      if(c.ko) panel.append(el("div","gr-gloss",c.ko));
-      const parts=grParts(c);
-      if(parts){
-        const ul=el("div","gr-phrases");
-        parts.forEach((p,j)=>{
-          const r=el("div","gr-phrase");
-          r.append(el("strong",null,p.text),el("span",null,c.parts[j].phrase_ko+" · "+c.parts[j].func_ko));
-          ul.append(r);
-        });
-        panel.append(ul);
-      }
-      const words=el("div","gr-words");
-      for(const w of c.words){
-        const r=el("div","gr-word"), info=el("div","gr-info"), term=el("div","gr-term");
-        term.append(el("b",null,w.w));
-        if(w.head && c.words.length>1) term.append(el("small",null,"중심어"));
-        info.append(el("strong",null,w.pos_ko+(w.ko?" · "+w.ko:"")));
-        if(w.note) info.append(el("div",null,w.note));
-        r.append(term,info); words.append(r);
-      }
-      panel.append(words);
-    }
-    chunks.forEach((c,i)=>{
-      const b=el("button","gr-unit"), minor=["CONJ","M"].includes(c.role), k=GR_COL[c.role];
-      b.type="button";b.setAttribute("aria-expanded","false");
-      b.style.setProperty("--gr-b","var(--g"+k+"-b)");b.style.setProperty("--gr-t","var(--g"+k+"-t)");
-      if(minor) b.classList.add("gr-minor");
-      b.append(el("strong",null,c.show||c.text),el("span",null,c.label));
-      b.onclick=()=>open(i); buttons.push(b); groups.append(b);
-    });
-    body.append(groups,hint,panel);
-  }
-  function select(full){
-    simple.setAttribute("aria-pressed",String(!full)); tree.setAttribute("aria-pressed",String(full));
-    body.replaceChildren(); note.textContent=""; note.hidden=!full;
-    if(full) grDraw(body,A,note); else read();
-  }
-  simple.onclick=()=>select(false); tree.onclick=()=>select(true); select(false);
-}
 // Private results stay on this student's device. Public examples always check the current edition.
 async function grLookup(text,student,request){
   const key="bandup-parse-"+student+"-v6";
@@ -885,26 +823,14 @@ function renderParser(app){
   const msg=el("p","small "+(GMR.err?"gpzerr":"muted"),GMR.msg||"");
   const ko=el("p","muted small"), wrap=el("div","gpzscroll"), note=el("p","muted small gpznote","");
   const fx=el("div","gpzfix"); fx.hidden=true;
-  ta.setAttribute("aria-label","분석할 영어 문장");
-  msg.setAttribute("role","status");
-  const examples=el("div","gr-examples"), badge=el("span","gr-origin","공통 예문");
-  badge.hidden=true;
-  examples.append(el("span",null,"예문"));
-  for(const [name,sentence] of Object.entries(GR_EXAMPLES)){
-    const b=el("button",null,name); b.type="button";b.title=sentence;
-    b.onclick=()=>{if(!GMR.busy){ta.value=sentence;run();}};
-    examples.append(b);
-  }
-  box.append(examples,ta,row,msg,fx,badge,ko,wrap,note); app.append(box);
+  box.append(ta,row,msg,fx,ko,wrap,note); app.append(box);
   const norm=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-  let shown=null; const show=A=>{ shown=A; badge.hidden=A.source!=="course"; ko.textContent=A.ko||""; grExplore(wrap,A,note); };
-  let rz=0; const onRz=()=>{ if(!document.body.contains(wrap)){ removeEventListener("resize",onRz); return; } clearTimeout(rz); rz=setTimeout(()=>{ if(shown&&wrap.querySelector(".gr-switch button:last-child[aria-pressed=true]")){
-    const tree=wrap.querySelector(".gr-reader"); if(tree) grDraw(tree,shown,note);
-  } },200); }; addEventListener("resize",onRz);
+  let shown=null; const show=A=>{ shown=A; ko.textContent=A.ko||""; grDraw(wrap,A,note); };
+  let rz=0; const onRz=()=>{ if(!document.body.contains(wrap)){ removeEventListener("resize",onRz); return; } clearTimeout(rz); rz=setTimeout(()=>{ if(shown) show(shown); },200); }; addEventListener("resize",onRz);
   if(GMR.A) show(GMR.A);
   else if(!GMR.text.trim()) show(GR_SAMPLE);
   const say=(t,err)=>{ GMR.msg=t; GMR.err=!!err; msg.textContent=t; msg.className="small "+(err?"gpzerr":"muted"); };
-  const clearResult=()=>{ GMR.A=shown=null; fx.hidden=badge.hidden=true; ko.textContent=wrap.textContent=note.textContent=""; };
+  const clearResult=()=>{ GMR.A=shown=null; fx.hidden=true; ko.textContent=wrap.textContent=note.textContent=""; };
   ta.oninput=()=>{ GMR.text=ta.value; clearResult(); say(""); if(!ta.value.trim()) show(GR_SAMPLE); };
   const inputText=()=>GMR.text.replace(/\s+/g," ").trim();
   const run=async skipFix=>{ GMR.text=ta.value; const t=inputText();

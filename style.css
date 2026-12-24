@@ -1740,35 +1740,3 @@ body:has(.ob2){padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.ob2{
 .student-login .onb-f label{font-size:15px;font-weight:700}
 .shared-start .obseg{grid-template-columns:repeat(4,minmax(0,1fr))}
 .shared-start .goal-help{color:var(--blue);font-weight:600}
-
-/* Grammar reader. Keep the original expandable diagram in the second view. */
-.gpz .gr-examples,.gpz .gr-groups,.gpz .gr-top,.gpz .gr-term,.gpz .gr-switch{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.gpz .gr-examples{margin:4px 0 13px;font-size:13px;color:var(--muted)}
-.gpz .gr-examples button,.gpz .gr-close{font:inherit;font-weight:600;border:1px solid var(--line);border-radius:20px;padding:7px 11px;background:var(--surface);color:var(--ink);cursor:pointer}
-.gpz .gr-examples button:hover,.gpz .gr-close:hover{color:var(--blue);background:var(--blue-soft)}
-.gpz .gr-origin{display:inline-block;font-size:12px;color:var(--blue);background:var(--blue-soft);padding:3px 9px;border-radius:12px;font-weight:700}
-.gpz .gr-switch{display:grid;grid-template-columns:1fr 1fr;background:var(--sunk);border:1px solid var(--line);padding:4px;border-radius:14px;gap:4px;margin:12px 0 20px}
-.gpz .gr-switch button{font:inherit;font-size:14px;font-weight:650;background:none;box-shadow:none;color:var(--muted);border:0;padding:10px 0;border-radius:10px;cursor:pointer}
-.gpz .gr-switch button[aria-pressed=true]{color:var(--blue);background:var(--surface);box-shadow:0 1px 4px #11132a16;font-weight:750}
-.gpz .gr-groups{align-items:stretch;gap:12px 7px}
-.gpz .gr-unit{display:flex;align-items:flex-start;flex-direction:column;flex:1 0 auto;max-width:100%;min-width:0;justify-content:space-between;gap:7px;font:inherit;background:var(--gr-b);color:var(--gr-t);padding:10px 12px;border-radius:12px;border:1.5px solid transparent;cursor:pointer;text-align:left}
-.gpz .gr-unit strong,.gpz .gr-en{font-size:17px;line-height:1.4;letter-spacing:-.15px;word-break:normal;overflow-wrap:anywhere;white-space:normal;font-weight:680}
-.gpz .gr-unit span{font-size:13px;font-weight:650}
-.gpz .gr-unit[aria-expanded=true]{border-color:currentColor}
-.gpz .gr-unit.gr-minor{background:var(--sunk);color:var(--muted)}
-.gpz .gr-unit.gr-minor[aria-expanded=false]{border:1px dashed var(--line)}
-.gpz .gr-hint{font-size:13px;color:var(--muted);margin:14px 0 4px}
-.gpz .gr-detail{margin:16px 0 0;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:15px;overflow-wrap:anywhere}
-.gpz .gr-top{justify-content:space-between;font-size:14px;color:var(--gr-t)}
-.gpz .gr-close{font-size:12px;color:var(--muted);padding:6px 11px}
-.gpz .gr-en{color:var(--ink);margin:6px 0 2px}
-.gpz .gr-gloss{color:var(--muted);font-size:14px}
-.gpz .gr-phrases{margin:14px 0;display:grid;gap:6px}
-.gpz .gr-phrase{background:var(--gr-b);border-radius:10px;padding:9px 11px;color:var(--gr-t);display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
-.gpz .gr-phrase strong{font-size:15px}.gpz .gr-phrase span{font-size:12px}
-.gpz .gr-words{margin-top:10px}.gpz .gr-word{display:grid;grid-template-columns:minmax(0,30%) 1fr;align-items:baseline;gap:10px;border-top:1px solid var(--line);padding:11px 0}
-.gpz .gr-word:last-child{padding-bottom:0}
-.gpz .gr-term{font-size:15px;gap:4px 7px;overflow-wrap:anywhere}
-.gpz .gr-term small{color:var(--gr-t);background:var(--gr-b);font-size:11px;padding:2px 5px;border-radius:6px;font-weight:700}
-.gpz .gr-info{color:var(--muted);font-size:13px;line-height:1.55}.gpz .gr-info strong{color:var(--ink);font-size:14px}
-.gpz [hidden]{display:none!important}
