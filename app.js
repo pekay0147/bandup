@@ -30,7 +30,7 @@ let readingPractice; // 리딩 연습 (학생 파일 "reading": true)
 // The public URL, an old bookmark and a cached profile never authorise a student.
 // This key is intentionally outside the bandup-*-<slug> progress/backup namespace.
 const ACCESS_KEY="bu.student.session.v1";
-let studentToken="", entrySlug="";
+let studentToken="";
 const sessionHeader=()=>studentToken? {"x-student-session":studentToken} : {};
 async function accessRequest(action,fields={},token=studentToken){
   const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),15000);
@@ -55,7 +55,7 @@ async function signOut(){
   document.body.classList.add("onboard");
   $("#app").textContent="로그아웃 중…";
   try{ await accessRequest("logout",{},token); }catch(_){}
-  if(entrySlug) location.replace(new URL("./",document.baseURI).href); else location.reload();
+  location.reload();
 }
 function studentLogin(message=""){
   const app=$("#app"), f=el("form","onb ob2 student-login");
@@ -97,7 +97,7 @@ function studentLogin(message=""){
     if(!code.value.trim()){ code.focus(); return say("코드를 입력해 주세요."); }
     next.disabled=name.disabled=code.disabled=true; next.textContent="확인 중…"; err.hidden=true;
     try{
-      const result=await accessRequest("login",{name:name.value.trim(),code:code.value,slug:entrySlug},"");
+      const result=await accessRequest("login",{name:name.value.trim(),code:code.value},"");
       if(!/^[A-Z2-9]{52}$/.test(result.token)) throw new Error("unavailable");
       code.value="";
       await studentReady(result,result.token);
@@ -109,7 +109,7 @@ function studentLogin(message=""){
   app.replaceChildren(f);
 }
 async function studentReady(result,token){
-  if(!/^[A-Z2-9]{52}$/.test(token) || typeof result.slug!=="string" || !/^[a-z0-9-]{3,40}$/.test(result.slug) || (entrySlug && entrySlug!==result.slug) ||
+  if(!/^[A-Z2-9]{52}$/.test(token) || typeof result.slug!=="string" || !/^bu-[a-f0-9]{32}$/.test(result.slug) ||
      !result.name || !Object.hasOwn(result,"goal")) throw new Error("unavailable");
   studentToken=token;
   store.set(ACCESS_KEY,token);
@@ -123,27 +123,32 @@ async function studentReady(result,token){
   await openStudent();
 }
 async function boot(){
-  const link=window.BANDUP_SLUG || window.BANDUP_DEFAULT || "";
-  entrySlug=/^[a-z0-9-]{3,40}$/.test(link)?link:"";
-  slug=entrySlug;
-  // Shared examples and the separate public sign-up flow have no individual student account.
-  if(["demo","common","jelly-demo","public"].includes(entrySlug)) return openStudent();
+  // The Instagram URL has its own entry. Keep all previous link and bookmark rules intact.
+  if(window.BANDUP_START===true) return startSharedApp();
+  slug=window.BANDUP_SLUG || (location.hash||"").replace(/^#/,"") || new URLSearchParams(location.search).get("s") || store.get("bandup-slug",null) || window.BANDUP_DEFAULT || null;
+  // old links (…/bandup/#slug) move to the student's own page, so 'Add to Home Screen' keeps the student
+  if(!window.BANDUP_SLUG && !window.BANDUP_DEFAULT && slug && /^[a-z0-9-]{3,40}$/.test(slug) && /\/bandup\/(index\.html)?$/.test(location.pathname)){
+    location.replace(`u/${slug}/`); return;
+  }
+  if(slug && !/^[a-z0-9-]{3,40}$/.test(slug)) slug=null;
+  const app=$("#app");
+  if(!slug){ app.textContent=""; const e=el("div","empty"); e.append(el("h2",null,"내 카드를 찾지 못했어요"), el("p",null,"홈 화면에 예전 아이콘이 있다면 길게 눌러 삭제한 뒤, 선생님께 받은 새 링크를 Safari(또는 Chrome)로 열어 '홈 화면에 추가'를 다시 해 주세요. 한 번만 하면 다음부터는 아이콘만 누르면 바로 열려요.")); app.append(e); return; }
+  return openStudent();
+}
+async function startSharedApp(){
   document.body.classList.add("onboard");
   document.title="밴드업 아이엘츠";
   $(".brand").innerHTML="Band<span>up</span>";
   $("#app").textContent="로그인 확인 중…";
   const saved=store.get(ACCESS_KEY,"");
-  if(!saved && !entrySlug) return studentLogin();
+  if(!saved) return studentLogin();
   try{
-    const result=await accessRequest("session",{slug:entrySlug},saved);
-    if(result.legacy===true && entrySlug && !entrySlug.startsWith("bu-")){
-      return openStudent();
-    }
+    const result=await accessRequest("session",{},saved);
     await studentReady(result,saved);
   }catch(e){
     if(e.message==="expired"){
-      if(!entrySlug) try{ localStorage.removeItem(ACCESS_KEY); }catch(_){}
-      return studentLogin(saved?"이 링크에 맞는 이름과 코드로 다시 인증해 주세요.":"");
+      try{ localStorage.removeItem(ACCESS_KEY); }catch(_){}
+      return studentLogin("로그인이 만료됐어요. 이름과 코드로 다시 인증해 주세요.");
     }
     const retry=el("button","btn primary","다시 시도"); retry.type="button"; retry.onclick=()=>boot();
     $("#app").replaceChildren(el("p","muted","인증 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요."),retry);
@@ -163,21 +168,16 @@ window.addEventListener("pageshow",e=>{ if(e.persisted) verifyStudent(); });
 document.addEventListener("visibilitychange",verifyStudent);
 
 async function openStudent(){
-  // Keep the student's own page settings and installed-app identity. A browser
-  // with storage disabled can still study in this tab without a redirect loop.
-  if(studentToken && !entrySlug && !slug.startsWith("bu-") && store.get(ACCESS_KEY,"")===studentToken){
-    location.replace("u/"+slug+"/"); return;
-  }
   const app=$("#app");
   app.replaceChildren(el("div","loading","카드를 불러오는 중…"));
   try{
-    const fresh=studentToken && slug.startsWith("bu-");
-    const source=fresh?"starter":slug;
-    const [s,g]=await Promise.all([fetch(fresh?"data/starter.json":`data/students/${source}.json`,{cache:studentToken?"no-store":"no-cache"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }),
+    const source=studentToken?"data/starter.json":`data/students/${slug}.json`;
+    const [s,g]=await Promise.all([fetch(source,{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }),
                                    fetch("data/glossary.json",{cache:"no-cache"}).then(r=>r.ok? r.json():{}).catch(()=>({}))]);
-    if(s.slug!==source) throw new Error("wrong student");
-    if(fresh) s.slug=slug;
-    if(studentToken) s.name=PROFILE.name;
+    if(studentToken){
+      if(s.slug!=="starter") throw new Error("wrong content");
+      s.slug=slug; s.name=PROFILE.name;
+    }
     if(s.group==="church" || s.group==="other"){ const gr=await fetch("data/groups/"+s.group+".json",{cache:"no-cache"}).then(r=>r.ok? r.json():null).catch(()=>null); if(gr) for(const k of Object.keys(gr)) if(!["slug","name","form","group"].includes(k) && !(k==="words" && s.words && s.words.length) && !(s.lessons && ["sessions","cards","podDaily"].includes(k))) s[k]=gr[k]; if(s.lessons){ s.sessions=s.sessions||[]; s.cards=s.cards||[]; } }
     if(s.group==="church" && s.sessions){ const td=today(); const hide=new Set(s.sessions.filter(x=>x.date && x.date>td).map(x=>x.no)); if(hide.size){ s.sessions=s.sessions.filter(x=>!hide.has(x.no)); s.cards=(s.cards||[]).filter(c=>!(c.sessions||[]).length || (c.sessions||[]).some(n=>!hide.has(n))); } }
     D=s; G=g||{};
@@ -201,7 +201,7 @@ async function openStudent(){
     NOTICE=await fetch("data/notice.json",{cache:"no-cache"}).then(r=>r.ok? r.json():null).catch(()=>null);
   }catch(e){ app.textContent=""; const x=el("div","empty"); x.append(el("h2",null,"카드를 불러오지 못했어요"), el("p",null,"인터넷 연결을 확인하고 다시 열어 주세요. 계속 안 되면 선생님께 링크를 다시 받아 주세요.")); app.append(x); return; }
   if(D.pub){ pubFrom(); await pubAuthReturn(); }
-  store.set("bandup-slug",slug);
+  if(!studentToken) store.set("bandup-slug",slug);
   srs=store.get(`bandup-srs-${slug}`,{}); marks=store.get(`bandup-marks-${slug}`,{}); days=store.get(`bandup-days-${slug}`,[]);
   if(!studentToken) PROFILE=store.get(`bandup-profile-${slug}`,null);
   if((D.common||D.pub) && PROFILE && PROFILE.name) D.name=PROFILE.name;
@@ -1501,7 +1501,7 @@ function pubGoal(app){
   const draw=()=>{ rows.textContent=""; const L={o:[["오버롤","o"]],e:[["이치","e"]],b:[["오버롤","o"],["이치","e"]],s:GS.map(x=>[x[1],x[0]])}[G.k]||[]; L.forEach(([t,k])=>rows.append(score(t,k,4))); rows.hidden=!L.length; tip.hidden=!["e","b"].includes(G.k); };
   s1.append(pickBtns("obseg",[["o","오버롤"],["e","이치"],["b","둘 다"],["s","과목별"],["x","미정"]],"k","목표 점수 기준",()=>draw()),rows,tip); draw();
   sec("목적").append(pickBtns("obgrid",GW.map(x=>[x,x]),"w","목적"));
-  const dt=el("input"); dt.type="date"; dt.id="g-x"; dt.min=G.x && G.x<today()?G.x:today(); dt.value=G.x||""; dt.onchange=()=>{ G.x=dt.value||undefined; }; dt.onclick=()=>{ try{ dt.showPicker(); }catch(_){} };
+  const dt=el("input"); dt.type="date"; dt.id="g-x"; dt.min=studentToken && G.x && G.x<today()?G.x:today(); dt.value=G.x||""; dt.onchange=()=>{ G.x=dt.value||undefined; }; dt.onclick=()=>{ try{ dt.showPicker(); }catch(_){} };
   const nr=el("div","obrows"); nr.append(line("시험 날짜",dt,()=>{ if(!dt.value) return ""; const [y,m,d]=dt.value.split("-"); return `${y}년 ${+m}월 ${+d}일`; }),score("지금 오버롤","no",3),score("지금 스피킹","ns",3)); const s3=sec("시험"); s3.append(nr);
   const ok=el("button","btn primary",first?"시작하기":"저장하기"); ok.type="submit"; const ft=el("div","obfoot");
   if(studentToken) ft.append(el("p","obtip","입력한 목표와 시험 정보는 강은수 선생님이 수업 준비를 위해 확인해요."),err);
@@ -4772,7 +4772,7 @@ document.addEventListener("keydown",e=>{
     if(e.key==="ArrowRight") move(1); if(e.key==="ArrowLeft") move(-1);
   }
 });
-window.addEventListener("hashchange",()=>{ if(window.BANDUP_SLUG) return; const h=location.hash.replace(/^#/,""); if(h && h!==slug){ location.reload(); } });
+window.addEventListener("hashchange",()=>{ if(window.BANDUP_SLUG || window.BANDUP_START) return; const h=location.hash.replace(/^#/,""); if(h && h!==slug){ location.reload(); } });
 if("serviceWorker" in navigator && location.protocol==="https:" && !/claude|claudeusercontent/.test(location.hostname)){
   navigator.serviceWorker.register("sw.js").catch(()=>{});
 }

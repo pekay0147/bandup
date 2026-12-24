@@ -53,11 +53,11 @@ textarea.note{min-height:44px;resize:vertical;font-size:14px}.rev label{display:
     <button type="button" id="clearKey">관리자 로그아웃</button>
   </form>
   <section id="members" hidden>
-    <h2>학생 코드와 학습 목표</h2>
+    <h2>공통 학습 페이지 · 학생 관리</h2>
     <form id="issue">
       <label>학생 이름<input id="studentName" maxlength="40" required autocomplete="off" placeholder="학생이 인증할 때 쓸 이름"></label>
-      <label>기존 학생 링크 (선택)<input id="studentLink" autocomplete="off" placeholder="기존 학생만 개인 링크를 붙여 넣으세요"></label>
-      <p class="sub">링크를 비워 두면 새 학생으로 등록해요. 기존 링크를 연결하면 그 주소에서도 이름과 코드가 필요해요.</p>
+      <p class="sub">같은 학습 링크를 모두에게 공유하세요. 이름과 코드는 학생마다 따로 안내해 주세요. 기존 개인 페이지는 그대로 유지돼요.</p>
+      <a href="start.html" target="_blank" rel="noopener">공통 학습 페이지 열기 ↗</a>
       <button type="submit" class="pri">코드 발급</button>
     </form>
     <div id="issued" hidden></div>
@@ -82,8 +82,8 @@ $("#clearKey").onclick=()=>{
 for(const [sl,nm] of Object.entries(NAMES)){ const o=document.createElement("option"); o.value=sl; o.textContent=nm; $("#who").append(o); } // 학생 목록은 NAMES에서 자동으로
 { const qs=new URLSearchParams(location.search).get("s"); if(qs) $("#who").value=qs; }
 // 관리자 키는 이 탭에서만 사용해요. 발급된 코드는 다시 조회할 수 없어요.
-const accessErrors={bad_key:"관리자 키를 확인해 주세요.",bad_link:"학생 링크와 등록된 이름이 일치하는지 확인해 주세요.",
-  already_exists:"이미 연결된 링크예요. 아래 목록에서 코드를 재발급해 주세요.",bad_name:"학생 이름을 확인해 주세요."};
+const accessErrors={bad_key:"관리자 키를 확인해 주세요.",
+  bad_name:"학생 이름을 확인해 주세요."};
 async function memberRequest(action,fields={}){
   if(!$("#key").value.trim()) throw new Error("bad_key");
   const r=await fetch(BASE+"access",{method:"POST",cache:"no-store",signal:AbortSignal.timeout(15000),
@@ -107,7 +107,7 @@ function renderMembers(students){
   for(const s of students){
     const row=el("article","student-card"), head=el("div","bar");
     head.append(el("strong","",s.name),el("span","tag",!s.active?"사용 중지":!s.goal?"입력 전":s.goal.skip?"건너뜀":"입력 완료"));
-    row.append(head,el("span","sub",s.slug.startsWith("bu-")?"학생 번호 · "+s.slug.slice(-8):"연결된 링크 · "+s.slug));
+    row.append(head,el("span","sub","학생 번호 · "+s.slug.slice(-8)));
     goalLines(s.goal).forEach(t=>row.append(el("div","",t)));
     const actions=el("div","bar");
     const actionButton=(op,title,ask)=>{
@@ -124,7 +124,7 @@ function clearIssued(){ $("#issued").replaceChildren(); $("#issued").hidden=true
 function showCode(name,code){
   clearIssued();
   const box=$("#issued"), copy=el("button","","안내 복사"), close=el("button","","닫기");
-  const url=new URL("./",location.href).href;
+  const url=new URL("start.html",location.href).href;
   copy.type=close.type="button";
   copy.onclick=async()=>{
     try{ await navigator.clipboard.writeText("밴드업 아이엘츠\n"+url+"\n이름 "+name+"\n코드 "+code); copy.textContent="복사했어요"; }
@@ -161,12 +161,9 @@ $("#key").oninput=()=>{ clearIssued(); $("#members").hidden=true; $("#students")
 $("#showMembers").onclick=()=>manageMembers();
 $("#issue").onsubmit=e=>{
   e.preventDefault();
-  const name=$("#studentName").value.trim(), raw=$("#studentLink").value.trim();
-  const match=raw.match(/^(?:https:\/\/pekay0147\.github\.io\/bandup\/u\/|(?:\/bandup\/)?u\/)?([a-z0-9-]{3,40})(?:\/|\/index\.html)?(?:[?#].*)?$/);
-  if(!name || (raw && !match)){
-    $("#status").className="err"; $("#status").textContent=name?accessErrors.bad_link:accessErrors.bad_name; return;
-  }
-  manageMembers("issue",{name,slug:match?match[1]:""},name);
+  const name=$("#studentName").value.trim();
+  if(!name){ $("#status").className="err"; $("#status").textContent=accessErrors.bad_name; return; }
+  manageMembers("issue",{name},name);
 };
 
 function mockCard(m){
