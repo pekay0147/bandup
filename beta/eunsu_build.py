@@ -49,7 +49,7 @@ CSS = """.accard{background:var(--surface);border:1px solid var(--line);border-r
 .acw{display:inline;font:inherit;color:inherit;letter-spacing:inherit;line-height:inherit;background:none;border:0;padding:3px 0;margin:0;min-height:0;border-radius:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
 .acg{padding:3px 0}.acmk{background:#fff3a0;color:#1f1b3a}.acw.on,.acg.on{background:var(--blue);color:var(--on-color)}.acwords{line-height:1.75}.acwords.acqs{white-space:pre-line}.acinfo{cursor:default}.accard .achint{white-space:pre-line;line-height:1.6}
 .qrow.sv{grid-template-columns:30px 1fr 40px}.qstar{border:0;background:none;font-size:20px;line-height:1;width:40px;height:40px;margin:-7px 0;padding:0;color:var(--muted);cursor:pointer}.qstar.on{color:#f5b400}.qrow.done .qstar.on{color:#f5b400}
-.svh{margin:22px 0 10px;font-size:17px}.svh small{color:var(--muted);font-weight:600}.svbox{display:grid;gap:8px}.p2xstar{position:relative;padding-right:56px}.p2xstar .qstar{position:absolute;top:18px;right:10px}
+.svh{margin:22px 0 10px;font-size:17px}.svh small{color:var(--muted);font-weight:600}.svbox{display:grid;gap:8px}.svbox .qchk{display:none}.svbox .qrow.sv{grid-template-columns:1fr 40px}.svbox .qrow.done span{color:inherit}.p2xstar{position:relative;padding-right:56px}.p2xstar .qstar{position:absolute;top:18px;right:10px}
 .acdemo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sun-soft);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}
 .acnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:14px}.acnav .btn{margin:0;width:100%}.acold{display:block;margin:18px auto 0}
 """
