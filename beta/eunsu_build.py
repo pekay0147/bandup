@@ -23,6 +23,7 @@ r("pubInfo(); go(first?\"home\":\"pubset\"); return;", "pubInfo(); go(first||D.m
 r("bk.onclick=()=>go(studentToken?\"home\":\"pubset\")", "bk.onclick=()=>go(studentToken||D.myGoal?\"home\":\"pubset\")")
 r("sk.onclick=()=>save({skip:1});", "sk.onclick=()=>D.myGoal? go(\"home\") : save({skip:1});")
 r("br.innerHTML=\"Band<span>up</span>\";", "br.innerHTML=\"Band<span>up</span>\"+(window.BANDUP_BETA? '<em class=\"betab\">베타</em>' : \"\");")
+r('let view={tab:"home"};', 'let view={tab:/[?&]demo=1/.test(location.search)? "cards" : "home"};')
 # 4) 모의고사 큐카드 (beta/eunsu_cards.js)
 r("/* ---------- 라이팅 필사 타자", open("beta/eunsu_cards.js").read()+"/* ---------- 라이팅 필사 타자")
 r('(D.mockCards? renderMockCards(app)', '(D.askCards && view.deck==null && !ACOLD? renderAskCards(app) : D.mockCards? renderMockCards(app)')
@@ -36,6 +37,7 @@ CSS = """.accard{background:var(--surface);border:1px solid var(--line);border-r
 .actop{display:flex;justify-content:space-between;align-items:center;gap:10px}.acq{font-size:23px;line-height:1.45;font-weight:700;margin:auto 0;white-space:pre-line;overflow-wrap:anywhere}.acq.long{font-size:18px}
 .acqs{font-weight:700;margin:0;line-height:1.5;white-space:pre-line}.achint{margin:0;text-align:center;color:var(--muted);font-size:13px}.isback .achint{margin-top:auto}
 .acsec{display:grid;gap:6px}.acsec p{margin:0}.acbest{background:var(--blue-soft);border-radius:14px;padding:14px}.accard audio{width:100%}.acfix summary{cursor:pointer;color:var(--muted);font-weight:600;padding:8px 0}
+.acdemo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sun-soft);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}
 .acnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:14px}.acnav .btn{margin:0;width:100%}.acold{display:block;margin:18px auto 0}
 """
 h = open("u/eunsu-c7g3/index.html").read()
