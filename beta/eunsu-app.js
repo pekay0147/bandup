@@ -4316,7 +4316,7 @@ function renderIdeas(app){
   const seg=el("div","modeseg"); seg.setAttribute("role","tablist");
   const n1=P1Q? P1Q.topics.reduce((b,t)=>b+t.qs.length,0) : 0;
   const n2=(P2&&!D.noP2? P2.items.length : 0)+(P2X? P2X.items.length : 0), n3=P3? P3.items.reduce((a,s)=>a+s.qs.length,0) : 0;
-  const segs=[["p1","Part 1",`질문 ${n1}개`],["p2","Part 2",`주제 ${n2}개`],["p3","Part 3",`질문 ${n3}개`]]; if(D.p2save) segs.push(["sv","저장",`주제 ${p2Saved().length}개`]); if(D.p2save) seg.classList.add("four");
+  const segs=[["p1","Part 1",`질문 ${n1}개`],["p2","Part 2",`주제 ${n2}개`],["p3","Part 3",`질문 ${n3}개`]]; if(D.p2save) segs.push(["sv","저장",`${svCount()}개`]); if(D.p2save) seg.classList.add("four");
   for(const [k,label,sub] of segs){
     const b=el("button"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(ideaPart===k));
     b.append(el("b",null,label), el("span",null,sub)); b.onclick=()=>{ ideaPart=k; openKey=null; render(); }; seg.append(b);
@@ -4324,7 +4324,7 @@ function renderIdeas(app){
   app.append(seg);
   if(ideaPart==="p1") return renderP1(app);
   if(ideaPart==="p3") return renderP3(app);
-  if(ideaPart==="sv" && D.p2save) return renderP2Saved(app);
+  if(ideaPart==="sv" && D.p2save) return renderSaved(app);
   renderP2(app);
 }
 function fold(key, head, bodyFn){
@@ -4354,10 +4354,10 @@ function ideaHead(app,done,total,unit,onGo,part,mid){
   app.append(row);
 }
 function ideaGo(key,id){ openKey=key; render(); setTimeout(()=>{ const c=document.getElementById(id); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },50); }
-function qList(qs,isDone,toggle){
+function qList(qs,isDone,toggle,sv){
   const ul=el("ul","qlist");
   qs.forEach((q,i)=>{ const on=isDone(q), li=el("li","qrow"+(on?" done":"")); const b=el("button","qchk","✓"); b.type="button"; b.setAttribute("aria-pressed",String(on)); b.setAttribute("aria-label",(on?"연습 표시 해제: ":"연습했어요 표시: ")+q);
-    b.onclick=e=>{ e.stopPropagation(); toggle(q); touchDay(); render(); }; li.append(b, el("span",null,`${i+1}. ${q}`)); ul.append(li); });
+    b.onclick=e=>{ e.stopPropagation(); toggle(q); touchDay(); render(); }; li.append(b, el("span",null,`${i+1}. ${q}`)); if(sv){ li.classList.add("sv"); li.append(starBtn(sv.on(q),q,()=>sv.tog(q))); } ul.append(li); });
   return ul;
 }
 function ideaEmpty(app,f){ const e=el("div","empty"); e.append(el("p",null, f==="todo"? "전부 연습했어요! 👏" : "해당하는 주제가 없어요.")); app.append(e); }
@@ -4368,7 +4368,7 @@ function renderP1Prog(app){
   let shown=0;
   T.forEach((tp,i)=>{ const n=cnt(tp), tot=tp.qs.length, key="p1-"+i; if(openKey!==key && !ideaPass(ideaFilter.p1,n,tot)) return; shown++;
     const hd=el("div"); hd.append(el("b",null,tp.ko), el("span","icnt"+(n===tot?" full":""),`${tp.en} · ${n===tot?"✓ ":""}${n}/${tot}`));
-    const card=fold(key,hd,b=>{ b.append(qList(tp.qs,q=>dn.has(p1Id(q)),q=>{ ideaToggle("p1",p1Id(q)); ideaSetLast("p1",i); })); p1Vocab(tp,b); });
+    const card=fold(key,hd,b=>{ b.append(qList(tp.qs,q=>dn.has(p1Id(q)),q=>{ ideaToggle("p1",p1Id(q)); ideaSetLast("p1",i); },qsStar("p1",p1Id))); p1Vocab(tp,b); });
     card.id="p1t"+i; card.classList.add("p1sec"); if(n===tot) card.classList.add("seen"); app.append(card); });
   if(!shown) ideaEmpty(app,ideaFilter.p1);
   app.append(el("p","muted small","참고: "+P1Q.source));
@@ -4381,7 +4381,7 @@ function p3ProgHead(app){
 function p3ProgCard(it,dn){
   const n=it.qs.filter(q=>dn.has(p3Id(it.no,q))).length, tot=it.qs.length, key="p3-"+it.no; if(openKey!==key && !ideaPass(ideaFilter.p3,n,tot)) return null;
   const hd=el("div"); hd.append(el("span","from2",(it.no>=70? `Part 2 추가 #${it.no}` : `Part 2 #${it.no}`)), el("b",null,it.topic), el("span","icnt"+(n===tot?" full":""),`${n===tot?"✓ ":""}${n}/${tot}`));
-  const card=fold(key,hd,b=>{ b.append(qList(it.qs,q=>dn.has(p3Id(it.no,q)),q=>{ ideaToggle("p3",p3Id(it.no,q)); ideaSetLast("p3",it.no); })); });
+  const card=fold(key,hd,b=>{ b.append(qList(it.qs,q=>dn.has(p3Id(it.no,q)),q=>{ ideaToggle("p3",p3Id(it.no,q)); ideaSetLast("p3",it.no); },qsStar("p3",q=>p3Id(it.no,q)))); });
   card.id="p3c-"+it.no; card.classList.add("p3sec"); if(n===tot) card.classList.add("seen"); return card;
 }
 function p1Vocab(tp,p){
@@ -4424,6 +4424,7 @@ function renderP2X(app){
   const xc=el("p","muted small",`추가 주제 ${P2X.items.length}개 · Part 3 탭에 심화 질문도 있어요.`); app.append(xc);
   if(D.p3Cat) catChips(app,"p2x",P2X.items,".p2xsec",xc,n=>`추가 주제 ${n}개 · Part 3 탭에 심화 질문도 있어요.`);
   for(const it of P2X.items){
+    if(D.p2save){ app.append(p2xCard(it)); continue; }
     const sec=el("div","panel p3sec p2xsec"); sec.dataset.cat=it.cat||"x";
     sec.append(el("span","from2",`#${it.no}`), el("b","p3t",it.topic), el("span","idea-lab","You should say"));
     const ul=el("ul","say"); it.say.forEach(x=>ul.append(el("li",null,x))); sec.append(ul);
@@ -4475,6 +4476,30 @@ function p2Card(it){ // Part 2 주제 카드 (p2save 학생: ☆ 저장 + 펼쳐
   if(D.p2save){ const on=p2Saved().includes(it.no); const st=el("button","p2star"+(on?" on":""),on?"★":"☆"); st.type="button"; st.setAttribute("aria-label", on? "저장 해제" : "답하기 어려운 주제로 저장"); st.setAttribute("aria-pressed",String(on));
     st.onclick=e=>{ e.stopPropagation(); let L=p2Saved(); L= L.includes(it.no)? L.filter(x=>x!==it.no) : [...L,it.no]; store.set(`bandup-p2save-${slug}`,L); render(); }; card.classList.add("hasstar"); card.prepend(st); }
   return card;
+}
+/* ---------- 베타: 아이디어 저장 — Part 1·3은 질문마다, Part 2는 주제마다 ☆ ---------- */
+const qsKey=()=>`bandup-qsave-${slug}`;
+const qsAll=()=>{ const d=store.get(qsKey(),{})||{}; return {p1:Array.isArray(d.p1)?d.p1:[], p3:Array.isArray(d.p3)?d.p3:[]}; };
+function qsToggle(part,id){ const d=qsAll(), i=d[part].indexOf(id); if(i>=0) d[part].splice(i,1); else d[part].push(id); store.set(qsKey(),d); }
+const qsStar=(part,idOf)=>({on:q=>qsAll()[part].includes(idOf(q)), tog:q=>qsToggle(part,idOf(q))});
+function starBtn(on,label,fn){ const b=el("button","qstar"+(on?" on":""),on?"★":"☆"); b.type="button"; b.setAttribute("aria-pressed",String(on)); b.setAttribute("aria-label",(on?"저장 해제: ":"저장: ")+label); b.onclick=e=>{ e.stopPropagation(); fn(); touchDay(); render(); }; return b; }
+function svCount(){ const s=svLists(); return s.p1.reduce((a,x)=>a+x.qs.length,0)+s.p2.length+s.p2x.length+s.p3.reduce((a,x)=>a+x.qs.length,0); }
+function svLists(){ const S=qsAll(), P=p2Saved();
+  return {p1:(P1Q?P1Q.topics:[]).map(tp=>({tp,qs:tp.qs.filter(q=>S.p1.includes(p1Id(q)))})).filter(x=>x.qs.length),
+    p2:(P2?P2.items:[]).filter(it=>P.includes(it.no)), p2x:(P2X?P2X.items:[]).filter(it=>P.includes(it.no)),
+    p3:(P3?P3.items:[]).map(it=>({it,qs:it.qs.filter(q=>S.p3.includes(p3Id(it.no,q)))})).filter(x=>x.qs.length)}; }
+function p2xCard(it){ const sec=el("div","panel p3sec p2xsec p2xstar"); sec.dataset.cat=it.cat||"x"; const on=p2Saved().includes(it.no);
+  sec.append(starBtn(on,it.topic,()=>{ const L=p2Saved(); store.set(`bandup-p2save-${slug}`, L.includes(it.no)? L.filter(x=>x!==it.no) : [...L,it.no]); }), el("span","from2",`#${it.no}`), el("b","p3t",it.topic), el("span","idea-lab","You should say"));
+  const ul=el("ul","say"); it.say.forEach(x=>ul.append(el("li",null,x))); sec.append(ul); return sec; }
+function renderSaved(app){
+  const s=svLists(), dn=ideaDone();
+  app.append(el("p","muted small","☆를 누른 질문과 주제가 여기 모여요. 답하기 어려운 것을 저장해 두고 수업 때 물어보세요."));
+  if(!svCount()){ const e=el("div","empty"); e.append(el("p",null,"아직 저장한 게 없어요.")); app.append(e); return; }
+  const head=(t,n)=>{ const h=el("h3","svh",t+" "); h.append(el("small",null,String(n))); app.append(h); };
+  const box=(small,title,list)=>{ const b=el("div","panel svbox"); if(small) b.append(el("span","from2",small)); b.append(el("b",null,title), list); app.append(b); };
+  if(s.p1.length){ head("Part 1",s.p1.reduce((a,x)=>a+x.qs.length,0)); for(const {tp,qs} of s.p1) box("",tp.ko,qList(qs,q=>dn.p1.includes(p1Id(q)),q=>ideaToggle("p1",p1Id(q)),qsStar("p1",p1Id))); }
+  if(s.p2.length+s.p2x.length){ head("Part 2",s.p2.length+s.p2x.length); s.p2.forEach(it=>app.append(p2Card(it))); s.p2x.forEach(it=>app.append(p2xCard(it))); }
+  if(s.p3.length){ head("Part 3",s.p3.reduce((a,x)=>a+x.qs.length,0)); for(const {it,qs} of s.p3) box(`Part 2 ${it.no>=70?"추가 ":""}#${it.no}`,it.topic,qList(qs,q=>dn.p3.includes(p3Id(it.no,q)),q=>ideaToggle("p3",p3Id(it.no,q)),qsStar("p3",q=>p3Id(it.no,q)))); }
 }
 function renderP2Saved(app){
   const ids=p2Saved(); const list=(P2? P2.items : []).filter(it=>ids.includes(it.no));

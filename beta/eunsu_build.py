@@ -30,6 +30,15 @@ r('(D.mockCards? renderMockCards(app)', '(D.askCards && view.deck==null && !ACOL
 r('  if(view.tab==="cards") (D.askCards', '  if(view.tab!=="cards") ACOLD=false;\n  if(ACOLD && view.deck==null){ const b=el("button","linkbtn","‹ 모의고사 큐카드"); b.type="button"; b.onclick=()=>{ ACOLD=false; render(); }; app.append(b); }\n  if(view.tab==="cards") (D.askCards')
 r('if(a&&it) a.fix={corrected:it.corrected||"",', 'if(a&&it) a.fix={corrected:it.corrected||"",better:it.better||"",good:it.good||"",upgrades:it.upgrades||[],')
 r('fix:f? {corrected:f.corrected||"",', 'fix:f? {corrected:f.corrected||"",better:f.better||"",upgrades:f.upgrades||[],')
+# 5) 아이디어 저장: Part 1, 2, 3 모두 (beta/eunsu_saved.js)
+r("function renderP2Saved(app){", open("beta/eunsu_saved.js").read()+"function renderP2Saved(app){")
+r('return renderP2Saved(app);', 'return renderSaved(app);')
+r('`주제 ${p2Saved().length}개`', '`${svCount()}개`')
+r('function qList(qs,isDone,toggle){', 'function qList(qs,isDone,toggle,sv){')
+r('li.append(b, el("span",null,`${i+1}. ${q}`)); ul.append(li); });', 'li.append(b, el("span",null,`${i+1}. ${q}`)); if(sv){ li.classList.add("sv"); li.append(starBtn(sv.on(q),q,()=>sv.tog(q))); } ul.append(li); });')
+r('ideaToggle("p1",p1Id(q)); ideaSetLast("p1",i); })', 'ideaToggle("p1",p1Id(q)); ideaSetLast("p1",i); },qsStar("p1",p1Id))')
+r('ideaToggle("p3",p3Id(it.no,q)); ideaSetLast("p3",it.no); })', 'ideaToggle("p3",p3Id(it.no,q)); ideaSetLast("p3",it.no); },qsStar("p3",q=>p3Id(it.no,q)))')
+r('  for(const it of P2X.items){\n', '  for(const it of P2X.items){\n    if(D.p2save){ app.append(p2xCard(it)); continue; }\n')
 open("beta/eunsu-app.js", "w").write("/* beta/eunsu_build.py 가 만든 파일이에요. 직접 고치지 마세요. */\n"+s)
 
 CSS = """.accard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;min-height:300px;display:flex;flex-direction:column;gap:14px;cursor:pointer;margin-top:14px;transition:transform .15s ease-in;outline-offset:3px}
@@ -39,6 +48,8 @@ CSS = """.accard{background:var(--surface);border:1px solid var(--line);border-r
 .acsec{display:grid;gap:6px}.acsec p{margin:0}.acbest{background:var(--blue-soft);border-radius:14px;padding:14px}.accard audio{width:100%}.acfix summary{cursor:pointer;color:var(--muted);font-weight:600;padding:8px 0}
 .acw{display:inline;font:inherit;color:inherit;letter-spacing:inherit;line-height:inherit;background:none;border:0;padding:3px 0;margin:0;min-height:0;border-radius:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
 .acg{padding:3px 0}.acmk{background:#fff3a0;color:#1f1b3a}.acw.on,.acg.on{background:var(--blue);color:var(--on-color)}.acwords{line-height:1.75}.acwords.acqs{white-space:pre-line}.acinfo{cursor:default}.accard .achint{white-space:pre-line;line-height:1.6}
+.qrow.sv{grid-template-columns:30px 1fr 40px}.qstar{border:0;background:none;font-size:20px;line-height:1;width:40px;height:40px;margin:-7px 0;padding:0;color:var(--muted);cursor:pointer}.qstar.on{color:#f5b400}.qrow.done .qstar.on{color:#f5b400}
+.svh{margin:22px 0 10px;font-size:17px}.svh small{color:var(--muted);font-weight:600}.svbox{display:grid;gap:8px}.p2xstar{position:relative;padding-right:56px}.p2xstar .qstar{position:absolute;top:18px;right:10px}
 .acdemo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sun-soft);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}
 .acnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:14px}.acnav .btn{margin:0;width:100%}.acold{display:block;margin:18px auto 0}
 """
