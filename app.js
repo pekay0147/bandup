@@ -775,8 +775,208 @@ function grDraw(host, A, note){
 }
 // 학생별로 최근 분석을 기기에만 보관해요. 저장 공간이 부족해도 현재 페이지에서는 재사용해요.
 let grCache;
+/* 분석 API와 검증기는 요청 한 건에 문장 하나만 처리한다. */
+function grSentences(raw){
+  const out=[];
+  for(const paragraph of raw.trim().split(/\n\s*\n/)){
+    const s=paragraph.replace(/\s+/g," ").trim();
+    if(!s) continue;
+    let from=0;
+    for(const m of s.matchAll(/[.!?]+["'”’)\]]*(?=\s|$)/g)){
+      const end=m.index+m[0].length, left=s.slice(from,end).trim(), rest=s.slice(end).trimStart();
+      if(!rest)break;
+      if(m[0]==="."){
+        if(/\b(?:Mr|Mrs|Ms|Dr|Prof|Rev|Sr|Jr|St|Mt|No|Fig|vs|e\.g|i\.e)\.$/i.test(left))continue;
+        if(/(?:^|\s)[A-Z]\.$/.test(left)&&/^[A-Z]/.test(rest))continue;
+        if(/\b(?:[A-Za-z]\.){2,}$/.test(left)&&!/^(?:I|It|She|He|We|You|They|The|This|That|There|Then|But|However|When|What|How|Why|Do|Is|Are)\b/.test(rest))continue;
+      }
+      if((/["”’]$/.test(left)||m[0].startsWith("..."))&&/^[a-z]/.test(rest))continue;
+      if(grTokens(left)){out.push(left);from=end;}
+    }
+    const tail=s.slice(from).trim();if(tail)out.push(tail);
+  }
+  return out;
+}
+// 종속접속사는 뒤 절에 남겨야 조건·시간이 해석에도 반영된다. 임의의 단어에서 자르지 않는다.
+function grClausePair(text){
+  const fits=t=>t.length<=300 && grTokens(t).split(" ").length>=2;
+  const pairs=[];
+  for(const m of text.matchAll(/\s+(?=(?:even though|as soon as|unless|whenever|whereas|although|because|while|until|when|before|after|since|if|but|and|or)\s+)/gi)){
+    const a=text.slice(0,m.index), b=text.slice(m.index).trimStart();
+    if(!fits(a)||!fits(b)||grTokens(b).split(" ").length<3)continue;
+    if(/^(?:and|or|but|after|before|since)\s/i.test(b)&&!/^\w+\s+(?:i|you|he|she|it|we|they|there|this|that|the|a|an|my|your|his|her|our|their)\b/i.test(b))continue;
+    pairs.push({a,b,weight:Math.abs(a.length-b.length)+(/^(and|or|but)\b/i.test(b)?text.length:0)});
+  }
+  if(!pairs.length)return null;
+  const {a,b}=pairs.sort((x,y)=>x.weight-y.weight)[0];
+  return [a,b];
+}
+const grBatch={text:"",rows:[],job:null,paint:null};
+function renderSentenceParser(app){
+  const state=grBatch, key="bandup-parse-"+slug+"-v5";
+  if(!grCache){const old=store.get(key,[]);grCache=Array.isArray(old)?old:[];}
+  const cached=t=>grCache.find(item=>item?.text===t&&grValid(item.A,t))?.A;
+  const read=async t=>{
+    const hit=cached(t);
+    if(hit)return hit;
+    const A=aiMock()?GR_SAMPLE:await aiPost("parse",JSON.stringify({s:slug,text:t}),"application/json",aiBase()||aiRemote());
+    if(!grValid(A,t)) throw new Error("invalid_analysis");
+    if(!aiMock()){
+      grCache=[{text:t,A},...grCache.filter(o=>o?.text!==t)].slice(0,100);
+      try{localStorage.setItem(key,JSON.stringify(grCache));}catch(_){}
+    }
+    return A;
+  };
+  const box=el("section","sec gpz");box.append(secHead("문법 분석기","문장성분 · 품사"));
+  const ta=el("textarea","gpzin");ta.placeholder="영어 문장을 입력하세요. 여러 문장도 한 번에 넣을 수 있어요.";
+  ta.setAttribute("aria-label","분석할 영어 문장");ta.rows=3;ta.value=state.text;
+  const button=(label,fn,primary=false)=>{
+    const b=el("button","btn"+(primary?" primary":""),label);b.type="button";b.onclick=fn;return b;
+  };
+  const controls=el("div","gpzrow"),goB=button("분석하기",()=>start(),true);
+  const status=el("p","small muted"), results=el("div","gpzresults");
+  status.setAttribute("role","status");controls.append(goB);box.append(ta,controls,status,results);app.append(box);
+  const fit=()=>{ta.style.height="auto";ta.style.height=Math.min(230,Math.max(102,ta.scrollHeight+3))+"px";};
+  fit();
+  const message=m=>{
+    if(m==="busy"||m==="invalid_analysis")return "이 문장 전체를 분석하지 못했어요. 잠시 후 다시 시도하거나 문장을 더 짧게 나눠 보세요.";
+    if(m==="too_long_text")return "한 문장이 300자를 넘어요. 문장을 더 짧게 나눠 주세요.";
+    if(m==="bad_text")return "분석할 영어 문장을 입력해 주세요.";
+    if(m==="http 404"||m==="not_found")return "분석 서버에 연결할 수 없어요.";
+    return aiErrMsg(new Error(m));
+  };
+  function diagram(host,t,A){
+    const display={...A,chunks:A.chunks.map(c=>({...c}))};
+    grPunct(display,t);
+    const wrap=el("div","gpzscroll"),note=el("p","muted small gpznote","");
+    host.append(el("p","muted small",A.ko),wrap,note);grDraw(wrap,display,note);
+  }
+  const norm=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  let finished=new WeakMap();
+  function paint(){
+    if(!box.isConnected)return;
+    const rows=state.rows, job=state.job;
+    goB.disabled=!!job;
+    status.textContent=job?.msg||"";
+    status.hidden=!status.textContent;
+    if(!rows.length)results.replaceChildren();
+    if(!rows.length&&!ta.value.trim())diagram(results,"The young teacher gave her students a difficult test yesterday.",GR_SAMPLE);
+    rows.forEach((r,i)=>{
+      const done=!r.fix&&(r.pair||[r]).every(piece=>piece.A);
+      let panel=done&&finished.get(r);
+      if(panel)return;
+      panel=el("div","gpzitem");
+      const previous=results.children[i];
+      if(previous)previous.replaceWith(panel);else results.append(panel);
+      if(done)finished.set(r,panel);
+      if(rows.length>1){
+        panel.style.cssText="min-width:0;overflow-wrap:anywhere;padding:14px 0 4px;border-top:1px solid var(--line)";
+        panel.append(el("b","small","문장 "+(i+1)),el("p",null,r.text));
+      }
+      if(r.pair)panel.append(el("b","small muted","절별 분석"));
+      if(r.fix){
+        const f=r.fix, fx=el("div","gpzfix"),actions=el("div","gpzrow");
+        const yes=button("고쳐서 분석하기",()=>{
+          r.text=f.corrected.trim();r.skip=true;r.fix=null;r.A=null;
+          ta.value=state.text=rows.map(o=>o.text).join(" ");fit();start([r]);
+        },true);
+        yes.disabled=!!job;
+        const no=button("그대로 분석하기",()=>{r.fix=null;touchDay();paint();});
+        actions.append(yes,no);
+        fx.append(el("b",null,"문법이 틀린 곳이 있어요. 고쳐서 분석할까요?"),el("p","small",typeof f.why==="string"?f.why:""),el("p","gpzto",f.corrected.trim()),actions);
+        panel.append(fx);return;
+      }
+      for(const piece of r.pair||[r]){
+        if(piece.A)diagram(panel,piece.text,piece.A);
+        else if(piece.error){
+          if(r.pair)panel.append(el("p",null,piece.text));
+          const err=el("p","small gpzerr",message(piece.error));err.setAttribute("role","alert");panel.append(err);
+        }
+      }
+      if(!job&&(r.pair||[r]).some(o=>o.error&&!["daily_limit","full","not_student","too_long_text","bad_text","need_login"].includes(o.error))){
+        const actions=el("div","gpzrow");actions.append(button("다시 분석하기",()=>start([r])));panel.append(actions);
+      }
+    });
+    if(rows.length)while(results.children.length>rows.length)results.lastElementChild.remove();
+    const pending=rows.filter(r=>!r.started);
+    if(!job&&pending.length){
+      const more=el("div","gpzrow");
+      more.append(button("다음 "+Math.min(3,pending.length)+"문장 분석하기",()=>start(pending.slice(0,3)),true));results.append(more);
+    }
+  }
+  state.paint=paint;
+  const clear=()=>{state.text=ta.value;state.rows=[];state.job=null;fit();paint();};
+  async function start(retry){
+    if(state.job)return;
+    if(!retry){
+      state.text=ta.value;
+      const texts=grSentences(ta.value);
+      if(!texts.length){status.hidden=false;status.textContent="문장을 먼저 넣어 주세요.";ta.focus();return;}
+      state.rows=texts.map(text=>({text}));
+    }
+    // 한 번에 세 문장씩 순서대로 처리해 긴 지문으로 일일 한도를 모두 쓰지 않도록 한다.
+    const queue=retry||state.rows.slice(0,3), job={msg:""};state.job=job;
+    const active=()=>state.job===job;
+    const fallback=e=>["busy","invalid_analysis"].includes(e?.message);
+    const stop=e=>["daily_limit","not_student","full","need_login","server_not_ready","http 429"].includes(e?.message);
+    try{
+      for(const r of queue){
+        if(!active())return;
+        const prefix=state.rows.length>1?(state.rows.indexOf(r)+1)+" / "+state.rows.length+" · ":"";
+        r.started=true;r.error="";
+        job.msg=prefix+"분석하는 중…";state.paint();
+        if(!/[a-z]/i.test(r.text)){r.error="bad_text";continue;}
+        const pair=grClausePair(r.text);
+        if(!r.pair&&!cached(r.text)&&pair&&(r.text.length>300||pair.every(t=>cached(t))))r.pair=pair.map(text=>({text}));
+        if(!r.pair){
+          if(r.text.length>300){r.error="too_long_text";continue;}
+          try{
+            const A=await read(r.text);if(!active())return;
+            r.A=A;
+            const f=A.fix;
+            if(!r.skip&&typeof f?.corrected==="string"&&f.corrected.trim()&&f.corrected.trim().length<=300&&norm(f.corrected)!==norm(r.text))r.fix=f;
+            else touchDay();
+            continue;
+          }catch(e){
+            if(!active())return;
+            if(!pair||!fallback(e)){r.error=e.message||"failed";if(stop(e))break;continue;}
+            r.pair=pair.map(text=>({text}));
+          }
+        }
+        // 각 절은 원문의 연속된 구간이다. 절 일부를 독립 문장으로 고치지 않는다.
+        for(const piece of r.pair){
+          if(!active())return;
+          if(piece.A)continue;
+          piece.error="";job.msg=prefix+"절별로 분석하는 중…";state.paint();
+          try{
+            const A=await read(piece.text);if(!active())return;
+            piece.A=A;touchDay();
+          }catch(e){
+            if(!active())return;
+            piece.error=e.message||"failed";
+            if(stop(e))return;
+          }
+        }
+      }
+    }finally{if(active()){state.job=null;state.paint();}}
+  }
+  ta.oninput=clear;
+  ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();start();}};
+  let resize, width=box.clientWidth;
+  const redraw=()=>{
+    if(!box.isConnected){removeEventListener("resize",redraw);return;}
+    if(box.clientWidth===width)return;
+    clearTimeout(resize);resize=setTimeout(()=>{
+      if(!box.isConnected||box.clientWidth===width)return;
+      width=box.clientWidth;finished=new WeakMap();fit();paint();
+    },180);
+  };
+  addEventListener("resize",redraw);paint();
+}
+
 function renderParser(app){
   if(!D.gparse){ go("home"); return; }
+  if(window.BANDUP_SENTENCES===true){ renderSentenceParser(app); return; }
   const box=el("section","sec gpz"); box.append(secHead("문법 분석기","문장성분 · 품사"));
   const ta=el("textarea","gpzin"); ta.placeholder="The young teacher gave her students a difficult test yesterday."; ta.value=GMR.text; ta.rows=2;
   const row=el("div","gpzrow"), goB=el("button","btn primary","분석하기"); goB.type="button"; row.append(goB);
