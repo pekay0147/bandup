@@ -4354,35 +4354,36 @@ function ideaHead(app,done,total,unit,onGo,part,mid){
   app.append(row);
 }
 function ideaGo(key,id){ openKey=key; render(); setTimeout(()=>{ const c=document.getElementById(id); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },50); }
-function qList(qs,isDone,toggle,sv){
+function qList(qs,sv){
   const ul=el("ul","qlist");
-  qs.forEach((q,i)=>{ const on=isDone(q), li=el("li","qrow"+(on?" done":"")); const b=el("button","qchk","✓"); b.type="button"; b.setAttribute("aria-pressed",String(on)); b.setAttribute("aria-label",(on?"연습 표시 해제: ":"연습했어요 표시: ")+q);
-    b.onclick=e=>{ e.stopPropagation(); toggle(q); touchDay(); render(); }; li.append(b, el("span",null,`${i+1}. ${q}`)); if(sv){ li.classList.add("sv"); li.append(starBtn(sv.on(q),q,()=>sv.tog(q))); } ul.append(li); });
+  qs.forEach((q,i)=>{ const li=el("li","qrow"); li.append(el("span",null,`${i+1}. ${q}`)); if(sv){ li.classList.add("sv"); li.append(starBtn(sv.on(q),q,()=>sv.tog(q))); } ul.append(li); });
   return ul;
 }
 function ideaEmpty(app,f){ const e=el("div","empty"); e.append(el("p",null, f==="todo"? "전부 연습했어요! 👏" : "해당하는 주제가 없어요.")); app.append(e); }
 function renderP1Prog(app){
   const dn=new Set(ideaDone().p1), T=P1Q.topics, cnt=tp=>tp.qs.filter(q=>dn.has(p1Id(q))).length;
-  const total=T.reduce((a,t)=>a+t.qs.length,0), done=T.reduce((a,t)=>a+cnt(t),0);
-  ideaHead(app,done,total,"문항",()=>{ const s=Number(ideaLast().p1)||0; for(let k=0;k<T.length;k++){ const i=(s+k)%T.length; if(cnt(T[i])<T[i].qs.length){ ideaFilter.p1="all"; ideaSetLast("p1",i); return ideaGo("p1-"+i,"p1t"+i); } } },"p1",true);
+  const total=T.length, done=T.filter(t=>cnt(t)===t.qs.length).length;
+  if(ideaFilter.p1==="mid") ideaFilter.p1="all";
+  ideaHead(app,done,total,"주제",()=>{ const s=Number(ideaLast().p1)||0; for(let k=0;k<T.length;k++){ const i=(s+k)%T.length; if(cnt(T[i])<T[i].qs.length){ ideaFilter.p1="all"; ideaSetLast("p1",i); return ideaGo("p1-"+i,"p1t"+i); } } },"p1");
   let shown=0;
   T.forEach((tp,i)=>{ const n=cnt(tp), tot=tp.qs.length, key="p1-"+i; if(openKey!==key && !ideaPass(ideaFilter.p1,n,tot)) return; shown++;
-    const hd=el("div"); hd.append(el("b",null,tp.ko), el("span","icnt"+(n===tot?" full":""),`${tp.en} · ${n===tot?"✓ ":""}${n}/${tot}`));
-    const card=fold(key,hd,b=>{ b.append(qList(tp.qs,q=>dn.has(p1Id(q)),q=>{ ideaToggle("p1",p1Id(q)); ideaSetLast("p1",i); },qsStar("p1",p1Id))); p1Vocab(tp,b); });
-    card.id="p1t"+i; card.classList.add("p1sec"); if(n===tot) card.classList.add("seen"); app.append(card); });
+    const hd=el("div"); hd.append(el("b",null,tp.ko), el("span","icnt"+(n===tot?" full":""),`${tp.en} · 질문 ${tot}개`));
+    const card=fold(key,hd,b=>{ b.append(qList(tp.qs,qsStar("p1",p1Id))); p1Vocab(tp,b); });
+    topicChk(card,n===tot,tp.ko,()=>{ ideaTopic("p1",tp.qs.map(p1Id),n!==tot); ideaSetLast("p1",i); }); card.id="p1t"+i; card.classList.add("p1sec"); if(n===tot) card.classList.add("seen"); app.append(card); });
   if(!shown) ideaEmpty(app,ideaFilter.p1);
   app.append(el("p","muted small","참고: "+P1Q.source));
 }
 function p3ProgHead(app){
   const dn=new Set(ideaDone().p3), I=P3.items, cnt=it=>it.qs.filter(q=>dn.has(p3Id(it.no,q))).length;
-  const total=I.reduce((a,t)=>a+t.qs.length,0), done=I.reduce((a,t)=>a+cnt(t),0);
-  ideaHead(app,done,total,"문항",()=>{ const s=Math.max(0,I.findIndex(x=>x.no===ideaLast().p3)); for(let k=0;k<I.length;k++){ const it=I[(s+k)%I.length]; if(cnt(it)<it.qs.length){ ideaFilter.p3="all"; p3CatSel="all"; ideaSetLast("p3",it.no); return ideaGo("p3-"+it.no,"p3c-"+it.no); } } },"p3",true);
+  const total=I.length, done=I.filter(t=>cnt(t)===t.qs.length).length;
+  if(ideaFilter.p3==="mid") ideaFilter.p3="all";
+  ideaHead(app,done,total,"주제",()=>{ const s=Math.max(0,I.findIndex(x=>x.no===ideaLast().p3)); for(let k=0;k<I.length;k++){ const it=I[(s+k)%I.length]; if(cnt(it)<it.qs.length){ ideaFilter.p3="all"; p3CatSel="all"; ideaSetLast("p3",it.no); return ideaGo("p3-"+it.no,"p3c-"+it.no); } } },"p3");
 }
 function p3ProgCard(it,dn){
   const n=it.qs.filter(q=>dn.has(p3Id(it.no,q))).length, tot=it.qs.length, key="p3-"+it.no; if(openKey!==key && !ideaPass(ideaFilter.p3,n,tot)) return null;
-  const hd=el("div"); hd.append(el("span","from2",(it.no>=70? `Part 2 추가 #${it.no}` : `Part 2 #${it.no}`)), el("b",null,it.topic), el("span","icnt"+(n===tot?" full":""),`${n===tot?"✓ ":""}${n}/${tot}`));
-  const card=fold(key,hd,b=>{ b.append(qList(it.qs,q=>dn.has(p3Id(it.no,q)),q=>{ ideaToggle("p3",p3Id(it.no,q)); ideaSetLast("p3",it.no); },qsStar("p3",q=>p3Id(it.no,q)))); });
-  card.id="p3c-"+it.no; card.classList.add("p3sec"); if(n===tot) card.classList.add("seen"); return card;
+  const hd=el("div"); hd.append(el("span","from2",(it.no>=70? `Part 2 추가 #${it.no}` : `Part 2 #${it.no}`)), el("b",null,it.topic), el("span","icnt"+(n===tot?" full":""),`질문 ${tot}개`));
+  const card=fold(key,hd,b=>{ b.append(qList(it.qs,qsStar("p3",q=>p3Id(it.no,q)))); });
+  topicChk(card,n===tot,it.topic,()=>{ ideaTopic("p3",it.qs.map(q=>p3Id(it.no,q)),n!==tot); ideaSetLast("p3",it.no); }); card.id="p3c-"+it.no; card.classList.add("p3sec"); if(n===tot) card.classList.add("seen"); return card;
 }
 function p1Vocab(tp,p){
   if(tp.vocab && tp.vocab.length){
@@ -4463,16 +4464,16 @@ const p2Seen=()=>store.get(`bandup-p2seen-${slug}`,[]), p2Saved=()=>store.get(`b
 function p2Card(it){ // Part 2 주제 카드 (p2save 학생: ☆ 저장 + 펼쳐 본 주제 ✓)
   const hd=el("div");
   const seen=(D.p2save||D.ideaProg) && p2Seen().includes(it.no);
-  hd.append(el("span","from2", (seen? "✓ " : "")+`#${it.no}`), el("b",null,it.topic));
+  hd.append(el("span","from2", `#${it.no}`), el("b",null,it.topic));
   if(it.answer) hd.append(el("span","ans-chip",`답변: ${it.answer}`));
   if(D.p2save && !D.ideaProg && openKey==="p2-"+it.no && !seen){ const L=p2Seen(); L.push(it.no); store.set(`bandup-p2seen-${slug}`,L); }
   const card=fold("p2-"+it.no, hd, b=>{
     if(it.intro) b.append(el("p","p2intro",it.intro));
     if(it.points.length){ b.append(el("span","idea-lab","말할 거리")); const ol=el("ol","pts"); it.points.forEach(x=>{ const li=el("li"); li.append(el("span","pe2",x)); ol.append(li); }); b.append(ol); }
     if(it.alts&&it.alts.length){ b.append(el("span","idea-lab","다른 답변 아이디어")); const ex=el("div","alts"); it.alts.forEach(x=>ex.append(el("span",null,x))); b.append(ex); }
-    if(D.ideaProg){ const ck=el("button","btn p2chk"+(seen?" on":""), seen? "✓ 연습했어요 (누르면 취소)" : "연습했어요로 표시"); ck.type="button"; ck.onclick=e=>{ e.stopPropagation(); let L=p2Seen(); L= L.includes(it.no)? L.filter(x=>x!==it.no) : [...L,it.no]; store.set(`bandup-p2seen-${slug}`,L); ideaSetLast("p2",it.no); touchDay(); render(); }; b.append(ck); }
+    if(0){ const ck=el("button","btn p2chk"+(seen?" on":""), seen? "✓ 연습했어요 (누르면 취소)" : "연습했어요로 표시"); ck.type="button"; ck.onclick=e=>{ e.stopPropagation(); let L=p2Seen(); L= L.includes(it.no)? L.filter(x=>x!==it.no) : [...L,it.no]; store.set(`bandup-p2seen-${slug}`,L); ideaSetLast("p2",it.no); touchDay(); render(); }; b.append(ck); }
   });
-  card.id="p2c-"+it.no; if(seen) card.classList.add("seen");
+  topicChk(card,seen,it.topic,()=>{ p2Tog(it.no); ideaSetLast("p2",it.no); }); card.id="p2c-"+it.no; if(seen) card.classList.add("seen");
   if(D.p2save){ const on=p2Saved().includes(it.no); const st=el("button","p2star"+(on?" on":""),on?"★":"☆"); st.type="button"; st.setAttribute("aria-label", on? "저장 해제" : "답하기 어려운 주제로 저장"); st.setAttribute("aria-pressed",String(on));
     st.onclick=e=>{ e.stopPropagation(); let L=p2Saved(); L= L.includes(it.no)? L.filter(x=>x!==it.no) : [...L,it.no]; store.set(`bandup-p2save-${slug}`,L); render(); }; card.classList.add("hasstar"); card.prepend(st); }
   return card;
@@ -4483,6 +4484,11 @@ const qsAll=()=>{ const d=store.get(qsKey(),{})||{}; return {p1:Array.isArray(d.
 function qsToggle(part,id){ const d=qsAll(), i=d[part].indexOf(id); if(i>=0) d[part].splice(i,1); else d[part].push(id); store.set(qsKey(),d); }
 const qsStar=(part,idOf)=>({on:q=>qsAll()[part].includes(idOf(q)), tog:q=>qsToggle(part,idOf(q))});
 function starBtn(on,label,fn){ const b=el("button","qstar"+(on?" on":""),on?"★":"☆"); b.type="button"; b.setAttribute("aria-pressed",String(on)); b.setAttribute("aria-label",(on?"저장 해제: ":"저장: ")+label); b.onclick=e=>{ e.stopPropagation(); fn(); touchDay(); render(); }; return b; }
+// 연습 표시는 질문마다가 아니라 주제마다: 제목 앞 동그라미 하나 (저장 탭에는 없음)
+function topicChk(card,on,label,fn){ if(ideaPart==="sv") return card; const b=el("button","qchk tchk","✓"); b.type="button"; b.setAttribute("aria-pressed",String(on)); b.setAttribute("aria-label",(on?"연습 표시 해제: ":"연습했어요 표시: ")+label);
+  b.onclick=e=>{ e.stopPropagation(); fn(); touchDay(); render(); }; card.classList.add("hastchk"); card.classList.toggle("tdone",on); card.prepend(b); return card; }
+function ideaTopic(part,ids,on){ const d=ideaDone(); d[part]=d[part].filter(x=>!ids.includes(x)); if(on) d[part].push(...ids); store.set(ideaDoneKey(),d); }
+const p2Tog=no=>{ const L=p2Seen(); store.set(`bandup-p2seen-${slug}`, L.includes(no)? L.filter(x=>x!==no) : [...L,no]); };
 function svCount(){ const s=svLists(); return s.p1.reduce((a,x)=>a+x.qs.length,0)+s.p2.length+s.p2x.length+s.p3.reduce((a,x)=>a+x.qs.length,0); }
 function svLists(){ const S=qsAll(), P=p2Saved();
   return {p1:(P1Q?P1Q.topics:[]).map(tp=>({tp,qs:tp.qs.filter(q=>S.p1.includes(p1Id(q)))})).filter(x=>x.qs.length),
@@ -4490,16 +4496,16 @@ function svLists(){ const S=qsAll(), P=p2Saved();
     p3:(P3?P3.items:[]).map(it=>({it,qs:it.qs.filter(q=>S.p3.includes(p3Id(it.no,q)))})).filter(x=>x.qs.length)}; }
 function p2xCard(it){ const sec=el("div","panel p3sec p2xsec p2xstar"); sec.dataset.cat=it.cat||"x"; const on=p2Saved().includes(it.no);
   sec.append(starBtn(on,it.topic,()=>{ const L=p2Saved(); store.set(`bandup-p2save-${slug}`, L.includes(it.no)? L.filter(x=>x!==it.no) : [...L,it.no]); }), el("span","from2",`#${it.no}`), el("b","p3t",it.topic), el("span","idea-lab","You should say"));
-  const ul=el("ul","say"); it.say.forEach(x=>ul.append(el("li",null,x))); sec.append(ul); return sec; }
+  const ul=el("ul","say"); it.say.forEach(x=>ul.append(el("li",null,x))); sec.append(ul); return topicChk(sec,p2Seen().includes(it.no),it.topic,()=>p2Tog(it.no)); }
 function renderSaved(app){
-  const s=svLists(), dn=ideaDone();
+  const s=svLists();
   app.append(el("p","muted small","☆를 누른 질문과 주제가 여기 모여요. 답하기 어려운 것을 저장해 두고 수업 때 물어보세요."));
   if(!svCount()){ const e=el("div","empty"); e.append(el("p",null,"아직 저장한 게 없어요.")); app.append(e); return; }
   const head=(t,n)=>{ const h=el("h3","svh",t+" "); h.append(el("small",null,String(n))); app.append(h); };
   const box=(small,title,list)=>{ const b=el("div","panel svbox"); if(small) b.append(el("span","from2",small)); b.append(el("b",null,title), list); app.append(b); };
-  if(s.p1.length){ head("Part 1",s.p1.reduce((a,x)=>a+x.qs.length,0)); for(const {tp,qs} of s.p1) box("",tp.ko,qList(qs,q=>dn.p1.includes(p1Id(q)),q=>ideaToggle("p1",p1Id(q)),qsStar("p1",p1Id))); }
+  if(s.p1.length){ head("Part 1",s.p1.reduce((a,x)=>a+x.qs.length,0)); for(const {tp,qs} of s.p1) box("",tp.ko,qList(qs,qsStar("p1",p1Id))); }
   if(s.p2.length+s.p2x.length){ head("Part 2",s.p2.length+s.p2x.length); s.p2.forEach(it=>app.append(p2Card(it))); s.p2x.forEach(it=>app.append(p2xCard(it))); }
-  if(s.p3.length){ head("Part 3",s.p3.reduce((a,x)=>a+x.qs.length,0)); for(const {it,qs} of s.p3) box(`Part 2 ${it.no>=70?"추가 ":""}#${it.no}`,it.topic,qList(qs,q=>dn.p3.includes(p3Id(it.no,q)),q=>ideaToggle("p3",p3Id(it.no,q)),qsStar("p3",q=>p3Id(it.no,q)))); }
+  if(s.p3.length){ head("Part 3",s.p3.reduce((a,x)=>a+x.qs.length,0)); for(const {it,qs} of s.p3) box(`Part 2 ${it.no>=70?"추가 ":""}#${it.no}`,it.topic,qList(qs,qsStar("p3",q=>p3Id(it.no,q)))); }
 }
 function renderP2Saved(app){
   const ids=p2Saved(); const list=(P2? P2.items : []).filter(it=>ids.includes(it.no));

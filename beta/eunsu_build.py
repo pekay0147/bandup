@@ -34,10 +34,26 @@ r('fix:f? {corrected:f.corrected||"",', 'fix:f? {corrected:f.corrected||"",bette
 r("function renderP2Saved(app){", open("beta/eunsu_saved.js").read()+"function renderP2Saved(app){")
 r('return renderP2Saved(app);', 'return renderSaved(app);')
 r('`주제 ${p2Saved().length}개`', '`${svCount()}개`')
-r('function qList(qs,isDone,toggle){', 'function qList(qs,isDone,toggle,sv){')
-r('li.append(b, el("span",null,`${i+1}. ${q}`)); ul.append(li); });', 'li.append(b, el("span",null,`${i+1}. ${q}`)); if(sv){ li.classList.add("sv"); li.append(starBtn(sv.on(q),q,()=>sv.tog(q))); } ul.append(li); });')
-r('ideaToggle("p1",p1Id(q)); ideaSetLast("p1",i); })', 'ideaToggle("p1",p1Id(q)); ideaSetLast("p1",i); },qsStar("p1",p1Id))')
-r('ideaToggle("p3",p3Id(it.no,q)); ideaSetLast("p3",it.no); })', 'ideaToggle("p3",p3Id(it.no,q)); ideaSetLast("p3",it.no); },qsStar("p3",q=>p3Id(it.no,q)))')
+r('const b=el("button","qchk","✓"); b.type="button"; b.setAttribute("aria-pressed",String(on)); b.setAttribute("aria-label",(on?"연습 표시 해제: ":"연습했어요 표시: ")+q);\n    b.onclick=e=>{ e.stopPropagation(); toggle(q); touchDay(); render(); }; li.append(b, el("span",null,`${i+1}. ${q}`)); ul.append(li); });',
+  'li.append(el("span",null,`${i+1}. ${q}`)); if(sv){ li.classList.add("sv"); li.append(starBtn(sv.on(q),q,()=>sv.tog(q))); } ul.append(li); });')
+r('const on=isDone(q), li=el("li","qrow"+(on?" done":""));', 'const li=el("li","qrow");')
+# Part 1
+r('qList(tp.qs,q=>dn.has(p1Id(q)),q=>{ ideaToggle("p1",p1Id(q)); ideaSetLast("p1",i); })', 'qList(tp.qs,qsStar("p1",p1Id))')
+r('const total=T.reduce((a,t)=>a+t.qs.length,0), done=T.reduce((a,t)=>a+cnt(t),0);\n  ideaHead(app,done,total,"문항"', 'const total=T.length, done=T.filter(t=>cnt(t)===t.qs.length).length;\n  if(ideaFilter.p1==="mid") ideaFilter.p1="all";\n  ideaHead(app,done,total,"주제"')
+r('},"p1",true);', '},"p1");')
+r('`${tp.en} · ${n===tot?"✓ ":""}${n}/${tot}`', '`${tp.en} · 질문 ${tot}개`')
+r('card.id="p1t"+i; card.classList.add("p1sec");', 'topicChk(card,n===tot,tp.ko,()=>{ ideaTopic("p1",tp.qs.map(p1Id),n!==tot); ideaSetLast("p1",i); }); card.id="p1t"+i; card.classList.add("p1sec");')
+# Part 3
+r('qList(it.qs,q=>dn.has(p3Id(it.no,q)),q=>{ ideaToggle("p3",p3Id(it.no,q)); ideaSetLast("p3",it.no); })', 'qList(it.qs,qsStar("p3",q=>p3Id(it.no,q)))')
+r('const total=I.reduce((a,t)=>a+t.qs.length,0), done=I.reduce((a,t)=>a+cnt(t),0);\n  ideaHead(app,done,total,"문항"', 'const total=I.length, done=I.filter(t=>cnt(t)===t.qs.length).length;\n  if(ideaFilter.p3==="mid") ideaFilter.p3="all";\n  ideaHead(app,done,total,"주제"')
+r('},"p3",true);', '},"p3");')
+r('`${n===tot?"✓ ":""}${n}/${tot}`));\n  const card=fold(key,hd,b=>{ b.append(qList(it.qs', '`질문 ${tot}개`));\n  const card=fold(key,hd,b=>{ b.append(qList(it.qs')
+r('card.id="p3c-"+it.no;', 'topicChk(card,n===tot,it.topic,()=>{ ideaTopic("p3",it.qs.map(q=>p3Id(it.no,q)),n!==tot); ideaSetLast("p3",it.no); }); card.id="p3c-"+it.no;')
+# Part 2
+r('if(D.ideaProg){ const ck=el("button","btn p2chk"', 'if(0){ const ck=el("button","btn p2chk"')
+r('(seen? "✓ " : "")+`#${it.no}`', '`#${it.no}`')
+r('  card.id="p2c-"+it.no;', '  topicChk(card,seen,it.topic,()=>{ p2Tog(it.no); ideaSetLast("p2",it.no); }); card.id="p2c-"+it.no;')
+r('function qList(qs,isDone,toggle){', 'function qList(qs,sv){')
 r('  for(const it of P2X.items){\n', '  for(const it of P2X.items){\n    if(D.p2save){ app.append(p2xCard(it)); continue; }\n')
 open("beta/eunsu-app.js", "w").write("/* beta/eunsu_build.py 가 만든 파일이에요. 직접 고치지 마세요. */\n"+s)
 
@@ -48,8 +64,10 @@ CSS = """.accard{background:var(--surface);border:1px solid var(--line);border-r
 .acsec{display:grid;gap:6px}.acsec p{margin:0}.acbest{background:var(--blue-soft);border-radius:14px;padding:14px}.accard audio{width:100%}.acfix summary{cursor:pointer;color:var(--muted);font-weight:600;padding:8px 0}
 .acw{display:inline;font:inherit;color:inherit;letter-spacing:inherit;line-height:inherit;background:none;border:0;padding:3px 0;margin:0;min-height:0;border-radius:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
 .acg{padding:3px 0}.acmk{background:#fff3a0;color:#1f1b3a}.acw.on,.acg.on{background:var(--blue);color:var(--on-color)}.acwords{line-height:1.75}.acwords.acqs{white-space:pre-line}.acinfo{cursor:default}.accard .achint{white-space:pre-line;line-height:1.6}
-.qrow.sv{grid-template-columns:30px 1fr 40px}.qstar{border:0;background:none;font-size:20px;line-height:1;width:40px;height:40px;margin:-7px 0;padding:0;color:var(--muted);cursor:pointer}.qstar.on{color:#f5b400}.qrow.done .qstar.on{color:#f5b400}
-.svh{margin:22px 0 10px;font-size:17px}.svh small{color:var(--muted);font-weight:600}.svbox{display:grid;gap:8px}.svbox .qchk{display:none}.svbox .qrow.sv{grid-template-columns:1fr 40px}.svbox .qrow.done span{color:inherit}.p2xstar{position:relative;padding-right:56px}.p2xstar .qstar{position:absolute;top:18px;right:10px}
+.qrow.sv{grid-template-columns:1fr 40px}.qstar{border:0;background:none;font-size:20px;line-height:1;width:40px;height:40px;margin:-7px 0;padding:0;color:var(--muted);cursor:pointer}.qstar.on{color:#f5b400}.qrow.done .qstar.on{color:#f5b400}
+.hastchk{position:relative}.tchk{position:absolute;left:14px;top:50%;transform:translateY(-50%);z-index:1}.tchk::before{content:"";position:absolute;inset:-9px}.idea.hastchk .idea-h{padding-left:54px}.idea.hastchk.open .tchk{top:18px;transform:none}.p2xstar.hastchk{padding-left:54px}.p2xstar .tchk{top:20px;transform:none}
+.tdone .tchk{background:var(--mint);border-color:var(--mint);color:#fff}
+.svh{margin:22px 0 10px;font-size:17px}.svh small{color:var(--muted);font-weight:600}.svbox{display:grid;gap:8px}.p2xstar{position:relative;padding-right:56px}.p2xstar .qstar{position:absolute;top:18px;right:10px}
 .acdemo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sun-soft);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}
 .acnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:14px}.acnav .btn{margin:0;width:100%}.acold{display:block;margin:18px auto 0}
 """
