@@ -329,7 +329,9 @@ function renderInner(){
   if(D.pub && (pubNeed() || pubAskGoal() || view.tab==="login" || view.tab==="pubgoal")){ document.body.classList.add("onboard"); if(pubNeed()) pubName(app); else if(view.tab==="login") pubLogin(app); else pubGoal(app); updateTabs(); return; }
   if(needOnboard || view.tab==="profile"){ renderProfile(app, !needOnboard); updateTabs(); return; }
   if(view.tab==="home") renderHome(app);
-  if(view.tab==="cards") (D.mockCards? renderMockCards(app) : view.deck!=null? renderDeck(app) : renderDecks(app));
+  if(view.tab!=="cards") ACOLD=false;
+  if(ACOLD && view.deck==null){ const b=el("button","linkbtn","‹ 모의고사 큐카드"); b.type="button"; b.onclick=()=>{ ACOLD=false; render(); }; app.append(b); }
+  if(view.tab==="cards") (D.askCards && view.deck==null && !ACOLD? renderAskCards(app) : D.mockCards? renderMockCards(app) : view.deck!=null? renderDeck(app) : renderDecks(app));
   if(view.tab==="review") renderReview(app);
   if(view.tab==="ideas") renderIdeas(app);
   if(view.tab==="words") renderWords(app);
@@ -618,33 +620,27 @@ const GR_ROLES = { S:"주어", V:"동사", IO:"간접목적어", DO:"직접목�
 const GR_PHRASES = "한 단어|명사구|동사구|형용사구|부사구|전치사구|to부정사구|동명사구|분사구|명사절|부사절|관계절|병렬구조".split("|");
 const GR_POS = "명사|고유명사|대명사|동사|조동사|형용사|부사|전치사|접속사|관사|한정사|소유한정사|관계대명사|관계부사|의문사|부정사 표지|동명사|현재분사|과거분사|불변화사|감탄사|수사".split("|");
 const GR_COL={S:"S",V:"V",IO:"IO",DO:"DO",O:"DO",C:"C",OC:"C",M:"M",CONJ:"M"};
-const GR_SAMPLE={ko:"그 젊은 선생님은 어제 학생들에게 어려운 시험을 냈어요.",fix:null,chunks:[
- {"text":"The young teacher","role":"S","ko":"그 젊은 선생님은","phrase_ko":"명사구","parts":[],"words":[{"w":"The","ko":"그","pos_ko":"관사","head":false,"note":"특정 선생님을 가리켜요"},{"w":"young","ko":"젊은","pos_ko":"형용사","head":false,"note":"teacher를 꾸며요"},{"w":"teacher","ko":"선생님","pos_ko":"명사","head":true,"note":"주어의 중심 명사예요"}]},
- {"text":"gave","role":"V","ko":"냈어요","phrase_ko":"한 단어","parts":[],"words":[{"w":"gave","ko":"주었다","pos_ko":"동사","head":true,"note":"give의 과거형으로 목적어가 두 개예요"}]},
- {"text":"her students","role":"IO","ko":"자기 학생들에게","phrase_ko":"명사구","parts":[],"words":[{"w":"her","ko":"그녀의","pos_ko":"소유한정사","head":false,"note":"누구의 학생인지 알려 줘요"},{"w":"students","ko":"학생들","pos_ko":"명사","head":true,"note":"시험을 받은 사람들이에요"}]},
- {"text":"a difficult test","role":"DO","ko":"어려운 시험을","phrase_ko":"명사구","parts":[],"words":[{"w":"a","ko":"하나의","pos_ko":"관사","head":false,"note":"시험 하나를 가리켜요"},{"w":"difficult","ko":"어려운","pos_ko":"형용사","head":false,"note":"test를 꾸며요"},{"w":"test","ko":"시험","pos_ko":"명사","head":true,"note":"무엇을 주었는지 알려 줘요"}]},
- {"text":"yesterday","role":"M","ko":"어제","phrase_ko":"한 단어","parts":[],"words":[{"w":"yesterday","ko":"어제","pos_ko":"부사","head":true,"note":"시험을 낸 때를 알려 줘요"}]}]};
+const GR_SAMPLE={ko:"그 젊은 선생님은 어제 학생들에게 어려운 시험을 냈어요.",chunks:[
+ {text:"The young teacher",ko:"그 젊은 선생님은",role:"S",role_ko:"주어",phrase_ko:"명사구",words:[{w:"The",pos_ko:"관사",note:"teacher를 특정해요"},{w:"young",pos_ko:"형용사",note:"teacher를 꾸며요"},{w:"teacher",pos_ko:"명사",head:true,note:"주어의 중심 단어예요"}]},
+ {text:"gave",ko:"주었다",role:"V",role_ko:"동사",phrase_ko:"한 단어",words:[{w:"gave",pos_ko:"동사",head:true,note:"give의 과거형, 목적어 두 개를 받아요"}]},
+ {text:"her students",ko:"그녀의 학생들에게",role:"IO",role_ko:"간접목적어",phrase_ko:"명사구",words:[{w:"her",pos_ko:"소유한정사",note:"누구의 학생인지 알려 줘요"},{w:"students",pos_ko:"명사",head:true,note:"받는 사람이에요"}]},
+ {text:"a difficult test",ko:"어려운 시험을",role:"DO",role_ko:"직접목적어",phrase_ko:"명사구",words:[{w:"a",pos_ko:"관사",note:"하나의 test"},{w:"difficult",pos_ko:"형용사",note:"test를 꾸며요"},{w:"test",pos_ko:"명사",head:true,note:"주어진 것이에요"}]},
+ {text:"yesterday",ko:"어제",role:"M",role_ko:"수식어",phrase_ko:"한 단어",words:[{w:"yesterday",pos_ko:"부사",head:true,note:"동사 gave를 꾸며요 (언제)"}]}]};
 const grTokens = s => (s.replace(/’/g, "'").replace(/(n't|'(?:m|s|re|ve|ll|d))\b/gi, " $1")
   .match(/'?[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*/gu) ?? []).join(" ");
 function grValid(A,text){
   if(typeof A?.ko!=="string" || !A.ko.trim() || !Array.isArray(A.chunks) || !A.chunks.length) return false;
-  if(!/[가-힣]/.test(A.ko) || (!A.chunks.some(c=>c?.role==="V") && !A.fix?.corrected)) return false;
-  if(A.fix!=null && (typeof A.fix.corrected!=="string" || !A.fix.corrected.trim() || typeof A.fix.why!=="string" || !/[가-힣]/.test(A.fix.why))) return false;
+  if(!/[가-힣]/.test(A.ko)) return false; // 해석이 영어 그대로 오면 버려요
   return A.chunks.every(c=>{
     if(typeof c?.text!=="string" || typeof c.role!=="string" || !Object.hasOwn(GR_ROLES,c.role) ||
        !GR_PHRASES.includes(c.phrase_ko) || !Array.isArray(c.words) || !c.words.length ||
        (c.words.length===1)!==(c.phrase_ko==="한 단어")) return false;
-    if(!/[가-힣]/.test(c.ko||"") || !Array.isArray(c.parts) || c.parts.length===1 || c.parts.length>5) return false;
-    if(c.parts.length && (c.parts.some(p=>!Number.isInteger(p?.n)||p.n<1||!GR_PHRASES.includes(p.phrase_ko)||
-       (p.n===1)!==(p.phrase_ko==="한 단어")||!/[가-힣]/.test(p.func_ko||"")||!/[가-힣]/.test(p.ko||"")) ||
-       c.parts.reduce((n,p)=>n+p.n,0)!==c.words.length)) return false;
     const head=c.words.find(w=>w?.head===true);
-    if(c.role==="S" && ["관사","전치사","조동사","접속사"].includes(head?.pos_ko)) return false;
     if(!head || (c.role==="V" && (!["한 단어","동사구"].includes(c.phrase_ko) ||
        !["동사","조동사","현재분사","과거분사"].includes(head.pos_ko))) ||
        (c.role==="CONJ" && !["접속사","부사"].includes(head.pos_ko))) return false;
     return c.words.every(w=>typeof w?.w==="string" && grTokens(w.w) && !/\s/.test(w.w) && GR_POS.includes(w.pos_ko) &&
-      typeof w.head==="boolean" && /[가-힣]/.test(w.ko||"") && /[가-힣]/.test(w.note||"")) &&
+      (w.head===undefined || typeof w.head==="boolean") && (w.note==null || typeof w.note==="string")) &&
       c.words.filter(w=>w.head).length===1 && grTokens(c.text)===grTokens(c.words.map(w=>w.w).join(" "));
   }) && grTokens(A.chunks.map(c=>c.text).join(" "))===grTokens(text) && (A.loose===true || grOneVerb(A)); // loose: 절 나누기만 확실하지 않은 답
 }
@@ -664,16 +660,12 @@ function grClauses(chunks){
   return clauses;
 }
 function grOneVerb(A){
-  if(A.chunks.some((c,i)=>c.role==="CONJ" && /^that$/i.test(c.text) && A.chunks[i-1]?.role==="V" &&
-      /\b(know|knows|knew|think|thinks|thought|believe|believes|believed|say|says|said)$/i.test(A.chunks[i-1].text))) return false;
   return grClauses(A.chunks).every(clause=>{
     const sv=clause.filter(c=>c.role==="S" || c.role==="V");
     const inverted=sv.map(c=>c.role).join("")==="VSV" && sv[0].words.some(w=>w.head && w.pos_ko==="조동사");
     const has=r=>clause.some(c=>c.role===r);
-    if((!has("V")&&!A.fix?.corrected) || has("IO")!==has("DO") || (has("O")&&has("DO")) ||
-       (has("C")&&(has("O")||has("DO")||has("OC"))) ||
-       (has("OC")&&(!has("O")||clause.findIndex(c=>c.role==="OC")<clause.findIndex(c=>c.role==="O")))) return false;
-    return ["S","O","DO","IO","C","OC"].every(r=>clause.filter(c=>c.role===r).length<=1) &&
+    if((has("O") && (has("IO") || has("DO"))) || (has("IO") && !has("DO"))) return false; // 목적어가 주절 밖(분사구문 안 등)에서 새어 나온 분석
+    return ["S","O","DO","IO"].every(r=>clause.filter(c=>c.role===r).length<=1) &&
       (inverted || sv.filter(c=>c.role==="V").length<=1);
   });
 }
@@ -707,6 +699,9 @@ function grParts(c){
   return at===n? out : null;
 }
 function grDraw(host, A, note){
+  // 아래 설명은 개별 단어를 선택했을 때만 보여 줘요.
+  const clearNote=()=>{ note.textContent=""; note.hidden=true; };
+  clearNote();
   const NS="http://www.w3.org/2000/svg", FF=getComputedStyle(document.body).fontFamily||"sans-serif";
   const S=(n,a,p,t)=>{ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); if(t!=null) e.textContent=t; p.appendChild(e); return e; };
   const cv=document.createElement("canvas").getContext("2d"), mw=(t,f)=>{ cv.font=f+" "+FF; return cv.measureText(String(t)).width; };
@@ -746,7 +741,7 @@ function grDraw(host, A, note){
       const pos=[]; F1.lines.forEach((ln,r)=>ln.it.forEach(b=>{ pos[b.idx]={x:bx+PAD+b.x,y:lT+r*(RH+VG),w:b.w}; }));
       const link=(par,cls,x0,y0,x1,y1,hd)=>{ const m=(y0+y1)/2; S("path",{class:cls,pathLength:1,d:`M${x0} ${y0} C${x0} ${m} ${x1} ${m} ${x1} ${y1}`,fill:"none",stroke:fg,"stroke-width":hd?2:1.25,"stroke-opacity":hd?.9:.5,"stroke-linecap":"round"},par); };
       if(F1.n>1) link(under,"gzln",cx,e0,bcx,up?lT+H1+PAD:lT-PAD,true); // 여러 줄이면 묶음 띠까지만 한 줄로 이어요
-      const say=wd=>ev=>{ if(ev) ev.stopPropagation(); note.textContent=`${wd.w}${wd.ko?" ("+wd.ko+")":""} — ${wd.pos_ko}${wd.head?" · 핵심 단어":""}${wd.note?": "+wd.note:""}`; };
+      const say=wd=>ev=>{ if(ev) ev.stopPropagation(); note.hidden=false; note.textContent=`${wd.w}${wd.ko?" ("+wd.ko+")":""} — ${wd.pos_ko}${wd.head?" · 핵심 단어":""}${wd.note?": "+wd.note:""}`; };
       const leafAt=(par,cls,x,y,lw,wd,j)=>{ const leaf=S("g",{class:cls,tabindex:0,role:"button"},par); leaf.style.setProperty("--d",(140+Math.min(j,8)*70)+"ms"); leaf.style.setProperty("--dy",dy+"px");
         S("rect",{x,y,width:lw,height:LH,rx:10,fill:wd.head?bg:"var(--surface)",stroke:fg,"stroke-opacity":wd.head?.9:.3,"stroke-width":wd.head?1.5:1},leaf);
         T(leaf,"gzlw",x+lw/2,y+13,wd.w,wd.head?fg:null); T(leaf,"gzlp",x+lw/2,y+29,wd.pos_ko,wd.head?fg:null); key(leaf,say(wd)); return leaf; };
@@ -771,7 +766,7 @@ function grDraw(host, A, note){
           T(box,"gzlw",pc,p.y+15,tx,pt.head?fg:null); const lb=T(box,"gzlp",pc,p.y+32,(pt.single?"":"＋ ")+pt.label,pt.head?fg:null);
           if(pt.single) key(box,say(pt.ws[0]));
           else{ sub.lb=lb; key(box,ev=>{ if(ev) ev.stopPropagation(); const o=cur2!==sub; closeSubs(); if(o){ sub.g2.classList.add("open"); lb.textContent="－ "+pt.label; cur2=sub; }
-            if(OP.has(i)){ OP.set(i,cur2?2:1); fit(); } note.textContent=`${pt.text}${pt.ko?" ("+pt.ko+")":""} — ${pt.label}`; }); } });
+            if(OP.has(i)){ OP.set(i,cur2?2:1); fit(); } clearNote(); }); } });
       EXT[i]=lv=>[up?(lv===2&&cur2?cur2.ext:lT-34):SY-8, up?SY+82+X:(lv===2&&cur2?cur2.ext:lT+H1+40)];
       const py=up?lT-PAD-13:lT+H1+PAD+13; /* 구 이름표는 띠 바깥에 둬서 칸과 안 겹치게 */
       S("rect",{x:bcx-L.pw/2,y:py-10,width:L.pw,height:20,rx:10,fill:"var(--surface)",stroke:fg,"stroke-opacity":.5,"stroke-width":1},band); T(band,"gzpl",bcx,py,c.phrase_ko,fg);
@@ -780,83 +775,19 @@ function grDraw(host, A, note){
       S("rect",{class:"gzhl",x:cx-w/2,y:SY,width:w,height:34+X,rx:8,fill:bg,stroke:fg,"stroke-width":1.5,"stroke-opacity":0},p);
       L.lines.forEach((t,q)=>T(p,"gzsent",cx,SY+17+X/2+(q-(L.lines.length-1)/2)*LS,t,fg)); T(p,"gzrk",cx,SY+48+X,c.label,fg); if(c.ko) T(p,"gzko",cx,SY+66+X,c.ko);
       const set=o=>{ if(o) R.lay.forEach((M,j)=>{ if(j!==i && OP.has(j) && M.up===up && M.left<L.left+L.fw+12 && L.left<M.left+M.fw+12) SET[j](false); }); // 같은 쪽에서 겹치는 건 닫아요
+        clearNote();
         g.classList.toggle("open",o); p.classList.toggle("on",o);
         if(o) OP.set(i,1); else{ OP.delete(i); closeSubs(); }
         fit(); }; sets.push(set); SET[i]=set;
       key(p,()=>set(!g.classList.contains("open"))); }); });
   return sets;
 }
-// Course examples always use the latest shared analysis.
-const GR_EXAMPLES = {
-  "관계절":"The book that I bought yesterday was very interesting.",
-  "명사절":"I know that she left.",
-  "두 목적어":"The young teacher gave her students a difficult test yesterday.",
-  "목적격 보어":"They elected me team captain.",
-  "동명사":"Reading books every day improves concentration.",
-  "의문문":"Did you finish the report?"
-};
-const grCourse = text=>Object.values(GR_EXAMPLES).includes(text);
-// Private results stay on this student's device. Public examples always check the current edition.
-// 새 서버를 올리기 전에는 답에 source 가 없어요. 그때만 예전 기준으로 확인해요.
-function grValidV5(A,text){
-  if(typeof A?.ko!=="string" || !A.ko.trim() || !Array.isArray(A.chunks) || !A.chunks.length) return false;
-  if(!/[가-힣]/.test(A.ko)) return false; // 해석이 영어 그대로 오면 버려요
-  return A.chunks.every(c=>{
-    if(typeof c?.text!=="string" || typeof c.role!=="string" || !Object.hasOwn(GR_ROLES,c.role) ||
-       !GR_PHRASES.includes(c.phrase_ko) || !Array.isArray(c.words) || !c.words.length ||
-       (c.words.length===1)!==(c.phrase_ko==="한 단어")) return false;
-    const head=c.words.find(w=>w?.head===true);
-    if(!head || (c.role==="V" && (!["한 단어","동사구"].includes(c.phrase_ko) ||
-       !["동사","조동사","현재분사","과거분사"].includes(head.pos_ko))) ||
-       (c.role==="CONJ" && !["접속사","부사"].includes(head.pos_ko))) return false;
-    return c.words.every(w=>typeof w?.w==="string" && grTokens(w.w) && !/\s/.test(w.w) && GR_POS.includes(w.pos_ko) &&
-      (w.head===undefined || typeof w.head==="boolean") && (w.note==null || typeof w.note==="string")) &&
-      c.words.filter(w=>w.head).length===1 && grTokens(c.text)===grTokens(c.words.map(w=>w.w).join(" "));
-  }) && grTokens(A.chunks.map(c=>c.text).join(" "))===grTokens(text) && (A.loose===true || grOneVerbV5(A)); // loose: 절 나누기만 확실하지 않은 답
-}
-function grOneVerbV5(A){
-  return grClauses(A.chunks).every(clause=>{
-    const sv=clause.filter(c=>c.role==="S" || c.role==="V");
-    const inverted=sv.map(c=>c.role).join("")==="VSV" && sv[0].words.some(w=>w.head && w.pos_ko==="조동사");
-    const has=r=>clause.some(c=>c.role===r);
-    if((has("O") && (has("IO") || has("DO"))) || (has("IO") && !has("DO"))) return false; // 목적어가 주절 밖(분사구문 안 등)에서 새어 나온 분석
-    return ["S","O","DO","IO"].every(r=>clause.filter(c=>c.role===r).length<=1) &&
-      (inverted || sv.filter(c=>c.role==="V").length<=1);
-  });
-}
-let grBank=null;
-async function grExample(text){
-  if(!grBank) grBank=await fetch("data/grammar-ex.json",{cache:"no-cache"}).then(r=>r.ok? r.json():null).catch(()=>null);
-  const x=Object.values(grBank||{}).find(e=>e.sentence===text); return x? {...structuredClone(x.analysis),source:"course"} : null;
-}
-async function grLookup(text,student,request){
-  const key="bandup-parse-"+student+"-v6";
-  const course=grCourse(text);
-  const recent=()=>{
-    const xs=store.get(key,[]);
-    return Array.isArray(xs)?xs:[];
-  };
-  if(!course){
-    const hit=recent().find(item=>item?.text===text && item.A?.source==="ai" && grValid(item.A,text));
-    if(hit) return hit.A;
-  }
-  const own=course? await grExample(text) : null;
-  const A=own||await request();
-  if(!A.source && grValidV5(A,text)) return A;
-  if(!grValid(A,text) || (course && A.source!=="course")) throw new Error("invalid_analysis");
-  if(!course && A.source==="ai"){
-    const entries=recent().filter(item=>item?.text!==text);
-    entries.unshift({text,A});
-    try{localStorage.setItem(key,JSON.stringify(entries.slice(0,100)));}catch(_){}
-  }
-  return A;
-}
-
+// 학생별로 최근 분석을 기기에만 보관해요. 저장 공간이 부족해도 현재 페이지에서는 재사용해요.
 let grCache;
 /* 분석 API와 검증기는 요청 한 건에 문장 하나만 처리한다. */
 function grSentences(raw){
   const out=[];
-  for(const paragraph of raw.trim().split(/\n\s*\n/)){
+  for(const paragraph of raw.trim().split(/\n\s*\n|\r?\n(?=\s*["“(]?[A-Z])/)){
     const s=paragraph.replace(/\s+/g," ").trim();
     if(!s) continue;
     let from=0;
@@ -920,16 +851,74 @@ function grDisplayChunks(chunks){
   }
   return out;
 }
+// 두 문법 화면에서 같은 원인에는 같은 안내를 보여 줘요.
+function grErrorMessage(code,seconds){
+  switch(code){
+    case "parse_rate_limit": case "http 429":
+      if(Number.isInteger(seconds)&&seconds>0&&seconds<=86400){
+        const wait=seconds<60?seconds+"초":Math.ceil(seconds/60)+"분";
+        return "AI 분석 요청 한도에 도달했어요. "+wait+" 후에 다시 시도해 주세요.";
+      }
+      return "AI 분석 요청 한도에 도달했어요. 잠시 후 다시 시도해 주세요.";
+    case "parse_daily_limit": return "오늘 밴드업 전체의 문법 분석 한도를 다 썼어요. 내일 다시 시도해 주세요.";
+    case "daily_limit": return "오늘 사용할 수 있는 문법 분석 횟수를 다 썼어요. 내일 다시 시도해 주세요.";
+    case "invalid_analysis": return "AI가 원문에 맞는 분석 결과를 완성하지 못했어요. 다시 시도하거나 문장을 나눠 보세요.";
+    case "parse_too_large": return "한 번에 분석하기엔 문장이 길어요. 짧게 나눠서 시도해 주세요.";
+    case "too_long_text": return "한 문장이 300자를 넘어요. 문장을 더 짧게 나눠 주세요.";
+    case "bad_text": case "no_text": return "분석할 영어 문장을 입력해 주세요.";
+    case "busy": return "문법 분석을 마치지 못했어요. 잠시 후 다시 시도해 주세요.";
+    case "failed": case "parse_unavailable": case "server_not_ready": case "not_found":
+    case "http 404": case "http 500": case "http 502": case "http 503": case "http 504":
+      return "문법 분석 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.";
+    default: return aiErrMsg(new Error(code));
+  }
+}
 const grBatch={text:"",rows:[],job:null,paint:null};
+// 공통 화면은 한 번에 한 문장만 보내고 분당 한도에 막힌 문장에서 한 번만 재개해요.
+async function grSequentialRequest(send,job,active,report){
+  const pause=async seconds=>{
+    const until=Date.now()+seconds*1000;
+    while(active()&&Date.now()<until){
+      const left=until-Date.now();
+      report("AI 요청 한도에 도달했어요. "+Math.ceil(left/1000)+"초 후 이 문장부터 이어서 분석해요.");
+      await new Promise(ok=>setTimeout(ok,Math.min(1000,left)));
+    }
+  };
+  if(job.sent)await new Promise(ok=>setTimeout(ok,700));
+  for(let attempt=0;attempt<2;attempt++){
+    if(!active())throw new Error("cancelled");
+    job.sent=true;
+    report("분석하는 중…");
+    try{return await send();}
+    catch(e){
+      if(attempt||!["parse_rate_limit","http 429"].includes(e?.message))throw e;
+      const delay=Number.isInteger(e.retryAfter)&&e.retryAfter>0?e.retryAfter:60;
+      if(delay>60)throw e;
+      await pause(delay);
+    }
+  }
+}
+let grBank=null;
+async function grExample(text){
+  if(!grBank) grBank=await fetch("data/grammar-ex.json",{cache:"no-cache"}).then(r=>r.ok? r.json():{}).catch(()=>({}));
+  const x=Object.values(grBank).find(e=>e.sentence===text); return x? structuredClone(x.analysis) : null;
+}
 function renderSentenceParser(app){
-  const state=grBatch, key="bandup-parse-"+slug+"-v6b", ok=(A,t)=>A&&A.source? grValid(A,t) : grValidV5(A,t);
+  const state=grBatch, key="bandup-parse-"+slug+"-v5";
+  const shared=window.BANDUP_START===true;
   if(!grCache){const old=store.get(key,[]);grCache=Array.isArray(old)?old:[];}
-  const cached=t=>grCache.find(item=>item?.text===t&&ok(item.A,t))?.A;
+  const cached=t=>grCache.find(item=>item?.text===t&&grValid(item.A,t))?.A;
   const read=async t=>{
     const hit=cached(t);
     if(hit)return hit;
-    const A=aiMock()?GR_SAMPLE:await grLookup(t,slug,()=>aiPost("parse",JSON.stringify({s:slug,text:t}),"application/json",aiBase()||aiRemote()));
-    if(!ok(A,t)) throw new Error("invalid_analysis");
+    const own=await grExample(t);
+    if(own&&grValid(own,t))return own;
+    const send=()=>aiPost("parse",JSON.stringify({s:slug,text:t}),"application/json",aiBase()||aiRemote());
+    const job=state.job;
+    const A=aiMock()?GR_SAMPLE:shared?await grSequentialRequest(send,job,
+      ()=>state.job===job&&box.isConnected,
+      msg=>{job.msg=job.prefix+msg;status.textContent=job.msg;status.hidden=false;}):await send();
+    if(!grValid(A,t)) throw new Error("invalid_analysis");
     if(!aiMock()){
       grCache=[{text:t,A},...grCache.filter(o=>o?.text!==t)].slice(0,100);
       try{localStorage.setItem(key,JSON.stringify(grCache));}catch(_){}
@@ -943,17 +932,16 @@ function renderSentenceParser(app){
     const b=el("button","btn"+(primary?" primary":""),label);b.type="button";b.onclick=fn;return b;
   };
   const controls=el("div","gpzrow"),goB=button("분석하기",()=>start(),true);
+  const stopB=button("중지",()=>{
+    if(!state.job)return;
+    for(const r of state.rows)if(!r.fix&&!r.error&&!(r.pair||[r]).every(p=>p.A))r.started=false;
+    state.job=null;paint();
+  });
   const status=el("p","small muted"), results=el("div","gpzresults");
   status.setAttribute("role","status");controls.append(goB);box.append(ta,controls,status,results);app.append(box);
+  if(shared)controls.append(stopB);
   const fit=()=>{ta.style.height="auto";ta.style.height=Math.min(230,Math.max(102,ta.scrollHeight+3))+"px";};
   fit();
-  const message=m=>{
-    if(m==="busy"||m==="invalid_analysis")return "이 문장 전체를 분석하지 못했어요. 잠시 후 다시 시도하거나 문장을 더 짧게 나눠 보세요.";
-    if(m==="too_long_text")return "한 문장이 300자를 넘어요. 문장을 더 짧게 나눠 주세요.";
-    if(m==="bad_text")return "분석할 영어 문장을 입력해 주세요.";
-    if(m==="http 404"||m==="not_found")return "분석 서버에 연결할 수 없어요.";
-    return aiErrMsg(new Error(m));
-  };
   function diagram(host,t,A){
     const display={...A,chunks:grDisplayChunks(A.chunks)};
     grPunct(display,t);
@@ -966,6 +954,7 @@ function renderSentenceParser(app){
     if(!box.isConnected)return;
     const rows=state.rows, job=state.job;
     goB.disabled=!!job;
+    stopB.hidden=!job;
     status.textContent=job?.msg||"";
     status.hidden=!status.textContent;
     if(!rows.length)results.replaceChildren();
@@ -999,10 +988,10 @@ function renderSentenceParser(app){
         if(piece.A)diagram(panel,piece.text,piece.A);
         else if(piece.error){
           if(r.pair)panel.append(el("p",null,piece.text));
-          const err=el("p","small gpzerr",message(piece.error));err.setAttribute("role","alert");panel.append(err);
+          const err=el("p","small gpzerr",grErrorMessage(piece.error,piece.retryAfter));err.setAttribute("role","alert");panel.append(err);
         }
       }
-      if(!job&&(r.pair||[r]).some(o=>o.error&&!["daily_limit","full","not_student","too_long_text","bad_text","need_login"].includes(o.error))){
+      if(!job&&(r.pair||[r]).some(o=>o.error&&!["daily_limit","parse_daily_limit","full","not_student","too_long_text","bad_text","need_login"].includes(o.error))){
         const actions=el("div","gpzrow");actions.append(button("다시 분석하기",()=>start([r])));panel.append(actions);
       }
     });
@@ -1010,7 +999,8 @@ function renderSentenceParser(app){
     const pending=rows.filter(r=>!r.started);
     if(!job&&pending.length){
       const more=el("div","gpzrow");
-      more.append(button("다음 "+Math.min(3,pending.length)+"문장 분석하기",()=>start(pending.slice(0,3)),true));results.append(more);
+      const next=shared?pending:pending.slice(0,3);
+      more.append(button("다음 "+next.length+"문장 분석하기",()=>start(next),true));results.append(more);
     }
   }
   state.paint=paint;
@@ -1023,15 +1013,16 @@ function renderSentenceParser(app){
       if(!texts.length){status.hidden=false;status.textContent="문장을 먼저 넣어 주세요.";ta.focus();return;}
       state.rows=texts.map(text=>({text}));
     }
-    // 한 번에 세 문장씩 순서대로 처리해 긴 지문으로 일일 한도를 모두 쓰지 않도록 한다.
-    const queue=retry||state.rows.slice(0,3), job={msg:""};state.job=job;
-    const active=()=>state.job===job;
-    const fallback=e=>["busy","invalid_analysis"].includes(e?.message);
-    const stop=e=>["daily_limit","not_student","full","need_login","server_not_ready","http 429"].includes(e?.message);
+    const queue=retry||(shared?state.rows:state.rows.slice(0,3)), job={msg:"",prefix:"",sent:false};state.job=job;
+    const active=()=>state.job===job&&box.isConnected;
+    const fallback=e=>["invalid_analysis","parse_too_large"].includes(e?.message);
+    const stop=e=>["daily_limit","parse_daily_limit","not_student","full","need_login","server_not_ready",
+      "parse_rate_limit","parse_unavailable","busy","failed","http 429","http 500","http 502","http 503","http 504"].includes(e?.message);
     try{
       for(const r of queue){
         if(!active())return;
         const prefix=state.rows.length>1?(state.rows.indexOf(r)+1)+" / "+state.rows.length+" · ":"";
+        job.prefix=prefix;
         r.started=true;r.error="";
         job.msg=prefix+"분석하는 중…";state.paint();
         if(!/[a-z]/i.test(r.text)){r.error="bad_text";continue;}
@@ -1048,7 +1039,7 @@ function renderSentenceParser(app){
             continue;
           }catch(e){
             if(!active())return;
-            if(!pair||!fallback(e)){r.error=e.message||"failed";if(stop(e))break;continue;}
+            if(!pair||!fallback(e)){r.error=e.message||"failed";r.retryAfter=e.retryAfter;if(stop(e))break;continue;}
             r.pair=pair.map(text=>({text}));
           }
         }
@@ -1062,7 +1053,7 @@ function renderSentenceParser(app){
             piece.A=A;touchDay();
           }catch(e){
             if(!active())return;
-            piece.error=e.message||"failed";
+            piece.error=e.message||"failed";piece.retryAfter=e.retryAfter;
             if(stop(e))return;
           }
         }
@@ -1085,7 +1076,7 @@ function renderSentenceParser(app){
 
 function renderParser(app){
   if(!D.gparse){ go("home"); return; }
-  if(window.BANDUP_SENTENCES===true){ renderSentenceParser(app); return; }
+  if(window.BANDUP_START===true||window.BANDUP_SENTENCES===true){ renderSentenceParser(app); return; }
   const box=el("section","sec gpz"); box.append(secHead("문법 분석기","문장성분 · 품사"));
   const ta=el("textarea","gpzin"); ta.placeholder="The young teacher gave her students a difficult test yesterday."; ta.value=GMR.text; ta.rows=2;
   const row=el("div","gpzrow"), goB=el("button","btn primary","분석하기"); goB.type="button"; row.append(goB);
@@ -1099,7 +1090,7 @@ function renderParser(app){
   if(GMR.A) show(GMR.A);
   else if(!GMR.text.trim()) show(GR_SAMPLE);
   const say=(t,err)=>{ GMR.msg=t; GMR.err=!!err; msg.textContent=t; msg.className="small "+(err?"gpzerr":"muted"); };
-  const clearResult=()=>{ GMR.A=shown=null; fx.hidden=true; ko.textContent=wrap.textContent=note.textContent=""; };
+  const clearResult=()=>{ GMR.A=shown=null; fx.hidden=true; note.hidden=true; ko.textContent=wrap.textContent=note.textContent=""; };
   ta.oninput=()=>{ GMR.text=ta.value; clearResult(); say(""); if(!ta.value.trim()) show(GR_SAMPLE); };
   const inputText=()=>GMR.text.replace(/\s+/g," ").trim();
   const run=async skipFix=>{ GMR.text=ta.value; const t=inputText();
@@ -1109,8 +1100,20 @@ function renderParser(app){
     if(t.length>300){ say("문장이 너무 길어요. 한 문장만 넣어 주세요 (300자까지).",true); return; }
     GMR.busy=true; goB.disabled=true; say("분석하는 중…");
     try{
-      const A=aiMock()?GR_SAMPLE:await grLookup(t,slug,()=>aiPost("parse",JSON.stringify({s:slug,text:t}),"application/json",aiBase()||aiRemote()));
+      const key="bandup-parse-"+slug+"-v5", mock=aiMock();
+      if(!grCache){
+        const saved=store.get(key,[]);
+        grCache=Array.isArray(saved)?saved:[];
+      }
+      const cached=!mock && grCache.find(item=>item?.text===t && grValid(item.A,t));
+      const A=mock?GR_SAMPLE:cached?cached.A:await aiPost("parse",JSON.stringify({s:slug,text:t}),"application/json",aiBase()||aiRemote());
       if(inputText()!==t) return;
+      if(!grValid(A,t)){ say(grErrorMessage("invalid_analysis"),true); return; }
+      if(!mock && !cached){
+        grCache.unshift({text:t,A});
+        grCache.length=Math.min(grCache.length,100);
+        try{ localStorage.setItem(key,JSON.stringify(grCache)); }catch(_){}
+      }
       grPunct(A,t);
       const f=A.fix;
       if(skipFix!==true && f && typeof f.corrected==="string" && f.corrected.trim() && f.corrected.trim().length<=300 && norm(f.corrected)!==norm(t)){ // 틀린 문장이면 먼저 물어봐요
@@ -1119,11 +1122,7 @@ function renderParser(app){
         yes.onclick=()=>{ ta.value=GMR.text=f.corrected.trim(); run(true); }; no.onclick=()=>{ fx.hidden=true; GMR.A=A; show(A); };
         return; }
       GMR.A=A; show(A); say(""); touchDay();
-    }catch(e){ if(inputText()!==t) return; const m=e&&e.message;
-      if(m==="example_unavailable" || m==="invalid_analysis"){
-        say(m==="example_unavailable"?"공통 예문을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.":"문장 구조를 확인하지 못했어요. 다시 분석해 주세요.",true);return;
-      }
-      say(m==="http 404"||m==="not_found"? "분석 서버가 아직 준비되지 않았어요. (Supabase 함수 배포가 필요해요)" : m==="too_long_text"? "문장이 너무 길어요." : aiErrMsg(e),true); }
+    }catch(e){ if(inputText()!==t) return; say(grErrorMessage(e?.message,e?.retryAfter),true); }
     finally{ GMR.busy=false; goB.disabled=false; } };
   goB.onclick=()=>run(); ta.onkeydown=e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); run(); } };
 }
@@ -1371,7 +1370,12 @@ async function aiPost(path, body, type, baseOver){
   const base=baseOver||aiBase(), headers={"Content-Type":type};
   if(base.startsWith(SB_URL+"/")){ headers.apikey=SB_KEY; headers.Authorization="Bearer "+SB_KEY; Object.assign(headers,sessionHeader()); if(D && D.pub && D.pubOpen) headers["x-user-token"]=pubDev(); else if(D && D.pub){ const se=await cloudToken(); if(!se) throw new Error("need_login"); headers["x-user-token"]=se.at; } } // Supabase 함수 호출용 공개 키 (비밀 아님)
   const r=await fetch(base+path,{method:"POST",headers,body}).catch(e=>{ if(D && D.pub) pubEv("err",{c:"network"}); throw e; }); const j=await r.json().catch(()=>({}));
-  if(!r.ok || (j.error && j.error!=="no_speech")){ if(D && D.pub) pubEv("err",{c:String(j.error||("http "+r.status)).slice(0,30)}); throw new Error(j.error||("http "+r.status)); }
+  if(!r.ok || (j.error && j.error!=="no_speech")){
+    if(D && D.pub) pubEv("err",{c:String(j.error||("http "+r.status)).slice(0,30)});
+    const error=new Error(j.error||("http "+r.status));
+    if(path==="parse" && error.message==="parse_rate_limit") error.retryAfter=j.retry_after;
+    throw error;
+  }
   return j;
 }
 const mockFix=t=>{ const bad=/as fast you/i.test(t); return {corrected:t.replace(/\b(um+|uh+)\b,?\s*/gi,"").replace(/as fast you/i,"as fast as you"),
@@ -1594,13 +1598,13 @@ let mhTimer=null; function mhSaveSoon(){ const mt=MT; if(!mt) return; touchDay()
 async function saveMockHist(mt){
   const answers=mt.steps.map((x,i)=>{ const a=(mt.ai||{})[i]||{}; return {i,part:x.part,topic:x.topic,q:x.q,text:a.text||"",blob:a.blob||null}; }).filter(a=>a.text||a.blob);
   if(!answers.length) return;
-  for(const [part,F] of Object.entries(mt.fix||{})){ if(!F||!F.keys||!F.items) continue; F.keys.forEach((k,j)=>{ const a=answers.find(x=>x.i===k); const it=F.items[j]; if(a&&it) a.fix={corrected:it.corrected||"",fixes:(it.fixes||[]).map(f=>({from:f.from,to:f.to,why:f.why,type:f.type}))}; }); }
+  for(const [part,F] of Object.entries(mt.fix||{})){ if(!F||!F.keys||!F.items) continue; F.keys.forEach((k,j)=>{ const a=answers.find(x=>x.i===k); const it=F.items[j]; if(a&&it) a.fix={corrected:it.corrected||"",better:it.better||"",good:it.good||"",upgrades:it.upgrades||[],fixes:(it.fixes||[]).map(f=>({from:f.from,to:f.to,why:f.why,type:f.type}))}; }); }
   const rec={id:mt.id||String(Date.now()),at:new Date(Date.now()+9*3600e3).toISOString().slice(0,19),answers};
   try{ const db=await mhDB(); const tx=db.transaction("mocks","readwrite"); const os=tx.objectStore("mocks"); os.put(rec);
     const all=await mhAll(); all.slice(MH_MAX).forEach(x=>os.delete(x.id)); }catch(_){}
   MH=null;
 }
-function mhSrv(m){ const fx=n=>((m.fixes&&m.fixes[n]&&m.fixes[n].items)||[]); return {id:m.m,at:m.at,server:true,answers:(m.answers||[]).map(a=>{ const f=fx(a.part).find(x=>x.q===a.q); return {part:a.part,q:a.q,audio:a.audio||"",text:a.transcript||"",url:a.url||"",fix:f? {corrected:f.corrected||"",fixes:(f.fixes||[]).map(z=>({from:z.from,to:z.to}))} : null}; })}; }
+function mhSrv(m){ const fx=n=>((m.fixes&&m.fixes[n]&&m.fixes[n].items)||[]); return {id:m.m,at:m.at,server:true,answers:(m.answers||[]).map(a=>{ const f=fx(a.part).find(x=>x.q===a.q); return {part:a.part,q:a.q,audio:a.audio||"",text:a.transcript||"",url:a.url||"",fix:f? {corrected:f.corrected||"",better:f.better||"",upgrades:f.upgrades||[],fixes:(f.fixes||[]).map(z=>({from:z.from,to:z.to}))} : null}; })}; }
 function mhList(){ const H=mhHidden(); const loc=(MH||[]).filter(x=>!H.includes(x.id)); const ids=new Set((MH||[]).map(x=>x.id)); const srv=(MYREC||[]).filter(m=>!ids.has(m.m)&&!H.includes(m.m)).map(mhSrv); return [...loc,...srv].sort((a,b)=>String(b.at).localeCompare(String(a.at))); }
 const mhFmt=m=>{ const a=String(m.at||""); return a? `${+a.slice(5,7)}/${+a.slice(8,10)} ${a.slice(11,16)}` : ""; };
 const mhReview=m=>{ const r=MYREC&&MYREC.find(x=>x.m===m.id); return r&&r.review? r : null; };
@@ -4056,6 +4060,71 @@ function renderMockCards(app){
     row.append(again,good); }
   card.append(row); app.append(card);
   if(ok.length){ const r=el("button","nav small","알았어요 표시 모두 지우기"); r.type="button"; r.onclick=()=>{ store.set(MC_OK(),[]); MC_I=0; MC_FLIP=false; render(); }; app.append(r); }
+}
+/* ---------- 베타: 모의고사 큐카드 — 앞면은 모의고사에서 나온 질문, 뒷면은 내 답변과 더 좋은 답변 ---------- */
+let ACP=0, ACK=null, ACBACK=false, ACOLD=false, ACBUSY=null, ACERR="", ACLOAD=false, ACURL=null;
+const acKey=()=>`bandup-askfix-${slug}`;
+function acCards(){
+  const F=store.get(acKey(),{}), out=[];
+  for(const m of mhList()) for(const a of m.answers||[]){ if(!a.q || !String(a.text||"").trim()) continue;
+    const k=mhAKey(m,a), srv=(MYREC||[]).find(x=>x.m===m.id);
+    // 기기에 저장된 기록에 '더 좋은 답변'이 없으면 서버에 남은 첨삭에서 찾아요
+    const s=srv&&((srv.fixes&&srv.fixes[a.part]&&srv.fixes[a.part].items)||[]).find(x=>x.q===a.q&&(!x.text||x.text===a.text));
+    const fix=[F[k],a.fix,s].find(x=>x&&x.better) || [F[k],a.fix,s].find(x=>x&&x.corrected) || null;
+    out.push({k,m,a,fix,part:a.part||1}); }
+  return out;
+}
+async function acAsk(c){
+  if(ACBUSY) return; ACBUSY=c.k; ACERR=""; render();
+  try{ const r=await aiFix(c.part,[{q:c.a.q,text:c.a.text}]), it=(r.items||[])[0]; if(!it) throw new Error("failed");
+    const F=store.get(acKey(),{}); F[c.k]=it; const ks=Object.keys(F); if(ks.length>200) delete F[ks[0]]; store.set(acKey(),F);
+  }catch(e){ ACERR=aiErrMsg(e); }
+  ACBUSY=null; if(view.tab==="cards") render();
+}
+function renderAskCards(app){
+  pageHead(app,"큐카드","모의고사에서 나온 질문에 다시 답해 보세요.");
+  if(!MH || (D.sendRec && !MYREC)){
+    app.append(el("p","muted","불러오는 중…"));
+    if(!ACLOAD){ ACLOAD=true; Promise.all([MH? MH : mhAll(), D.sendRec? loadMyRec() : null]).then(([l])=>{ MH=l; if(!MYREC) MYREC=[]; ACLOAD=false; if(view.tab==="cards") render(); }); }
+    return; }
+  const all=acCards();
+  const foot=()=>{ if(!(D.cards||[]).length) return; const b=el("button","linkbtn acold","수업 큐카드 보기 ›"); b.type="button"; b.onclick=()=>{ ACOLD=true; render(); scrollTo(0,0); }; app.append(b); };
+  if(!all.length){ const p=el("div","panel"); p.append(el("p",null,"아직 카드가 없어요."), el("p","muted small","모의고사에서 답변하면 그 질문이 여기에 카드로 쌓여요."));
+    const b=el("button","btn primary","모의고사 보러 가기"); b.type="button"; b.onclick=()=>go("home"); p.append(b); app.append(p); foot(); return; }
+  const chips=el("div","pchips acchips");
+  for(const [p,l] of [[0,"전체"],[1,"Part 1"],[2,"Part 2"],[3,"Part 3"]]){ const n=p? all.filter(c=>c.part===p).length : all.length; if(!n) continue;
+    const b=el("button",null,l); b.type="button"; b.append(el("small",null,String(n))); b.setAttribute("aria-pressed",String(ACP===p)); b.onclick=()=>{ ACP=p; ACK=null; ACBACK=false; ACERR=""; render(); }; chips.append(b); }
+  app.append(chips);
+  let list=ACP? all.filter(c=>c.part===ACP) : all; if(!list.length){ ACP=0; list=all; }
+  let i=Math.max(0,list.findIndex(c=>c.k===ACK)); const c=list[i], a=c.a; ACK=c.k;
+  const move=d=>{ const n=i+d; if(n<0||n>=list.length) return; ACK=list[n].k; ACBACK=false; ACERR=""; touchDay(); render(); };
+  const card=el("div","accard"+(ACBACK?" isback":"")); card.tabIndex=0; card.setAttribute("role","group"); card.setAttribute("aria-label",ACBACK?"답변 면":"질문 면");
+  const top=el("div","actop"); top.append(el("span","mpart",`Part ${c.part}`+(c.part===1&&a.topic? ` · ${a.topic}` : "")), el("span","muted small",mhFmt(c.m))); card.append(top);
+  const flip=()=>{ if(card.classList.contains("turn")) return; const done=()=>{ ACBACK=!ACBACK; ACERR=""; render(); const n=document.querySelector(".accard"); if(n){ n.classList.add("land"); n.focus({preventScroll:true}); } };
+    if(matchMedia("(prefers-reduced-motion:reduce)").matches) return done(); card.classList.add("turn"); setTimeout(done,150); };
+  if(!ACBACK){ const q=el("p","acq",a.q); if(a.q.length>120) q.classList.add("long"); card.append(q, el("p","achint","먼저 소리 내어 답해 보고, 카드를 누르세요")); }
+  else {
+    card.append(el("p","acqs",a.q));
+    const me=el("div","acsec"); me.append(el("span","ailab","내 답변"), el("p","aitxt",a.text)); card.append(me);
+    if(a.blob||a.url){ const au=document.createElement("audio"); au.controls=true; au.preload="none"; if(ACURL) URL.revokeObjectURL(ACURL); ACURL=a.blob? URL.createObjectURL(a.blob) : null; au.src=ACURL||a.url; card.append(au); }
+    const f=c.fix, best=f&&(f.better||f.corrected);
+    if(best){ const ups=Array.isArray(f.upgrades)? f.upgrades : [], bt=el("div","acsec acbest"), hd=el("div","aihd");
+      hd.append(el("span","ailab",f.better?"더 좋은 답변":"고친 답변"), speakBtn(best,"더 좋은 답변 듣기")); bt.append(hd, f.better&&ups.length? upText(best,ups) : el("p","aitxt",best));
+      if(f.better&&ups.length) bt.append(el("p","muted small","형광 표현을 누르면 뜻이 나와요")); card.append(bt); }
+    if(!f || !f.better){ const b=el("button","btn"+(best?"":" primary"), ACBUSY===c.k? "만드는 중이에요…" : "더 좋은 답변 받기"); b.type="button"; b.disabled=!!ACBUSY; b.onclick=()=>acAsk(c); card.append(b); if(ACERR) card.append(el("p","aierr",ACERR)); }
+    const fx=(f&&f.fixes)||[]; if(fx.length){ const d=el("details","acfix"), ul=el("ul","ailist"); d.append(el("summary",null,`고친 곳 ${fx.length}개 보기`));
+      for(const x of fx){ const li=el("li"), ch=el("p","aich"); ch.append(el("del",null,x.from||""), document.createTextNode(" → "), el("ins",null,x.to||"")); if(x.type){ const t=el("span","aitag",x.type); t.style.setProperty("--c",TCOL[x.type]||"var(--blue)"); li.append(t); } li.append(ch); if(x.why) li.append(el("p","aiwhy",x.why)); ul.append(li); }
+      d.append(ul); card.append(d); }
+    const nt=mhNote(c.m,a); if(nt){ const n=el("div","recnote"); n.append(el("b",null,"💬 선생님 피드백"), el("p",null,nt)); card.append(n); }
+    card.append(el("p","achint","빈 곳을 누르면 질문으로 돌아가요"));
+  }
+  card.onclick=e=>{ if(e.target.closest("button,a,audio,summary,details,.aiupinfo") || String(getSelection()).length) return; flip(); };
+  card.onkeydown=e=>{ if(e.target===card && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); flip(); } };
+  let sx=null, sy=0; card.addEventListener("touchstart",e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
+  card.addEventListener("touchend",e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; sx=null; if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5) move(dx<0?1:-1); },{passive:true});
+  app.append(card);
+  const nav=el("div","acnav"), pv=el("button","btn","이전"), nx=el("button","btn","다음"); pv.type=nx.type="button"; pv.disabled=i===0; nx.disabled=i===list.length-1; pv.onclick=()=>move(-1); nx.onclick=()=>move(1);
+  nav.append(pv, el("span","muted",`${i+1} / ${list.length}`), nx); app.append(nav); foot();
 }
 /* ---------- 라이팅 필사 타자 (학생 파일 "typing": true) — monkeytype 처럼 모범답안 위에 덮어 치기 ---------- */
 let WR=null, tpTab="t1", tpState=null, tpAdd=false, tpType="all";
