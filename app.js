@@ -811,6 +811,37 @@ function grClausePair(text){
   const {a,b}=pairs.sort((x,y)=>x.weight-y.weight)[0];
   return [a,b];
 }
+// 목적어가 없는 연결동사 문장에서 형용사를 보충하는 to부정사를 목적격 보어로 표시하지 않는다.
+// 원문과 저장된 응답은 그대로 두고, 분석 그림의 상위 묶음만 정리한다.
+function grDisplayChunks(chunks){
+  const join=new Set();
+  for(const clause of grClauses(chunks)){
+    if(clause.some(c=>["O","IO","DO"].includes(c.role)))continue;
+    for(let i=1;i<clause.length;i++){
+      const adj=clause[i-1],inf=clause[i];
+      if(adj.role!=="C"||inf.role!=="OC"||!adj.words.some(w=>w.head&&w.pos_ko==="형용사"))continue;
+      if(inf.words[0]?.w.toLowerCase()!=="to"||!inf.words.slice(1).some(w=>w.pos_ko==="동사"))continue;
+      if(!clause.slice(0,i-1).some(c=>c.role==="V"&&c.words.some(w=>/^(?:am|is|are|was|were|be|been|being|'m|'s|'re|feel|feels|felt|seem|seems|seemed|appear|appears|appeared|become|becomes|became|look|looks|looked|remain|remains|remained)$/i.test(w.w))))continue;
+      join.add(inf);
+    }
+  }
+  const out=[];
+  for(const c of chunks){
+    if(!join.has(c)){out.push({...c});continue;}
+    const adj=out[out.length-1];
+    adj.parts=[
+      {n:adj.words.length,phrase_ko:adj.phrase_ko,func_ko:"보어",ko:adj.ko},
+      {n:c.words.length,phrase_ko:"to부정사구",func_ko:"형용사 보충",ko:c.ko}
+    ];
+    adj.text+=" "+c.text;
+    adj.phrase_ko="형용사구";
+    adj.words=adj.words.concat(c.words.map((w,i)=>({...w,head:false,
+      pos_ko:i===0?"부정사 표지":w.pos_ko,
+      note:i===0?"형용사의 내용을 보충하는 to부정사를 이끌어요.":w.note})));
+    adj.ko=[adj.ko,c.ko].filter(Boolean).join(" · ");
+  }
+  return out;
+}
 const grBatch={text:"",rows:[],job:null,paint:null};
 function renderSentenceParser(app){
   const state=grBatch, key="bandup-parse-"+slug+"-v5";
@@ -846,7 +877,7 @@ function renderSentenceParser(app){
     return aiErrMsg(new Error(m));
   };
   function diagram(host,t,A){
-    const display={...A,chunks:A.chunks.map(c=>({...c}))};
+    const display={...A,chunks:grDisplayChunks(A.chunks)};
     grPunct(display,t);
     const wrap=el("div","gpzscroll"),note=el("p","muted small gpznote","");
     host.append(el("p","muted small",A.ko),wrap,note);grDraw(wrap,display,note);
