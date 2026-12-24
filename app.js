@@ -114,7 +114,7 @@ async function studentReady(result,token){
   studentToken=token;
   store.set(ACCESS_KEY,token);
   slug=result.slug;
-  PROFILE={name:result.name,goal:result.goal};
+  PROFILE={name:result.name,goal:missingGoal(result.goal)?null:result.goal};
   if(!PROFILE.goal){
     const app=$("#app"); app.replaceChildren(); document.body.classList.add("onboard");
     document.title="목표 설정 · 밴드업 아이엘츠";
@@ -1467,6 +1467,13 @@ function obTop(n,skip){ const t=el("div","obtop"), d=el("div","obdots"); d.setAt
 const pubAskGoal=()=> !!(D.pubAsk && PROFILE && !PROFILE.goal);
 const GW=["유학","이민·비자","취업","교환학생","그냥 공부","기타"], GS=[["L","리스닝"],["R","리딩"],["W","라이팅"],["S","스피킹"]];
 const goalTxt=g=>{ if(!g || g.skip || !g.k || g.k==="x") return ""; if(g.k==="s") return GS.filter(x=>g[x[0]]).map(x=>x[1]+" "+g[x[0]]).join(", "); return [["o","b"].includes(g.k)&&g.o? "오버롤 "+g.o : "",["e","b"].includes(g.k)&&g.e? "이치 "+g.e : ""].filter(Boolean).join(", "); };
+const goalFields={o:["o"],e:["e"],b:["o","e"],s:["L","R","W","S"]};
+function missingGoal(g){
+  if(!g || g.skip || !Object.hasOwn(goalFields,g.k)) return "목표 점수 기준을 선택해 주세요.";
+  if(!goalFields[g.k].every(key=>typeof g[key]==="string" && /^(?:[4-8]\.[05]|9\.0)$/.test(g[key])))
+    return g.k==="s"?"네 과목의 목표 점수를 모두 선택해 주세요.":g.k==="b"?"오버롤과 이치 점수를 모두 선택해 주세요.":"목표 점수를 선택해 주세요.";
+  return GW.includes(g.w)?"":"공부 목적을 선택해 주세요.";
+}
 function pubGoal(app){
   const old=(PROFILE.goal && !PROFILE.goal.skip)? PROFILE.goal : {}, G={...old}, first=!PROFILE.goal;
   const err=el("p","onb-err"); err.setAttribute("role","alert"); err.hidden=true;
@@ -1474,12 +1481,12 @@ function pubGoal(app){
     if(!studentToken){
       PROFILE.goal=g; store.set(`bandup-profile-${slug}`,PROFILE); pubInfo(); go(first?"home":"pubset"); return;
     }
-    if(ok.disabled) return;
+    if(ok.disabled || missingGoal(g)) return;
     err.hidden=true;
     const fields=Array.from(f.elements); fields.forEach(c=>c.disabled=true); ok.textContent="저장 중…";
     try{
       const j=await accessRequest("goal",{slug,goal:g,first});
-      if(j.slug!==slug || !j.goal) throw new Error("unavailable");
+      if(j.slug!==slug || missingGoal(j.goal)) throw new Error("unavailable");
       PROFILE.goal=j.goal;
       if(first){ window.scrollTo(0,0); await openStudent(); } else go("home");
     }catch(e){
@@ -1489,24 +1496,35 @@ function pubGoal(app){
     }
   };
   const f=el("form","onb ob2");
-  if(first){ const sk=el("button","obskip","건너뛰기"); sk.type="button"; sk.onclick=()=>save({skip:1}); f.append(obTop(2,sk)); }
+  if(first && studentToken) f.append(obTop(2));
+  else if(first){ const sk=el("button","obskip","건너뛰기"); sk.type="button"; sk.onclick=()=>save({skip:1}); f.append(obTop(2,sk)); }
   else { const bk=el("button","back","‹ 뒤로"); bk.type="button"; bk.onclick=()=>go(studentToken?"home":"pubset"); f.append(bk); }
   f.append(el("h1",null,"목표가 뭐예요?"));
-  const pickBtns=(cls,list,key,label,cb)=>{ const c=el("div",cls); c.setAttribute("role","group"); c.setAttribute("aria-label",label); list.forEach(([v,t])=>{ const b=el("button",null,t); b.type="button"; b.setAttribute("aria-pressed",String(G[key]===v)); b.onclick=()=>{ G[key]= G[key]===v? undefined : v; [...c.children].forEach((x,i)=>x.setAttribute("aria-pressed",String(list[i][0]===G[key]))); if(cb) cb(); }; c.append(b); }); return c; };
+  const pickBtns=(cls,list,key,label,cb)=>{ const c=el("div",cls); c.setAttribute("role","group"); c.setAttribute("aria-label",label); list.forEach(([v,t])=>{ const b=el("button",null,t); b.type="button"; b.setAttribute("aria-pressed",String(G[key]===v)); b.onclick=()=>{ G[key]= G[key]===v? undefined : v; [...c.children].forEach((x,i)=>x.setAttribute("aria-pressed",String(list[i][0]===G[key]))); if(cb) cb(); if(studentToken) check(); }; c.append(b); }); return c; };
   /* 한 줄: 왼쪽 이름, 오른쪽 값. 줄 전체를 누르면 기기의 고르기 창이 열려요 */
   const line=(label,ctl,show)=>{ const w=el("label","obrow"), v=el("span","obv"); const up=()=>{ const t=show(); v.textContent=t||"선택"; v.classList.toggle("no",!t); }; ctl.setAttribute("aria-label",label); ctl.addEventListener("change",up); up(); w.append(el("span",null,label),v,ctl); return w; };
-  const score=(label,key,from)=>{ const sl=el("select"); sl.id="g-"+key; const o0=el("option",null,"선택 안 함"); o0.value=""; sl.append(o0); for(let v=9;v>=from;v-=.5){ const o=el("option",null,v.toFixed(1)); o.value=v.toFixed(1); sl.append(o); } sl.value=G[key]||""; sl.onchange=()=>{ G[key]=sl.value||undefined; }; return line(label,sl,()=>sl.value); };
+  const score=(label,key,from)=>{ const sl=el("select"); sl.id="g-"+key; const o0=el("option",null,"선택 안 함"); o0.value=""; sl.append(o0); for(let v=9;v>=from;v-=.5){ const o=el("option",null,v.toFixed(1)); o.value=v.toFixed(1); sl.append(o); } sl.value=G[key]||""; sl.onchange=()=>{ G[key]=sl.value||undefined; if(studentToken) check(); }; return line(label,sl,()=>sl.value); };
   const sec=t=>{ const b=el("section","obsec"); b.append(el("h2",null,t)); f.append(b); return b; };
-  const s1=sec("목표 점수"), rows=el("div","obrows"), tip=el("p","obtip","이치(each)는 네 과목이 모두 넘어야 하는 점수예요.");
+  const s1=sec(studentToken?"목표 점수 (필수)":"목표 점수"), rows=el("div","obrows"), tip=el("p","obtip","이치(each)는 네 과목이 모두 넘어야 하는 점수예요.");
   const draw=()=>{ rows.textContent=""; const L={o:[["오버롤","o"]],e:[["이치","e"]],b:[["오버롤","o"],["이치","e"]],s:GS.map(x=>[x[1],x[0]])}[G.k]||[]; L.forEach(([t,k])=>rows.append(score(t,k,4))); rows.hidden=!L.length; tip.hidden=!["e","b"].includes(G.k); };
-  s1.append(pickBtns("obseg",[["o","오버롤"],["e","이치"],["b","둘 다"],["s","과목별"],["x","미정"]],"k","목표 점수 기준",()=>draw()),rows,tip); draw();
-  sec("목적").append(pickBtns("obgrid",GW.map(x=>[x,x]),"w","목적"));
+  const modes=[["o","오버롤"],["e","이치"],["b","둘 다"],["s","과목별"]];
+  if(!studentToken) modes.push(["x","미정"]);
+  s1.append(pickBtns("obseg",modes,"k","목표 점수 기준",()=>draw()),rows,tip); draw();
+  sec(studentToken?"목적 (필수)":"목적").append(pickBtns("obgrid",GW.map(x=>[x,x]),"w","목적"));
   const dt=el("input"); dt.type="date"; dt.id="g-x"; dt.min=studentToken && G.x && G.x<today()?G.x:today(); dt.value=G.x||""; dt.onchange=()=>{ G.x=dt.value||undefined; }; dt.onclick=()=>{ try{ dt.showPicker(); }catch(_){} };
-  const nr=el("div","obrows"); nr.append(line("시험 날짜",dt,()=>{ if(!dt.value) return ""; const [y,m,d]=dt.value.split("-"); return `${y}년 ${+m}월 ${+d}일`; }),score("지금 오버롤","no",3),score("지금 스피킹","ns",3)); const s3=sec("시험"); s3.append(nr);
+  const nr=el("div","obrows"); nr.append(line("시험 날짜",dt,()=>{ if(!dt.value) return ""; const [y,m,d]=dt.value.split("-"); return `${y}년 ${+m}월 ${+d}일`; }),score("지금 오버롤","no",3),score("지금 스피킹","ns",3)); const s3=sec(studentToken?"시험 (선택)":"시험"); s3.append(nr);
   const ok=el("button","btn primary",first?"시작하기":"저장하기"); ok.type="submit"; const ft=el("div","obfoot");
-  if(studentToken) ft.append(el("p","obtip","입력한 목표와 시험 정보는 강은수 선생님이 수업 준비를 위해 확인해요."),err);
+  const help=el("p","obtip goal-help"); help.setAttribute("aria-live","polite");
+  function check(){
+    help.textContent=missingGoal(G); help.hidden=!help.textContent;
+    ok.disabled=!!help.textContent; err.hidden=true;
+  }
+  if(studentToken){
+    ft.append(el("p","obtip","입력한 목표와 시험 정보는 강은수 선생님이 수업 준비를 위해 확인해요."),help,err);
+    check();
+  }
   ft.append(ok); f.append(ft);
-  f.onsubmit=e=>{ e.preventDefault(); const use={o:["o"],e:["e"],b:["o","e"],s:["L","R","W","S"]}[G.k]||[], g={}; if(G.k) g.k=G.k; [...use,"w","x","no","ns"].forEach(k=>{ if(G[k]) g[k]=G[k]; }); save(Object.keys(g).length? g : {skip:1}); };
+  f.onsubmit=e=>{ e.preventDefault(); const use=goalFields[G.k]||[], g={}; if(G.k) g.k=G.k; [...use,"w","x","no","ns"].forEach(k=>{ if(G[k]) g[k]=G[k]; }); if(studentToken && missingGoal(g)) return check(); save(Object.keys(g).length? g : {skip:1}); };
   app.append(f);
 }
 /* 이름과 목표 (선택 동의한 사람만). 바뀔 때마다 한 줄을 보내고, 관리자는 마지막 줄을 써요 */

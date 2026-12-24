@@ -94,10 +94,9 @@ async function memberRequest(action,fields={}){
 }
 function goalLines(g){
   if(!g) return ["아직 입력하지 않았어요."];
-  if(g.skip) return ["목표 설정을 건너뛰었어요."];
   const labels={o:"오버롤",e:"이치",L:"리스닝",R:"리딩",W:"라이팅",S:"스피킹"};
   const scores=Object.entries(labels).filter(([k])=>g[k]).map(([k,t])=>t+" "+g[k]);
-  const mode={x:"미정",o:"오버롤",e:"이치",b:"오버롤과 이치",s:"과목별"};
+  const mode={o:"오버롤",e:"이치",b:"오버롤과 이치",s:"과목별"};
   return ["목표 · "+(scores.join(" / ")||mode[g.k]||"미입력"),g.w&&"목적 · "+g.w,
     g.x&&"시험일 · "+g.x, g.no&&"현재 오버롤 · "+g.no,g.ns&&"현재 스피킹 · "+g.ns].filter(Boolean);
 }
@@ -106,7 +105,7 @@ function renderMembers(students){
   if(!students.length) box.append(el("p","sub","아직 발급한 코드가 없어요."));
   for(const s of students){
     const row=el("article","student-card"), head=el("div","bar");
-    head.append(el("strong","",s.name),el("span","tag",!s.active?"사용 중지":!s.goal?"입력 전":s.goal.skip?"건너뜀":"입력 완료"));
+    head.append(el("strong","",s.name),el("span","tag",!s.active?"사용 중지":!s.goal?"입력 전":"입력 완료"));
     row.append(head,el("span","sub","학생 번호 · "+s.slug.slice(-8)));
     goalLines(s.goal).forEach(t=>row.append(el("div","",t)));
     const actions=el("div","bar");

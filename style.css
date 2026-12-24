@@ -1738,3 +1738,5 @@ body:has(.ob2){padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.ob2{
 .shared-start .ob2 .obfoot .btn:disabled{opacity:.65}
 .shared-start .obrow:focus-within{box-shadow:inset 0 0 0 2px var(--blue)}
 .student-login .onb-f label{font-size:15px;font-weight:700}
+.shared-start .obseg{grid-template-columns:repeat(4,minmax(0,1fr))}
+.shared-start .goal-help{color:var(--blue);font-weight:600}
