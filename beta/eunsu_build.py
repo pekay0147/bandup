@@ -37,6 +37,8 @@ CSS = """.accard{background:var(--surface);border:1px solid var(--line);border-r
 .actop{display:flex;justify-content:space-between;align-items:center;gap:10px}.acq{font-size:23px;line-height:1.45;font-weight:700;margin:auto 0;white-space:pre-line;overflow-wrap:anywhere}.acq.long{font-size:18px}
 .acqs{font-weight:700;margin:0;line-height:1.5;white-space:pre-line}.achint{margin:0;text-align:center;color:var(--muted);font-size:13px}.isback .achint{margin-top:auto}
 .acsec{display:grid;gap:6px}.acsec p{margin:0}.acbest{background:var(--blue-soft);border-radius:14px;padding:14px}.accard audio{width:100%}.acfix summary{cursor:pointer;color:var(--muted);font-weight:600;padding:8px 0}
+.acw{display:inline;font:inherit;color:inherit;letter-spacing:inherit;line-height:inherit;background:none;border:0;padding:3px 0;margin:0;min-height:0;border-radius:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+.acg{padding:3px 0}.acmk{background:#fff3a0;color:#1f1b3a}.acw.on,.acg.on{background:var(--blue);color:var(--on-color)}.acwords{line-height:1.75}.acwords.acqs{white-space:pre-line}.acinfo{cursor:default}.accard .achint{white-space:pre-line;line-height:1.6}
 .acdemo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sun-soft);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}
 .acnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:14px}.acnav .btn{margin:0;width:100%}.acold{display:block;margin:18px auto 0}
 """
