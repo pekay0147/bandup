@@ -1,8 +1,16 @@
 #!/bin/sh
-# bump cache version: sw.js + ?v= on app.js/style.css in every entry page
+# Update the cache version and entry pages on macOS and Linux.
+set -eu
 V=$(date +%s)
-sed -i "s/const VERSION = \"bandup-[^\"]*\"/const VERSION = \"bandup-$V\"/" sw.js
-for f in index.html u/*/index.html u/*/beta/index.html beta/index.html; do
-  sed -i -E "s#(app\.js|style\.css)(\?v=[0-9]+)?\"#\1?v=$V\"#g" "$f"
+edit() {
+  case "$(uname -s)" in
+    Darwin|FreeBSD) sed -E -i '' "$@" ;;
+    *) sed -E -i "$@" ;;
+  esac
+}
+edit "s/const VERSION = \"bandup-[^\"]*\"/const VERSION = \"bandup-$V\"/" sw.js
+for f in index.html start.html u/*/index.html u/*/beta/index.html beta/index.html; do
+  [ -f "$f" ] || continue
+  edit "s#(app\.js|style\.css)(\?v=[0-9]+)?\"#\1?v=$V\"#g" "$f"
 done
-echo $V
+echo "$V"
