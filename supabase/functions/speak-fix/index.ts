@@ -461,48 +461,112 @@ function cleanParse(o: Record<string, unknown>, text: string, loose = false) {
     ? { corrected, why: f.why.trim().slice(0, 80) } : null;
   return { ko: o.ko.trim().slice(0, 300), fix, chunks, ...(loose ? { loose: true } : {}) };
 }
+// 문법 분석의 오류만 구분해요. 녹음·첨삭의 Busy 처리는 그대로 둬요.
+class ParseFailure extends Error {
+  status: number;
+  retryAfter: number;
+  constructor(code: string, status: number, retryAfter = 0) {
+    super(code);
+    this.status = status;
+    this.retryAfter = retryAfter;
+  }
+}
+
+function parseBudget(model: string, n: number, truncated: boolean) {
+  // Qwen은 분당 출력 한도가 1,000이라 긴 분석에는 사용하지 않아요.
+  if (model.startsWith("qwen/")) return n > 10 ? 0 : Math.min(960, 400 + n * 56);
+  return Math.min(4500, (truncated ? 1600 : 850) + n * 85);
+}
+
 async function parseSentence(text: string) {
-  const words = parseTokens(text).split(" "), t0 = Date.now();
-  // 무료 한도는 1분에 쓴 토큰으로 세요. 문장 길이에 맞춰 필요한 만큼만 잡아요.
-  const room = Math.min(4500, 1600 + words.length * 90);
+  const words = parseTokens(text).split(" ");
   const ask = "Sentence: " + JSON.stringify(text) + "\nWords, each used exactly once in this order and never changed: " + JSON.stringify(words);
-  let last = "", hint = "", spare: Record<string, unknown> | null = null;
-  for (let round = 0; round < 2; round++) {
-    let wait = 0;
-    for (const model of LLM_MODELS) {
-      const body: Record<string, unknown> = { model, temperature: round ? 0.3 : 0, seed: 42 + round, max_completion_tokens: room,
-        messages: [{ role: "system", content: PARSE_SYSTEM }, { role: "user", content: ask + hint }] };
-      if (model === "openai/gpt-oss-120b") body.reasoning_effort = "low"; // 생각이 길면 답이 중간에 끊기고 한도도 빨리 차요
-      else if (model.startsWith("openai/gpt-oss")) body.reasoning_effort = "low";
-      else if (model.startsWith("qwen/")) { body.reasoning_format = "hidden"; body.response_format = { type: "json_object" }; }
-      let r: Response;
-      try { r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${GROQ_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
-      catch (e) { last = `${model} ${e}`; console.error("parse", last); continue; }
-      if (!r.ok) {
-        last = `${model} ${r.status} ${(await r.text()).slice(0, 300)}`; console.error("parse", last);
-        const sec = Number(r.headers.get("retry-after"));
-        if (r.status === 429 && sec > 0 && sec <= 25) wait = wait ? Math.min(wait, sec) : sec;
+  const deadline = Date.now() + 45_000;
+  const models = LLM_MODELS.filter(m => parseBudget(m, words.length, false) > 0);
+  let retry = "", hint = "", truncated = false, limited = false, tooLarge = false;
+  let next: { model: string; at: number } | undefined;
+  let spare: Record<string, unknown> | null = null;
+
+  // 각 모델에 한 번씩 요청하고, 전체에서 추가 재시도는 한 번만 허용해요.
+  for (let i = 0; i <= models.length; i++) {
+    const extra = i === models.length;
+    let model = models[i];
+    if (extra) {
+      if (spare) return spare;
+      if (retry) model = retry;
+      else if (next && next.at - Date.now() <= 3000 && next.at + 1000 < deadline) {
+        model = next.model;
+        const wait = Math.max(0, next.at - Date.now());
+        await new Promise(ok => setTimeout(ok, wait + 100));
+        next = undefined;
+      } else break;
+    }
+    const ms = Math.min(15_000, deadline - Date.now());
+    if (ms < 1000) break;
+    const body: Record<string, unknown> = {
+      model, temperature: extra ? 0.2 : 0, seed: extra ? 43 : 42,
+      max_completion_tokens: parseBudget(model, words.length, truncated),
+      messages: [{ role: "system", content: PARSE_SYSTEM }, { role: "user", content: ask + hint }],
+    };
+    if (model.startsWith("openai/gpt-oss")) body.reasoning_effort = "low";
+    else if (model.startsWith("qwen/")) {
+      body.reasoning_format = "hidden";
+      body.response_format = { type: "json_object" };
+    }
+    let r: Response;
+    try {
+      r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST", headers: { Authorization: "Bearer " + GROQ_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify(body), signal: AbortSignal.timeout(ms),
+      });
+    } catch { console.error("parse", model, "network"); continue; }
+
+    const data = await r.json().catch(() => null);
+    let reason = "";
+    if (!r.ok) {
+      const err = data?.error;
+      if (r.status === 400 && err?.code === "json_validate_failed") {
+        reason = "invalid JSON";
+      } else {
+        console.error("parse", model, r.status);
+        if (r.status === 413 || (r.status === 429 && /^request too large/i.test(err?.message ?? ""))) {
+          tooLarge = true;
+        } else if (r.status === 429) {
+          limited = true;
+          const sec = Number(r.headers.get("retry-after"));
+          const at = Date.now() + Math.ceil(sec * 1000);
+          if (sec > 0 && sec <= 86400 && (!next || at < next.at)) next = { model, at };
+        } else if (r.status === 401 || r.status === 403) break;
         continue;
       }
+    } else if (data?.choices?.[0]?.finish_reason === "length") {
+      truncated = true;
+      reason = "truncated JSON";
+    } else {
       let raw: Record<string, unknown> | null = null;
       try {
-        const j = await r.json();
-        const content = String(j.choices?.[0]?.message?.content ?? "").replace(/<think>[\s\S]*?<\/think>/g, "");
+        const content = String(data?.choices?.[0]?.message?.content ?? "").replace(/<think>[\s\S]*?<\/think>/g, "");
         raw = repairParse(JSON.parse(content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1)), text);
         return { ...cleanParse(raw!, text), llm: model, v: 7 };
       } catch (e) {
-        const why = e instanceof Error ? e.message : String(e);
-        last = `${model} rejected: ${why}`; console.error("parse", last);
-        hint = `\nA previous answer was rejected (${why.slice(0, 120)}). Check that rule carefully.`;
-        if (raw && !spare) try { spare = { ...cleanParse(raw, text, true), llm: model, v: 7 }; } catch { /* 이 답은 쓸 수 없어요 */ }
+        // JSON 파서의 오류 문자열에는 원문이 섞일 수 있어요.
+        reason = e instanceof SyntaxError ? "invalid JSON" :
+          e instanceof Error && e.constructor === Error ? e.message : "invalid analysis";
+        if (raw && !spare) try { spare = { ...cleanParse(raw, text, true), llm: model, v: 7 }; } catch { /* 다음 모델로 */ }
       }
     }
-    // 절 나누기만 어긋난 답이 있으면 분석 실패 대신 보여 줘요. 한도에 걸렸을 때만 조금 기다렸다가 한 번 더 해요.
-    if (spare) return spare;
-    if (round || (wait && Date.now() - t0 + wait * 1000 > 45_000)) break;
-    if (wait) await new Promise(ok => setTimeout(ok, wait * 1000 + 300));
+    console.error("parse", model, "rejected", reason);
+    hint = "\nA previous answer was rejected (" + reason + "). Return one complete minified JSON object only. Keep every original word in order and use short Korean notes.";
+    if (!retry && !model.startsWith("qwen/")) retry = model;
   }
-  throw new Busy(last);
+  if (spare) return spare;
+  if (limited) {
+    const seconds = next ? Math.max(0, Math.ceil((next.at - Date.now()) / 1000)) : 0;
+    throw new ParseFailure("parse_rate_limit", 429, seconds);
+  }
+  if (hint) throw new ParseFailure("invalid_analysis", 502);
+  if (tooLarge) throw new ParseFailure("parse_too_large", 413);
+  throw new ParseFailure("parse_unavailable", 503);
 }
 
 async function wantsRec(slug: string): Promise<boolean> {
@@ -773,7 +837,7 @@ Deno.serve(async (req) => {
       if (text.length > 300) return reply(413, { error: "too_long_text" });
       if (!(await hasStudentAccess(req, slug))) return reply(403, { error: "not_student" });
       if (!(await bump(`parse:${slug}`, PARSE_DAILY))) return reply(429, { error: "daily_limit" });
-      if (!(await bump("parse:total", PARSE_TOTAL))) return reply(503, { error: "busy" });
+      if (!(await bump("parse:total", PARSE_TOTAL))) return reply(429, { error: "parse_daily_limit" });
       return reply(200, await parseSentence(text));
     }
     const part = Number(b.part) || 1;
@@ -794,6 +858,9 @@ Deno.serve(async (req) => {
     if (b.keep === true && await wantsRec(slug)) { try { await keepFix(slug, String(b.m ?? ""), part, items, out as Record<string, unknown>); } catch (e) { console.error("keepfix", e); } }
     return reply(200, out);
   } catch (e) {
+    if (isParse && e instanceof ParseFailure) {
+      return reply(e.status, { error: e.message, ...(e.retryAfter ? { retry_after: e.retryAfter } : {}) });
+    }
     console.error("failed", e);
     return e instanceof Busy ? reply(503, { error: "busy" }) : reply(500, { error: "failed" });
   }
