@@ -694,6 +694,9 @@ function grParts(c){
   return at===n? out : null;
 }
 function grDraw(host, A, note){
+  // 아래 설명은 개별 단어를 선택했을 때만 보여 줘요.
+  const clearNote=()=>{ note.textContent=""; note.hidden=true; };
+  clearNote();
   const NS="http://www.w3.org/2000/svg", FF=getComputedStyle(document.body).fontFamily||"sans-serif";
   const S=(n,a,p,t)=>{ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); if(t!=null) e.textContent=t; p.appendChild(e); return e; };
   const cv=document.createElement("canvas").getContext("2d"), mw=(t,f)=>{ cv.font=f+" "+FF; return cv.measureText(String(t)).width; };
@@ -733,7 +736,7 @@ function grDraw(host, A, note){
       const pos=[]; F1.lines.forEach((ln,r)=>ln.it.forEach(b=>{ pos[b.idx]={x:bx+PAD+b.x,y:lT+r*(RH+VG),w:b.w}; }));
       const link=(par,cls,x0,y0,x1,y1,hd)=>{ const m=(y0+y1)/2; S("path",{class:cls,pathLength:1,d:`M${x0} ${y0} C${x0} ${m} ${x1} ${m} ${x1} ${y1}`,fill:"none",stroke:fg,"stroke-width":hd?2:1.25,"stroke-opacity":hd?.9:.5,"stroke-linecap":"round"},par); };
       if(F1.n>1) link(under,"gzln",cx,e0,bcx,up?lT+H1+PAD:lT-PAD,true); // 여러 줄이면 묶음 띠까지만 한 줄로 이어요
-      const say=wd=>ev=>{ if(ev) ev.stopPropagation(); note.textContent=`${wd.w}${wd.ko?" ("+wd.ko+")":""} — ${wd.pos_ko}${wd.head?" · 핵심 단어":""}${wd.note?": "+wd.note:""}`; };
+      const say=wd=>ev=>{ if(ev) ev.stopPropagation(); note.hidden=false; note.textContent=`${wd.w}${wd.ko?" ("+wd.ko+")":""} — ${wd.pos_ko}${wd.head?" · 핵심 단어":""}${wd.note?": "+wd.note:""}`; };
       const leafAt=(par,cls,x,y,lw,wd,j)=>{ const leaf=S("g",{class:cls,tabindex:0,role:"button"},par); leaf.style.setProperty("--d",(140+Math.min(j,8)*70)+"ms"); leaf.style.setProperty("--dy",dy+"px");
         S("rect",{x,y,width:lw,height:LH,rx:10,fill:wd.head?bg:"var(--surface)",stroke:fg,"stroke-opacity":wd.head?.9:.3,"stroke-width":wd.head?1.5:1},leaf);
         T(leaf,"gzlw",x+lw/2,y+13,wd.w,wd.head?fg:null); T(leaf,"gzlp",x+lw/2,y+29,wd.pos_ko,wd.head?fg:null); key(leaf,say(wd)); return leaf; };
@@ -758,7 +761,7 @@ function grDraw(host, A, note){
           T(box,"gzlw",pc,p.y+15,tx,pt.head?fg:null); const lb=T(box,"gzlp",pc,p.y+32,(pt.single?"":"＋ ")+pt.label,pt.head?fg:null);
           if(pt.single) key(box,say(pt.ws[0]));
           else{ sub.lb=lb; key(box,ev=>{ if(ev) ev.stopPropagation(); const o=cur2!==sub; closeSubs(); if(o){ sub.g2.classList.add("open"); lb.textContent="－ "+pt.label; cur2=sub; }
-            if(OP.has(i)){ OP.set(i,cur2?2:1); fit(); } note.textContent=`${pt.text}${pt.ko?" ("+pt.ko+")":""} — ${pt.label}`; }); } });
+            if(OP.has(i)){ OP.set(i,cur2?2:1); fit(); } clearNote(); }); } });
       EXT[i]=lv=>[up?(lv===2&&cur2?cur2.ext:lT-34):SY-8, up?SY+82+X:(lv===2&&cur2?cur2.ext:lT+H1+40)];
       const py=up?lT-PAD-13:lT+H1+PAD+13; /* 구 이름표는 띠 바깥에 둬서 칸과 안 겹치게 */
       S("rect",{x:bcx-L.pw/2,y:py-10,width:L.pw,height:20,rx:10,fill:"var(--surface)",stroke:fg,"stroke-opacity":.5,"stroke-width":1},band); T(band,"gzpl",bcx,py,c.phrase_ko,fg);
@@ -767,6 +770,7 @@ function grDraw(host, A, note){
       S("rect",{class:"gzhl",x:cx-w/2,y:SY,width:w,height:34+X,rx:8,fill:bg,stroke:fg,"stroke-width":1.5,"stroke-opacity":0},p);
       L.lines.forEach((t,q)=>T(p,"gzsent",cx,SY+17+X/2+(q-(L.lines.length-1)/2)*LS,t,fg)); T(p,"gzrk",cx,SY+48+X,c.label,fg); if(c.ko) T(p,"gzko",cx,SY+66+X,c.ko);
       const set=o=>{ if(o) R.lay.forEach((M,j)=>{ if(j!==i && OP.has(j) && M.up===up && M.left<L.left+L.fw+12 && L.left<M.left+M.fw+12) SET[j](false); }); // 같은 쪽에서 겹치는 건 닫아요
+        clearNote();
         g.classList.toggle("open",o); p.classList.toggle("on",o);
         if(o) OP.set(i,1); else{ OP.delete(i); closeSubs(); }
         fit(); }; sets.push(set); SET[i]=set;
@@ -1074,7 +1078,7 @@ function renderParser(app){
   if(GMR.A) show(GMR.A);
   else if(!GMR.text.trim()) show(GR_SAMPLE);
   const say=(t,err)=>{ GMR.msg=t; GMR.err=!!err; msg.textContent=t; msg.className="small "+(err?"gpzerr":"muted"); };
-  const clearResult=()=>{ GMR.A=shown=null; fx.hidden=true; ko.textContent=wrap.textContent=note.textContent=""; };
+  const clearResult=()=>{ GMR.A=shown=null; fx.hidden=true; note.hidden=true; ko.textContent=wrap.textContent=note.textContent=""; };
   ta.oninput=()=>{ GMR.text=ta.value; clearResult(); say(""); if(!ta.value.trim()) show(GR_SAMPLE); };
   const inputText=()=>GMR.text.replace(/\s+/g," ").trim();
   const run=async skipFix=>{ GMR.text=ta.value; const t=inputText();
