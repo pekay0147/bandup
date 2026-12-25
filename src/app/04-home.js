@@ -672,7 +672,7 @@ function renderHome(app){
   const list=el("div","box list2");
   if(!D.homePod && !D.noPod) list.append(podBlock());
   const homeOptions = window.BANDUP_HOME || {};
-  if(!homeOptions.hideDailySpelling && LS && !D.enUI){ const st=dailySpell(); const r=listRow(LIC.spell,"오늘의 철자", st.ok? `오늘 ${st.cnt}개 완료 ✓ · 다음 5개 하기` : `5개씩 듣고 쓰기 · ${st.done.length}/${spAll().length} 완료`,()=>startDaily(true)); if(st.ok) r.classList.add("spdone"); list.prepend(r); }
+  if(!homeOptions.hideDailySpelling && LS){ const st=dailySpell(); const r=listRow(LIC.spell,"오늘의 철자", st.ok? `오늘 ${st.cnt}개 완료 ✓ · 다음 5개 하기` : `5개씩 듣고 쓰기 · ${st.done.length}/${spAll().length} 완료`,()=>startDaily(true)); if(st.ok) r.classList.add("spdone"); list.prepend(r); }
   if(!D.homeMock && !D.noMock && (D.group==="ielts" || D.keepMock)) list.append(listRow(LIC.mock,"모의고사","Part 1·2·3 랜덤 · 약 12분",()=>{ MT=null; go("mock"); }));
   if(D.grammar) list.append(listRow(LIC.gram,"문법 지도","문장 성분 다섯 개로 보는 문법 한 장",()=>{ grAt={c:null,g:null,h:null,l:null,i:null}; go("grammar"); }));
   if(D.reading) list.append(listRow(LIC.reading,"리딩 연습",`True / False / Not Given · ${READING_COUNT}문항`,()=>go("reading")));

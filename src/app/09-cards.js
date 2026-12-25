@@ -222,29 +222,29 @@ function flipCard(c, onFlip){
   const fh=el("div","fhead"); fh.append(chipsFor(), sideFor()); f.append(fh);
   const fb=el("div","body");
   if(c.vtopic){ fb.append(el("span","from",`${c.vlabel||"주제별 어휘"} · ${c.vtopic}`)); }
-  if(c.kind==="fix"){ fb.append(el("span","lab",D.enCards? "What's wrong with this sentence?" : "틀린 문장이에요. 바르게 고쳐 보세요"), (()=>{ const w=el("p","wrong notranslate",c.wrong); w.setAttribute("translate","no"); return w; })()); }
+  if(c.kind==="fix"){ fb.append(el("span","lab","틀린 문장이에요. 바르게 고쳐 보세요"), (()=>{ const w=el("p","wrong notranslate",c.wrong); w.setAttribute("translate","no"); return w; })()); }
   else { fb.append(el("p","ko",c.ko));
     const hint = c.hint || (c.vtopic? (()=>{ const ws=c.en.split(/\s+/).filter(w=>w.replace(/[^A-Za-z]/g,"").length>2); const k=ws.sort((x,y)=>y.length-x.length)[0]||c.en.split(" ")[0]; return ws.length>1? k.replace(/[^A-Za-z'-]/g,"") : k.replace(/[A-Za-z]+/g,m=>m[0]+"_".repeat(m.length-1)); })() : "");
     if(hint){ const hb=el("p","hint"); hb.append(el("span","hint-tag","힌트"), document.createTextNode(hint)); fb.append(hb); }
   }
-  fb.append(el("span","tap",D.enCards? "Tap to see the answer" : "터치해서 정답 보기")); f.append(fb);
+  fb.append(el("span","tap","터치해서 정답 보기")); f.append(fb);
   // back
   const b=el("div","face back"); b.setAttribute("aria-hidden",String(!flipped));
   const bh=el("div","fhead"); bh.append(chipsFor(), sideFor()); b.append(bh);
   const bb=el("div","body");
-  { const lr=el("div","labrow"); lr.append(el("span","lab", c.kind==="fix"? (D.enCards? "Correct version" : "이렇게 고쳐요") : "영어로는")); const sb=speakBtn(c.en,"문장 듣기"); sb.tabIndex=flipped?0:-1; const sl=slowBtn(c.en); sl.tabIndex=flipped?0:-1; lr.append(sb,sl); bb.append(lr); }
+  { const lr=el("div","labrow"); lr.append(el("span","lab", c.kind==="fix"? "이렇게 고쳐요" : "영어로는")); const sb=speakBtn(c.en,"문장 듣기"); sb.tabIndex=flipped?0:-1; const sl=slowBtn(c.en); sl.tabIndex=flipped?0:-1; lr.append(sb,sl); bb.append(lr); }
   const sent=el("div","sent notranslate"); sent.setAttribute("translate","no");
   for(const tok of c.en.split(" ")){
     const m=tok.match(/^([A-Za-z'-]+)([.,!?…]*)$/); const word=m?m[1]:tok, punct=m?m[2]:""; const key=word.toLowerCase();
     const tk=el("span","tok");
-    if(!D.enUI && G[key] && (!GSTOP.has(key) || key===String(c.hint||"").toLowerCase())){ const w=el("button","w"+(picked===key?" on":""),word); w.type="button"; w.tabIndex=flipped?0:-1;
+    if(G[key] && (!GSTOP.has(key) || key===String(c.hint||"").toLowerCase())){ const w=el("button","w"+(picked===key?" on":""),word); w.type="button"; w.tabIndex=flipped?0:-1;
       w.onclick=e=>{ e.stopPropagation(); picked=key; render(); }; tk.append(w); }
     else tk.append(el("span","p",word));
     if(punct) tk.append(el("span","p",punct));
     sent.append(tk);
   }
   bb.append(sent);
-  { const ph=D.enUI? [] : cardPhrases(c); if(ph.length){ const box=el("div","phbox"); box.append(el("span","phlab","표현째로 담기"));
+  { const ph=cardPhrases(c); if(ph.length){ const box=el("div","phbox"); box.append(el("span","phlab","표현째로 담기"));
       ph.forEach(p=>{ const inV=()=>vocAll().some(x=>x.w.toLowerCase()===p.w.toLowerCase()); const b=el("button","phadd"+(inV()?" done":"")); b.type="button"; b.tabIndex=flipped?0:-1;
         b.textContent=(inV()?"✓ ":"+ ")+p.w; b.onclick=e=>{ e.stopPropagation(); if(inV()) return; const m=store.get(`bandup-myvoc-${slug}`,[]); m.push({w:p.w, ko:p.ko||"", ex:c.en, t:Date.now(), tried:p.ko?1:undefined}); store.set(`bandup-myvoc-${slug}`,m); b.textContent="✓ "+p.w; b.classList.add("done"); };
         box.append(b); }); bb.append(box); } }
@@ -261,9 +261,9 @@ function flipCard(c, onFlip){
           wb.append(pb); }); }
       wb.append(ab); } }
   else { wb.classList.add("empty"); wb.append(el("span","hint","단어를 누르면 뜻이 나와요")); }
-  if(!D.enUI) bb.append(wb);
+  bb.append(wb);
   const gtext = c.gram || [c.note, (D.tips||{})[typeOf(c)]].filter(Boolean).join(" · ");
-  if(gtext){ const g=el("div","gram"); g.append(el("b",null, c.vtopic? "예문" : "포인트")); const p=el("p"); if(c.gram) p.innerHTML=c.gram; else p.textContent=gtext; if(D.enCards){ p.setAttribute("translate","no"); p.classList.add("notranslate"); } g.append(p); bb.append(g); if(D.grammar && GR){ const gl=grChips(c); if(gl) bb.append(gl); } }
+  if(gtext){ const g=el("div","gram"); g.append(el("b",null, c.vtopic? "예문" : "포인트")); const p=el("p"); if(c.gram) p.innerHTML=c.gram; else p.textContent=gtext; g.append(p); bb.append(g); if(D.grammar && GR){ const gl=grChips(c); if(gl) bb.append(gl); } }
   const fbk=el("button","flipback","↺ 앞면 다시 보기"); fbk.type="button"; fbk.tabIndex=flipped?0:-1; fbk.onclick=e=>{ e.stopPropagation(); setFlip(card,false,onFlip); };
   bb.append(fbk); b.append(bb);
   card.append(f,b);
