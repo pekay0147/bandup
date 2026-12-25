@@ -41,9 +41,9 @@ function reviewP1(n){
 }
 /* 홈 '오늘의 복습' = 매일 바뀌는 10문제 (예전 큐카드 탭 '매일 연습') */
 function dailyIds(){
-  if(!D || D.common || D.demo || D.enUI) return null;
+  if(!D || D.enUI) return null;
   if(D.dailyFrom==="sessions"){ const pool=D.cards.filter(c=>(c.sessions||[]).length && D.sessions.some(x=>x.title==="Speaking Matrix" && (c.sessions||[]).includes(x.no))); return dyPick(pool,10,today()+slug+"sm").map(c=>c.id); }
-  if(D.group==="ielts"||D.group==="church"){ const keep=dySrc; dySrc="mix"; const L=dyCards(); dySrc=keep; if(L.length) setTimeout(()=>dyTranslate(L),800); return L.map(c=>c.id); }
+  if(D.group==="ielts"){ const keep=dySrc; dySrc="mix"; const L=dyCards(); dySrc=keep; if(L.length) setTimeout(()=>dyTranslate(L),800); return L.map(c=>c.id); }
   return null;
 }
 function dailyLeft(){ const d=dailyIds(); if(!d || !d.length) return null; const t=today(); return d.filter(id=>(srs[id]||{}).last!==t); }
@@ -54,7 +54,7 @@ function reviewQueue(extra){
   if(extra) return pool.slice(0,10).map(c=>c.id);
   const isV=c=>/^(rv-|rvm-|bv-)/.test(c.id);
   const voc=pool.filter(isV), cue=pool.filter(c=>!isV(c));
-  const p1=(P1Q&&!D.common&&!D.demo&&!D.enUI)? reviewP1(5).filter(c=>!((srs[c.id]||{}).due>today())) : [];
+  const p1=(P1Q&&!D.enUI)? reviewP1(5).filter(c=>!((srs[c.id]||{}).due>today())) : [];
   const out=[...p1.slice(0,5), ...voc.slice(0,5)]; for(const c of cue){ if(out.length>=DAILY) break; out.push(c); }
   for(const c of [...voc.slice(5)]){ if(out.length>=DAILY) break; out.push(c); }
   return dyPick(out.map(c=>c.id), out.length, today()+slug+"mix");

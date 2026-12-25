@@ -1,48 +1,6 @@
-/* ---------- first-run profile (common app) ---------- */
+/* ---------- 이름·목표 정보 ---------- */
 let PROFILE=null;
 const dday=iso=>{ if(!iso) return null; const t=new Date(today()+"T00:00:00"), d=new Date(iso+"T00:00:00"); return Math.round((d-t)/864e5); };
-function sendProfile(P){
-  if(!(D.form && D.form.url) || D.demo) return;
-  try{ const u=new URL(D.form.url); const ids=[...u.searchParams.keys()].filter(k=>k.startsWith("entry."));
-    const fd=new URLSearchParams(); fd.set(ids[0],slug); fd.set(ids[1],"profile");
-    fd.set(ids[2],JSON.stringify({pid:P.pid,name:P.name,exam:P.exam||"미정",goal:P.goal,now:P.now||"",type:P.type||"",at:P.at,sent:today()}));
-    const to=D.form.url.split("/viewform")[0]+"/formResponse"; let sent=false;
-    try{ sent=!!(navigator.sendBeacon && navigator.sendBeacon(to,fd)); }catch(_){ }
-    if(!sent) fetch(to,{method:"POST",mode:"no-cors",body:fd,keepalive:true}).catch(()=>{});
-  }catch(_){ }
-}
-function renderProfile(app, editing){
-  const P=PROFILE||{};
-  const w=el("form","onb");
-  if(!editing){ w.append(el("h1",null,"반가워요! 시작하기 전에\n몇 가지만 알려 주세요"), el("p","onb-lead","입력한 정보는 선생님께 전달돼서 맞춤 안내에 쓰여요.")); }
-  else { const back=el("button","back","‹ 홈"); back.type="button"; back.onclick=()=>go("home"); w.append(back, el("h1",null,"내 정보")); }
-  const fld=(lab,node,sub)=>{ const l=el("label","onb-f"); l.append(el("span",null,lab)); if(sub) l.append(el("small",null,sub)); l.append(node); return l; };
-  const nm=el("input"); nm.id="p-name"; nm.placeholder="이름 또는 닉네임"; nm.value=P.name||D.name||""; nm.autocomplete="given-name"; nm.maxLength=12;
-  w.append(fld("이름",nm));
-  const dt=el("input"); dt.id="p-date"; dt.type="date"; dt.value=P.exam||""; dt.min=today();
-  const und=el("label","onb-check"); const cb=el("input"); cb.type="checkbox"; cb.id="p-undecided"; cb.checked=!!P.undecided; und.append(cb, document.createTextNode(" 아직 안 정했어요"));
-  cb.onchange=()=>{ dt.disabled=cb.checked; if(cb.checked) dt.value=""; }; dt.disabled=cb.checked;
-  const dwrap=el("div","onb-row"); dwrap.append(dt,und); w.append(fld("시험 날짜",dwrap));
-  const chips=(id,opts,val)=>{ const r=el("div","onb-chips"); r.id=id; r.dataset.val=val||""; opts.forEach(o=>{ const b=el("button",null,o); b.type="button"; b.setAttribute("aria-pressed",String(String(val)===o)); b.onclick=()=>{ r.dataset.val=o; r.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }; r.append(b); }); return r; };
-  const goal=chips("p-goal",["5.5","6.0","6.5","7.0","7.5","8.0"],P.goal);
-  w.append(fld("스피킹 목표 점수",goal));
-  const now=chips("p-now",["처음 봐요","5.0 이하","5.5","6.0","6.5 이상"],P.now);
-  w.append(fld("지금 스피킹 점수",now,"선택"));
-  const type=chips("p-type",["Academic","General","잘 모르겠어요"],P.type);
-  w.append(fld("시험 종류",type,"선택"));
-  const shr=el("label","onb-check onb-share"); const scb=el("input"); scb.type="checkbox"; scb.id="p-share"; scb.checked=P.share!==false; shr.append(scb, document.createTextNode(" 이름·시험 날짜·점수를 선생님께 보내기"));
-  w.append(el("p","muted small onb-share","이름·시험 날짜·점수는 선생님께 전달돼요."));
-  const err=el("p","onb-err"); err.hidden=true; w.append(err);
-  const sb=el("button","btn primary vstart", editing? "저장" : "시작하기"); sb.type="submit"; w.append(sb);
-  w.onsubmit=e=>{ e.preventDefault(); const name=nm.value.trim();
-    if(!name){ err.textContent="이름을 적어 주세요."; err.hidden=false; nm.focus(); return; }
-    if(!goal.dataset.val){ err.textContent="목표 점수를 골라 주세요."; err.hidden=false; return; }
-    PROFILE={name, exam: cb.checked? "" : dt.value, undecided: cb.checked || !dt.value, goal: goal.dataset.val, now: now.dataset.val||"", type: type.dataset.val||"", at: P.at||today(), pid: P.pid||Math.random().toString(36).slice(2,10), share: true};
-    store.set(`bandup-profile-${slug}`,PROFILE); D.name=name; if(PROFILE.share) sendProfile(PROFILE); go("home"); };
-  app.append(w);
-  if(!editing) setTimeout(()=>{ try{ nm.focus({preventScroll:true}); }catch(_){} },300);
-}
-
 /* ---------- my own sentences (common app) ---------- */
 let MINE=[];
 let mineEdit=null;
@@ -101,17 +59,17 @@ function cardPhrases(c){
   return L.filter(a=>!L.some(b=>b!==a && norm(b).includes(norm(a)) && norm(b)!==norm(a))).filter((a,i,arr)=>arr.findIndex(b=>norm(b)===norm(a) || stem(b)===stem(a))===i).slice(0,4);
 }
 function renderDecks(app){
-  pageHead(app,"큐카드", D.common? "아이엘츠 idiom과 Part 1 어휘를 한국어 보고 영어로 말해 보세요." : D.group==="church"? "묵상 문장을 한국어 보고 영어로 말해 보세요." : "수업 시간에 나온 문장을 카드로 연습해요.");
+  pageHead(app,"큐카드", "수업 시간에 나온 문장을 카드로 연습해요.");
   const hasLesson=D.sessions.length && D.cards.some(c=>(c.sessions||[]).length), hasPod=(D.podSessions||[]).length>0 && !D.noPodDeck; // "noPodDeck": true 면 큐카드의 팟캐스트 탭만 숨김
-  if(!hasLesson && !hasPod){ const e=el("div","empty"); e.append(el("p",null, D.common? "수업을 들으면 수업에서 내가 틀린 문장이 여기에 큐카드로 생겨요." : "아직 수업 기록이 없어요. 첫 수업이 끝나면 수업에서 나온 문장이 여기에 큐카드로 생겨요.")); app.append(e); return; }
+  if(!hasLesson && !hasPod){ const e=el("div","empty"); e.append(el("p",null, "아직 수업 기록이 없어요. 첫 수업이 끝나면 수업에서 나온 문장이 여기에 큐카드로 생겨요.")); app.append(e); return; }
   const hasDaily=false; // 매일 연습은 홈의 오늘의 복습으로 통일
   const hasManual=!!(D.manual && D.cards.some(c=>c.manual));
   const nSeg=+!!hasPod + +!!hasLesson + +hasDaily + +hasManual;
   const seg=el("div","modeseg"+(nSeg===4?" four":nSeg>2?"":" two")); seg.setAttribute("role","tablist");
   if(cardMode!=="session" && cardMode!=="pod" && !(cardMode==="daily"&&hasDaily) && !(cardMode==="manual"&&hasManual)) cardMode= hasLesson? "session" : "pod";
-  const lessonTab=hasLesson || (D.group==="ielts" && !D.common && !D.demo);
+  const lessonTab=hasLesson || D.group==="ielts";
   if(cardMode==="session" && !lessonTab) cardMode="pod"; if(cardMode==="pod" && !hasPod) cardMode="session";
-  const modes=[...(lessonTab?[["session",D.common?"주제별":D.group==="church"?"팟캐스트":(D.sessTab? D.sessTab : D.group==="self"? "스피킹 매트릭스" : hasPod?"수업 회차별":"회차별"),D.group==="church"? `에피소드 ${D.sessions.length}편` : (D.sessions.length? `1~${D.sessions[D.sessions.length-1].no}회차` : "수업 기록")]]:[]), ...(hasPod?[["pod","팟캐스트",D.podName||""]]:[]), ...(hasDaily?[["daily","매일 연습","오늘의 문장 10개"]]:[]), ...(hasManual?[["manual",D.manual.title||"매뉴얼",D.manual.sub||`${D.cards.filter(c=>c.manual).length}장`]]:[])];
+  const modes=[...(lessonTab?[["session",(D.sessTab? D.sessTab : D.group==="self"? "스피킹 매트릭스" : hasPod?"수업 회차별":"회차별"),(D.sessions.length? `1~${D.sessions[D.sessions.length-1].no}회차` : "수업 기록")]]:[]), ...(hasPod?[["pod","팟캐스트",D.podName||""]]:[]), ...(hasDaily?[["daily","매일 연습","오늘의 문장 10개"]]:[]), ...(hasManual?[["manual",D.manual.title||"매뉴얼",D.manual.sub||`${D.cards.filter(c=>c.manual).length}장`]]:[])];
   for(const [k,label,sub] of modes){
     const b=el("button"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(cardMode===k));
     b.append(el("b",null,label), el("span",null,sub)); b.onclick=()=>{ cardMode=k; openKey=null; render(); }; seg.append(b);
@@ -120,17 +78,10 @@ function renderDecks(app){
   let key, list, empty="카드가 없어요.";
   if(cardMode==="session" && !hasLesson){ const e=el("div","empty"); e.append(el("p",null,"아직 수업 기록이 없어요. 첫 수업이 끝나면 수업에서 나온 문장이 여기에 회차별 큐카드로 생겨요.")); app.append(e); return; }
   if(cardMode==="session"){
-    if(selSession==null || !D.sessions.some(x=>x.no===selSession)){ const TP=D.group==="church"? todayPod() : null; selSession= TP? TP.no : D.common? D.sessions[0].no : D.sessions[D.sessions.length-1].no; }
-    const TP= D.group==="church"? (todayPod() || (D.group==="church" && D.sessions.length? D.sessions[D.sessions.length-1] : null)) : null;
+    if(selSession==null || !D.sessions.some(x=>x.no===selSession)){ selSession= D.sessions[D.sessions.length-1].no; }
     const epLink=(se,lab)=>{ if(!(se && se.link && se.link.url)) return; const a=el("a","eplink"+(lab?" today":"")); a.href=se.link.url; a.target="_blank"; a.rel="noopener"; a.innerHTML=SPEAK_ICON; a.append(el("span",null, lab? `${lab} · ${se.link.date}` : [se.link.date, se.link.src].filter(Boolean).join(" · ")), el("b",null,se.link.title||"에피소드"), el("i",null,"듣기 ›")); app.append(a); };
-    if(TP && selSession===TP.no && !podPickOpen){
-      epLink(TP,"오늘의 팟캐스트");
-      const mb=el("button","linkbtn pickmore","다른 에피소드 보기 ▾"); mb.type="button"; mb.onclick=()=>{ podPickOpen=true; render(); }; app.append(mb);
-    } else {
-      if(TP){ const back=el("button","backtoday","↩ 오늘의 팟캐스트로 돌아가기"); back.type="button"; back.onclick=()=>{ selSession=TP.no; podPickOpen=false; deckState=null; render(); }; app.append(back); }
-      app.append(sessionPicker(selSession, v=>{ selSession=v; render(); }, false));
-      epLink(D.sessions.find(x=>x.no===selSession));
-    }
+    app.append(sessionPicker(selSession, v=>{ selSession=v; render(); }, false));
+    epLink(D.sessions.find(x=>x.no===selSession));
     key="s"+selSession; list=D.cards.filter(c=>(c.sessions||[]).includes(selSession));
     if(D.noteCards){ noteList(app,list); return; } // 학생 파일에 "noteCards": true 면 뒤집지 않는 영어 첨삭 카드
     { const se=D.sessions.find(x=>x.no===selSession); if(se && (se.vocab||[]).length){ inlineDeck(app,key,list,empty,()=>vocabPage(se)); return; } }
@@ -243,10 +194,10 @@ function monthRow(items, cur, onPick){ /* items: [{no,date}] ; returns [rowEl|nu
 }
 function sessionPicker(current, onPick, withAll=true){
   const wrap=el("div","picker");
-  wrap.append(el("span","picker-lab", D.common? "주제 선택" : D.group==="church"? "에피소드 선택" : "회차 선택"));
+  wrap.append(el("span","picker-lab", "회차 선택"));
   const row=el("div","pchips"); row.setAttribute("role","group"); row.setAttribute("aria-label","회차 선택");
   let SS=D.sessions; if(!withAll && SS.some(x=>x.link)){ const [mr,f]=monthRow(SS,current,onPick); if(mr){ wrap.append(mr); SS=f; } }
-  const opts=[...(withAll?[["all","전체"]]:[]), ...SS.map(x=>[x.no, x.label? x.label : D.common? x.title : `${x.no}회`])];
+  const opts=[...(withAll?[["all","전체"]]:[]), ...SS.map(x=>[x.no, x.label? x.label : `${x.no}회`])];
   for(const [v,label] of opts){
     const n = v==="all"? D.cards.length : D.cards.filter(c=>(c.sessions||[]).includes(v)).length;
     const b=el("button",null,label); b.type="button"; b.setAttribute("aria-pressed",String(current===v));

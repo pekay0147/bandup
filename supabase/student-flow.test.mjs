@@ -43,7 +43,7 @@ function run({saved={},request,link="",shared=!link,hash="",search=""}){
     fetch:async (url,opt)=>{
       if(url.endsWith("/access")) return request(JSON.parse(opt.body),opt.headers);
       resources.push(url);
-      if(url==="data/students/test-link.json") return Response.json({...JSON.parse(readFileSync("data/students/release-r8k5.json")),slug:"test-link",name:"테스트"});
+      if(url==="data/students/test-link.json") return Response.json({...JSON.parse(readFileSync("data/starter.json")),slug:"test-link",name:"테스트"});
       if(url.startsWith("data/") && !url.includes('..')){try{return Response.json(JSON.parse(readFileSync(url)))}catch{}}
       return Response.json({},{status:404});
     }};
@@ -146,8 +146,6 @@ test("expired or missing server, and unchanged legacy links even when a shared s
   assert.equal(bookmark.ctx.nextPath,"u/test-link/");
   const offline=run({saved,request:()=>{throw new Error("offline")}});await tick();
   assert.ok(offline.button("다시 시도"));assert.ok(!offline.resources.includes("data/starter.json"));
-  const demo=run({link:"demo",request:()=>assert.fail()});await tick();
-  assert.ok(demo.resources.includes("data/students/demo.json"));
 });
 test("teacher console issues a code, displays goals without recordings, and clears on key change",async()=>{
   const elements={};

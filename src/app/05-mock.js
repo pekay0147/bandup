@@ -12,7 +12,7 @@ function weekCard(){
   const set=new Set(days); const now=new Date(); const y=now.getFullYear(), m=now.getMonth(), td=now.getDate(); const t0=new Date(y,m,td);
   const isoOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   const hd=el("div","cal-hd"); hd.append(el("b",null,`${y}년 ${m+1}월`)); const cnt=[...set].filter(s=>s.startsWith(`${y}-${String(m+1).padStart(2,"0")}-`)).length;
-  const EX=(D.common&&PROFILE&&PROFILE.exam)||((D.pubAsk||studentToken)&&PROFILE&&PROFILE.goal&&PROFILE.goal.x)||""; const exN=dday(EX);
+  const EX=((D.pubAsk||studentToken)&&PROFILE&&PROFILE.goal&&PROFILE.goal.x)||""; const exN=dday(EX);
   const rt=el("span",null,`이번 달 ${cnt}일 공부`); rt.append(el("i","cal-chev",calOpen?"▴":"▾"));
   if(exN!=null && exN>=0){ const hl=el("div","cal-hl"); hl.append(el("b",null,`${y}년 ${m+1}월`), el("em","cal-dday", exN? `시험 D-${exN}` : "오늘 시험!")); hd.textContent=""; hd.append(hl, rt); } else hd.append(rt);
   w.append(hd);

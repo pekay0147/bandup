@@ -77,12 +77,6 @@ function renderCloud(app){
     catch(e){ st.textContent="삭제하지 못했어요. 잠시 후 다시 시도해 주세요."; del.disabled=false; } };
   p.append(del); app.append(p);
 }
-function renderGate(app){
-  const w=el("div","gate");
-    w.append(el("h1","gate-t","로그인하고 시작해요"), el("p","gate-s","단어장, 복습, 모의고사 기록이 계정에 저장돼서 폰을 바꿔도 그대로 이어져요."));
-  app.append(w); renderCloud(app);
-  const bx=app.querySelector(".txbox"); if(bx){ bx.querySelector("b")?.remove(); bx.querySelector("p.small.muted")?.remove(); }
-}
 /* ---------- 어디서든 저장 (inbox) ---------- */
 let inboxBusy=false, inboxLast=0;
 const IS_MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent||"") || (navigator.maxTouchPoints>1 && /Macintosh/.test(navigator.userAgent||""));

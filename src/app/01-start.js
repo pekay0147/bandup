@@ -178,17 +178,15 @@ async function openStudent(){
       if(s.slug!=="starter") throw new Error("wrong content");
       s.slug=slug; s.name=PROFILE.name;
     }
-    if(s.group==="church"){ const gr=await fetch("data/groups/"+s.group+".json",{cache:"no-cache"}).then(r=>r.ok? r.json():null).catch(()=>null); if(gr) for(const k of Object.keys(gr)) if(!["slug","name","form","group"].includes(k) && !(k==="words" && s.words && s.words.length) && !(s.lessons && ["sessions","cards","podDaily"].includes(k))) s[k]=gr[k]; if(s.lessons){ s.sessions=s.sessions||[]; s.cards=s.cards||[]; } }
-    if(s.group==="church" && s.sessions){ const td=today(); const hide=new Set(s.sessions.filter(x=>x.date && x.date>td).map(x=>x.no)); if(hide.size){ s.sessions=s.sessions.filter(x=>!hide.has(x.no)); s.cards=(s.cards||[]).filter(c=>!(c.sessions||[]).length || (c.sessions||[]).some(n=>!hide.has(n))); } }
     D=s; G=g||{};
     if(s.enUI) enUIStart(s.nameEn);
-    if(s.release || (s.pub && !s.pubOpen)) s.cloud=true;
+    if(s.pub && !s.pubOpen) s.cloud=true;
     D.podSessions=[];
     if(s.rvCards) D.cards.push(...s.rvCards);
-    if(!s.common && !s.demo && !s.enUI){ const TR=store.get("bandup-tr",{}); for(const w of store.get(`bandup-myvoc-${s.slug}`,[])){ if(!w.ex || !/[A-Za-z]/.test(w.ex)) continue; D.cards.push({id:"rvm-"+w.t, kind:"ko", type:"표현", sessions:[], plabel:"단어장 복습 · "+w.w, en:w.ex, hint:w.w, ko: TR[w.ex] || `'${w.ko||w.w}' 표현을 넣어 영어로 말해 보세요`, gram:`<em>${String(w.w).replace(/[<>&]/g,"")}</em> = ${String(w.ko||"").replace(/[<>&]/g,"")}`}); }
+    if(!s.enUI){ const TR=store.get("bandup-tr",{}); for(const w of store.get(`bandup-myvoc-${s.slug}`,[])){ if(!w.ex || !/[A-Za-z]/.test(w.ex)) continue; D.cards.push({id:"rvm-"+w.t, kind:"ko", type:"표현", sessions:[], plabel:"단어장 복습 · "+w.w, en:w.ex, hint:w.w, ko: TR[w.ex] || `'${w.ko||w.w}' 표현을 넣어 영어로 말해 보세요`, gram:`<em>${String(w.w).replace(/[<>&]/g,"")}</em> = ${String(w.ko||"").replace(/[<>&]/g,"")}`}); }
       const miss=D.cards.filter(c=>c.id.startsWith("rvm-") && !TR[c.en]); if(miss.length) setTimeout(()=>dyTranslate(miss),1500); }
-    if((s.group==="ielts" || s.podFiles) && !s.noPod){ const pv=store.get(`bandup-podsel-${s.slug}`,null); const pu=((pv&&pv.url)||(!pv&&s.pod&&s.pod.url)||"");
-      const files= s.podFiles || [s.podFile || ("groups/"+(/solid-joys/i.test(pu)? "church" : "other"))];
+    if((s.group==="ielts" || s.podFiles) && !s.noPod){
+      const files= s.podFiles || [s.podFile || "groups/other"];
       const docs=await Promise.all(files.map(p=>fetch("data/"+p+".json",{cache:"no-cache"}).then(r=>r.ok? r.json():null).catch(()=>null)));
       let n=0; const all=[];
       docs.forEach((pg,fi)=>{ if(!pg || !pg.cards || !pg.sessions) return; const map={};
@@ -204,9 +202,9 @@ async function openStudent(){
   if(!studentToken) store.set("bandup-slug",slug);
   srs=store.get(`bandup-srs-${slug}`,{}); marks=store.get(`bandup-marks-${slug}`,{}); days=store.get(`bandup-days-${slug}`,[]);
   if(!studentToken) PROFILE=store.get(`bandup-profile-${slug}`,null);
-  if((D.common||D.pub) && PROFILE && PROFILE.name) D.name=PROFILE.name;
+  if(D.pub && PROFILE && PROFILE.name) D.name=PROFILE.name;
   if(D.pub) pubVisit();
-  document.title= D.demo? "밴드업 체험하기" : !D.name? "밴드업 아이엘츠" : `${D.name}님 · 밴드업 아이엘츠`;
+  document.title= !D.name? "밴드업 아이엘츠" : `${D.name}님 · 밴드업 아이엘츠`;
   $("#who").textContent=new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"}); const br=document.querySelector(".brand"); if(br) br.innerHTML="Band<span>up</span>";
 
   if (D.reading && new URLSearchParams(location.search).get("tab")==="reading") view.tab="reading";
@@ -220,7 +218,7 @@ function streak(){ let n=0, d=today(); const set=new Set(days); if(!set.has(d)) 
 const typeOf=c=> c.kind==="ko" && !c.type ? "표현" : c.type;
 const col=c=>TCOL[typeOf(c)]||"#4457e8";
 const rep=c=>(c.sessions||[]).length>1;
-const sessLabel=c=>c.plabel? c.plabel : c.type==="내 문장"? "내 문장" : D.common? ((D.sessions.find(x=>x.no===(c.sessions||[])[0])||{}).title||"") : c.vtopic? c.vtopic : (()=>{ const se=D.sessions.find(x=>x.no===(c.sessions||[])[0]); return se&&se.link&&se.link.src? se.link.src+" · "+(se.link.date||"") : se&&se.label? se.label : (c.sessions||[]).join("·")+"회차"; })();
+const sessLabel=c=>c.plabel? c.plabel : c.type==="내 문장"? "내 문장" : c.vtopic? c.vtopic : (()=>{ const se=D.sessions.find(x=>x.no===(c.sessions||[])[0]); return se&&se.link&&se.link.src? se.link.src+" · "+(se.link.date||"") : se&&se.label? se.label : (c.sessions||[]).join("·")+"회차"; })();
 const VCARDS={};
 const getCard=id=>D.cards.find(c=>c.id===id) || VCARDS[id];
 const isWriting=c=>!(c.type==="발음·철자" && /발음/.test(c.ko||""));

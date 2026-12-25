@@ -1,6 +1,6 @@
 /* ---------- learning stats (opt-in; study results only, never recordings or text) ---------- */
 const STK=()=>`bandup-stat-${slug}`, CSK=()=>`bandup-consent-${slug}`;
-function statOn(){ return !!(D.form && D.form.url) && !D.demo && true; }
+function statOn(){ return !!(D.form && D.form.url); }
 function statBuf(){ return Object.assign({c:{},sp:{ok:0,ng:[]},rec:0,since:today()}, store.get(STK(),{})); }
 let statT=null;
 function statKick(){ if(!statOn()) return; clearTimeout(statT); statT=setTimeout(()=>statFlush(false),45000); }
@@ -42,14 +42,13 @@ const ICONS={
   words:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>',
   listen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>',
   ideas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>',
-  jelly:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17c0-6 3.6-11 8-11s8 5 8 11c0 1.7-1.3 3-3 3H7c-1.7 0-3-1.3-3-3z"/><circle cx="9.5" cy="13" r=".8" fill="currentColor"/><circle cx="14.5" cy="13" r=".8" fill="currentColor"/><path d="M10.5 16c.8.6 2.2.6 3 0"/></svg>',
   typing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>',
   gparse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg>',
   notes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>'
 };
 function buildTabs(){
   const nav=$("#tabs nav"); nav.textContent="";
-  const TABS= (typeof D!=="undefined" && D && D.jelly)? [["home","홈"],["jelly","젤리"],["cards","큐카드"]] : [["home","홈"],["cards","큐카드"],["ideas","아이디어"],["words","철자"]];
+  const TABS= [["home","홈"],["cards","큐카드"],["ideas","아이디어"],["words","철자"]];
   if(typeof D!=="undefined" && D && D.noCards){ const i=TABS.findIndex(t=>t[0]==="cards"); if(i>=0) TABS.splice(i,1); }
   if(typeof D!=="undefined" && D && D.noIdeas){ const i=TABS.findIndex(t=>t[0]==="ideas"); if(i>=0) TABS.splice(i,1); }
   if(typeof D!=="undefined" && D && D.typing) TABS.push(["typing","필사"]);
@@ -83,13 +82,9 @@ function render(){ try{ renderInner(); renderFails=0; }
     const r=el("button","btn","새로고침"); r.type="button"; r.onclick=()=>location.reload(); p.append(h,r); app.append(p); } }
 function renderInner(){
   const app=$("#app"); app.textContent="";
-  const needLogin = D.release && !cloudSess();
-  const needOnboard = D.common && !(PROFILE && PROFILE.name);
-  document.body.classList.toggle("onboard", needLogin || needOnboard || view.tab==="profile");
+  document.body.classList.remove("onboard");
   if(studentToken && view.tab==="studentgoal"){ document.body.classList.add("onboard"); pubGoal(app); return; }
-  if(needLogin){ renderGate(app); updateTabs(); return; }
   if(D.pub && (pubNeed() || pubAskGoal() || view.tab==="login" || view.tab==="pubgoal")){ document.body.classList.add("onboard"); if(pubNeed()) pubName(app); else if(view.tab==="login") pubLogin(app); else pubGoal(app); updateTabs(); return; }
-  if(needOnboard || view.tab==="profile"){ renderProfile(app, !needOnboard); updateTabs(); return; }
   if(view.tab==="home") renderHome(app);
   if(view.tab==="cards") (D.mockCards? renderMockCards(app) : view.deck!=null? renderDeck(app) : renderDecks(app));
   if(view.tab==="review") renderReview(app);
@@ -113,7 +108,6 @@ function renderInner(){
   if(view.tab==="inbox") renderInbox(app);
   if(view.tab==="screens") renderScreens(app);
   if(view.tab==="yt") renderYt(app);
-  if(view.tab==="jelly") renderJelly(app);
   if(view.tab==="grammar") renderGrammar(app);
   if(view.tab==="typing") renderTyping(app);
   updateTabs();

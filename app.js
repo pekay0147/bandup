@@ -178,17 +178,15 @@ async function openStudent(){
       if(s.slug!=="starter") throw new Error("wrong content");
       s.slug=slug; s.name=PROFILE.name;
     }
-    if(s.group==="church"){ const gr=await fetch("data/groups/"+s.group+".json",{cache:"no-cache"}).then(r=>r.ok? r.json():null).catch(()=>null); if(gr) for(const k of Object.keys(gr)) if(!["slug","name","form","group"].includes(k) && !(k==="words" && s.words && s.words.length) && !(s.lessons && ["sessions","cards","podDaily"].includes(k))) s[k]=gr[k]; if(s.lessons){ s.sessions=s.sessions||[]; s.cards=s.cards||[]; } }
-    if(s.group==="church" && s.sessions){ const td=today(); const hide=new Set(s.sessions.filter(x=>x.date && x.date>td).map(x=>x.no)); if(hide.size){ s.sessions=s.sessions.filter(x=>!hide.has(x.no)); s.cards=(s.cards||[]).filter(c=>!(c.sessions||[]).length || (c.sessions||[]).some(n=>!hide.has(n))); } }
     D=s; G=g||{};
     if(s.enUI) enUIStart(s.nameEn);
-    if(s.release || (s.pub && !s.pubOpen)) s.cloud=true;
+    if(s.pub && !s.pubOpen) s.cloud=true;
     D.podSessions=[];
     if(s.rvCards) D.cards.push(...s.rvCards);
-    if(!s.common && !s.demo && !s.enUI){ const TR=store.get("bandup-tr",{}); for(const w of store.get(`bandup-myvoc-${s.slug}`,[])){ if(!w.ex || !/[A-Za-z]/.test(w.ex)) continue; D.cards.push({id:"rvm-"+w.t, kind:"ko", type:"표현", sessions:[], plabel:"단어장 복습 · "+w.w, en:w.ex, hint:w.w, ko: TR[w.ex] || `'${w.ko||w.w}' 표현을 넣어 영어로 말해 보세요`, gram:`<em>${String(w.w).replace(/[<>&]/g,"")}</em> = ${String(w.ko||"").replace(/[<>&]/g,"")}`}); }
+    if(!s.enUI){ const TR=store.get("bandup-tr",{}); for(const w of store.get(`bandup-myvoc-${s.slug}`,[])){ if(!w.ex || !/[A-Za-z]/.test(w.ex)) continue; D.cards.push({id:"rvm-"+w.t, kind:"ko", type:"표현", sessions:[], plabel:"단어장 복습 · "+w.w, en:w.ex, hint:w.w, ko: TR[w.ex] || `'${w.ko||w.w}' 표현을 넣어 영어로 말해 보세요`, gram:`<em>${String(w.w).replace(/[<>&]/g,"")}</em> = ${String(w.ko||"").replace(/[<>&]/g,"")}`}); }
       const miss=D.cards.filter(c=>c.id.startsWith("rvm-") && !TR[c.en]); if(miss.length) setTimeout(()=>dyTranslate(miss),1500); }
-    if((s.group==="ielts" || s.podFiles) && !s.noPod){ const pv=store.get(`bandup-podsel-${s.slug}`,null); const pu=((pv&&pv.url)||(!pv&&s.pod&&s.pod.url)||"");
-      const files= s.podFiles || [s.podFile || ("groups/"+(/solid-joys/i.test(pu)? "church" : "other"))];
+    if((s.group==="ielts" || s.podFiles) && !s.noPod){
+      const files= s.podFiles || [s.podFile || "groups/other"];
       const docs=await Promise.all(files.map(p=>fetch("data/"+p+".json",{cache:"no-cache"}).then(r=>r.ok? r.json():null).catch(()=>null)));
       let n=0; const all=[];
       docs.forEach((pg,fi)=>{ if(!pg || !pg.cards || !pg.sessions) return; const map={};
@@ -204,9 +202,9 @@ async function openStudent(){
   if(!studentToken) store.set("bandup-slug",slug);
   srs=store.get(`bandup-srs-${slug}`,{}); marks=store.get(`bandup-marks-${slug}`,{}); days=store.get(`bandup-days-${slug}`,[]);
   if(!studentToken) PROFILE=store.get(`bandup-profile-${slug}`,null);
-  if((D.common||D.pub) && PROFILE && PROFILE.name) D.name=PROFILE.name;
+  if(D.pub && PROFILE && PROFILE.name) D.name=PROFILE.name;
   if(D.pub) pubVisit();
-  document.title= D.demo? "밴드업 체험하기" : !D.name? "밴드업 아이엘츠" : `${D.name}님 · 밴드업 아이엘츠`;
+  document.title= !D.name? "밴드업 아이엘츠" : `${D.name}님 · 밴드업 아이엘츠`;
   $("#who").textContent=new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"}); const br=document.querySelector(".brand"); if(br) br.innerHTML="Band<span>up</span>";
 
   if (D.reading && new URLSearchParams(location.search).get("tab")==="reading") view.tab="reading";
@@ -220,7 +218,7 @@ function streak(){ let n=0, d=today(); const set=new Set(days); if(!set.has(d)) 
 const typeOf=c=> c.kind==="ko" && !c.type ? "표현" : c.type;
 const col=c=>TCOL[typeOf(c)]||"#4457e8";
 const rep=c=>(c.sessions||[]).length>1;
-const sessLabel=c=>c.plabel? c.plabel : c.type==="내 문장"? "내 문장" : D.common? ((D.sessions.find(x=>x.no===(c.sessions||[])[0])||{}).title||"") : c.vtopic? c.vtopic : (()=>{ const se=D.sessions.find(x=>x.no===(c.sessions||[])[0]); return se&&se.link&&se.link.src? se.link.src+" · "+(se.link.date||"") : se&&se.label? se.label : (c.sessions||[]).join("·")+"회차"; })();
+const sessLabel=c=>c.plabel? c.plabel : c.type==="내 문장"? "내 문장" : c.vtopic? c.vtopic : (()=>{ const se=D.sessions.find(x=>x.no===(c.sessions||[])[0]); return se&&se.link&&se.link.src? se.link.src+" · "+(se.link.date||"") : se&&se.label? se.label : (c.sessions||[]).join("·")+"회차"; })();
 const VCARDS={};
 const getCard=id=>D.cards.find(c=>c.id===id) || VCARDS[id];
 const isWriting=c=>!(c.type==="발음·철자" && /발음/.test(c.ko||""));
@@ -235,7 +233,7 @@ function grade(c,ok){
 
 /* ---------- learning stats (opt-in; study results only, never recordings or text) ---------- */
 const STK=()=>`bandup-stat-${slug}`, CSK=()=>`bandup-consent-${slug}`;
-function statOn(){ return !!(D.form && D.form.url) && !D.demo && true; }
+function statOn(){ return !!(D.form && D.form.url); }
 function statBuf(){ return Object.assign({c:{},sp:{ok:0,ng:[]},rec:0,since:today()}, store.get(STK(),{})); }
 let statT=null;
 function statKick(){ if(!statOn()) return; clearTimeout(statT); statT=setTimeout(()=>statFlush(false),45000); }
@@ -277,14 +275,13 @@ const ICONS={
   words:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>',
   listen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>',
   ideas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>',
-  jelly:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17c0-6 3.6-11 8-11s8 5 8 11c0 1.7-1.3 3-3 3H7c-1.7 0-3-1.3-3-3z"/><circle cx="9.5" cy="13" r=".8" fill="currentColor"/><circle cx="14.5" cy="13" r=".8" fill="currentColor"/><path d="M10.5 16c.8.6 2.2.6 3 0"/></svg>',
   typing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>',
   gparse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg>',
   notes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>'
 };
 function buildTabs(){
   const nav=$("#tabs nav"); nav.textContent="";
-  const TABS= (typeof D!=="undefined" && D && D.jelly)? [["home","홈"],["jelly","젤리"],["cards","큐카드"]] : [["home","홈"],["cards","큐카드"],["ideas","아이디어"],["words","철자"]];
+  const TABS= [["home","홈"],["cards","큐카드"],["ideas","아이디어"],["words","철자"]];
   if(typeof D!=="undefined" && D && D.noCards){ const i=TABS.findIndex(t=>t[0]==="cards"); if(i>=0) TABS.splice(i,1); }
   if(typeof D!=="undefined" && D && D.noIdeas){ const i=TABS.findIndex(t=>t[0]==="ideas"); if(i>=0) TABS.splice(i,1); }
   if(typeof D!=="undefined" && D && D.typing) TABS.push(["typing","필사"]);
@@ -318,13 +315,9 @@ function render(){ try{ renderInner(); renderFails=0; }
     const r=el("button","btn","새로고침"); r.type="button"; r.onclick=()=>location.reload(); p.append(h,r); app.append(p); } }
 function renderInner(){
   const app=$("#app"); app.textContent="";
-  const needLogin = D.release && !cloudSess();
-  const needOnboard = D.common && !(PROFILE && PROFILE.name);
-  document.body.classList.toggle("onboard", needLogin || needOnboard || view.tab==="profile");
+  document.body.classList.remove("onboard");
   if(studentToken && view.tab==="studentgoal"){ document.body.classList.add("onboard"); pubGoal(app); return; }
-  if(needLogin){ renderGate(app); updateTabs(); return; }
   if(D.pub && (pubNeed() || pubAskGoal() || view.tab==="login" || view.tab==="pubgoal")){ document.body.classList.add("onboard"); if(pubNeed()) pubName(app); else if(view.tab==="login") pubLogin(app); else pubGoal(app); updateTabs(); return; }
-  if(needOnboard || view.tab==="profile"){ renderProfile(app, !needOnboard); updateTabs(); return; }
   if(view.tab==="home") renderHome(app);
   if(view.tab==="cards") (D.mockCards? renderMockCards(app) : view.deck!=null? renderDeck(app) : renderDecks(app));
   if(view.tab==="review") renderReview(app);
@@ -348,7 +341,6 @@ function renderInner(){
   if(view.tab==="inbox") renderInbox(app);
   if(view.tab==="screens") renderScreens(app);
   if(view.tab==="yt") renderYt(app);
-  if(view.tab==="jelly") renderJelly(app);
   if(view.tab==="grammar") renderGrammar(app);
   if(view.tab==="typing") renderTyping(app);
   updateTabs();
@@ -494,7 +486,7 @@ const PODS=[
  {id:"ielts",name:"IELTS Energy English",lv:"아이엘츠",desc:"아이엘츠 스피킹·리스닝 팁과 모범 답변을 들려줘요.",url:"https://podcasts.apple.com/podcast/ielts-energy-english-7/id969076668"},
  {id:"luke",name:"Luke's English Podcast",lv:"중상급",desc:"영국식 영어로 길고 재미있는 이야기를 들려줘요.",url:"https://podcasts.apple.com/podcast/id312059190"}];
 const IS_ANDROID=/Android/i.test(navigator.userAgent||"");
-const POD_WEB={"262026947":"https://www.bbc.co.uk/learningenglish/english/features/6-minute-english","1315817340":"https://www.desiringgod.org/solid-joys","1742967932":"https://www.bbc.co.uk/learningenglish/english/features/real-easy-english","262026989":"https://www.bbc.co.uk/learningenglish/english/features/real-easy-english","312059190":"https://teacherluke.co.uk/"};
+const POD_WEB={"262026947":"https://www.bbc.co.uk/learningenglish/english/features/6-minute-english","1742967932":"https://www.bbc.co.uk/learningenglish/english/features/real-easy-english","262026989":"https://www.bbc.co.uk/learningenglish/english/features/real-easy-english","312059190":"https://teacherluke.co.uk/"};
 function podUrl(P){ const u=P.url||""; if(!IS_ANDROID || !/podcasts\.apple\.com/.test(u)) return u; const m=u.match(/id(\d+)/); return (m&&POD_WEB[m[1]]) || ("https://open.spotify.com/search/"+encodeURIComponent(P.name||"")+"/podcasts"); }
 function podSel(){ const v=store.get(`bandup-podsel-${slug}`,null); if(D && D.pod && D.pod.url && D.pod.since && !(v && v.at>Date.parse(D.pod.since))) return {id:"custom",name:D.pod.name||"내 팟캐스트",url:D.pod.url}; if(v && v.custom && v.url) return {id:"custom",name:v.name||"내 팟캐스트",url:v.url}; if(!v && D && D.pod && D.pod.url) return {id:"custom",name:D.pod.name||"내 팟캐스트",url:D.pod.url}; return PODS.find(p=>p.id===(v&&v.id))||PODS[0]; }
 function renderPodPick(app){
@@ -529,7 +521,7 @@ function listRow(icon, title, sub, onClick, href){
   r.append(ic,t,el("span","lchev","›")); return r;
 }
 function sendNotice(id,a){
-  if(!(D.form && D.form.url) || D.demo) return;
+  if(!(D.form && D.form.url)) return;
   try{ const u=new URL(D.form.url); const ids=[...u.searchParams.keys()].filter(k=>k.startsWith("entry."));
     const fd=new URLSearchParams(); fd.set(ids[0],slug); fd.set(ids[1],"notice"); fd.set(ids[2],JSON.stringify({id,ans:a,at:today()}));
     const to=D.form.url.split("/viewform")[0]+"/formResponse"; let sent=false;
@@ -538,7 +530,7 @@ function sendNotice(id,a){
   }catch(_){ }
 }
 function noticeBox(app){
-  const N=NOTICE; if(!N || !N.id || D.demo) return;
+  const N=NOTICE; if(!N || !N.id) return;
   if(N.to && N.to!=="all" && !(N.to||[]).includes(slug)) return;
   if(N.until && today()>N.until) return;
   const k=`bandup-notice-${slug}-${N.id}`; if(store.get(k,null)) return;
@@ -557,8 +549,8 @@ function todayPod(){ if(D && D.podAuto && (D.podSessions||[]).length){ const don
   if(D && D.dailyPod && (D.podSessions||[]).length){ const L=[...D.podSessions].sort((a,b)=>String(b.date).localeCompare(String(a.date))); const t=today(), st="2026-11-09"; let n=0; while(addD(st,n)<t && n<4000) n++; if(t<st) n=0; return L[Math.min(n,L.length-1)]; }
   const P=D&&D.podDaily; if(!P||!P.order||!P.order.length||!D.sessions) return null; const t=today(); let n=0; while(addD(P.start,n)<t && n<4000) n++; if(t<P.start) n=0; const no=P.order[Math.min(n,P.order.length-1)]; return D.sessions.find(x=>x.no===no)||null; }
 function studyGuide(app){
-  if(D.demo || D.noGuide || (D.group==="ielts" && !D.showGuide)) return; // 학생 파일에 "noGuide": true 면 숨김
-  const P=podSel(); const podTab=D.group==="church"? "session" : ((D.podSessions||[]).length? "pod" : "session");
+  if(D.noGuide || (D.group==="ielts" && !D.showGuide)) return; // 학생 파일에 "noGuide": true 면 숨김
+  const P=podSel(); const podTab=(D.podSessions||[]).length? "pod" : "session";
   const steps=[
     (()=>{ const TP=todayPod(); return TP? ["팟캐스트 듣기", `오늘은 ${String(TP.link.src||"6 Minute English").replace(/^BBC /,"")} ${TP.link.date} 편 \u201c${TP.link.title}\u201d을 끝까지 들어요`, null, TP.link.url] : ["팟캐스트 듣기", `${P.name||"오늘의 팟캐스트"} 한 편을 끝까지 들어요`, null, podUrl(P)]; })(),
     ["큐카드 팟캐스트로 오늘 들은 팟캐스트 복습하기","큐카드 → 팟캐스트에서 오늘 날짜를 골라, 방금 들은 문장을 한국어만 보고 영어로 말해 봐요. 마지막 장의 단어는 단어장에 담아요",()=>{ cardMode=podTab; const TP=todayPod(); if(podTab==="pod"){ selPod=TP? TP.no : null; podPickOpen=false; } else { selSession=TP? TP.no : null; podPickOpen=false; } deckState=null; go("cards"); }],
@@ -581,7 +573,7 @@ let deferredInstall=null;
 window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferredInstall=e; const h=document.querySelector(".instbar"); if(!h && typeof render==="function" && document.querySelector(".guidelink")) render(); });
 window.addEventListener("appinstalled",()=>{ deferredInstall=null; const h=document.querySelector(".instbar"); if(h) h.remove(); });
 function installBar(app){
-  if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches) || navigator.standalone || D.demo || D.noInstall) return;
+  if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches) || navigator.standalone || D.noInstall) return;
   const ua=navigator.userAgent||"";
   if(/KAKAOTALK/i.test(ua)){ const b=el("div","instbar"); b.append(el("span",null,"카카오톡 안에서는 앱 설치가 안 돼요. 브라우저로 열어서 설치해 주세요."));
     const a=el("a","instbtn","브라우저로 열기"); a.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href); b.append(a); app.append(b); return; }
@@ -1124,8 +1116,6 @@ function renderHome(app){
   const DQ=dailyLeft(); const due= DQ? DQ.length : dueCards().length;
   const doneToday= DQ? (dailyIds().length-DQ.length) : Object.values(srs).filter(x=>x&&x.last===today()).length;
   const goalDone = DQ? (DQ.length===0) : doneToday>=DAILY;
-  if(D.demo){ const bn=el("div","demobn"); bn.append(el("b",null,"체험용 앱이에요"), el("p",null,"실제 수업을 들으면, 수업에서 내가 틀린 문장으로 이런 큐카드가 매번 만들어져요. 큐카드·모의고사·예상 기출을 마음껏 써 보세요."));
-    const k=el("a","demok","카톡으로 수업 상담하기 ›"); k.href="https://open.kakao.com/o/s6FxwzEi"; k.target="_blank"; k.rel="noopener"; bn.append(k); app.append(bn); }
   const h1=el("h1","h-title"); if(D.name) h1.append(document.createTextNode(`${D.name}님,`), el("br"));
   if(!D.cards.length || (due && !goalDone)){ h1.append(document.createTextNode("오늘도 화이팅!")); }
   else h1.append(document.createTextNode("꾸준함이 실력이 돼요. 오늘도 완료! 👏"));
@@ -1150,7 +1140,7 @@ function renderHome(app){
   const rv=el("div","box rv"); const n=el("div","rv-n"); n.append(document.createTextNode(String(Math.min(doneToday,DAILY))), el("small",null,` / ${DAILY}`));
   rv.append(n, el("div","rv-l","오늘 목표"));
   const bar=el("div","bar"); const bi=el("i"); bi.style.width=Math.min(100,doneToday/DAILY*100)+"%"; bar.append(bi); rv.append(bar);
-  if(!D.cards.length){ rv.append(el("p","muted small", D.common? "큐카드 탭에서 외우고 싶은 문장을 넣으면 여기서 매일 복습할 수 있어요." : "첫 수업이 끝나면 수업에서 나온 문장으로 복습이 시작돼요.")); s1.append(rv); app.append(s1); }
+  if(!D.cards.length){ rv.append(el("p","muted small", "첫 수업이 끝나면 수업에서 나온 문장으로 복습이 시작돼요.")); s1.append(rv); app.append(s1); }
   else {
   const XTRA= DQ? goalDone : !due; const queue=reviewQueue(XTRA);
   const b=el("button","btn primary", (!DQ && !due)? "약한 카드 연습하기" : goalDone? "더 복습하기" : doneToday? "이어서 복습하기" : "복습 시작하기"); b.type="button"; b.onclick=()=>go("review",{extra:XTRA, ids:queue}); rv.append(b);
@@ -1163,7 +1153,7 @@ function renderHome(app){
   if(!D.homePod && !D.noPod) list.append(podBlock());
   const homeOptions = window.BANDUP_HOME || {};
   if(!homeOptions.hideDailySpelling && LS && !D.enUI){ const st=dailySpell(); const r=listRow(LIC.spell,"오늘의 철자", st.ok? `오늘 ${st.cnt}개 완료 ✓ · 다음 5개 하기` : `5개씩 듣고 쓰기 · ${st.done.length}/${spAll().length} 완료`,()=>startDaily(true)); if(st.ok) r.classList.add("spdone"); list.prepend(r); }
-  if(!D.homeMock && !D.noMock && (D.group==="ielts" || D.group==="common" || D.demo || D.keepMock)) list.append(listRow(LIC.mock,"모의고사","Part 1·2·3 랜덤 · 약 12분",()=>{ MT=null; go("mock"); }));
+  if(!D.homeMock && !D.noMock && (D.group==="ielts" || D.keepMock)) list.append(listRow(LIC.mock,"모의고사","Part 1·2·3 랜덤 · 약 12분",()=>{ MT=null; go("mock"); }));
   if(D.grammar) list.append(listRow(LIC.gram,"문법 지도","문장 성분 다섯 개로 보는 문법 한 장",()=>{ grAt={c:null,g:null,h:null,l:null,i:null}; go("grammar"); }));
   if(D.reading) list.append(listRow(LIC.reading,"리딩 연습",`True / False / Not Given · ${READING_COUNT}문항`,()=>go("reading")));
   { const n=vocAll().length; list.append(listRow(LIC.voc,"내 단어장", n? `단어 ${n}개` : "모르는 단어를 모아 보세요",()=>{ vcState=null; vcAdd=false; vcOcr=null; go("vocab"); })); }
@@ -1180,9 +1170,7 @@ function renderHome(app){
     const out=el("button","guidelink student-logout","로그아웃"); out.type="button";
     out.onclick=signOut; app.append(out);
   }
-  if(D.common && PROFILE){ const pe=el("button","guidelink","내 정보 (이름·시험 날짜·목표) 고치기 ›"); pe.type="button"; pe.style.cssText="border:0;background:none;width:100%;cursor:pointer;font:inherit;font-size:13px"; pe.onclick=()=>go("profile"); app.append(pe); }
-  if(D.form && D.form.url && !D.demo) app.append(el("p","muted small sharenote","공부 기록과 내 단어장은 선생님께 전달돼요. 수업 준비에만 써요."));
-  if(D.group==="church"){ const mg=el("a","guidelink","앱 사용 설명서 ›"); mg.href="guide/"+D.group+".html"; app.append(mg); }
+  if(D.form && D.form.url) app.append(el("p","muted small sharenote","공부 기록과 내 단어장은 선생님께 전달돼요. 수업 준비에만 써요."));
   if(D.cloud){}
   else if(D.backup){ const tb=el("button","guidelink","📲 폰 바꿀 때 · 공부 기록 옮기기 ›"); tb.type="button"; tb.onclick=()=>go("transfer"); app.append(tb); }
   if(!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches) && !navigator.standalone){ const g=el("a","guidelink","홈 화면에 앱으로 추가하는 법 ›"); g.href="guide/"; app.append(g); }
@@ -1202,7 +1190,7 @@ function weekCard(){
   const set=new Set(days); const now=new Date(); const y=now.getFullYear(), m=now.getMonth(), td=now.getDate(); const t0=new Date(y,m,td);
   const isoOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   const hd=el("div","cal-hd"); hd.append(el("b",null,`${y}년 ${m+1}월`)); const cnt=[...set].filter(s=>s.startsWith(`${y}-${String(m+1).padStart(2,"0")}-`)).length;
-  const EX=(D.common&&PROFILE&&PROFILE.exam)||((D.pubAsk||studentToken)&&PROFILE&&PROFILE.goal&&PROFILE.goal.x)||""; const exN=dday(EX);
+  const EX=((D.pubAsk||studentToken)&&PROFILE&&PROFILE.goal&&PROFILE.goal.x)||""; const exN=dday(EX);
   const rt=el("span",null,`이번 달 ${cnt}일 공부`); rt.append(el("i","cal-chev",calOpen?"▴":"▾"));
   if(exN!=null && exN>=0){ const hl=el("div","cal-hl"); hl.append(el("b",null,`${y}년 ${m+1}월`), el("em","cal-dday", exN? `시험 D-${exN}` : "오늘 시험!")); hd.textContent=""; hd.append(hl, rt); } else hd.append(rt);
   w.append(hd);
@@ -1329,7 +1317,7 @@ const aiBase=()=>{ let o=""; try{ o=localStorage.getItem("bandup-ai-url")||""; }
   if(o) return o==="supabase"? aiRemote() : o;
   if(/^(localhost|127\.0\.0\.1)$|\.ts\.net$/.test(location.hostname)) return "/api/"; // 내 PC 서버
   return (AI_LIVE || (D && D.ai))? aiRemote() : ""; }; // 학생 파일에 "ai": true 가 있으면 그 학생만 먼저 켜짐
-const aiOn=()=>aiMock() || !!(aiBase() && D && !D.demo && D.group!=="common"); // 체험·공용 링크에서는 숨김
+const aiOn=()=>aiMock() || !!(aiBase() && D);
 const AI_ERR={need_login:"로그인이 풀렸어요. 홈의 '계정'에서 다시 로그인해 주세요.", full:"오늘 준비된 AI 첨삭이 모두 끝났어요. 내일 다시 열려요.", daily_limit:"오늘 쓸 수 있는 횟수를 다 썼어요. 내일 다시 해 주세요.", busy:"지금 쓰는 사람이 많아요. 잠시 후 다시 해 주세요.",
   too_long:"녹음이 너무 길어요. 3분 안으로 답해 주세요.", server_not_ready:"첨삭 서버에 Groq 키가 아직 없어요.",
   not_student:"수강생 전용 기능이에요. 선생님께 받은 내 링크로 들어와 주세요."};
@@ -1876,51 +1864,9 @@ function pubStart(app){
   if(D.pubOpen) app.append(el("p","muted small","기록은 이 기기에만 저장돼요. 브라우저 기록을 지우면 함께 사라져요."));
 }
 
-/* ---------- first-run profile (common app) ---------- */
+/* ---------- 이름·목표 정보 ---------- */
 let PROFILE=null;
 const dday=iso=>{ if(!iso) return null; const t=new Date(today()+"T00:00:00"), d=new Date(iso+"T00:00:00"); return Math.round((d-t)/864e5); };
-function sendProfile(P){
-  if(!(D.form && D.form.url) || D.demo) return;
-  try{ const u=new URL(D.form.url); const ids=[...u.searchParams.keys()].filter(k=>k.startsWith("entry."));
-    const fd=new URLSearchParams(); fd.set(ids[0],slug); fd.set(ids[1],"profile");
-    fd.set(ids[2],JSON.stringify({pid:P.pid,name:P.name,exam:P.exam||"미정",goal:P.goal,now:P.now||"",type:P.type||"",at:P.at,sent:today()}));
-    const to=D.form.url.split("/viewform")[0]+"/formResponse"; let sent=false;
-    try{ sent=!!(navigator.sendBeacon && navigator.sendBeacon(to,fd)); }catch(_){ }
-    if(!sent) fetch(to,{method:"POST",mode:"no-cors",body:fd,keepalive:true}).catch(()=>{});
-  }catch(_){ }
-}
-function renderProfile(app, editing){
-  const P=PROFILE||{};
-  const w=el("form","onb");
-  if(!editing){ w.append(el("h1",null,"반가워요! 시작하기 전에\n몇 가지만 알려 주세요"), el("p","onb-lead","입력한 정보는 선생님께 전달돼서 맞춤 안내에 쓰여요.")); }
-  else { const back=el("button","back","‹ 홈"); back.type="button"; back.onclick=()=>go("home"); w.append(back, el("h1",null,"내 정보")); }
-  const fld=(lab,node,sub)=>{ const l=el("label","onb-f"); l.append(el("span",null,lab)); if(sub) l.append(el("small",null,sub)); l.append(node); return l; };
-  const nm=el("input"); nm.id="p-name"; nm.placeholder="이름 또는 닉네임"; nm.value=P.name||D.name||""; nm.autocomplete="given-name"; nm.maxLength=12;
-  w.append(fld("이름",nm));
-  const dt=el("input"); dt.id="p-date"; dt.type="date"; dt.value=P.exam||""; dt.min=today();
-  const und=el("label","onb-check"); const cb=el("input"); cb.type="checkbox"; cb.id="p-undecided"; cb.checked=!!P.undecided; und.append(cb, document.createTextNode(" 아직 안 정했어요"));
-  cb.onchange=()=>{ dt.disabled=cb.checked; if(cb.checked) dt.value=""; }; dt.disabled=cb.checked;
-  const dwrap=el("div","onb-row"); dwrap.append(dt,und); w.append(fld("시험 날짜",dwrap));
-  const chips=(id,opts,val)=>{ const r=el("div","onb-chips"); r.id=id; r.dataset.val=val||""; opts.forEach(o=>{ const b=el("button",null,o); b.type="button"; b.setAttribute("aria-pressed",String(String(val)===o)); b.onclick=()=>{ r.dataset.val=o; r.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }; r.append(b); }); return r; };
-  const goal=chips("p-goal",["5.5","6.0","6.5","7.0","7.5","8.0"],P.goal);
-  w.append(fld("스피킹 목표 점수",goal));
-  const now=chips("p-now",["처음 봐요","5.0 이하","5.5","6.0","6.5 이상"],P.now);
-  w.append(fld("지금 스피킹 점수",now,"선택"));
-  const type=chips("p-type",["Academic","General","잘 모르겠어요"],P.type);
-  w.append(fld("시험 종류",type,"선택"));
-  const shr=el("label","onb-check onb-share"); const scb=el("input"); scb.type="checkbox"; scb.id="p-share"; scb.checked=P.share!==false; shr.append(scb, document.createTextNode(" 이름·시험 날짜·점수를 선생님께 보내기"));
-  w.append(el("p","muted small onb-share","이름·시험 날짜·점수는 선생님께 전달돼요."));
-  const err=el("p","onb-err"); err.hidden=true; w.append(err);
-  const sb=el("button","btn primary vstart", editing? "저장" : "시작하기"); sb.type="submit"; w.append(sb);
-  w.onsubmit=e=>{ e.preventDefault(); const name=nm.value.trim();
-    if(!name){ err.textContent="이름을 적어 주세요."; err.hidden=false; nm.focus(); return; }
-    if(!goal.dataset.val){ err.textContent="목표 점수를 골라 주세요."; err.hidden=false; return; }
-    PROFILE={name, exam: cb.checked? "" : dt.value, undecided: cb.checked || !dt.value, goal: goal.dataset.val, now: now.dataset.val||"", type: type.dataset.val||"", at: P.at||today(), pid: P.pid||Math.random().toString(36).slice(2,10), share: true};
-    store.set(`bandup-profile-${slug}`,PROFILE); D.name=name; if(PROFILE.share) sendProfile(PROFILE); go("home"); };
-  app.append(w);
-  if(!editing) setTimeout(()=>{ try{ nm.focus({preventScroll:true}); }catch(_){} },300);
-}
-
 /* ---------- my own sentences (common app) ---------- */
 let MINE=[];
 let mineEdit=null;
@@ -1979,17 +1925,17 @@ function cardPhrases(c){
   return L.filter(a=>!L.some(b=>b!==a && norm(b).includes(norm(a)) && norm(b)!==norm(a))).filter((a,i,arr)=>arr.findIndex(b=>norm(b)===norm(a) || stem(b)===stem(a))===i).slice(0,4);
 }
 function renderDecks(app){
-  pageHead(app,"큐카드", D.common? "아이엘츠 idiom과 Part 1 어휘를 한국어 보고 영어로 말해 보세요." : D.group==="church"? "묵상 문장을 한국어 보고 영어로 말해 보세요." : "수업 시간에 나온 문장을 카드로 연습해요.");
+  pageHead(app,"큐카드", "수업 시간에 나온 문장을 카드로 연습해요.");
   const hasLesson=D.sessions.length && D.cards.some(c=>(c.sessions||[]).length), hasPod=(D.podSessions||[]).length>0 && !D.noPodDeck; // "noPodDeck": true 면 큐카드의 팟캐스트 탭만 숨김
-  if(!hasLesson && !hasPod){ const e=el("div","empty"); e.append(el("p",null, D.common? "수업을 들으면 수업에서 내가 틀린 문장이 여기에 큐카드로 생겨요." : "아직 수업 기록이 없어요. 첫 수업이 끝나면 수업에서 나온 문장이 여기에 큐카드로 생겨요.")); app.append(e); return; }
+  if(!hasLesson && !hasPod){ const e=el("div","empty"); e.append(el("p",null, "아직 수업 기록이 없어요. 첫 수업이 끝나면 수업에서 나온 문장이 여기에 큐카드로 생겨요.")); app.append(e); return; }
   const hasDaily=false; // 매일 연습은 홈의 오늘의 복습으로 통일
   const hasManual=!!(D.manual && D.cards.some(c=>c.manual));
   const nSeg=+!!hasPod + +!!hasLesson + +hasDaily + +hasManual;
   const seg=el("div","modeseg"+(nSeg===4?" four":nSeg>2?"":" two")); seg.setAttribute("role","tablist");
   if(cardMode!=="session" && cardMode!=="pod" && !(cardMode==="daily"&&hasDaily) && !(cardMode==="manual"&&hasManual)) cardMode= hasLesson? "session" : "pod";
-  const lessonTab=hasLesson || (D.group==="ielts" && !D.common && !D.demo);
+  const lessonTab=hasLesson || D.group==="ielts";
   if(cardMode==="session" && !lessonTab) cardMode="pod"; if(cardMode==="pod" && !hasPod) cardMode="session";
-  const modes=[...(lessonTab?[["session",D.common?"주제별":D.group==="church"?"팟캐스트":(D.sessTab? D.sessTab : D.group==="self"? "스피킹 매트릭스" : hasPod?"수업 회차별":"회차별"),D.group==="church"? `에피소드 ${D.sessions.length}편` : (D.sessions.length? `1~${D.sessions[D.sessions.length-1].no}회차` : "수업 기록")]]:[]), ...(hasPod?[["pod","팟캐스트",D.podName||""]]:[]), ...(hasDaily?[["daily","매일 연습","오늘의 문장 10개"]]:[]), ...(hasManual?[["manual",D.manual.title||"매뉴얼",D.manual.sub||`${D.cards.filter(c=>c.manual).length}장`]]:[])];
+  const modes=[...(lessonTab?[["session",(D.sessTab? D.sessTab : D.group==="self"? "스피킹 매트릭스" : hasPod?"수업 회차별":"회차별"),(D.sessions.length? `1~${D.sessions[D.sessions.length-1].no}회차` : "수업 기록")]]:[]), ...(hasPod?[["pod","팟캐스트",D.podName||""]]:[]), ...(hasDaily?[["daily","매일 연습","오늘의 문장 10개"]]:[]), ...(hasManual?[["manual",D.manual.title||"매뉴얼",D.manual.sub||`${D.cards.filter(c=>c.manual).length}장`]]:[])];
   for(const [k,label,sub] of modes){
     const b=el("button"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(cardMode===k));
     b.append(el("b",null,label), el("span",null,sub)); b.onclick=()=>{ cardMode=k; openKey=null; render(); }; seg.append(b);
@@ -1998,17 +1944,10 @@ function renderDecks(app){
   let key, list, empty="카드가 없어요.";
   if(cardMode==="session" && !hasLesson){ const e=el("div","empty"); e.append(el("p",null,"아직 수업 기록이 없어요. 첫 수업이 끝나면 수업에서 나온 문장이 여기에 회차별 큐카드로 생겨요.")); app.append(e); return; }
   if(cardMode==="session"){
-    if(selSession==null || !D.sessions.some(x=>x.no===selSession)){ const TP=D.group==="church"? todayPod() : null; selSession= TP? TP.no : D.common? D.sessions[0].no : D.sessions[D.sessions.length-1].no; }
-    const TP= D.group==="church"? (todayPod() || (D.group==="church" && D.sessions.length? D.sessions[D.sessions.length-1] : null)) : null;
+    if(selSession==null || !D.sessions.some(x=>x.no===selSession)){ selSession= D.sessions[D.sessions.length-1].no; }
     const epLink=(se,lab)=>{ if(!(se && se.link && se.link.url)) return; const a=el("a","eplink"+(lab?" today":"")); a.href=se.link.url; a.target="_blank"; a.rel="noopener"; a.innerHTML=SPEAK_ICON; a.append(el("span",null, lab? `${lab} · ${se.link.date}` : [se.link.date, se.link.src].filter(Boolean).join(" · ")), el("b",null,se.link.title||"에피소드"), el("i",null,"듣기 ›")); app.append(a); };
-    if(TP && selSession===TP.no && !podPickOpen){
-      epLink(TP,"오늘의 팟캐스트");
-      const mb=el("button","linkbtn pickmore","다른 에피소드 보기 ▾"); mb.type="button"; mb.onclick=()=>{ podPickOpen=true; render(); }; app.append(mb);
-    } else {
-      if(TP){ const back=el("button","backtoday","↩ 오늘의 팟캐스트로 돌아가기"); back.type="button"; back.onclick=()=>{ selSession=TP.no; podPickOpen=false; deckState=null; render(); }; app.append(back); }
-      app.append(sessionPicker(selSession, v=>{ selSession=v; render(); }, false));
-      epLink(D.sessions.find(x=>x.no===selSession));
-    }
+    app.append(sessionPicker(selSession, v=>{ selSession=v; render(); }, false));
+    epLink(D.sessions.find(x=>x.no===selSession));
     key="s"+selSession; list=D.cards.filter(c=>(c.sessions||[]).includes(selSession));
     if(D.noteCards){ noteList(app,list); return; } // 학생 파일에 "noteCards": true 면 뒤집지 않는 영어 첨삭 카드
     { const se=D.sessions.find(x=>x.no===selSession); if(se && (se.vocab||[]).length){ inlineDeck(app,key,list,empty,()=>vocabPage(se)); return; } }
@@ -2121,10 +2060,10 @@ function monthRow(items, cur, onPick){ /* items: [{no,date}] ; returns [rowEl|nu
 }
 function sessionPicker(current, onPick, withAll=true){
   const wrap=el("div","picker");
-  wrap.append(el("span","picker-lab", D.common? "주제 선택" : D.group==="church"? "에피소드 선택" : "회차 선택"));
+  wrap.append(el("span","picker-lab", "회차 선택"));
   const row=el("div","pchips"); row.setAttribute("role","group"); row.setAttribute("aria-label","회차 선택");
   let SS=D.sessions; if(!withAll && SS.some(x=>x.link)){ const [mr,f]=monthRow(SS,current,onPick); if(mr){ wrap.append(mr); SS=f; } }
-  const opts=[...(withAll?[["all","전체"]]:[]), ...SS.map(x=>[x.no, x.label? x.label : D.common? x.title : `${x.no}회`])];
+  const opts=[...(withAll?[["all","전체"]]:[]), ...SS.map(x=>[x.no, x.label? x.label : `${x.no}회`])];
   for(const [v,label] of opts){
     const n = v==="all"? D.cards.length : D.cards.filter(c=>(c.sessions||[]).includes(v)).length;
     const b=el("button",null,label); b.type="button"; b.setAttribute("aria-pressed",String(current===v));
@@ -2680,12 +2619,6 @@ function renderCloud(app){
     del.disabled=true; try{ await sbRest("rpc/delete_my_account",{method:"POST",body:"{}"}); try{ localStorage.removeItem(SB_AUTH); }catch(_){ } st.textContent="계정을 삭제했어요. 이 폰의 기록은 그대로 남아 있어요."; setTimeout(render,1500); }
     catch(e){ st.textContent="삭제하지 못했어요. 잠시 후 다시 시도해 주세요."; del.disabled=false; } };
   p.append(del); app.append(p);
-}
-function renderGate(app){
-  const w=el("div","gate");
-    w.append(el("h1","gate-t","로그인하고 시작해요"), el("p","gate-s","단어장, 복습, 모의고사 기록이 계정에 저장돼서 폰을 바꿔도 그대로 이어져요."));
-  app.append(w); renderCloud(app);
-  const bx=app.querySelector(".txbox"); if(bx){ bx.querySelector("b")?.remove(); bx.querySelector("p.small.muted")?.remove(); }
 }
 /* ---------- 어디서든 저장 (inbox) ---------- */
 let inboxBusy=false, inboxLast=0;
@@ -3701,93 +3634,7 @@ function vqSpell(app,Q,q){
     const n=el("button","btn primary",Q.i+1<Q.deck.length?"다음":"결과 보기"); n.type="button"; n.onclick=next; c.append(n); setTimeout(()=>{ try{ n.focus({preventScroll:true}); }catch(_){ } },60); }
   app.append(c);
 }
-/* ---------- 젤리 로비 (담은 단어·북마크로 하는 퀴즈 놀이) ---------- */
-const JK=()=>`bandup-jelly-${slug}`;
-const J_FLAV=[["#ffc2d6","#ff4f8b"],["#ffd9a0","#ff8a2a"],["#fff1a6","#ffbf1f"],["#cdf7a6","#3fbf5f"],["#b4e1ff","#2e8cff"],["#e2c9ff","#9450ff"],["#ffd6c2","#ff6f52"],["#b8f6e8","#14bf9c"]];
-const J_SHAPE={
-  bear:{d:'<circle cx="31" cy="20" r="10"/><circle cx="69" cy="20" r="10"/><ellipse cx="50" cy="34" rx="23" ry="19"/><ellipse cx="50" cy="69" rx="26" ry="25"/><ellipse cx="25" cy="58" rx="9" ry="12" transform="rotate(25 25 58)"/><ellipse cx="75" cy="58" rx="9" ry="12" transform="rotate(-25 75 58)"/><ellipse cx="36" cy="91" rx="11" ry="7"/><ellipse cx="64" cy="91" rx="11" ry="7"/>', sp:[37,26], rim:false},
-  heart:{d:'<path d="M50 89C22 68 7 52 7 34 7 19 18 9 31 9c9 0 15 5 19 12 4-7 10-12 19-12 13 0 24 10 24 25 0 18-15 34-43 55z"/>', sp:[30,26], rim:true},
-  star:{d:'<path d="M50 9l11 23 25 3-18 18 5 25-23-12-23 12 5-25-18-18 25-3z" stroke-linejoin="round" stroke-width="12" stroke="currentColor"/>', sp:[40,30], rim:false},
-  ring:{d:'<path fill-rule="evenodd" d="M50 10a40 40 0 1 1 0 80 40 40 0 0 1 0-80zm0 24a16 16 0 1 0 0 32 16 16 0 0 0 0-32z"/>', sp:[30,26], rim:true},
-  drop:{d:'<path d="M13 76c0-36 16-62 37-62s37 26 37 62c0 9-6 14-15 14H28c-9 0-15-5-15-14z"/>', sp:[33,32], rim:true, ridge:true},
-  bean:{d:'<path d="M24 22c14-12 40-10 54 6s16 42 2 54-40 10-54-6-16-42-2-54z"/>', sp:[32,28], rim:true}
-};
-let jUid=0;
-function jSvg(shape,flav,opts){ const S=J_SHAPE[shape]||J_SHAPE.drop, [lt,dk]=flav, u="jg"+(++jUid), o=opts||{};
-  const fillD=S.d.replace(/stroke="currentColor"/,`stroke="url(#${u}a)"`);
-  const hiD=S.d.replace(/stroke="currentColor"/,`stroke="url(#${u}b)"`);
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
-<linearGradient id="${u}a" gradientUnits="userSpaceOnUse" x1="30" y1="6" x2="70" y2="98"><stop offset="0" stop-color="${lt}"/><stop offset=".55" stop-color="${dk}" stop-opacity=".92"/><stop offset="1" stop-color="${dk}"/></linearGradient>
-<radialGradient id="${u}b" gradientUnits="userSpaceOnUse" cx="${S.sp[0]}" cy="${S.sp[1]}" r="60"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<radialGradient id="${u}c" gradientUnits="userSpaceOnUse" cx="50" cy="40" r="62"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="${dk}" stop-opacity=".55"/></radialGradient>
-<filter id="${u}f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.4"/></filter></defs>
-<g opacity="${o.op||.94}" fill="url(#${u}a)">${fillD}</g><g fill="url(#${u}c)">${fillD}</g><g fill="url(#${u}b)">${hiD}</g>
-${S.ridge? `<path d="M30 30c-4 12-6 30-6 46M50 16v64M70 30c4 12 6 30 6 46" stroke="#fff" stroke-opacity=".22" stroke-width="3" fill="none" stroke-linecap="round"/>` : ""}
-${S.rim? `<g fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.6">${S.d}</g>` : ""}
-<ellipse cx="${S.sp[0]}" cy="${S.sp[1]}" rx="8" ry="4.5" transform="rotate(-32 ${S.sp[0]} ${S.sp[1]})" fill="#fff" opacity=".9" filter="url(#${u}f)"/>
-<circle cx="${S.sp[0]+11}" cy="${S.sp[1]-5}" r="2" fill="#fff" opacity=".95"/></svg>`; }
-function jPick(it){ const h=Math.abs([...it.k].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)); const shapes= it.kind==="s"? ["bear"] : ["heart","star","ring","drop","bean"]; return {shape:shapes[h%shapes.length], flav:J_FLAV[(h>>3)%J_FLAV.length]}; }
-const J_GAP=[1,3,7,14,30,60];
-function jState(){ const s=store.get(JK(),null); return s&&s.m? s : {m:{}}; }
-function jPool(){ const out=[], seen=new Set();
-  for(const id of cbmList()){ const c=getCard(id); if(!c || !c.en || !c.ko || c.kind==="fix") continue; const k="s:"+id; if(seen.has(k)) continue; seen.add(k); out.push({k, en:c.en, ko:c.ko, kind:"s"}); }
-  for(const w of vocAll()){ if(!w.w || !w.ko || !/[A-Za-z]/.test(w.w)) continue; const k="w:"+String(w.w).toLowerCase(); if(seen.has(k)) continue; seen.add(k); out.push({k, en:w.w, ko:String(w.ko).replace(/\s+/g," ").trim(), kind: String(w.w).split(" ").length>=5? "s" : "w"}); }
-  return out; }
-function jRoaming(max){ const st=jState(), t=today(); const pool=jPool(); const due=[], fresh=[];
-  for(const it of pool){ const m=st.m[it.k]; if(!m) fresh.push(it); else if(m.d<=t) due.push(it); }
-  return [...due, ...fresh].slice(0, max||12); }
-function jMerged(){ const st=jState(), t=today(); return Object.values(st.m).filter(m=>m.d>t).length; }
-function jTotal(){ return Object.keys(jState().m).length; }
-function jMark(it,ok){ const st=jState(); const m=st.m[it.k]||{n:0}; if(ok){ m.n=Math.min((m.n||0)+1,J_GAP.length); m.d=addD(today(),J_GAP[m.n-1]); st.m[it.k]=m; st.ok=(st.ok||0)+1; } else { st.miss=(st.miss||0)+1; } store.set(JK(),st); }
-function jOptions(it){ const nk=t=>String(t||"").replace(/\s+/g," ").trim().toLowerCase();
-  if(it.kind!=="s"){ const near=dxPick({w:it.en,ko:it.ko}, jPool().filter(x=>x.k!==it.k && x.kind!=="s").map(x=>({w:x.en,ko:x.ko})), 2, 3).map(x=>x.w); if(near.length>=3) return [it.en,...near].sort(()=>Math.random()-.5); }
-  const pool=jPool().filter(x=>x.k!==it.k && x.kind===it.kind && nk(x.en)!==nk(it.en) && nk(x.ko)!==nk(it.ko)); // 뜻이 같은 단어는 보기에서 빼기 (정답이 두 개처럼 보이지 않게)
-  let extra= it.kind==="s"? (D.cards||[]).filter(c=>c.en && c.en!==it.en).map(c=>({en:c.en})) : Object.keys(G||{}).filter(w=>w.length>3 && w!==it.en.toLowerCase()).map(w=>({en:w}));
-  const pick=a=>a.sort(()=>Math.random()-.5); const opts=[], seenO=new Set([nk(it.en)]);
-  for(const x of pick(pool)){ if(opts.length>=3) break; if(seenO.has(nk(x.en))) continue; seenO.add(nk(x.en)); opts.push(x.en); }
-  for(const x of pick(extra)){ if(opts.length>=3) break; if(seenO.has(nk(x.en))) continue; seenO.add(nk(x.en)); opts.push(x.en); }
-  return pick([it.en, ...opts]); }
-function jBlob(it,size){ const b=el("button","jel"+(it.kind==="s"?" js":"")); b.type="button"; if(size) b.style.setProperty("--js",size+"px"); const pk=jPick(it); b.style.setProperty("--jsh",pk.flav[1]+"66");
-  b.setAttribute("aria-label","젤리 잡기"); const w=el("span","jw"); w.style.animationDelay=(-Math.random()*2).toFixed(2)+"s"; w.innerHTML=jSvg(pk.shape,pk.flav); b.append(w); return b; }
-// 떠다니는 젤리 판 (field 안에서 튕겨 다님). onCatch(it, el) 로 퀴즈를 띄워요.
-function jField(field, items, onCatch, size){ const J=[]; const W=()=>field.clientWidth, H=()=>field.clientHeight; let paused=null;
-  items.forEach((it,i)=>{ const e=jBlob(it,size); field.append(e); const sz=size||(it.kind==="s"?64:54); const o={it,e,sz,x:Math.random()*Math.max(1,W()-sz),y:Math.random()*Math.max(1,H()-sz),vx:(Math.random()-.5)*1.2,vy:(Math.random()-.5)*1.2,boost:0,alive:true};
-    e.onclick=ev=>{ ev.stopPropagation(); if(!o.alive || paused) return; paused=o; e.classList.add("caught"); onCatch(o); }; J.push(o); });
-  const avoid=field.querySelector(".jbig");
-  const step=()=>{ if(!field.isConnected) return; const w=W(), h=H(); const c=avoid? {x:w/2,y:h/2,r:avoid.offsetWidth/2+10} : null;
-    for(const o of J){ if(!o.alive || o===paused) continue; const sp=1+o.boost; o.boost*=.97; o.x+=o.vx*sp; o.y+=o.vy*sp;
-      if(o.x<0){o.x=0;o.vx=Math.abs(o.vx);} if(o.x>w-o.sz){o.x=w-o.sz;o.vx=-Math.abs(o.vx);} if(o.y<0){o.y=0;o.vy=Math.abs(o.vy);} if(o.y>h-o.sz){o.y=h-o.sz;o.vy=-Math.abs(o.vy);}
-      if(c){ const dx=o.x+o.sz/2-c.x, dy=o.y+o.sz/2-c.y, d=Math.hypot(dx,dy)||1; if(d<c.r+o.sz/2){ o.vx=dx/d*Math.hypot(o.vx,o.vy); o.vy=dy/d*Math.hypot(o.vx,o.vy); o.x+=dx/d*2; o.y+=dy/d*2; } }
-      if(Math.random()<.008){ o.vx+=(Math.random()-.5)*.4; o.vy+=(Math.random()-.5)*.4; const v=Math.hypot(o.vx,o.vy); if(v>1.4){ o.vx*=1.4/v; o.vy*=1.4/v; } if(v<.3){ o.vx*=2; o.vy*=2; } }
-      o.e.style.transform=`translate(${o.x}px,${o.y}px)`; }
-    requestAnimationFrame(step); };
-  requestAnimationFrame(step);
-  return { J, release(o,ok){ paused=null; o.e.classList.remove("caught"); if(!ok){ o.boost=3; o.e.classList.add("sad"); setTimeout(()=>o.e.classList.remove("sad"),2500); } },
-    merge(o,tx,ty,done){ paused=null; o.alive=false; o.e.classList.add("merge"); o.e.style.transform=`translate(${tx-o.sz/2}px,${ty-o.sz/2}px) scale(.2)`; setTimeout(()=>{ o.e.remove(); done&&done(); },650); },
-    left(){ return J.filter(o=>o.alive).length; } }; }
-function jQuiz(it, done){ const old=document.querySelector(".jsheet"); if(old) old.remove();
-  const sh=el("div","jsheet"); const card=el("div","jcard"); sh.append(card); document.body.append(sh);
-  card.append(el("span","jq", it.kind==="s"? "이 문장을 영어로?" : "이 뜻의 영어는?"), el("p","jko",it.ko));
-  const ops=el("div","jops"+(it.kind==="s"?" long":"")); let answered=false;
-  jOptions(it).forEach(o=>{ const b=el("button","jop",o); b.type="button"; b.onclick=()=>{ if(answered) return; answered=true; const ok=o===it.en;
-      b.classList.add(ok?"ok":"no"); if(!ok) [...ops.children].forEach(x=>{ if(x.textContent===it.en) x.classList.add("ok"); }); jMark(it,ok); if(ok) speak(it.en);
-      setTimeout(()=>{ sh.remove(); done(ok); }, ok? 450 : 1300); }; ops.append(b); });
-  const x=el("button","jx","나중에"); x.type="button"; x.onclick=()=>{ if(answered) return; answered=true; sh.remove(); done(null); };
-  card.append(ops,x); }
-function jBigPaint(big){ const n=jTotal(); big.style.setProperty("--bs",Math.min(190,120+n*2.2)+"px"); big.querySelector(".jbn").textContent=String(jMerged());
-  const box=big.querySelector(".jin"); const st=jState(); const keys=Object.keys(st.m).slice(-36); box.textContent="";
-  keys.forEach((k,i)=>{ const pk=jPick({k,kind:k.startsWith("s:")?"s":"w"}); const m=el("i","jmini"); const a=i*2.399, r=Math.sqrt((i+.5)/Math.max(keys.length,1)); m.style.left=(50+Math.cos(a)*r*30)+"%"; m.style.top=(60+Math.sin(a)*r*20)+"%"; m.style.transform=`translate(-50%,-50%) rotate(${(i*47)%360}deg)`; m.innerHTML=jSvg(pk.shape,pk.flav,{op:.85}); box.append(m); }); }
-function renderJelly(app){
-  const pool=jPool(); const R=jRoaming(12);
-  const hd=el("div","jhead"); const t=el("div"); t.append(el("h1",null,"젤리 로비"), el("p","lead","돌아다니는 젤리를 눌러서 맞히면 가운데 큰 젤리에 합체돼요.")); hd.append(t); app.append(hd);
-  const field=el("div","jfield"); const big=el("div","jbig"); big.innerHTML='<div class="jmold">'+jSvg("drop",["#f3e8ff","#c39bff"],{op:.55})+'<div class="jin"></div></div><b class="jbn">0</b>'; field.append(big); app.append(field);
-  const info=el("p","jinfo",""); app.append(info);
-  const paintInfo=left=>{ info.textContent= left? `남은 젤리 ${left}마리 · 합체 ${jMerged()}마리` : (pool.length? "🎉 모두 합체 완료! 복습할 때가 되면 젤리가 다시 나타나요." : "단어장에 단어를 담거나 큐카드를 북마크(☆)하면 젤리가 생겨요."); };
-  jBigPaint(big);
-  if(!R.length){ paintInfo(0); big.classList.add("happy"); return; }
-  const F=jField(field, R, o=>{ jQuiz(o.it, ok=>{ if(ok){ F.merge(o, field.clientWidth/2, field.clientHeight/2, ()=>{ big.classList.remove("boing"); void big.offsetWidth; big.classList.add("boing"); jBigPaint(big); const l=F.left(); paintInfo(l); if(!l) big.classList.add("happy"); }); } else F.release(o,false); }); });
-  paintInfo(R.length);
-}
+/* ---------- 단어 바로 담기 · 캡처한 글 · 기록 옮기기 ---------- */
 function vocAddKo(w,ko,ex){ w=String(w).replace(/\s+/g," ").trim(); if(!w) return false; const key=`bandup-myvoc-${slug}`; if(vocAll().some(x=>String(x.w).toLowerCase()===w.toLowerCase())) return false;
   const it={w,ko:ko||"",ex:ex||"",t:Date.now()}; const m=store.get(key,[]); m.push(it); store.set(key,m); return true; } // 첨삭의 형광 표현: AI 가 준 뜻을 그대로 담아요
 function vocQuickAdd(w,sent){ w=String(w).replace(/\s+/g," ").trim(); if(!w) return false; const key=`bandup-myvoc-${slug}`; if(vocAll().some(x=>String(x.w).toLowerCase()===w.toLowerCase())) return false;
@@ -3933,9 +3780,9 @@ function reviewP1(n){
 }
 /* 홈 '오늘의 복습' = 매일 바뀌는 10문제 (예전 큐카드 탭 '매일 연습') */
 function dailyIds(){
-  if(!D || D.common || D.demo || D.enUI) return null;
+  if(!D || D.enUI) return null;
   if(D.dailyFrom==="sessions"){ const pool=D.cards.filter(c=>(c.sessions||[]).length && D.sessions.some(x=>x.title==="Speaking Matrix" && (c.sessions||[]).includes(x.no))); return dyPick(pool,10,today()+slug+"sm").map(c=>c.id); }
-  if(D.group==="ielts"||D.group==="church"){ const keep=dySrc; dySrc="mix"; const L=dyCards(); dySrc=keep; if(L.length) setTimeout(()=>dyTranslate(L),800); return L.map(c=>c.id); }
+  if(D.group==="ielts"){ const keep=dySrc; dySrc="mix"; const L=dyCards(); dySrc=keep; if(L.length) setTimeout(()=>dyTranslate(L),800); return L.map(c=>c.id); }
   return null;
 }
 function dailyLeft(){ const d=dailyIds(); if(!d || !d.length) return null; const t=today(); return d.filter(id=>(srs[id]||{}).last!==t); }
@@ -3946,7 +3793,7 @@ function reviewQueue(extra){
   if(extra) return pool.slice(0,10).map(c=>c.id);
   const isV=c=>/^(rv-|rvm-|bv-)/.test(c.id);
   const voc=pool.filter(isV), cue=pool.filter(c=>!isV(c));
-  const p1=(P1Q&&!D.common&&!D.demo&&!D.enUI)? reviewP1(5).filter(c=>!((srs[c.id]||{}).due>today())) : [];
+  const p1=(P1Q&&!D.enUI)? reviewP1(5).filter(c=>!((srs[c.id]||{}).due>today())) : [];
   const out=[...p1.slice(0,5), ...voc.slice(0,5)]; for(const c of cue){ if(out.length>=DAILY) break; out.push(c); }
   for(const c of [...voc.slice(5)]){ if(out.length>=DAILY) break; out.push(c); }
   return dyPick(out.map(c=>c.id), out.length, today()+slug+"mix");

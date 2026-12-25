@@ -17,7 +17,7 @@ const aiBase=()=>{ let o=""; try{ o=localStorage.getItem("bandup-ai-url")||""; }
   if(o) return o==="supabase"? aiRemote() : o;
   if(/^(localhost|127\.0\.0\.1)$|\.ts\.net$/.test(location.hostname)) return "/api/"; // 내 PC 서버
   return (AI_LIVE || (D && D.ai))? aiRemote() : ""; }; // 학생 파일에 "ai": true 가 있으면 그 학생만 먼저 켜짐
-const aiOn=()=>aiMock() || !!(aiBase() && D && !D.demo && D.group!=="common"); // 체험·공용 링크에서는 숨김
+const aiOn=()=>aiMock() || !!(aiBase() && D);
 const AI_ERR={need_login:"로그인이 풀렸어요. 홈의 '계정'에서 다시 로그인해 주세요.", full:"오늘 준비된 AI 첨삭이 모두 끝났어요. 내일 다시 열려요.", daily_limit:"오늘 쓸 수 있는 횟수를 다 썼어요. 내일 다시 해 주세요.", busy:"지금 쓰는 사람이 많아요. 잠시 후 다시 해 주세요.",
   too_long:"녹음이 너무 길어요. 3분 안으로 답해 주세요.", server_not_ready:"첨삭 서버에 Groq 키가 아직 없어요.",
   not_student:"수강생 전용 기능이에요. 선생님께 받은 내 링크로 들어와 주세요."};
