@@ -1,5 +1,6 @@
 """강은수님 베타 앱(u/eunsu-c7g3/beta/) 만들기: 지금 app.js + 베타 전용 기능 (모의고사 큐카드, 내 목표와 D-day, 공통 예문 해설).
 app.js 가 바뀌면 다시 돌려요: python3 beta/eunsu_build.py && sh bump.sh"""
+import json
 import os
 from pathlib import Path
 os.chdir(Path(__file__).resolve().parents[1])
@@ -10,7 +11,8 @@ def r(a, b, n=1):
     assert s.count(a) == n, (s.count(a), a[:80]); s = s.replace(a, b)
 
 # 1) 베타 전용 기능 켜기 (학생 파일은 그대로 두고 여기서만)
-r("    D=s; G=g||{};\n", "    if(window.BANDUP_BETA) Object.assign(s,window.BANDUP_BETA);\n    D=s; G=g||{};\n")
+# 수업 앱은 data/lesson.json 의 공통 설정을 먼저 쓰고, 학생 파일에 따로 적은 값이 있으면 그 값이 이겨요 (사람마다 다르게 켜고 끄기)
+r("    D=s; G=g||{};\n", "    if(window.BANDUP_BETA) Object.assign(s,window.BANDUP_BETA);\n    if(window.BANDUP_LESSON) for(const [k,v] of Object.entries(await fetch(\"data/lesson.json\",{cache:\"no-cache\"}).then(r=>r.json()))) if(!(k in s)) s[k]=v;\n    D=s; G=g||{};\n")
 # 2) 문법: 공통 예문 6개는 앱에 넣은 해설로 보여 줘요 (data/grammar-ex.json)
 r("function renderSentenceParser(app){\n", "let grBank=null;\nasync function grExample(text){\n  if(!grBank) grBank=await fetch(\"data/grammar-ex.json\",{cache:\"no-cache\"}).then(r=>r.ok? r.json():{}).catch(()=>({}));\n"
   "  const x=Object.values(grBank).find(e=>e.sentence===text); return x? structuredClone(x.analysis) : null;\n}\nfunction renderSentenceParser(app){\n")
@@ -23,7 +25,7 @@ r("  if(studentToken && view.tab===\"studentgoal\")", "  if(D.myGoal && !PROFILE
 r("pubInfo(); go(first?\"home\":\"pubset\"); return;", "pubInfo(); go(first||D.myGoal?\"home\":\"pubset\"); return;")
 r("bk.onclick=()=>go(studentToken?\"home\":\"pubset\")", "bk.onclick=()=>go(studentToken||D.myGoal?\"home\":\"pubset\")")
 r("sk.onclick=()=>save({skip:1});", "sk.onclick=()=>D.myGoal? go(\"home\") : save({skip:1});")
-r("br.innerHTML=\"Band<span>up</span>\";", "br.innerHTML=\"Band<span>up</span>\"+(window.BANDUP_BETA? '<em class=\"betab\">베타</em>' : \"\");")
+r("br.innerHTML=\"Band<span>up</span>\";", "br.innerHTML=\"Band<span>up</span>\"+(D.askCards? '<em class=\"betab\">베타</em>' : \"\");")
 r('let view={tab:"home"};', 'let view={tab:/[?&]demo=1/.test(location.search)? "cards" : "home"};')
 # 4) 모의고사 큐카드 (beta/eunsu_cards.js)
 r("/* ---------- 라이팅 필사 타자", open("beta/eunsu_cards.js").read()+"/* ---------- 라이팅 필사 타자")
@@ -61,9 +63,9 @@ r('ideaFilter.p1="all"; ideaSetLast("p1",i);', 'ideaFilter.p1="all"; p1Cat="all"
 r('if(openKey!==key && !ideaPass(ideaFilter.p1,n,tot)) return; shown++;', 'if(p1Cat!=="all" && p1CatOf(tp)!==p1Cat) return; shown++;')
 r('.then(r=>r.ok? r.json():null).catch(()=>null)));\n    if(s.grammar)', '.then(r=>r.ok? r.json():null).catch(()=>null)));\n    if(P2) P2=JSON.parse(timName(JSON.stringify(P2)));\n    if(s.grammar)')
 # 5-1) 선생님께 녹음 보내기 없음 (받아 둔 코멘트와 예전 첨삭은 계속 보여요). 모의고사 끝 화면은 버튼 두 개
-r('canSend=D.sendRec && !m.server && aiOn();', 'canSend=false;')
-r('    if(D.sendRec && aiOn()) app.append(el("p","muted small","🎙️ 모의고사가 끝나면 원하는 답변을 골라 선생님께 보낼 수 있어요."));\n', '')
-r('    if(D.sendRec && aiOn()){ const sd=el("button","btn primary","🎙️ 선생님께 녹음 보내기"); sd.type="button"; sd.onclick=bm.onclick; e.append(sd,again,bm,home); } else\n', '    if(!one && !D.pub){ bm.classList.add("primary"); e.append(bm,home); } else\n')
+r('canSend=D.sendRec && !m.server && aiOn();', 'canSend=D.lessonApp && D.sendRec && !m.server && aiOn();')
+r('    if(D.sendRec && aiOn()) app.append(', '    if(D.lessonApp && D.sendRec && aiOn()) app.append(')
+r('    if(D.sendRec && aiOn()){ const sd=', '    if(D.lessonApp && D.sendRec && aiOn()){ bm.classList.remove("primary"); e.append((()=>{ const sd=el("button","btn primary","🎙️ 선생님께 녹음 보내기"); sd.type="button"; sd.onclick=bm.onclick; return sd; })(),bm,home); }\n    else if(!one && !D.pub){ bm.classList.add("primary"); e.append(bm,home); }\n    else if(D.sendRec && aiOn()){ const sd=')
 # 리딩은 운영 앱과 같은 214문항과 진도를 사용합니다.
 # 6) 새 홈과 북마크 (cookiehyun 의 bandup-app 디자인). 파일이 없으면 예전 홈으로 만들어요.
 NEWHOME = os.path.exists("beta/eunsu_home.js")
@@ -111,4 +113,19 @@ for a, b in [('<base href="../../">', '<base href="../../../">'), ("<title>강�
 os.makedirs("u/eunsu-c7g3/beta", exist_ok=True); open("u/eunsu-c7g3/beta/index.html", "w").write(h)
 w = open("u/eunsu-c7g3/manifest.webmanifest").read().replace("../../", "../../../").replace("./u/eunsu-c7g3/", "./u/eunsu-c7g3/beta/").replace('"밴드업 · 강은수"', '"밴드업 베타 · 강은수"').replace('"short_name": "밴드업"', '"short_name": "밴드업 베타"')
 open("u/eunsu-c7g3/beta/manifest.webmanifest", "w").write(w)
+# 7) 수업 앱: 같은 코드에 수업 설정 (lesson-app.js, lesson-style.css, group 이 "ielts" 인 학생의 시작 페이지)
+if os.path.exists("data/lesson.json"):
+    import glob, re
+    open("lesson-app.js", "w").write(open("beta/eunsu-app.js").read())
+    open("lesson-style.css", "w").write("/* beta/eunsu_build.py 가 만든 파일이에요. 직접 고치지 마세요. */\n"+CSS)
+    LINE = 'window.BANDUP_LESSON=true;window.BANDUP_HOME={dailyIdiomKST:true,hideDailySpelling:true};window.BANDUP_VOCAB_CHOICES=true;window.BANDUP_HIDE_ADD_IN_FORM=true;window.BANDUP_SENTENCES=true;'
+    for f in sorted(glob.glob("data/students/*.json")):
+        d = json.load(open(f)); u = f"u/{d['slug']}/index.html"
+        if d.get("group") != "ielts" or not os.path.exists(u): continue
+        h = open(u).read()
+        h = re.sub(r'<script>window\.BANDUP_SLUG="[^"]+";[^<]*</script>', f'<script>window.BANDUP_SLUG="{d["slug"]}";{LINE}</script>', h)
+        h = re.sub(r'src="(?:lesson-)?app\.js', 'src="lesson-app.js', h)
+        if "lesson-style.css" not in h: h = h.replace("</head>", '<link rel="stylesheet" href="lesson-style.css">\n</head>', 1)
+        assert h.count("lesson-app.js") == 1 and h.count("lesson-style.css") == 1 and "BANDUP_LESSON" in h, u
+        open(u, "w").write(h)
 print("ok")

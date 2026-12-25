@@ -180,6 +180,7 @@ async function openStudent(){
       s.slug=slug; s.name=PROFILE.name;
     }
     if(window.BANDUP_BETA) Object.assign(s,window.BANDUP_BETA);
+    if(window.BANDUP_LESSON) for(const [k,v] of Object.entries(await fetch("data/lesson.json",{cache:"no-cache"}).then(r=>r.json()))) if(!(k in s)) s[k]=v;
     D=s; G=g||{};
     if(s.pub && !s.pubOpen) s.cloud=true;
     D.podSessions=[];
@@ -207,7 +208,7 @@ async function openStudent(){
   if(D.pub && PROFILE && PROFILE.name) D.name=PROFILE.name;
   if(D.pub) pubVisit();
   document.title= !D.name? "밴드업 아이엘츠" : `${D.name}님 · 밴드업 아이엘츠`;
-  $("#who").textContent=new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"}); const br=document.querySelector(".brand"); if(br) br.innerHTML="Band<span>up</span>"+(window.BANDUP_BETA? '<em class="betab">베타</em>' : "");
+  $("#who").textContent=new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"}); const br=document.querySelector(".brand"); if(br) br.innerHTML="Band<span>up</span>"+(D.askCards? '<em class="betab">베타</em>' : "");
 
   if (D.reading && new URLSearchParams(location.search).get("tab")==="reading") view.tab="reading";
   buildTabs(); render(); startBackground();
@@ -1127,6 +1128,8 @@ const homePaths = {
   reading: "M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h5",
   bm: "M6 3h12v18l-6-4-6 4z",
   vocab: "M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14",
+  review: "M4 12a8 8 0 1 0 2.6-5.9 M4 4v4.5h4.5 M9 12.2l2.2 2.2 4-4.4",
+  pod: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z M6 11a6 6 0 0 0 12 0 M12 17v4",
   next: "m9 6 6 6-6 6"
 };
 function homeIcon(key) {
@@ -1189,8 +1192,8 @@ function mockHero() {
     homeButton("bu-start", mockHomeLabel(), openMock));
   return box;
 }
-function studyRow(list, tab, name, caption, count) {
-  const row = homeButton("bu-row", null, () => openStudy(tab));
+function studyRow(list, tab, name, caption, count, action) {
+  const row = homeButton("bu-row", null, action || (() => openStudy(tab)));
   const icon = el("span", "bu-icon bu-" + tab);
   icon.append(homeIcon(tab));
   const label = el("span", "bu-label");
@@ -1198,6 +1201,23 @@ function studyRow(list, tab, name, caption, count) {
   const value = el("span", "bu-total", count);
   row.append(icon, label, value, homeIcon("next"));
   list.append(row);
+}
+// 수업 앱(lessonApp): 선생님이 넣은 큐카드로 하는 오늘의 복습과 팟캐스트
+function lessonRows(list) {
+  const ids = dailyIds() || [], left = dailyLeft();
+  if (ids.length) studyRow(list, "review", "오늘의 복습", "수업 큐카드와 단어", left ? (ids.length - left.length) + " / " + ids.length : "완료", () => {
+    const extra = !left || !left.length;
+    go("review", {extra, ids: reviewQueue(extra)});
+  });
+  if (D.noPod) return;
+  const ep = todayPod(), url = ep ? ep.link.url : podUrl(podSel());
+  studyRow(list, "pod", "오늘의 팟캐스트", ep ? ep.link.title : podSel().name, "", () => window.open(url, "_blank", "noopener"));
+}
+function baristaHero() {
+  const box = el("section", "bu-hero"), done = store.get(`bandup-barista-${slug}`, {}).d === today();
+  box.append(el("div", "bu-over", "BARISTA ENGLISH"), el("h2", null, "바리스타 영어"), el("div", "bu-duration", D.barista.title || ""),
+    homeButton("bu-start", done ? "✓ 오늘 완료 · 한 번 더" : "오늘의 연습  →", () => { BR = {i: 0}; go("barista"); }));
+  return box;
 }
 function renderHome(app) {
   statFlush(false);
@@ -1208,10 +1228,13 @@ function renderHome(app) {
   const goal = g ? [dd != null && dd >= 0 && (dd ? "시험 D-" + dd : "오늘 시험이에요"), goalTxt(g) && "목표 " + goalTxt(g)].filter(Boolean) : [];
   if (goal.length) greet.append(el("p", "goalline", goal.join(" · ")));
   greet.append(quoteBox());
-  home.append(greet, mockHero());
+  home.append(greet);
+  if (!D.noMock) home.append(mockHero());
+  if (D.barista) home.append(baristaHero());
   teacherComment(home);
   const study = el("section", "bu-study");
   const list = el("div", "bu-list");
+  if (D.lessonApp) lessonRows(list);
   if (D.reading) studyRow(list, "reading", "리딩 연습", "True / False / Not Given", READING_COUNT + "문항");
   studyRow(list, "vocab", "내 단어장", "단어와 퀴즈", vocAll().length + "개");
   studyRow(list, "bm", "북마크", "내가 저장한 큐카드 · 아이디어", (svCount() + savedCardCount()) + "개");
@@ -1659,7 +1682,7 @@ function renderMockHist(app){
   const back=el("button","back","‹ 모의고사"); back.type="button"; back.onclick=()=>{ MH_OPEN=null; render(); }; app.append(back);
   pageHead(app,`${mhFmt(m)} 모의고사`,`답변 ${m.answers.length}개 · 내 녹음과 내가 한 말이에요`);
   const cm=mhComment(m); if(cm){ if(cm.comment){ const c=el("div","focus"); c.append(el("b",null,"선생님 코멘트"), el("p",null,cm.comment)); app.append(c); } if(String(cm.at)>store.get(recSeenKey(),"")) store.set(recSeenKey(),String(cm.at)); }
-  const SENT=mhSentSet(m), canSend=false; const pick=new Set();
+  const SENT=mhSentSet(m), canSend=D.lessonApp && D.sendRec && !m.server && aiOn(); const pick=new Set();
   let sendBar=null;
   if(canSend){ const can=m.answers.filter(a=>a.blob && !SENT.has(mhAKey(m,a)));
     sendBar=el("div","panel sendbar"); sendBar.append(el("b",null,"🎙️ 선생님께 녹음 보내기"));
@@ -1704,6 +1727,7 @@ function renderMock(app){
     const info=el("div","panel mockinfo");
     for(const [k,v] of [["Part 1","주제 3개 · 질문 12개 (4~5분)"],["Part 2","큐카드 1장 · 준비 1분 + 말하기 2분"],["Part 3","Part 2 주제 심화 질문 5개 (4~5분)"]]){ const r=el("div","mrow2"); r.append(el("b",null,k), el("span",null,v)); info.append(r); }
     app.append(info);
+    if(D.lessonApp && D.sendRec && aiOn()) app.append(el("p","muted small","🎙️ 모의고사가 끝나면 원하는 답변을 골라 선생님께 보낼 수 있어요."));
     if(D.pub) pubStart(app); else {
     const st=el("button","btn primary vstart","모의고사 시작"); st.type="button"; st.onclick=()=>{ MT=buildMock(); render(); window.scrollTo(0,0); }; app.append(st); }
     if(D.partMock) partMockPanel(app); else if(D.p1Mock && P1Q) p1MockPanel(app);
@@ -1718,7 +1742,9 @@ function renderMock(app){
     const one=D.partMock && (MT.only || (MT.p1only&&1)), again=el("button","btn primary", one? `Part ${one} 하나 더 연습하기` : "새 모의고사 보기"); again.type="button"; again.onclick=()=>{ if(one>1) PMS[one]=null; MT= one===1? buildP1Mock(P1Q.topics.filter(t=>t.qs && t.qs.length)) : one? buildPart(one) : buildMock(); render(); window.scrollTo(0,0); };
     const bm=el("button","btn","내 모의고사 기록 보기"); bm.type="button"; bm.onclick=()=>{ const id=MT.id; MT=null; MH_OPEN=id; render(); window.scrollTo(0,0); };
     const home=el("button","btn","홈으로"); home.type="button"; home.onclick=()=>{ MT=null; go("home"); };
-    if(!one && !D.pub){ bm.classList.add("primary"); e.append(bm,home); } else
+    if(D.lessonApp && D.sendRec && aiOn()){ bm.classList.remove("primary"); e.append((()=>{ const sd=el("button","btn primary","🎙️ 선생님께 녹음 보내기"); sd.type="button"; sd.onclick=bm.onclick; return sd; })(),bm,home); }
+    else if(!one && !D.pub){ bm.classList.add("primary"); e.append(bm,home); }
+    else if(D.sendRec && aiOn()){ const sd=el("button","btn primary","🎙️ 선생님께 녹음 보내기"); sd.type="button"; sd.onclick=bm.onclick; e.append(sd,again,bm,home); } else
     if(D.pub){ pubDrop(); e.append(el("p","muted small","다음 모의고사는 내일 열려요. 오늘 틀린 문장은 큐카드에서 다시 연습해 보세요."), bm, home); } else e.append(again,bm,home); app.append(e); return;
   }
   app.append(lessonBar(()=>{ MT=null; endMock(); try{ speechSynthesis.cancel(); }catch(_){} render(); }, MT.i, S.length));

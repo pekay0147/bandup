@@ -1,0 +1,17 @@
+{
+ "lessonApp": true,
+ "myGoal": true,
+ "gparse": true,
+ "ai": true,
+ "p2rec": true,
+ "lessonFeedback": true,
+ "p2save": true,
+ "ideaProg": true,
+ "partMock": true,
+ "vocQuiz": true,
+ "vocSpell": true,
+ "spLite": true,
+ "noIdCard": true,
+ "noGuide": true,
+ "noInstall": true
+}
