@@ -55,6 +55,25 @@ r('(seen? "✓ " : "")+`#${it.no}`', '`#${it.no}`')
 r('  card.id="p2c-"+it.no;', '  topicChk(card,seen,it.topic,()=>{ p2Tog(it.no); ideaSetLast("p2",it.no); }); card.id="p2c-"+it.no;')
 r('function qList(qs,isDone,toggle){', 'function qList(qs,sv){')
 r('  for(const it of P2X.items){\n', '  for(const it of P2X.items){\n    if(D.p2save){ app.append(p2xCard(it)); continue; }\n')
+# 6) 새 홈과 북마크 (cookiehyun 의 bandup-app 디자인). 파일이 없으면 예전 홈으로 만들어요.
+NEWHOME = os.path.exists("beta/eunsu_home.js")
+if NEWHOME:
+    import re
+    def rx(pat, val, n=1):
+        global s
+        s, k = re.subn(pat, lambda _: val, s, flags=re.M)
+        assert k == n, (k, pat[:80])
+    rx(r'^function renderHome\(app\)\{[\s\S]*?(?=^/\* ---------- IELTS mock test)', open("beta/eunsu_home.js").read()+"\n")
+    rx(r'^function renderBmTab\(app\)\{[\s\S]*?(?=^function vocabPage\(se\))', open("beta/eunsu_bookmarks.js").read()+"\n")
+    r('if(ideaPart==="sv") return card;', 'if(ideaPart==="sv" || view.tab==="bm") return card;')
+    r('function renderAskCards(app){', 'function renderAskCards(app,savedOnly=false){')
+    r('  pageHead(app,"큐카드","모의고사 Part 1에서 내가 답한 질문이에요.");', '  if(!savedOnly) pageHead(app,"큐카드","모의고사 Part 1에서 내가 답한 질문이에요.");')
+    r('if(view.tab==="cards") render();', 'if(view.tab==="cards" || (view.tab==="bm" && view.saved==="cards")) render();', 3)
+    r('  const all=acCards();', '  const ids=savedOnly? new Set(cbmList()) : null, all=ids? acCards().filter(c=>ids.has(mockBookmarkId(c))) : acCards();\n  if(savedOnly && !all.length){ app.append(el("p","muted small","이 기기에서 저장된 답변을 찾을 수 없어요.")); return; }')
+    r('el("span","muted small",mhFmt(c.m))', 'askBookmark(c)')
+    r('box.append(ta,controls,status,results);', 'const field=el("div","bu-grammar-input"), count=el("span","bu-grammar-count"); ta.maxLength=300; count.id="grammar-count"; ta.setAttribute("aria-describedby",count.id); field.append(ta,count); box.append(field,controls,status,results);')
+    r('  const fit=()=>{ta.style.height="auto";', '  const fit=()=>{count.textContent="("+ta.value.length+"/"+ta.maxLength+")";count.classList.toggle("full",ta.value.length>=ta.maxLength);ta.style.height="auto";')
+    r('if(ACDEMO || !(D.cards||[]).length) return;', 'if(savedOnly || ACDEMO || !(D.cards||[]).length) return;')
 open("beta/eunsu-app.js", "w").write("/* beta/eunsu_build.py 가 만든 파일이에요. 직접 고치지 마세요. */\n"+s)
 
 CSS = """.accard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;min-height:300px;display:flex;flex-direction:column;gap:14px;cursor:pointer;margin-top:14px;transition:transform .15s ease-in;outline-offset:3px}
@@ -71,6 +90,7 @@ CSS = """.accard{background:var(--surface);border:1px solid var(--line);border-r
 .acdemo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sun-soft);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}
 .acnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:14px}.acnav .btn{margin:0;width:100%}.acold{display:block;margin:18px auto 0}
 """
+if NEWHOME: CSS += open("beta/eunsu_home.css").read()
 h = open("u/eunsu-c7g3/index.html").read()
 for a, b in [('<base href="../../">', '<base href="../../../">'), ("<title>강은수님", "<title>[베타] 강은수님"),
              ('u/eunsu-c7g3/manifest.webmanifest', 'u/eunsu-c7g3/beta/manifest.webmanifest'), ('title" content="밴드업"', 'title" content="밴드업 베타"'),

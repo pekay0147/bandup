@@ -938,9 +938,9 @@ function renderSentenceParser(app){
     state.job=null;paint();
   });
   const status=el("p","small muted"), results=el("div","gpzresults");
-  status.setAttribute("role","status");controls.append(goB);box.append(ta,controls,status,results);app.append(box);
+  status.setAttribute("role","status");controls.append(goB);const field=el("div","bu-grammar-input"), count=el("span","bu-grammar-count"); ta.maxLength=300; count.id="grammar-count"; ta.setAttribute("aria-describedby",count.id); field.append(ta,count); box.append(field,controls,status,results);app.append(box);
   if(shared)controls.append(stopB);
-  const fit=()=>{ta.style.height="auto";ta.style.height=Math.min(230,Math.max(102,ta.scrollHeight+3))+"px";};
+  const fit=()=>{count.textContent="("+ta.value.length+"/"+ta.maxLength+")";count.classList.toggle("full",ta.value.length>=ta.maxLength);ta.style.height="auto";ta.style.height=Math.min(230,Math.max(102,ta.scrollHeight+3))+"px";};
   fit();
   function diagram(host,t,A){
     const display={...A,chunks:grDisplayChunks(A.chunks)};
@@ -1149,74 +1149,114 @@ function renderBarista(app){
   app.append(row);
   if(p.en){ const t=el("p",null,p.en); t.style.cssText="margin:14px auto 0;max-width:420px;font-size:15px;line-height:1.5;text-align:center"; app.append(t); if(p.ko){ const k=el("p","muted small",p.ko); k.style.cssText="margin:4px auto 0;max-width:420px;text-align:center"; app.append(k); } }
 }
-function renderHome(app){
+/* ---------- 베타 홈: cookiehyun 의 bandup-app(integration/unified) 홈을 강은수 앱 기록에 맞게 옮긴 것 ---------- */
+const homePaths = {
+  reading: "M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h5",
+  bm: "M6 3h12v18l-6-4-6 4z",
+  vocab: "M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14",
+  next: "m9 6 6 6-6 6"
+};
+function homeIcon(key) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(svg.namespaceURI, "path");
+  path.setAttribute("d", homePaths[key]);
+  svg.append(path);
+  return svg;
+}
+function homeButton(cls, text, action) {
+  const button = el("button", cls, text);
+  button.type = "button";
+  button.onclick = action;
+  return button;
+}
+function openMock() {
+  MT = MH_OPEN = null;
+  go("mock");
+}
+function openStudy(tab) {
+  if (tab === "vocab") {
+    vcState = vcOcr = null;
+    vcAdd = false;
+  }
+  go(tab);
+}
+function mockHomeLabel() {
+  const day = store.get(`bandup-mockday-${slug}`, {});
+  return day.d === today() && day.n ? "✓ 오늘 완료 · 한 번 더" : "오늘의 모의고사  →";
+}
+function teacherComment(home) {
+  if (!D.sendRec) return;
+  const n = newComments();
+  if (!n) {
+    if (!MYREC) loadMyRec().then(() => { if (newComments() && view.tab === "home") render(); });
+    return;
+  }
+  home.append(homeButton("btn bu-comment", "💬 선생님 코멘트가 도착했어요 (" + n + ")", () => {
+    const seen = store.get(recSeenKey(), "");
+    const last = (MYREC || []).filter(m => m.review && hasFb(m.review) && String(m.review.at) > seen)
+      .sort((a, b) => String(b.review.at).localeCompare(String(a.review.at)))[0];
+    MT = null;
+    MH_OPEN = last ? last.m : null;
+    go("mock");
+  }));
+}
+function mockHero() {
+  const box = el("section", "bu-hero");
+  const wave = el("div", "bu-wave");
+  wave.setAttribute("aria-hidden", "true");
+  for (const h of [10,24,38,25,48,70,37,57,89,64,38,21,41,57,33,18,9]) {
+    const bar = el("i");
+    bar.style.height = h + "%";
+    wave.append(bar);
+  }
+  box.append(wave, el("div", "bu-over", "IELTS SPEAKING"),
+    el("h2", null, "Part 1 · 2 · 3"), el("div", "bu-duration", "약 12분"),
+    homeButton("bu-start", mockHomeLabel(), openMock));
+  return box;
+}
+function studyRow(list, tab, name, caption, count) {
+  const row = homeButton("bu-row", null, () => openStudy(tab));
+  const icon = el("span", "bu-icon bu-" + tab);
+  icon.append(homeIcon(tab));
+  const label = el("span", "bu-label");
+  label.append(el("strong", null, name), el("small", null, caption));
+  const value = el("span", "bu-total", count);
+  row.append(icon, label, value, homeIcon("next"));
+  list.append(row);
+}
+function renderHome(app) {
   statFlush(false);
-  installBar(app);
-  const DQ=dailyLeft(); const due= DQ? DQ.length : dueCards().length;
-  const doneToday= DQ? (dailyIds().length-DQ.length) : Object.values(srs).filter(x=>x&&x.last===today()).length;
-  const goalDone = DQ? (DQ.length===0) : doneToday>=DAILY;
-  if(D.demo){ const bn=el("div","demobn"); bn.append(el("b",null,"체험용 앱이에요"), el("p",null,"실제 수업을 들으면, 수업에서 내가 틀린 문장으로 이런 큐카드가 매번 만들어져요. 큐카드·모의고사·예상 기출을 마음껏 써 보세요."));
-    const k=el("a","demok","카톡으로 수업 상담하기 ›"); k.href="https://open.kakao.com/o/s6FxwzEi"; k.target="_blank"; k.rel="noopener"; bn.append(k); app.append(bn); }
-  const h1=el("h1","h-title"); if(D.name) h1.append(document.createTextNode(`${D.name}님,`), el("br"));
-  if(!D.cards.length || (due && !goalDone)){ h1.append(document.createTextNode("오늘도 화이팅!")); }
-  else h1.append(document.createTextNode("꾸준함이 실력이 돼요. 오늘도 완료! 👏"));
-  app.append(h1);
-  if((D.pubAsk || D.myGoal || studentToken) && PROFILE && PROFILE.goal){ const g=PROFILE.goal, dd=g.x? dday(g.x) : null, T=[dd!=null && dd>=0 && (dd? "시험 D-"+dd : "오늘 시험이에요"), goalTxt(g) && "목표 "+goalTxt(g)].filter(Boolean); if(T.length) app.append(el("p","goalline",T.join(" · "))); }
+  const home = el("div", "bu-home");
+  const greet = el("div", "bu-greet");
+  greet.append(el("h1", null, D.name ? D.name + "님, 반가워요" : "반가워요"));
+  const g = PROFILE && PROFILE.goal, dd = g && g.x ? dday(g.x) : null;
+  const goal = g ? [dd != null && dd >= 0 && (dd ? "시험 D-" + dd : "오늘 시험이에요"), goalTxt(g) && "목표 " + goalTxt(g)].filter(Boolean) : [];
+  if (goal.length) greet.append(el("p", "goalline", goal.join(" · ")));
+  greet.append(quoteBox());
+  home.append(greet, mockHero());
+  teacherComment(home);
+  const study = el("section", "bu-study");
+  const list = el("div", "bu-list");
+  if (D.reading) studyRow(list, "reading", "리딩 연습", "True / False / Not Given", READING_COUNT + "문항");
+  studyRow(list, "vocab", "내 단어장", "단어와 퀴즈", vocAll().length + "개");
+  studyRow(list, "bm", "북마크", "내가 저장한 큐카드 · 아이디어", (svCount() + savedCardCount()) + "개");
+  study.append(el("h2", null, "학습"), list);
+  home.append(study);
+  app.append(home);
+  startIdiomTimer();
   noticeBox(app);
-  app.append(quoteBox()); startIdiomTimer();
-  studyGuide(app);
-  const podBlock=()=>{ const P=podSel(); const TP=todayPod(); const pr=TP? listRow(LIC.pod,"오늘의 팟캐스트",`${String(TP.link.src||"6 Minute English").replace(/^BBC /,"")} · ${TP.link.date} · ${TP.link.title}`,null,TP.link.url) : listRow(LIC.pod,"오늘의 팟캐스트",P.name,null,podUrl(P)); pr.classList.add("podrow"); const pw=el("div","podwrap"); const cb= (D.podAuto && TP)? el("button","podchg","✓ 다 들었어요") : el("button","podchg","바꾸기"); cb.type="button"; cb.onclick= (D.podAuto && TP)? (e=>{ e.preventDefault(); e.stopPropagation(); podDone(TP); render(); }) : (()=>go("podpick")); pw.append(pr,cb); return pw; };
-  if(D.homePod){ const sp=el("section","sec"); sp.append(secHead("오늘의 팟캐스트")); const bx=el("div","box list2"); bx.append(podBlock()); sp.append(bx); app.append(sp); }
-  if(D.homeMock){ const sm=el("section","sec"); sm.append(secHead("오늘의 모의고사"));
-    const md=store.get(`bandup-mockday-${slug}`,{}); const nm= md.d===today()? (md.n||0) : 0;
-    const b=el("button","btn primary", D.pub? pubHomeLabel() : nm? "✓ 오늘 완료 · 한 번 더" : "모의고사 시작하기  ›"); b.type="button"; b.onclick=()=>{ MT=null; go("mock"); };
-    sm.append(b);
-    if(D.sendRec){ const n=newComments(); if(n){ const c=el("button","btn","💬 선생님 코멘트가 도착했어요 ("+n+")"); c.type="button"; c.style.marginTop="8px"; c.onclick=()=>{ MT=null; const seen=store.get(recSeenKey(),""); const nw=(MYREC||[]).filter(m=>m.review&&hasFb(m.review)&&String(m.review.at)>seen).sort((a,b)=>String(b.review.at).localeCompare(String(a.review.at)))[0]; MH_OPEN=nw? nw.m : null; go("mock"); }; sm.append(c); } else if(!MYREC) loadMyRec().then(()=>{ if(newComments() && view.tab==="home") render(); }); }
-    app.append(sm); }
-  if(D.barista){ const sb=el("section","sec"); const bd=store.get(`bandup-barista-${slug}`,{}); const dn= bd.d===today(); sb.append(secHead("바리스타 영어", D.barista.title||""));
-    const b=el("button","btn primary", dn? "✓ 오늘 완료 · 한 번 더" : "☕ 오늘의 연습 시작하기  ›"); b.type="button"; b.onclick=()=>{ BR={i:0}; go("barista"); }; sb.append(b); app.append(sb); }
-  // 오늘의 복습
-  if(!D.homePod && !D.noteCards && !D.homeMock){
-  const s1=el("section","sec"); s1.append(secHead("오늘의 복습"));
-  const rv=el("div","box rv"); const n=el("div","rv-n"); n.append(document.createTextNode(String(Math.min(doneToday,DAILY))), el("small",null,` / ${DAILY}`));
-  rv.append(n, el("div","rv-l","오늘 목표"));
-  const bar=el("div","bar"); const bi=el("i"); bi.style.width=Math.min(100,doneToday/DAILY*100)+"%"; bar.append(bi); rv.append(bar);
-  if(!D.cards.length){ rv.append(el("p","muted small", D.common? "큐카드 탭에서 외우고 싶은 문장을 넣으면 여기서 매일 복습할 수 있어요." : "첫 수업이 끝나면 수업에서 나온 문장으로 복습이 시작돼요.")); s1.append(rv); app.append(s1); }
-  else {
-  const XTRA= DQ? goalDone : !due; const queue=reviewQueue(XTRA);
-  const b=el("button","btn primary", (!DQ && !due)? "약한 카드 연습하기" : goalDone? "더 복습하기" : doneToday? "이어서 복습하기" : "복습 시작하기"); b.type="button"; b.onclick=()=>go("review",{extra:XTRA, ids:queue}); rv.append(b);
-  s1.append(rv); app.append(s1);
+  const month = el("section", "sec");
+  const n = streak();
+  month.append(secHead("이번 달", n ? n + "일 연속" : ""), weekCard());
+  app.append(month);
+  app.append(homeButton("guidelink bu-settings", "내 목표와 시험 날짜 ›", () => go("studentgoal")));
+  if (!(matchMedia("(display-mode: standalone)").matches || navigator.standalone)) {
+    const help = el("a", "guidelink", "홈 화면에 앱으로 추가하는 법 ›");
+    help.href = "guide/";
+    app.append(help);
   }
-  }
-  // 학습
-  const s2=el("section","sec"); s2.append(secHead("학습"));
-  const list=el("div","box list2");
-  if(!D.homePod && !D.noPod) list.append(podBlock());
-  const homeOptions = window.BANDUP_HOME || {};
-  if(!homeOptions.hideDailySpelling && LS && !D.enUI){ const st=dailySpell(); const r=listRow(LIC.spell,"오늘의 철자", st.ok? `오늘 ${st.cnt}개 완료 ✓ · 다음 5개 하기` : `5개씩 듣고 쓰기 · ${st.done.length}/${spAll().length} 완료`,()=>startDaily(true)); if(st.ok) r.classList.add("spdone"); list.prepend(r); }
-  if(!D.homeMock && !D.noMock && (D.group==="ielts" || D.group==="common" || D.demo || D.keepMock)) list.append(listRow(LIC.mock,"모의고사","Part 1·2·3 랜덤 · 약 12분",()=>{ MT=null; go("mock"); }));
-  if(D.grammar) list.append(listRow(LIC.gram,"문법 지도","문장 성분 다섯 개로 보는 문법 한 장",()=>{ grAt={c:null,g:null,h:null,l:null,i:null}; go("grammar"); }));
-  if(D.reading) list.append(listRow(LIC.reading,"리딩 연습",`True / False / Not Given · ${READING_COUNT}문항`,()=>go("reading")));
-  { const n=vocAll().length; list.append(listRow(LIC.voc,"내 단어장", n? `단어 ${n}개` : "모르는 단어를 모아 보세요",()=>{ vcState=null; vcAdd=false; vcOcr=null; go("vocab"); })); }
-  if(D.inbox){ const sc=store.get(`bandup-screens-${slug}`,[]); if(sc.length) list.append(listRow(LIC.voc,"📸 캡쳐한 글",`${sc.length}개 · 모르는 단어를 눌러 담아요`,()=>go("screens"))); else if(!homeOptions.hideCaptureSetup && (D.capLink || D.capOn) && /iPhone|iPad/i.test(navigator.userAgent||"")) list.append(listRow(LIC.voc,"📸 뒷면 톡톡 캡쳐","보던 화면의 단어를 바로 담기 · 설정 1분",()=>go("inbox"))); }
-  if(D.inbox && D.yt){ const nv=store.get(`bandup-yt-${slug}`,[]).length; list.append(listRow(LIC.pod,"🎬 영상으로 공부", (()=>{ const nc=store.get(`bandup-clips-${slug}`,[]).length; return nc? `클립 ${nc}개 · 쉐도잉하러 가기` : nv? `영상 ${nv}개 · 이중자막으로 보고 안 들린 문장 담기` : "유튜브 보다가 뒷면 톡톡으로 클립 저장"; })(),()=>{ ytState=null; go("yt"); })); }
-  list.append(listRow(LIC.bm,"북마크",`${cbmList().filter(id=>getCard(id)).length+qbmList().length}개`,()=>go("bm")));
-  if(D.cloud){ const se=cloudSess(); list.append(listRow(LIC.cloud,"계정 · 기록 저장", se? `${se.email||"로그인됨"} · 자동 저장 중` : "로그인하면 폰을 바꿔도 기록이 이어져요",()=>go("transfer"))); }
-  if(studentToken || D.myGoal) list.append(listRow(LIC.cloud,"내 목표",goalTxt(PROFILE&&PROFILE.goal)||"목표 점수와 시험 날짜 설정",()=>go("studentgoal")));
-  if(D.pubAsk) list.append(listRow(LIC.cloud,"내 정보 · 의견 보내기","이름 바꾸기, 개인정보, 불편한 점 알려 주기",()=>go("pubset")));
-  s2.append(list); app.append(s2);
-  // 이번 주
-  if(!D.noMonth){ const st=streak(); const s3=el("section","sec"); const h3=secHead("이번 달"); if(st){ const fl=el("span","streak"); fl.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="f-out" d="M12 2c.5 3.2 3 4.6 4.4 7 1.3 2.2 1.6 4.6.8 6.8A6 6 0 0 1 6 14.6c0-2.2 1-3.6 2.3-4.8.2 1.5.9 2.6 2 3.1-.6-3.5.4-7.6 1.7-10.9z" fill="#ff7a1a"/><path class="f-in" d="M12.2 11.5c1.3 1.4 2.3 2.7 2.3 4.4a2.5 2.5 0 0 1-5 0c0-1.3.7-2.3 1.6-3 .1.8.5 1.3 1.1 1.5-.3-1-.3-1.9 0-2.9z" fill="#ffc94a"/></svg>'; fl.append(document.createTextNode(`${st}일 연속`)); h3.append(fl); } s3.append(h3); s3.append(weekCard()); app.append(s3); }
-  if(studentToken){
-    const out=el("button","guidelink student-logout","로그아웃"); out.type="button";
-    out.onclick=signOut; app.append(out);
-  }
-  if(D.common && PROFILE){ const pe=el("button","guidelink","내 정보 (이름·시험 날짜·목표) 고치기 ›"); pe.type="button"; pe.style.cssText="border:0;background:none;width:100%;cursor:pointer;font:inherit;font-size:13px"; pe.onclick=()=>go("profile"); app.append(pe); }
-  if(D.form && D.form.url && !D.demo) app.append(el("p","muted small sharenote","공부 기록과 내 단어장은 선생님께 전달돼요. 수업 준비에만 써요."));
-  if(D.group==="church"||D.group==="other"){ const mg=el("a","guidelink","앱 사용 설명서 ›"); mg.href="guide/"+D.group+".html"; app.append(mg); }
-  if(D.cloud){}
-  else if(D.backup){ const tb=el("button","guidelink","📲 폰 바꿀 때 · 공부 기록 옮기기 ›"); tb.type="button"; tb.onclick=()=>go("transfer"); app.append(tb); }
-  if(!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches) && !navigator.standalone){ const g=el("a","guidelink","홈 화면에 앱으로 추가하는 법 ›"); g.href="guide/"; app.append(g); }
 }
 
 /* ---------- IELTS mock test (Part 1 → 2 → 3, random) ---------- */
@@ -2082,17 +2122,81 @@ function renderDecks(app){
   }
   inlineDeck(app,key,list,empty);
 }
-function renderBmTab(app){
-  pageHead(app,"북마크","큐카드에서 ☆를 누른 것들이 모여요.");
-  const cards=cbmList().map(getCard).filter(Boolean);
-  const h=el("h2","sec-t",`큐카드 ${cards.length}장`); app.append(h);
-  inlineDeck(app,"bm",cards,"큐카드에서 ☆ 북마크에 추가를 누르면 여기에 모여요.");
-  const qs=qbmList(); if(!qs.length) return; const bp=el("div","panel"); const bh=el("div","ghead"); bh.append(el("b",null,"질문 모아두기"), el("span",null,`${qs.length}개`)); bp.append(bh);
-  if(!qs.length) bp.append(el("p","gtip","모의고사에서 ☆를 눌러 모아둔 질문이 여기 모여요."));
-  for(const part of [1,2,3]){ const list=qs.filter(x=>x.part===part); if(!list.length) continue; bp.append(el("span","idea-lab",`Part ${part}`));
-    for(const it of list){ const r=el("div","qbmrow"); const t=el("div"); t.append(el("span","from2",it.topic), el("p",null,it.q)); r.append(t, qbmBtn(it,()=>render())); bp.append(r); } }
-  app.append(bp);
+// A bookmark identifies a specific attempt, even if different tests use the same question.
+const mockBookmarkId = card => "mock:" + card.k;
+function savedCardCount() {
+  return cbmList().filter(id => String(id).startsWith("mock:") || getCard(id)).length + qbmList().length;
 }
+function askBookmark(card) {
+  const id = mockBookmarkId(card);
+  const button = homeButton("cstar", null, e => {
+    e.stopPropagation();
+    toggleCbm(id);
+    paint();
+    if (view.tab === "bm") {
+      ACBACK = false;
+      ACERR = "";
+      render();
+    }
+  });
+  function paint() {
+    const saved = isCbm(id);
+    button.textContent = saved ? "★" : "☆";
+    button.setAttribute("aria-pressed", String(saved));
+    button.setAttribute("aria-label", saved ? "북마크 해제" : "북마크에 추가");
+  }
+  paint();
+  return button;
+}
+function renderBmTab(app) {
+  app.append(homeButton("back", "‹ 홈", () => go("home")));
+  pageHead(app, "북마크");
+  const tabs = el("div", "bu-bm-tabs");
+  tabs.setAttribute("role", "group");
+  tabs.setAttribute("aria-label", "북마크 종류");
+  const active = view.saved || "ideas";
+  const counts = [["ideas", "스피킹 아이디어", svCount()], ["cards", "큐카드", savedCardCount()]];
+  for (const [key, label, count] of counts) {
+    const button = homeButton("", label, () => {
+      if (active === key) return;
+      view.saved = key;
+      openKey = null;
+      ACBACK = false;
+      ACERR = "";
+      render();
+    });
+    button.append(el("small", null, String(count)));
+    button.setAttribute("aria-pressed", String(active === key));
+    tabs.append(button);
+  }
+  app.append(tabs);
+  if (active === "ideas") return renderSaved(app);
+
+  const ids = cbmList();
+  if (ids.some(id => String(id).startsWith("mock:"))) renderAskCards(app, true);
+  else if (!savedCardCount()) {
+    const empty = el("div", "empty");
+    empty.append(el("p", null, "큐카드의 ☆를 누르면 여기에 모여요."),
+      homeButton("btn primary", "큐카드 보기", () => go("cards")));
+    app.append(empty);
+  }
+  // Keep older saved decks and standalone questions accessible.
+  const previous = ids.map(getCard).filter(Boolean);
+  if (previous.length) inlineDeck(app, "bm", previous);
+  const questions = qbmList();
+  if (!questions.length) return;
+  const panel = el("div", "panel");
+  panel.append(secHead("모의고사 질문", questions.length + "개"));
+  for (const it of questions) {
+    const row = el("div", "qbmrow");
+    const label = el("div");
+    label.append(el("span", "from2", "Part " + it.part + " · " + (it.topic || "")), el("p", null, it.q));
+    row.append(label, qbmBtn(it, () => render()));
+    panel.append(row);
+  }
+  app.append(panel);
+}
+
 function vocabPage(se){
   const p=el("div","panel vocpage"); const h=el("div","ghead"); h.append(el("b",null,"오늘 나온 단어"), el("span",null,`${se.vocab.length}개`)); p.append(h);
   p.append(el("p","muted small","눌러서 내 단어장에 담아 두세요. 담은 단어는 단어장과 오늘의 복습에 나와요."));
@@ -4034,7 +4138,7 @@ function mcMark(sent,from,cls){ const box=el("p","mcsent"); const i=sent.toLower
   if(i<0){ box.textContent=sent; return box; } box.append(document.createTextNode(sent.slice(0,i)), el("mark",cls,sent.slice(i,i+from.length)), document.createTextNode(sent.slice(i+from.length))); return box; }
 function renderMockCards(app){
   app.append(el("h2",null,"내 실수 카드"));
-  if(!MC_LOADED){ app.append(el("p","muted","불러오는 중…")); mhAll().then(l=>{ MH=l; MC_LOADED=true; if(view.tab==="cards") render(); }); if(D.sendRec && !MYREC) loadMyRec(); return; }
+  if(!MC_LOADED){ app.append(el("p","muted","불러오는 중…")); mhAll().then(l=>{ MH=l; MC_LOADED=true; if(view.tab==="cards" || (view.tab==="bm" && view.saved==="cards")) render(); }); if(D.sendRec && !MYREC) loadMyRec(); return; }
   const C=mcHarvest(mhList()); const ok=store.get(MC_OK(),[]);
   const all=Object.entries(C).map(([k,c])=>({k,...c,n:(c.seen||[]).length}));
   if(!all.length){ const p=el("div","panel"); p.append(el("p",null,"아직 카드가 없어요."), el("p","muted small","모의고사를 보면 AI가 고친 문장이 여기에 카드로 쌓여요. 자주 틀리는 실수가 맨 앞에 나와요."));
@@ -4097,7 +4201,7 @@ async function acAsk(c){
   try{ const r=await aiFix(c.part,[{q:c.a.q,text:c.a.text}]), it=(r.items||[])[0]; if(!it) throw new Error("failed");
     const F=store.get(acKey(),{}); F[c.k]=it; const ks=Object.keys(F); if(ks.length>200) delete F[ks[0]]; store.set(acKey(),F);
   }catch(e){ ACERR=aiErrMsg(e); }
-  ACBUSY=null; if(view.tab==="cards") render();
+  ACBUSY=null; if(view.tab==="cards" || (view.tab==="bm" && view.saved==="cards")) render();
 }
 // 카드 속 단어 고르기: 누르면 뜻이 나오고 단어장에 담아요. 바로 옆 단어를 이어 누르면 표현으로 묶여요.
 let ACSEL=null;
@@ -4130,23 +4234,24 @@ function acWords(text,ups,exOf){
 }
 // 단어장 예문은 틀린 문장이 아니라 고친 문장에서 가져와요
 function acEx(f,w){ for(const t of [f&&f.better,f&&f.corrected]){ const x=String(t||"").split(/(?<=[.!?])\s+/).find(x=>x.toLowerCase().includes(w.toLowerCase())); if(x) return x.trim(); } return ""; }
-function renderAskCards(app){
+function renderAskCards(app,savedOnly=false){
   ACSEL=null;
-  pageHead(app,"큐카드","모의고사 Part 1에서 내가 답한 질문이에요.");
+  if(!savedOnly) pageHead(app,"큐카드","모의고사 Part 1에서 내가 답한 질문이에요.");
   if(ACDEMO){ const n=el("div","acdemo"); n.append(el("span",null,"예시 모의고사로 보는 화면이에요")); const x=el("button","linkbtn","내 카드로 돌아가기"); x.type="button"; x.onclick=()=>acDemo(false); n.append(x); app.append(n); }
   if(!ACDEMO && (!MH || (D.sendRec && !MYREC))){
     app.append(el("p","muted","불러오는 중…"));
-    if(!ACLOAD){ ACLOAD=true; Promise.all([MH? MH : mhAll(), D.sendRec? loadMyRec() : null]).then(([l])=>{ MH=l; if(!MYREC) MYREC=[]; ACLOAD=false; if(view.tab==="cards") render(); }); }
+    if(!ACLOAD){ ACLOAD=true; Promise.all([MH? MH : mhAll(), D.sendRec? loadMyRec() : null]).then(([l])=>{ MH=l; if(!MYREC) MYREC=[]; ACLOAD=false; if(view.tab==="cards" || (view.tab==="bm" && view.saved==="cards")) render(); }); }
     return; }
-  const all=acCards();
-  const foot=()=>{ if(ACDEMO || !(D.cards||[]).length) return; const b=el("button","linkbtn acold","수업 큐카드 보기 ›"); b.type="button"; b.onclick=()=>{ ACOLD=true; render(); scrollTo(0,0); }; app.append(b); };
+  const ids=savedOnly? new Set(cbmList()) : null, all=ids? acCards().filter(c=>ids.has(mockBookmarkId(c))) : acCards();
+  if(savedOnly && !all.length){ app.append(el("p","muted small","이 기기에서 저장된 답변을 찾을 수 없어요.")); return; }
+  const foot=()=>{ if(savedOnly || ACDEMO || !(D.cards||[]).length) return; const b=el("button","linkbtn acold","수업 큐카드 보기 ›"); b.type="button"; b.onclick=()=>{ ACOLD=true; render(); scrollTo(0,0); }; app.append(b); };
   if(!all.length){ const p=el("div","panel"); p.append(el("p",null,"아직 카드가 없어요."), el("p","muted small","모의고사 Part 1에 답하면 그 질문이 여기에 카드로 쌓여요."));
     const b=el("button","btn primary","모의고사 보러 가기"); b.type="button"; b.onclick=()=>go("home"); p.append(b); app.append(p); foot(); return; }
   const list=all;
   let i=Math.max(0,list.findIndex(c=>c.k===ACK)); const c=list[i], a=c.a; ACK=c.k;
   const move=d=>{ const n=i+d; if(n<0||n>=list.length) return; ACK=list[n].k; ACBACK=false; ACERR=""; if(!ACDEMO) touchDay(); render(); };
   const card=el("div","accard"+(ACBACK?" isback":"")); card.tabIndex=0; card.setAttribute("role","group"); card.setAttribute("aria-label",ACBACK?"답변 면":"질문 면");
-  const top=el("div","actop"); top.append(el("span","mpart",`Part ${c.part}`+(c.part===1&&a.topic? ` · ${a.topic}` : "")), el("span","muted small",mhFmt(c.m))); card.append(top);
+  const top=el("div","actop"); top.append(el("span","mpart",`Part ${c.part}`+(c.part===1&&a.topic? ` · ${a.topic}` : "")), askBookmark(c)); card.append(top);
   const flip=()=>{ if(card.classList.contains("turn")) return; const done=()=>{ ACBACK=!ACBACK; ACERR=""; render(); const n=document.querySelector(".accard"); if(n){ n.classList.add("land"); n.focus({preventScroll:true}); } };
     if(matchMedia("(prefers-reduced-motion:reduce)").matches) return done(); card.classList.add("turn"); setTimeout(done,150); };
   if(!ACBACK){ const q=el("p","acq",a.q); if(a.q.length>120) q.classList.add("long"); card.append(q, el("p","achint","먼저 소리 내어 답해 보고, 카드를 누르세요")); }
@@ -4485,7 +4590,7 @@ function qsToggle(part,id){ const d=qsAll(), i=d[part].indexOf(id); if(i>=0) d[p
 const qsStar=(part,idOf)=>({on:q=>qsAll()[part].includes(idOf(q)), tog:q=>qsToggle(part,idOf(q))});
 function starBtn(on,label,fn){ const b=el("button","qstar"+(on?" on":""),on?"★":"☆"); b.type="button"; b.setAttribute("aria-pressed",String(on)); b.setAttribute("aria-label",(on?"저장 해제: ":"저장: ")+label); b.onclick=e=>{ e.stopPropagation(); fn(); touchDay(); render(); }; return b; }
 // 연습 표시는 질문마다가 아니라 주제마다: 제목 앞 동그라미 하나 (저장 탭에는 없음)
-function topicChk(card,on,label,fn){ if(ideaPart==="sv") return card; const b=el("button","qchk tchk","✓"); b.type="button"; b.setAttribute("aria-pressed",String(on)); b.setAttribute("aria-label",(on?"연습 표시 해제: ":"연습했어요 표시: ")+label);
+function topicChk(card,on,label,fn){ if(ideaPart==="sv" || view.tab==="bm") return card; const b=el("button","qchk tchk","✓"); b.type="button"; b.setAttribute("aria-pressed",String(on)); b.setAttribute("aria-label",(on?"연습 표시 해제: ":"연습했어요 표시: ")+label);
   b.onclick=e=>{ e.stopPropagation(); fn(); touchDay(); render(); }; card.classList.add("hastchk"); card.classList.toggle("tdone",on); card.prepend(b); return card; }
 function ideaTopic(part,ids,on){ const d=ideaDone(); d[part]=d[part].filter(x=>!ids.includes(x)); if(on) d[part].push(...ids); store.set(ideaDoneKey(),d); }
 const p2Tog=no=>{ const L=p2Seen(); store.set(`bandup-p2seen-${slug}`, L.includes(no)? L.filter(x=>x!==no) : [...L,no]); };
