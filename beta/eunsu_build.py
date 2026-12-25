@@ -55,6 +55,10 @@ r('(seen? "✓ " : "")+`#${it.no}`', '`#${it.no}`')
 r('  card.id="p2c-"+it.no;', '  topicChk(card,seen,it.topic,()=>{ p2Tog(it.no); ideaSetLast("p2",it.no); }); card.id="p2c-"+it.no;')
 r('function qList(qs,isDone,toggle){', 'function qList(qs,sv){')
 r('  for(const it of P2X.items){\n', '  for(const it of P2X.items){\n    if(D.p2save){ app.append(p2xCard(it)); continue; }\n')
+r('  const row=el("div","pchips ifilter");\n  for(const [k,l] of (mid?', '  if(part==="p1") p1Chips(app);\n  return; const row=el("div","pchips ifilter");\n  for(const [k,l] of (mid?')
+r('ideaFilter.p1="all"; ideaSetLast("p1",i);', 'ideaFilter.p1="all"; p1Cat="all"; ideaSetLast("p1",i);')
+r('if(openKey!==key && !ideaPass(ideaFilter.p1,n,tot)) return; shown++;', 'if(p1Cat!=="all" && p1CatOf(tp)!==p1Cat) return; shown++;')
+r('.then(r=>r.ok? r.json():null).catch(()=>null)));\n    if(s.grammar)', '.then(r=>r.ok? r.json():null).catch(()=>null)));\n    if(P2) P2=JSON.parse(timName(JSON.stringify(P2)));\n    if(s.grammar)')
 # 6) 새 홈과 북마크 (cookiehyun 의 bandup-app 디자인). 파일이 없으면 예전 홈으로 만들어요.
 NEWHOME = os.path.exists("beta/eunsu_home.js")
 if NEWHOME:
@@ -86,7 +90,8 @@ CSS = """.accard{background:var(--surface);border:1px solid var(--line);border-r
 .qrow.sv{grid-template-columns:1fr 40px}.qstar{border:0;background:none;font-size:20px;line-height:1;width:40px;height:40px;margin:-7px 0;padding:0;color:var(--muted);cursor:pointer}.qstar.on{color:#f5b400}.qrow.done .qstar.on{color:#f5b400}
 .hastchk{position:relative}.tchk{position:absolute;left:14px;top:50%;transform:translateY(-50%);z-index:1}.tchk::before{content:"";position:absolute;inset:-9px}.idea.hastchk .idea-h{padding-left:54px}.idea.hastchk.open .tchk{top:18px;transform:none}.p2xstar.hastchk{padding-left:54px}.p2xstar .tchk{top:20px;transform:none}
 .tdone .tchk{background:var(--mint);border-color:var(--mint);color:#fff}
-.svh{margin:22px 0 10px;font-size:17px}.svh small{color:var(--muted);font-weight:600}.svbox{display:grid;gap:8px}.p2xstar{position:relative;padding-right:56px}.p2xstar .qstar{position:absolute;top:18px;right:10px}
+#app:has(.modeseg.four){gap:9px!important}#app:has(.modeseg.four) .modeseg{margin-bottom:6px}#app:has(.modeseg.four) .pchips{margin:2px 0 3px}
+.svh{margin:14px 0 2px;font-size:17px}.svh small{color:var(--muted);font-weight:600}.svbox{display:grid;gap:8px}.p2xstar{position:relative;padding-right:56px}.p2xstar .qstar{position:absolute;top:18px;right:10px}
 .acdemo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sun-soft);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}
 .acnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:14px}.acnav .btn{margin:0;width:100%}.acold{display:block;margin:18px auto 0}
 """

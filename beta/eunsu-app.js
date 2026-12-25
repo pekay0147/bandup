@@ -199,6 +199,7 @@ async function openStudent(){
           D.cards.push({...c, id:(fi? "pd"+fi+"-" : "pd-")+c.id, sessions:[], psessions:ps, plabel:(se.link.src||"팟캐스트")+" · "+(se.link.date||"")}); } });
       all.sort((a,b)=>String(a.date).localeCompare(String(b.date))); D.podSessions=all; D.podName=[...new Set(all.map(x=>x.link.src).filter(Boolean))].join(" · "); }
     [P2,LS,P1Q,P3,P2X]=await Promise.all(["data/part2.json","data/listening.json","data/part1q.json","data/part3.json","data/part2x.json"].map(u=>fetch(u,{cache:"no-cache"}).then(r=>r.ok? r.json():null).catch(()=>null)));
+    if(P2) P2=JSON.parse(timName(JSON.stringify(P2)));
     if(s.grammar) await grLoad();
     NOTICE=await fetch("data/notice.json",{cache:"no-cache"}).then(r=>r.ok? r.json():null).catch(()=>null);
   }catch(e){ app.textContent=""; const x=el("div","empty"); x.append(el("h2",null,"카드를 불러오지 못했어요"), el("p",null,"인터넷 연결을 확인하고 다시 열어 주세요. 계속 안 되면 선생님께 링크를 다시 받아 주세요.")); app.append(x); return; }
@@ -4454,7 +4455,8 @@ function ideaHead(app,done,total,unit,onGo,part,mid){
   const pr=el("div","p2prog iprog"); const t=el("div","p2prog-t"); t.append(el("b",null,`${done} / ${total}${unit} 연습했어요`));
   if(done<total){ const go=el("button","linkbtn","이어서 하기 ›"); go.type="button"; go.onclick=onGo; t.append(go); }
   const bar=el("div","bar"), bi=el("i"); bi.style.width=(done/Math.max(1,total)*100)+"%"; bar.append(bi); pr.append(t,bar); app.append(pr);
-  const row=el("div","pchips ifilter");
+  if(part==="p1") p1Chips(app);
+  return; const row=el("div","pchips ifilter");
   for(const [k,l] of (mid? [["all","전체"],["todo","안 한 것"],["mid","하는 중"]] : [["all","전체"],["todo","안 한 것"]])){ const b=el("button",null,l); b.type="button"; b.setAttribute("aria-pressed",String(ideaFilter[part]===k)); b.onclick=()=>{ ideaFilter[part]=k; openKey=null; render(); }; row.append(b); }
   app.append(row);
 }
@@ -4469,9 +4471,9 @@ function renderP1Prog(app){
   const dn=new Set(ideaDone().p1), T=P1Q.topics, cnt=tp=>tp.qs.filter(q=>dn.has(p1Id(q))).length;
   const total=T.length, done=T.filter(t=>cnt(t)===t.qs.length).length;
   if(ideaFilter.p1==="mid") ideaFilter.p1="all";
-  ideaHead(app,done,total,"주제",()=>{ const s=Number(ideaLast().p1)||0; for(let k=0;k<T.length;k++){ const i=(s+k)%T.length; if(cnt(T[i])<T[i].qs.length){ ideaFilter.p1="all"; ideaSetLast("p1",i); return ideaGo("p1-"+i,"p1t"+i); } } },"p1");
+  ideaHead(app,done,total,"주제",()=>{ const s=Number(ideaLast().p1)||0; for(let k=0;k<T.length;k++){ const i=(s+k)%T.length; if(cnt(T[i])<T[i].qs.length){ ideaFilter.p1="all"; p1Cat="all"; ideaSetLast("p1",i); return ideaGo("p1-"+i,"p1t"+i); } } },"p1");
   let shown=0;
-  T.forEach((tp,i)=>{ const n=cnt(tp), tot=tp.qs.length, key="p1-"+i; if(openKey!==key && !ideaPass(ideaFilter.p1,n,tot)) return; shown++;
+  T.forEach((tp,i)=>{ const n=cnt(tp), tot=tp.qs.length, key="p1-"+i; if(p1Cat!=="all" && p1CatOf(tp)!==p1Cat) return; shown++;
     const hd=el("div"); hd.append(el("b",null,tp.ko), el("span","icnt"+(n===tot?" full":""),`${tp.en} · 질문 ${tot}개`));
     const card=fold(key,hd,b=>{ b.append(qList(tp.qs,qsStar("p1",p1Id))); p1Vocab(tp,b); });
     topicChk(card,n===tot,tp.ko,()=>{ ideaTopic("p1",tp.qs.map(p1Id),n!==tot); ideaSetLast("p1",i); }); card.id="p1t"+i; card.classList.add("p1sec"); if(n===tot) card.classList.add("seen"); app.append(card); });
@@ -4612,6 +4614,15 @@ function renderSaved(app){
   if(s.p2.length+s.p2x.length){ head("Part 2",s.p2.length+s.p2x.length); s.p2.forEach(it=>app.append(p2Card(it))); s.p2x.forEach(it=>app.append(p2xCard(it))); }
   if(s.p3.length){ head("Part 3",s.p3.reduce((a,x)=>a+x.qs.length,0)); for(const {it,qs} of s.p3) box(`Part 2 ${it.no>=70?"추가 ":""}#${it.no}`,it.topic,qList(qs,qsStar("p3",q=>p3Id(it.no,q)))); }
 }
+/* ---------- 베타: Part 1 주제 묶음 버튼, Part 2 아이디어의 친구 이름 ---------- */
+const P1CAT=[["all","전체"],["me","일상·사람","어린 시절,생일,일과,저녁 시간,꿈,행복,피곤함,인내심,건강,예의,가족·친구,반려동물"],["work","일·공부","일,공부,컴퓨터,사전,인터넷,언어,종이"],["town","집·동네","고향,집,이웃,소음,교통,자전거,쓰레기,재활용,날씨,꽃"],["fun","취미·여가","미술,외출,취미,여가 시간,음악,신문,독서,스포츠,TV,여행,물건 모으기"],["food","음식","음료,음식,과일,채소"],["shop","쇼핑·물건","옷,쇼핑,분실물,길거리 시장,광고,신발"]];
+let p1Cat="all";
+const p1CatOf=tp=>(P1CAT.find(c=>c[2]&&c[2].split(",").includes(tp.ko))||["me"])[0];
+function p1Chips(app){ const row=el("div","pchips");
+  for(const [k,l] of P1CAT){ const n=P1Q.topics.filter(t=>k==="all"||p1CatOf(t)===k).length, b=el("button",null,l); b.type="button"; b.append(el("small",null,String(n))); b.setAttribute("aria-pressed",String(p1Cat===k));
+    b.onclick=()=>{ p1Cat=k; openKey=null; const x=row.scrollLeft; render(); const r=document.querySelector("#app .pchips"); if(r) r.scrollLeft=x; }; row.append(b); }
+  app.append(row); }
+const timName=t=>t.replace(/수완이가/g,"Tim이").replace(/수완이는/g,"Tim은").replace(/수완이를/g,"Tim을").replace(/수완이로/g,"Tim으로").replace(/수완이(?=랑| 누군지)/g,"Tim이").replace(/수완이?/g,"Tim");
 function renderP2Saved(app){
   const ids=p2Saved(); const list=(P2? P2.items : []).filter(it=>ids.includes(it.no));
   app.append(el("p","muted small","Part 2 주제에서 ☆를 누르면 여기 모여요. 어떻게 답할지 막막한 주제를 저장해 두고 수업 때 물어보세요."));

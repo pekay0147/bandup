@@ -27,3 +27,12 @@ function renderSaved(app){
   if(s.p2.length+s.p2x.length){ head("Part 2",s.p2.length+s.p2x.length); s.p2.forEach(it=>app.append(p2Card(it))); s.p2x.forEach(it=>app.append(p2xCard(it))); }
   if(s.p3.length){ head("Part 3",s.p3.reduce((a,x)=>a+x.qs.length,0)); for(const {it,qs} of s.p3) box(`Part 2 ${it.no>=70?"추가 ":""}#${it.no}`,it.topic,qList(qs,qsStar("p3",q=>p3Id(it.no,q)))); }
 }
+/* ---------- 베타: Part 1 주제 묶음 버튼, Part 2 아이디어의 친구 이름 ---------- */
+const P1CAT=[["all","전체"],["me","일상·사람","어린 시절,생일,일과,저녁 시간,꿈,행복,피곤함,인내심,건강,예의,가족·친구,반려동물"],["work","일·공부","일,공부,컴퓨터,사전,인터넷,언어,종이"],["town","집·동네","고향,집,이웃,소음,교통,자전거,쓰레기,재활용,날씨,꽃"],["fun","취미·여가","미술,외출,취미,여가 시간,음악,신문,독서,스포츠,TV,여행,물건 모으기"],["food","음식","음료,음식,과일,채소"],["shop","쇼핑·물건","옷,쇼핑,분실물,길거리 시장,광고,신발"]];
+let p1Cat="all";
+const p1CatOf=tp=>(P1CAT.find(c=>c[2]&&c[2].split(",").includes(tp.ko))||["me"])[0];
+function p1Chips(app){ const row=el("div","pchips");
+  for(const [k,l] of P1CAT){ const n=P1Q.topics.filter(t=>k==="all"||p1CatOf(t)===k).length, b=el("button",null,l); b.type="button"; b.append(el("small",null,String(n))); b.setAttribute("aria-pressed",String(p1Cat===k));
+    b.onclick=()=>{ p1Cat=k; openKey=null; const x=row.scrollLeft; render(); const r=document.querySelector("#app .pchips"); if(r) r.scrollLeft=x; }; row.append(b); }
+  app.append(row); }
+const timName=t=>t.replace(/수완이가/g,"Tim이").replace(/수완이는/g,"Tim은").replace(/수완이를/g,"Tim을").replace(/수완이로/g,"Tim으로").replace(/수완이(?=랑| 누군지)/g,"Tim이").replace(/수완이?/g,"Tim");
