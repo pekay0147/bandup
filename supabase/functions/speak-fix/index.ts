@@ -854,7 +854,7 @@ Deno.serve(async (req) => {
       if (!(await bump(`fix:${slug}`, FIX_DAILY))) return reply(429, { error: "daily_limit" });
       if (!(await bump("fix:total", FIX_TOTAL))) return reply(503, { error: "busy" });
     }
-    const out = await correct(part, items, b.lesson === true && ["kihyun-m4p7", "eunsu-c7g3"].includes(slug) ? 3 : b.v === 2 ? 2 : 1, b.lang === "en");
+    const out = await correct(part, items, b.lesson === true && slug === "eunsu-c7g3" ? 3 : b.v === 2 ? 2 : 1, b.lang === "en");
     if (b.keep === true && await wantsRec(slug)) { try { await keepFix(slug, String(b.m ?? ""), part, items, out as Record<string, unknown>); } catch (e) { console.error("keepfix", e); } }
     return reply(200, out);
   } catch (e) {
