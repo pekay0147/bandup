@@ -102,7 +102,6 @@ function renderInner(){
   if(view.tab==="barista") renderBarista(app);
   if(view.tab==="gparse") renderParser(app);
   if(view.tab==="idioms") renderIdioms(app);
-  if(view.tab==="podpick") renderPodPick(app);
   if(view.tab==="vocab") renderVocab(app);
   if(view.tab==="transfer") renderTransfer(app);
   if(view.tab==="inbox") renderInbox(app);

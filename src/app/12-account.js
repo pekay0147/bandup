@@ -1,5 +1,5 @@
 /* ---------- 공부 기록 옮기기 (계정 없이 새 폰으로) ---------- */
-const TX_MERGE={myvoc:"voc", days:"set", cbm:"set", qbm:"qbm", vochide:"set", poddone:"set", mycards:"arr", clips:"byid", screens:"byid", yt:"byvid"};
+const TX_MERGE={myvoc:"voc", days:"set", cbm:"set", qbm:"qbm", vochide:"set", mycards:"arr", clips:"byid", screens:"byid", yt:"byvid"};
 function txKeys(){ const out=[]; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.startsWith("bandup-") && k.endsWith("-"+slug) && !k.startsWith("bandup-stat-") && !k.startsWith("bandup-mtsave-")) out.push(k); } }catch(_){ } return out; }
 async function txPack(){ const data={}; for(const k of txKeys()) data[k.slice(7,-(slug.length+1))]=store.get(k,null);
   const json=JSON.stringify({v:1,slug,at:Date.now(),data}); let bytes=new TextEncoder().encode(json), z="0";

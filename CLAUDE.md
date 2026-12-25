@@ -13,7 +13,7 @@
 
 앱은 두 갈래로 관리한다. **아이엘츠 수업 앱**은 이 저장소에 있고, 큐카드는 선생님이 수업 뒤 학생 파일에 직접 넣으며 학생마다 기능이 달라도 된다. **general 앱**은 `bandup-app`의 `integration/unified`에 있고, 큐카드는 모의고사에서 자동으로 생기며 모든 회원의 기능이 같아야 한다. 학생 자료를 general 저장소에 섞지 않는다.
 
-수업 앱(`group`이 `ielts`인 학생)은 `beta/eunsu_build.py`가 만드는 `lesson-app.js`와 `lesson-style.css`를 읽는다. 공통 기능은 `data/lesson.json`에서 켜고, 학생 파일에 같은 이름의 값을 적으면 그 학생에게만 다르게 적용된다. 수업 홈의 복습·팟캐스트·바리스타는 `beta/eunsu_home.js`의 `lessonApp` 부분이다.
+수업 앱(`group`이 `ielts`인 학생)은 `beta/eunsu_build.py`가 만드는 `lesson-app.js`와 `lesson-style.css`를 읽는다. 공통 기능은 `data/lesson.json`에서 켜고, 학생 파일에 같은 이름의 값을 적으면 그 학생에게만 다르게 적용된다. 수업 홈의 복습·바리스타는 `beta/eunsu_home.js`의 `lessonApp` 부분이다.
 
 `build_app.py`는 `src/app/*.js`를 파일명 순서로 합쳐 `app.js`를 만들고 `src/app/.built`에 결과를 기록한다. 소스와 생성물을 함께 커밋한다. 은수님 베타는 `beta/eunsu-app.js`를 읽는다. 생성 파일만 수정하면 다음 빌드에서 사라진다. `build_students.py`는 전체 학생 페이지를 다시 쓰므로 사용 시 개인별 스크립트 설정이 사라지지 않았는지 확인한다.
 

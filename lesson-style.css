@@ -62,8 +62,7 @@ main:has(.bu-home) .brand span {font-size:.73em; top:-.46em; margin-left:1px}
 .bu-icon {width:33px; height:33px; border-radius:10px; display:grid; place-items:center; flex:none; color:var(--blue); background:var(--blue-soft)}
 .bu-icon.bu-vocab {color:var(--book-ink); background:var(--book-bg)}
 .bu-icon.bu-review {color:#c03d63; background:#fde8ee}
-.bu-icon.bu-pod {color:#6a45c9; background:#efe9fd}
-@media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) .bu-icon.bu-review {color:#ffa8bf; background:#54283a} :root:not([data-theme="light"]) .bu-icon.bu-pod {color:#cdb8ff; background:#3b2f60} }
+@media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) .bu-icon.bu-review {color:#ffa8bf; background:#54283a} }
 .bu-icon.bu-bm {color:var(--idea-ink); background:var(--idea-bg)}
 .bu-row svg {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; flex:none}
 .bu-row>svg {width:15px; height:15px}

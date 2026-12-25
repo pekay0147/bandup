@@ -21,7 +21,7 @@ const GSTOP=new Set(["a", "about", "after", "all", "also", "am", "an", "and", "a
 let D=null, G={}, P1Q=null, P3=null, P2X=null, P2=null, LS=null, slug=null;
 let srs={}, marks={}, days=[];
 let view={tab:"home"};   // home | cards(deck?) | review | notes
-let deckState=null, reviewState=null, picked=null, flipped=false, noteFilter="전체", noteSession="all", cardMode="session", selSession=null, selPod=null, randCount=10, randKind="all";
+let deckState=null, reviewState=null, picked=null, flipped=false, noteFilter="전체", noteSession="all", cardMode="session", selSession=null, randCount=10, randKind="all";
 
 const READING_COUNT = 214;
 let readingPractice; // 리딩 연습 (학생 파일 "reading": true)
@@ -180,19 +180,9 @@ async function openStudent(){
     }
     D=s; G=g||{};
     if(s.pub && !s.pubOpen) s.cloud=true;
-    D.podSessions=[];
     if(s.rvCards) D.cards.push(...s.rvCards);
     { const TR=store.get("bandup-tr",{}); for(const w of store.get(`bandup-myvoc-${s.slug}`,[])){ if(!w.ex || !/[A-Za-z]/.test(w.ex)) continue; D.cards.push({id:"rvm-"+w.t, kind:"ko", type:"표현", sessions:[], plabel:"단어장 복습 · "+w.w, en:w.ex, hint:w.w, ko: TR[w.ex] || `'${w.ko||w.w}' 표현을 넣어 영어로 말해 보세요`, gram:`<em>${String(w.w).replace(/[<>&]/g,"")}</em> = ${String(w.ko||"").replace(/[<>&]/g,"")}`}); }
       const miss=D.cards.filter(c=>c.id.startsWith("rvm-") && !TR[c.en]); if(miss.length) setTimeout(()=>dyTranslate(miss),1500); }
-    if((s.group==="ielts" || s.podFiles) && !s.noPod){
-      const files= s.podFiles || [s.podFile || "groups/other"];
-      const docs=await Promise.all(files.map(p=>fetch("data/"+p+".json",{cache:"no-cache"}).then(r=>r.ok? r.json():null).catch(()=>null)));
-      let n=0; const all=[];
-      docs.forEach((pg,fi)=>{ if(!pg || !pg.cards || !pg.sessions) return; const map={};
-        pg.sessions.filter(x=>x.link && !(x.date && x.date>today())).forEach(x=>{ n++; map[x.no]=n; all.push({...x, no:n, date:x.date||""}); });
-        for(const c of pg.cards){ const ps=(c.sessions||[]).map(k=>map[k]).filter(Boolean); if(!ps.length) continue; const se=all.find(x=>x.no===ps[0]);
-          D.cards.push({...c, id:(fi? "pd"+fi+"-" : "pd-")+c.id, sessions:[], psessions:ps, plabel:(se.link.src||"팟캐스트")+" · "+(se.link.date||"")}); } });
-      all.sort((a,b)=>String(a.date).localeCompare(String(b.date))); D.podSessions=all; D.podName=[...new Set(all.map(x=>x.link.src).filter(Boolean))].join(" · "); }
     [P2,LS,P1Q,P3,P2X]=await Promise.all(["data/part2.json","data/listening.json","data/part1q.json","data/part3.json","data/part2x.json"].map(u=>fetch(u,{cache:"no-cache"}).then(r=>r.ok? r.json():null).catch(()=>null)));
     if(s.grammar) await grLoad();
     NOTICE=await fetch("data/notice.json",{cache:"no-cache"}).then(r=>r.ok? r.json():null).catch(()=>null);

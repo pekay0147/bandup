@@ -7,7 +7,7 @@ function loadDict(){ if(DICT) return Promise.resolve(DICT); return fetch("data/d
 function vocLocal(w){
   const k=w.toLowerCase(); let ko="", ex="";
   if(DICT && DICT[k]) return {ko:DICT[k].ko||"", ex:DICT[k].ex||"", src:"d"};
-  for(const se of [...(D.podSessions||[]),...(D.sessions||[])]) for(const v of (se.vocab||[])) if(v.w && v.w.toLowerCase()===k){ ko=ko||v.ko||""; ex=ex||v.ex||""; }
+  for(const se of (D.sessions||[])) for(const v of (se.vocab||[])) if(v.w && v.w.toLowerCase()===k){ ko=ko||v.ko||""; ex=ex||v.ex||""; }
   for(const x of (D.words||[])) if(x.w && x.w.toLowerCase()===k){ ko=ko||x.ko||""; ex=ex||x.ex||""; }
   if(P1Q && P1Q.topics) for(const t of P1Q.topics) for(const v of (t.vocab||[])) if(v[0].toLowerCase()===k){ ko=ko||v[1]; ex=ex||v[2]||""; }
   if(!ko && G[k] && G[k][1]) ko=G[k][1];

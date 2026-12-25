@@ -649,10 +649,6 @@
   }
  ],
  "group": "ielts",
- "podFiles": [
-  "groups/other"
- ],
- "dailyPod": true,
  "inbox": "0cd64ea7-49ee-4943-97ab-fb3b356107d1",
  "noP2Search": true,
  "noP3Search": true,

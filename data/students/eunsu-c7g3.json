@@ -2447,7 +2447,6 @@
   "p2rec": true,
   "noGuide": true,
   "p2save": true,
-  "noPod": true,
   "homeMock": true,
   "noInstall": true,
   "noP3Count": true,

@@ -91,7 +91,6 @@ function reviewMove(d){ const R=reviewState; if(d<0){ if(R.i>0){ R.i--; flipped=
 /* ---------- notes ---------- */
 
 /* ---------- ideas: Part 1 / Part 2 / Part 3 ---------- */
-let podPickOpen=false;
 let ideaPart="p2", openKey=null, p2Query="", p3Query="", p3CatSel="all";
 
 /* ---------- 내 실수 큐카드 (학생 파일 "mockCards": true) — 모의고사 AI 첨삭의 틀린 부분으로 '고쳐 보기' 카드 ---------- */

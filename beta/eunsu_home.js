@@ -4,7 +4,6 @@ const homePaths = {
   bm: "M6 3h12v18l-6-4-6 4z",
   vocab: "M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14",
   review: "M4 12a8 8 0 1 0 2.6-5.9 M4 4v4.5h4.5 M9 12.2l2.2 2.2 4-4.4",
-  pod: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z M6 11a6 6 0 0 0 12 0 M12 17v4",
   next: "m9 6 6 6-6 6"
 };
 function homeIcon(key) {
@@ -77,16 +76,13 @@ function studyRow(list, tab, name, caption, count, action) {
   row.append(icon, label, value, homeIcon("next"));
   list.append(row);
 }
-// 수업 앱(lessonApp): 선생님이 넣은 큐카드로 하는 오늘의 복습과 팟캐스트
+// 수업 앱(lessonApp): 선생님이 넣은 큐카드로 하는 오늘의 복습
 function lessonRows(list) {
   const ids = dailyIds() || [], left = dailyLeft();
   if (ids.length) studyRow(list, "review", "오늘의 복습", "수업 큐카드와 단어", left ? (ids.length - left.length) + " / " + ids.length : "완료", () => {
     const extra = !left || !left.length;
     go("review", {extra, ids: reviewQueue(extra)});
   });
-  if (D.noPod) return;
-  const ep = todayPod(), url = ep ? ep.link.url : podUrl(podSel());
-  studyRow(list, "pod", "오늘의 팟캐스트", ep ? ep.link.title : podSel().name, "", () => window.open(url, "_blank", "noopener"));
 }
 function baristaHero() {
   const box = el("section", "bu-hero"), done = store.get(`bandup-barista-${slug}`, {}).d === today();
