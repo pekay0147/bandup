@@ -1687,7 +1687,7 @@ function renderMockHist(app){
   const back=el("button","back","‹ 모의고사"); back.type="button"; back.onclick=()=>{ MH_OPEN=null; render(); }; app.append(back);
   pageHead(app,`${mhFmt(m)} 모의고사`,`답변 ${m.answers.length}개 · 내 녹음과 내가 한 말이에요`);
   const cm=mhComment(m); if(cm){ if(cm.comment){ const c=el("div","focus"); c.append(el("b",null,"선생님 코멘트"), el("p",null,cm.comment)); app.append(c); } if(String(cm.at)>store.get(recSeenKey(),"")) store.set(recSeenKey(),String(cm.at)); }
-  const SENT=mhSentSet(m), canSend=D.sendRec && !m.server && aiOn(); const pick=new Set();
+  const SENT=mhSentSet(m), canSend=false; const pick=new Set();
   let sendBar=null;
   if(canSend){ const can=m.answers.filter(a=>a.blob && !SENT.has(mhAKey(m,a)));
     sendBar=el("div","panel sendbar"); sendBar.append(el("b",null,"🎙️ 선생님께 녹음 보내기"));
@@ -1732,7 +1732,6 @@ function renderMock(app){
     const info=el("div","panel mockinfo");
     for(const [k,v] of [["Part 1","주제 3개 · 질문 12개 (4~5분)"],["Part 2","큐카드 1장 · 준비 1분 + 말하기 2분"],["Part 3","Part 2 주제 심화 질문 5개 (4~5분)"]]){ const r=el("div","mrow2"); r.append(el("b",null,k), el("span",null,v)); info.append(r); }
     app.append(info);
-    if(D.sendRec && aiOn()) app.append(el("p","muted small","🎙️ 모의고사가 끝나면 원하는 답변을 골라 선생님께 보낼 수 있어요."));
     if(D.pub) pubStart(app); else {
     const st=el("button","btn primary vstart","모의고사 시작"); st.type="button"; st.onclick=()=>{ MT=buildMock(); render(); window.scrollTo(0,0); }; app.append(st); }
     if(D.partMock) partMockPanel(app); else if(D.p1Mock && P1Q) p1MockPanel(app);
@@ -1747,7 +1746,7 @@ function renderMock(app){
     const one=D.partMock && (MT.only || (MT.p1only&&1)), again=el("button","btn primary", one? `Part ${one} 하나 더 연습하기` : "새 모의고사 보기"); again.type="button"; again.onclick=()=>{ if(one>1) PMS[one]=null; MT= one===1? buildP1Mock(P1Q.topics.filter(t=>t.qs && t.qs.length)) : one? buildPart(one) : buildMock(); render(); window.scrollTo(0,0); };
     const bm=el("button","btn","내 모의고사 기록 보기"); bm.type="button"; bm.onclick=()=>{ const id=MT.id; MT=null; MH_OPEN=id; render(); window.scrollTo(0,0); };
     const home=el("button","btn","홈으로"); home.type="button"; home.onclick=()=>{ MT=null; go("home"); };
-    if(D.sendRec && aiOn()){ const sd=el("button","btn primary","🎙️ 선생님께 녹음 보내기"); sd.type="button"; sd.onclick=bm.onclick; e.append(sd,again,bm,home); } else
+    if(!one && !D.pub){ bm.classList.add("primary"); e.append(bm,home); } else
     if(D.pub){ pubDrop(); e.append(el("p","muted small","다음 모의고사는 내일 열려요. 오늘 틀린 문장은 큐카드에서 다시 연습해 보세요."), bm, home); } else e.append(again,bm,home); app.append(e); return;
   }
   app.append(lessonBar(()=>{ MT=null; endMock(); try{ speechSynthesis.cancel(); }catch(_){} render(); }, MT.i, S.length));

@@ -59,6 +59,10 @@ r('  const row=el("div","pchips ifilter");\n  for(const [k,l] of (mid?', '  if(p
 r('ideaFilter.p1="all"; ideaSetLast("p1",i);', 'ideaFilter.p1="all"; p1Cat="all"; ideaSetLast("p1",i);')
 r('if(openKey!==key && !ideaPass(ideaFilter.p1,n,tot)) return; shown++;', 'if(p1Cat!=="all" && p1CatOf(tp)!==p1Cat) return; shown++;')
 r('.then(r=>r.ok? r.json():null).catch(()=>null)));\n    if(s.grammar)', '.then(r=>r.ok? r.json():null).catch(()=>null)));\n    if(P2) P2=JSON.parse(timName(JSON.stringify(P2)));\n    if(s.grammar)')
+# 5-1) 선생님께 녹음 보내기 없음 (받아 둔 코멘트와 예전 첨삭은 계속 보여요). 모의고사 끝 화면은 버튼 두 개
+r('canSend=D.sendRec && !m.server && aiOn();', 'canSend=false;')
+r('    if(D.sendRec && aiOn()) app.append(el("p","muted small","🎙️ 모의고사가 끝나면 원하는 답변을 골라 선생님께 보낼 수 있어요."));\n', '')
+r('    if(D.sendRec && aiOn()){ const sd=el("button","btn primary","🎙️ 선생님께 녹음 보내기"); sd.type="button"; sd.onclick=bm.onclick; e.append(sd,again,bm,home); } else\n', '    if(!one && !D.pub){ bm.classList.add("primary"); e.append(bm,home); } else\n')
 # 6) 새 홈과 북마크 (cookiehyun 의 bandup-app 디자인). 파일이 없으면 예전 홈으로 만들어요.
 NEWHOME = os.path.exists("beta/eunsu_home.js")
 if NEWHOME:

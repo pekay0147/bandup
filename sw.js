@@ -1,5 +1,5 @@
 // Network first for everything (so updates show right away), cache as the offline fallback.
-const VERSION = "bandup-1798196979";
+const VERSION = "bandup-1798197423";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("bandup-") && k !== VERSION).map(k => caches.delete(k))))
