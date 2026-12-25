@@ -24,7 +24,7 @@ let srs={}, marks={}, days=[];
 let view={tab:/[?&]demo=1/.test(location.search)? "cards" : "home"};   // home | cards(deck?) | review | notes
 let deckState=null, reviewState=null, picked=null, flipped=false, noteFilter="전체", noteSession="all", cardMode="session", selSession=null, selPod=null, randCount=10, randKind="all";
 
-const READING_COUNT = 214;
+const READING_COUNT = 16;
 let readingPractice; // 리딩 연습 (학생 파일 "reading": true)
 /* ---------- boot ---------- */
 /* ---------- 학생 본인인증 ---------- */
@@ -338,8 +338,8 @@ function renderInner(){
   if(view.tab==="words") renderWords(app);
   if(view.tab==="reading" && D.reading){ /* 리딩 True / False / Not Given 연습 */
     const bk=el("button","back rd-home","‹ 홈"); bk.type="button"; bk.onclick=()=>go("home"); app.append(bk);
-    if(!readingPractice) readingPractice=createStudentReading({ el, store, slug, touchDay,
-      load: async()=>{ const r=await fetch("reading-214.json",{cache:"no-cache"}); if(!r.ok) throw new Error("Reading "+r.status); return r.json(); } });
+    if(!readingPractice) readingPractice=createReadingPractice({ el, store, slug:slug+"-free", touchDay,
+      load: async()=>{ const r=await fetch("beta/reading-free.json",{cache:"no-cache"}); if(!r.ok) throw new Error("Reading "+r.status); return r.json(); } });
     readingPractice.mount(app);
   }
   if(view.tab==="mock") renderMock(app);
@@ -4836,7 +4836,7 @@ function createReadingPractice({ el, store, slug, touchDay, load }) {
     return (record?.round || 0) === round && options.includes(record?.choice) ? record.choice : null;
   };
   const wrong = q => saved(q) && saved(q) !== q.answer;
-  const label = q => 'Cambridge IELTS ' + q.pack.book + ' · Test ' + q.pack.test + ' · Passage ' + q.pack.part + ' · Q' + q.no;
+  const label = q => '밴드업 연습 지문 · Q' + q.no;
   function shuffled(items, changeFirst = false) {
     const result = items.slice();
     for (let i = result.length - 1; i > 0; i--) {
@@ -4948,7 +4948,7 @@ function createReadingPractice({ el, store, slug, touchDay, load }) {
     else question();
   }
   function source(q) {
-    return el('p', 'rd-source', 'PDF 지문 ' + q.pages.join('·') + '쪽  ·  문제 ' + q.pack.questionPage + '쪽  ·  정답 ' + q.pack.keyPage + '쪽');
+    return '';
   }
   function excerpt(q, answered = false) {
     const article = el('div', 'rd-excerpt');
@@ -5117,8 +5117,7 @@ function createReadingPractice({ el, store, slug, touchDay, load }) {
       host.append(el('p', 'rd-sub', '리딩 지문을 불러오는 중…'));
       try {
         pending ||= load().then(data => {
-          if (!Array.isArray(data) || !data.every(p => Number.isInteger(p.book) &&
-              p.book >= 13 && p.book <= 20 && Array.isArray(p.questions))) {
+          if (!Array.isArray(data) || !data.every(p => p && Array.isArray(p.questions))) {
             throw new Error('Invalid Cambridge reading data');
           }
           // Progress is keyed by source, independently of shuffled position.
