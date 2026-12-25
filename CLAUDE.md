@@ -6,14 +6,14 @@
 
 | 화면 | 시작 파일 | 수정할 곳 |
 | --- | --- | --- |
-| [은수님 운영 앱](https://pekay0147.github.io/bandup/u/eunsu-c7g3/) | `u/eunsu-c7g3/index.html` | 공통 기능은 `src/app/*.js`와 `style.css`, 개인 설정은 시작 파일과 `data/students/eunsu-c7g3.json` |
+| [은수님 운영 앱](https://pekay0147.github.io/bandup/u/eunsu-c7g3/) | `u/eunsu-c7g3/index.html` | 공통 기능은 `src/app/*.js`와 `beta/eunsu_*`, 개인 설정은 시작 파일과 `data/students/eunsu-c7g3.json` |
 | [은수님 베타](https://pekay0147.github.io/bandup/u/eunsu-c7g3/beta/) | `u/eunsu-c7g3/beta/index.html` | `beta/eunsu_build.py`가 공통 코드와 `beta/eunsu_*.js`, `beta/eunsu_home.css`를 합쳐 `beta/eunsu-app.js`, 베타 HTML과 매니페스트를 생성 |
 | [공통 가입 및 로그인](https://pekay0147.github.io/bandup/start.html) | `start.html` | `BANDUP_START`, `startSharedApp`, `studentLogin`, `data/starter.json`과 Supabase의 `/access` |
 | 선생님 관리 | `rec.html` | 녹음, 학생 코드 및 목표 관리. [서버 안내](supabase/README.md) 참고 |
 
 앱은 두 갈래로 관리한다. **아이엘츠 수업 앱**은 이 저장소에 있고, 큐카드는 선생님이 수업 뒤 학생 파일에 직접 넣으며 학생마다 기능이 달라도 된다. **general 앱**은 `bandup-app`의 `integration/unified`에 있고, 큐카드는 모의고사에서 자동으로 생기며 모든 회원의 기능이 같아야 한다. 학생 자료를 general 저장소에 섞지 않는다.
 
-수업 앱(`group`이 `ielts`인 학생)은 `beta/eunsu_build.py`가 만드는 `lesson-app.js`와 `lesson-style.css`를 읽는다. 공통 기능은 `data/lesson.json`에서 켜고, 학생 파일에 같은 이름의 값을 적으면 그 학생에게만 다르게 적용된다. 수업 홈의 복습·바리스타는 `beta/eunsu_home.js`의 `lessonApp` 부분이다.
+수업 앱(`group`이 `ielts`인 학생과 은수님 운영 앱)은 `beta/eunsu_build.py`가 만드는 `lesson-app.js`와 `lesson-style.css`를 읽는다. 공통 기능은 `data/lesson.json`에서 켜고, 학생 파일에 같은 이름의 값을 적으면 그 학생에게만 다르게 적용된다. 수업 홈의 복습·바리스타는 `beta/eunsu_home.js`의 `lessonApp` 부분이다.
 
 `build_app.py`는 `src/app/*.js`를 파일명 순서로 합쳐 `app.js`를 만들고 `src/app/.built`에 결과를 기록한다. 소스와 생성물을 함께 커밋한다. 은수님 베타는 `beta/eunsu-app.js`를 읽는다. 생성 파일만 수정하면 다음 빌드에서 사라진다. `build_students.py`는 전체 학생 페이지를 다시 쓰므로 사용 시 개인별 스크립트 설정이 사라지지 않았는지 확인한다.
 
@@ -27,6 +27,7 @@
 - 리딩 자료는 공개 저장소의 JSON 배열이다. 각 묶음에 book, test, part, title, questionPage, keyPage와 questions가 있다. 문항에는 no, claim, passage, pages, answer, why, evidence가 있다. 원본 PDF는 실행에 필요 없다. 운영·베타 모두 214문항만 제공한다. 이전에 있던 자체 제작 16문항은 삭제했다.
 - 교재 13~20권과 Passage 1~3을 합쳐 무작위로 출제한다. 홈에 번호표를 두지 않는다. 문제 안에 출처를 표시한다. 답을 고른 뒤에만 노란색으로 근거를 표시한다. Not Given은 가장 가까운 관련 표현과 어떤 정보가 빠졌는지 설명한다.
 - 리딩 진도는 `bandup-reading-<slug>`, 순서는 `bandup-reading-order-<slug>`에 저장한다. 문항 ID는 `book.test.part.no`다. 같은 기기와 브라우저에서 은수님 운영·베타가 같은 기록을 읽는다. 다른 브라우저나 기기로 자동 복제되지 않는다. 예전 16문항 기록은 따로 둔다.
+- 은수님 운영 앱은 `lesson-app.js`를 쓰지만 시작 파일의 개인 설정은 그대로 둔다. 큐카드는 수업 회차 카드다. 모의고사 큐카드는 베타에만 있다.
 - 은수님 운영 홈은 `BANDUP_HOME`으로 오늘의 철자와 캡처 안내를 숨긴다. 하단 철자 탭은 유지한다. 오늘의 idiom은 한국 시간 자정마다 바뀌고 오른쪽에 한국어 뜻을 표시한다. 베타 홈의 구성은 별도다.
 - `BANDUP_VOCAB_CHOICES`는 단어장 퀴즈에서 정답과 유사한 보기를 고른다. `BANDUP_HIDE_ADD_IN_FORM`은 입력 중 중복된 직접 추가 버튼을 숨긴다.
 - `BANDUP_SENTENCES`와 `renderSentenceParser`는 문장 분리, 결과 재사용, 실패한 부분 재시도를 담당한다. `grClausePair`는 긴 복문이나 유효하지 않은 분석을 절별로 처리한다. 서버 한도와 대기열 동작은 `supabase/parse-*.test.mjs`로 확인한다.

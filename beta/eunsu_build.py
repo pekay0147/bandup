@@ -105,6 +105,9 @@ CSS = """.accard{background:var(--surface);border:1px solid var(--line);border-r
 """
 if NEWHOME: CSS += open("beta/eunsu_home.css").read()
 h = open("u/eunsu-c7g3/index.html").read()
+# 운영 앱도 수업 앱 코드를 쓰므로, 베타를 만들 때는 그 표시를 먼저 떼요
+h = h.replace("window.BANDUP_LESSON=true;\n", "").replace('src="lesson-app.js', 'src="app.js').replace('<link rel="stylesheet" href="lesson-style.css">\n', "")
+import re as _re; h = _re.sub(r'<link rel="stylesheet" href="lesson-style\.css\?v=\d+">\n', "", h)
 for a, b in [('<base href="../../">', '<base href="../../../">'), ("<title>강은수님", "<title>[베타] 강은수님"),
              ('u/eunsu-c7g3/manifest.webmanifest', 'u/eunsu-c7g3/beta/manifest.webmanifest'), ('title" content="밴드업"', 'title" content="밴드업 베타"'),
              ("</head>", '<style>.betab{font:700 11px/1 inherit;font-style:normal;font-size:11px;letter-spacing:0;background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:4px 8px;margin-left:8px;vertical-align:middle}\n'+CSS+'</style>\n</head>'),
@@ -121,9 +124,12 @@ if os.path.exists("data/lesson.json"):
     LINE = 'window.BANDUP_LESSON=true;window.BANDUP_HOME={dailyIdiomKST:true,hideDailySpelling:true};window.BANDUP_VOCAB_CHOICES=true;window.BANDUP_HIDE_ADD_IN_FORM=true;window.BANDUP_SENTENCES=true;'
     for f in sorted(glob.glob("data/students/*.json")):
         d = json.load(open(f)); u = f"u/{d['slug']}/index.html"
-        if d.get("group") != "ielts" or not os.path.exists(u): continue
+        own = d["slug"] == "eunsu-c7g3"   # 강은수님 운영 앱: 같은 코드, 시작 페이지 설정은 그대로
+        if (d.get("group") != "ielts" and not own) or not os.path.exists(u): continue
         h = open(u).read()
-        h = re.sub(r'<script>window\.BANDUP_SLUG="[^"]+";[^<]*</script>', f'<script>window.BANDUP_SLUG="{d["slug"]}";{LINE}</script>', h)
+        if own:
+            if "BANDUP_LESSON" not in h: h = h.replace('window.BANDUP_SLUG="eunsu-c7g3";\n', 'window.BANDUP_SLUG="eunsu-c7g3";\nwindow.BANDUP_LESSON=true;\n', 1)
+        else: h = re.sub(r'<script>window\.BANDUP_SLUG="[^"]+";[^<]*</script>', f'<script>window.BANDUP_SLUG="{d["slug"]}";{LINE}</script>', h)
         h = re.sub(r'src="(?:lesson-)?app\.js', 'src="lesson-app.js', h)
         if "lesson-style.css" not in h: h = h.replace("</head>", '<link rel="stylesheet" href="lesson-style.css">\n</head>', 1)
         assert h.count("lesson-app.js") == 1 and h.count("lesson-style.css") == 1 and "BANDUP_LESSON" in h, u

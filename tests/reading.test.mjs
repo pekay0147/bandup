@@ -29,7 +29,7 @@ test('214 unique reading questions, usable excerpts, answers and highlights', ()
 });
 
 for (const [entry, script] of [
-  ['u/eunsu-c7g3/index.html', 'app.js'],
+  ['u/eunsu-c7g3/index.html', 'lesson-app.js'],
   ['u/eunsu-c7g3/beta/index.html', 'beta/eunsu-app.js']
 ]) {
   test(entry + ' uses the shared reading bank and progress keys', () => {
