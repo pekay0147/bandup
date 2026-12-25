@@ -365,9 +365,6 @@ function grLoad(){ if(GR) return Promise.resolve(GR);
     return (GR=j); }); }
 const grText=c=>String(c.en||"")+"\n"+String(c.gram||"").replace(/<[^>]+>/g,"");
 function grFor(c){ if(!GR || !c) return []; const t=grText(c); return Object.values(GR.nodes).filter(n=>n.re && n.re.test(t)).slice(0,3); } // 이 카드와 이어지는 문법 페이지
-function grCards(n){ if(!n.re || !D) return []; const seen=new Set(), out=[];
-  for(const c of D.cards){ if(!c.en || seen.has(c.en) || !n.re.test(grText(c))) continue; seen.add(c.en); out.push(c); }
-  return out.sort((a,b)=>(b.mine?1:0)-(a.mine?1:0)).slice(0,6); }
 /* 예문 한 줄: "{S:I} {V:like} {O:coffee}." → 덩어리를 누르면 성분 이름이 나오고 그 페이지로 갈 수 있어요 */
 function grSentence(mark, ko, nav, open){
   const box=el("div","grex"+(open?" open":"")), line=el("p","grline"), info=el("div","grinfo"); let cur=null; info.hidden=true;
@@ -386,8 +383,6 @@ function grSentence(mark, ko, nav, open){
    가지를 누르면 지도는 그대로 두고 아래 창에서 내용이 열려요. 한 번 본 가지는 옅게 칠해져요. */
 const GR_COMP={subj:"S",verb:"V",obj:"O",comp:"C",mod:"M"};
 const grHome=id=>{ for(const c of GR.nodes[GR.root].kids) for(const g of (GR.nodes[c].groups||[])){ if(g[1].includes(id)) return {c,g,h:null}; const h=g[1].find(k=>(GR.nodes[k].hub||[]).includes(id)); if(h) return {c,g,h}; } return null; }; // 이 가지가 어느 성분 · 어느 묶음 · 어느 품사 안에 있는지
-function grExs(n,nav){ const bx=el("div","box grexs"); n.ex.forEach(([mk,ko])=>bx.append(grSentence(mk,ko,nav))); return bx; }
-function grCardBox(mine){ const bx=el("div","box grwrongs"); mine.forEach(c=>{ const r=el("div","grwrong"); if(c.mine) r.append(el("p","x","✕ "+c.mine)); r.append(el("p",c.mine?"o":"en",(c.mine?"✓ ":"")+c.en)); if(c.ko) r.append(el("p","why",c.ko)); bx.append(r); }); return bx; }
 /* 책 방식의 칸 하나: 규칙 한 줄 → 예문 · 틀린 말 · 낱말 목록 · 나란히 비교 */
 function grSec([title,rule,rows]){ const w=el("div","grsec"); const h=(tag,cls,html)=>{ const e=el(tag,cls); e.innerHTML=html; return e; };
   if(rule) w.append(h("p","grrule",rule));
@@ -456,20 +451,6 @@ function grRing(center, sats, tone, opt){
   const c=el(center.go? "button":"div","grctr"); if(center.go){ c.type="button"; c.onclick=center.go; c.setAttribute("aria-label",center.t+" · 한 단계 위로"); }
   if(center.up) c.append(el("small",null,center.up)); c.append(el("b",null,center.t)); st.append(c);
   const o0= opt.open!=null && opt.open>=0 && sats[opt.open] && sats[opt.open].kids? opt.open : -1; open=o0; place(want(o0)); if(o0>=0){ st.classList.add("bloomed","still"); bloom(o0); }
-  return st;
-}
-/* 가지 하나의 마인드맵: 가운데 가지 이름, 양옆으로 항목이 뻗어요 (항목 이름이 길어서 동그라미 대신 둥근 칸) */
-function grSpider(center, sats, tone){
-  const st=el("div","grsp"); st.dataset.r=tone; const svg=document.createElementNS("http://www.w3.org/2000/svg","svg"); svg.setAttribute("aria-hidden","true"); st.append(svg);
-  const L=el("div","grspc l"), R=el("div","grspc r"), half=Math.ceil(sats.length/2);
-  sats.forEach((s,i)=>{ const b=el("button","grnd"+(s.on?" on":"")+(s.ex?" ex":"")); b.type="button"; b.style.animationDelay=(i*30)+"ms"; b.append(el("span",null,s.t)); b.onclick=s.go; (i<half? L : R).append(b); });
-  const c=el("button","grctr"); c.type="button"; c.onclick=center.go; c.setAttribute("aria-label",center.t+" · 한 단계 위로"); c.append(el("small",null,center.up), el("b",null,center.t));
-  st.append(L,c,R);
-  const lines=()=>{ if(!document.body.contains(st)) return; const o=st.getBoundingClientRect(), cr=c.getBoundingClientRect(); svg.setAttribute("viewBox",`0 0 ${o.width} ${o.height}`); svg.textContent="";
-    const cx=cr.left-o.left+cr.width/2, cy=cr.top-o.top+cr.height/2;
-    st.querySelectorAll(".grnd").forEach(n=>{ const r=n.getBoundingClientRect(), left=n.parentNode===L, x=(left? r.right : r.left)-o.left, y=r.top-o.top+r.height/2, mx=(x+cx)/2;
-      const pth=document.createElementNS("http://www.w3.org/2000/svg","path"); pth.setAttribute("d",`M${cx} ${cy} C${mx} ${cy} ${mx} ${y} ${x} ${y}`); svg.append(pth); }); };
-  requestAnimationFrame(lines); setTimeout(lines,350);
   return st;
 }
 function renderGrammar(app){
