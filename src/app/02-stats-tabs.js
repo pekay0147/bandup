@@ -97,8 +97,8 @@ function renderInner(){
   if(view.tab==="words") renderWords(app);
   if(view.tab==="reading" && D.reading){ /* 리딩 True / False / Not Given 연습 */
     const bk=el("button","back rd-home","‹ 홈"); bk.type="button"; bk.onclick=()=>go("home"); app.append(bk);
-    if(!readingPractice) readingPractice=createStudentReading({ el, store, slug, touchDay,
-      load: async()=>{ const r=await fetch("reading-214.json",{cache:"no-cache"}); if(!r.ok) throw new Error("Reading "+r.status); return r.json(); } });
+    if(!readingPractice) readingPractice=createReadingPractice({ el, store, slug, touchDay,
+      load: async()=>{ const r=await fetch("reading-214.json?v=2",{cache:"no-cache"}); if(!r.ok) throw new Error("Reading "+r.status); return r.json(); } });
     readingPractice.mount(app);
   }
   if(view.tab==="mock") renderMock(app);

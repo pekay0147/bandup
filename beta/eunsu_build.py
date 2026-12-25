@@ -1,7 +1,8 @@
 """강은수님 베타 앱(u/eunsu-c7g3/beta/) 만들기: 지금 app.js + 베타 전용 기능 (모의고사 큐카드, 내 목표와 D-day, 공통 예문 해설).
 app.js 가 바뀌면 다시 돌려요: python3 beta/eunsu_build.py && sh bump.sh"""
-import subprocess, os, json
-os.chdir(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip())
+import os
+from pathlib import Path
+os.chdir(Path(__file__).resolve().parents[1])
 s = open("app.js").read()
 
 def r(a, b, n=1):
@@ -63,15 +64,7 @@ r('.then(r=>r.ok? r.json():null).catch(()=>null)));\n    if(s.grammar)', '.then(
 r('canSend=D.sendRec && !m.server && aiOn();', 'canSend=false;')
 r('    if(D.sendRec && aiOn()) app.append(el("p","muted small","🎙️ 모의고사가 끝나면 원하는 답변을 골라 선생님께 보낼 수 있어요."));\n', '')
 r('    if(D.sendRec && aiOn()){ const sd=el("button","btn primary","🎙️ 선생님께 녹음 보내기"); sd.type="button"; sd.onclick=bm.onclick; e.append(sd,again,bm,home); } else\n', '    if(!one && !D.pub){ bm.classList.add("primary"); e.append(bm,home); } else\n')
-# 5-2) 리딩: 코드 없이 열리는 직접 만든 지문 (beta/reading-free.json). 214문항으로 되돌리려면 이 묶음을 지우면 돼요 파일이 없으면 원래 리딩으로 만들어요.
-if os.path.exists("beta/reading-free.json"):
-    FREE = sum(len(p["questions"]) for p in json.load(open("beta/reading-free.json")))
-    r('const READING_COUNT = 214;', f'const READING_COUNT = {FREE};')
-    r('readingPractice=createStudentReading({ el, store, slug, touchDay,', 'readingPractice=createReadingPractice({ el, store, slug:slug+"-free", touchDay,')
-    r('fetch("reading-214.json",', 'fetch("beta/reading-free.json",')
-    r("Number.isInteger(p.book) &&\n              p.book >= 13 && p.book <= 20 && Array.isArray(p.questions)", "p && Array.isArray(p.questions)")
-    r("const label = q => 'Cambridge IELTS ' + q.pack.book + ' · Test ' + q.pack.test + ' · Passage ' + q.pack.part + ' · Q' + q.no;", "const label = q => '밴드업 연습 지문 · Q' + q.no;")
-    r("return el('p', 'rd-source', 'PDF 지문 ' + q.pages.join('·') + '쪽  ·  문제 ' + q.pack.questionPage + '쪽  ·  정답 ' + q.pack.keyPage + '쪽');", "return '';")
+# 리딩은 운영 앱과 같은 214문항과 진도를 사용합니다.
 # 6) 새 홈과 북마크 (cookiehyun 의 bandup-app 디자인). 파일이 없으면 예전 홈으로 만들어요.
 NEWHOME = os.path.exists("beta/eunsu_home.js")
 if NEWHOME:
