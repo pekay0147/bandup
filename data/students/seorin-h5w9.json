@@ -60,6 +60,11 @@
    "no": 11,
    "date": "2026-12-22",
    "title": "How to enjoy winter · A goal to achieve"
+  },
+  {
+   "no": 12,
+   "date": "2026-12-28",
+   "title": "AI voices · A gift someone liked"
   }
  ],
  "types": [
@@ -1975,6 +1980,132 @@
    "en": "Do you want to go to graduate school?",
    "hint": "'원하다'는 동사",
    "gram": "<em>want</em>는 동사라서 <em>Do you</em>. Are you want라고 하지 않아요. 대답도 I want to ~예요."
+  },
+  {
+   "id": "s12a1",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    12
+   ],
+   "ko": "처음 간호사로 일을 시작했을 때 힘들었어요.",
+   "en": "I had a hard time when I first started working as a nurse.",
+   "hint": "a hard time",
+   "gram": "<em>have a hard time</em> = 힘든 시간을 보내다. '시간이 있다'는 a 없이 have time이에요."
+  },
+  {
+   "id": "s12a2",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    12
+   ],
+   "ko": "저는 그 사람들이 저를 방해하는 게 싫어요.",
+   "en": "I don't like them to disturb me.",
+   "hint": "like + 사람 + to 동사",
+   "gram": "<em>like + 사람 + to 동사</em> = 그 사람이 ~하는 걸 좋아하다. to 뒤에는 동사원형이 와요."
+  },
+  {
+   "id": "s12a3",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    12
+   ],
+   "ko": "저희는 일할 때 액세서리를 착용할 수 없어요.",
+   "en": "We can't wear any jewellery at work.",
+   "hint": "wear",
+   "gram": "착용하는 건 <em>wear</em>. jewellery는 셀 수 없어서 s를 붙이지 않아요.",
+   "mine": "we don't have any jewellery"
+  },
+  {
+   "id": "s12a4",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    12
+   ],
+   "ko": "저희는 일을 처음부터 배울 필요가 없어요.",
+   "en": "We don't have to learn the ropes.",
+   "hint": "don't have to",
+   "gram": "<em>don't have to + 동사원형</em> = ~할 필요가 없다. learn the ropes는 일의 요령을 배우다예요.",
+   "mine": "we don't have learn the ropes"
+  },
+  {
+   "id": "s12a5",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    12
+   ],
+   "ko": "저희는 그냥 이 상황에 익숙해요.",
+   "en": "We are just used to this situation.",
+   "hint": "be used to",
+   "gram": "<em>be used to + 명사</em> = ~에 익숙하다. be동사를 빼면 안 돼요.",
+   "mine": "we just used to this situation"
+  },
+  {
+   "id": "s12a6",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    12
+   ],
+   "ko": "그분 기분을 좋게 해주고 싶었어요.",
+   "en": "I wanted to make her feel better.",
+   "hint": "make + 사람 + 동사",
+   "gram": "<em>make + 사람 + 동사원형</em> = 그 사람을 ~하게 하다. 지난 일이라서 wanted예요.",
+   "mine": "I want to make feel better for her"
+  },
+  {
+   "id": "s12a7",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    12
+   ],
+   "ko": "제 음식을 먹고 그분은 정말 감동해서 울었어요.",
+   "en": "When she ate my food, she was really touched and cried.",
+   "hint": "ate, was, cried",
+   "gram": "지난 일은 끝까지 과거형으로 써요. <em>ate, was touched, cried</em>.",
+   "mine": "when she eat my food"
+  },
+  {
+   "id": "s12a8",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    12
+   ],
+   "ko": "그래서 제가 아직도 그때를 기억해요.",
+   "en": "Those are the reasons why I still remember that time.",
+   "hint": "Those are the reasons why",
+   "gram": "<em>Those are the reasons why + 주어 + 동사</em> = 그런 이유들로 ~해요. are를 빼면 안 돼요.",
+   "mine": "Those reasons why"
+  },
+  {
+   "id": "s12a9",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    12
+   ],
+   "ko": "오염을 막으려면 손을 씻어야 해요.",
+   "en": "We have to wash our hands to prevent contamination.",
+   "hint": "contamination (명사)",
+   "gram": "<em>contamination</em>은 명사(오염), contaminate는 동사(오염시키다)예요. prevent 뒤라서 명사가 와요."
+  },
+  {
+   "id": "s12a10",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    12
+   ],
+   "ko": "더러운 손은 음식을 오염시킬 수 있어요.",
+   "en": "Dirty hands can contaminate food.",
+   "hint": "contaminate (동사)",
+   "gram": "can 뒤에는 동사원형이라서 <em>contaminate</em>예요."
   }
  ],
  "part1": [
@@ -2816,6 +2947,54 @@
    "ko": "발전, 진전",
    "ex": "I've made a lot of progress in English.",
    "s": 11
+  },
+  {
+   "w": "get used to",
+   "ko": "~에 익숙해지다",
+   "ex": "I got used to it.",
+   "s": 12
+  },
+  {
+   "w": "coriander",
+   "ko": "고수",
+   "ex": "I can't eat coriander.",
+   "s": 12
+  },
+  {
+   "w": "hard-wired",
+   "ko": "타고난, 뇌에 새겨진",
+   "ex": "Some habits are hard-wired.",
+   "s": 12
+  },
+  {
+   "w": "via",
+   "ko": "~을 통해, ~을 거쳐",
+   "ex": "I talk to my friends via text message.",
+   "s": 12
+  },
+  {
+   "w": "inherently",
+   "ko": "본질적으로",
+   "ex": "My job is inherently stressful.",
+   "s": 12
+  },
+  {
+   "w": "dodgy",
+   "ko": "수상한, 믿을 수 없는",
+   "ex": "I got a dodgy message yesterday.",
+   "s": 12
+  },
+  {
+   "w": "contaminate",
+   "ko": "오염시키다",
+   "ex": "Dirty hands can contaminate food.",
+   "s": 12
+  },
+  {
+   "w": "touched",
+   "ko": "감동한",
+   "ex": "She was really touched by my gift.",
+   "s": 12
   }
  ],
  "rvCards": [
