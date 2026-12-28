@@ -3177,5 +3177,6 @@
  "noP3Count": true,
  "vocQuiz": true,
  "p1Mock": true,
+ "reading": true,
  "gparse": true
 }
