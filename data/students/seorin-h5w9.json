@@ -1982,18 +1982,6 @@
    "gram": "<em>want</em>는 동사라서 <em>Do you</em>. Are you want라고 하지 않아요. 대답도 I want to ~예요."
   },
   {
-   "id": "s12a1",
-   "kind": "ko",
-   "type": "단어 선택",
-   "sessions": [
-    12
-   ],
-   "ko": "처음 간호사로 일을 시작했을 때 힘들었어요.",
-   "en": "I had a hard time when I first started working as a nurse.",
-   "hint": "a hard time",
-   "gram": "<em>have a hard time</em> = 힘든 시간을 보내다. '시간이 있다'는 a 없이 have time이에요."
-  },
-  {
    "id": "s12a2",
    "kind": "ko",
    "type": "문장 구조",
@@ -2056,19 +2044,6 @@
    "hint": "make + 사람 + 동사",
    "gram": "<em>make + 사람 + 동사원형</em> = 그 사람을 ~하게 하다. 지난 일이라서 wanted예요.",
    "mine": "I want to make feel better for her"
-  },
-  {
-   "id": "s12a7",
-   "kind": "ko",
-   "type": "동사·시제",
-   "sessions": [
-    12
-   ],
-   "ko": "제 음식을 먹고 그분은 정말 감동해서 울었어요.",
-   "en": "When she ate my food, she was really touched and cried.",
-   "hint": "ate, was, cried",
-   "gram": "지난 일은 끝까지 과거형으로 써요. <em>ate, was touched, cried</em>.",
-   "mine": "when she eat my food"
   },
   {
    "id": "s12a8",
