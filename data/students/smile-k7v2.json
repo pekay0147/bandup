@@ -661,5 +661,6 @@
  "p2rec": true,
  "sendRec": true,
  "vocQuiz": true,
+ "reading": true,
  "gparse": true
 }
