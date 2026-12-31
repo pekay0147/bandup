@@ -25,6 +25,11 @@
    "no": 4,
    "date": "2026-12-11",
    "title": "A skill · Is rejection good for us?"
+  },
+  {
+   "no": 5,
+   "date": "2026-12-30",
+   "title": "A school rule · New Year plans"
   }
  ],
  "types": [
@@ -432,6 +437,160 @@
    "en": "I'm not a very patient person, so I need more patience.",
    "hint": "patience",
    "gram": "<em>patient</em> = 참을성 있는 (형용사) / <em>patience</em> = 인내심 (명사)."
+  },
+  {
+   "id": "hj501",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    5
+   ],
+   "ko": "저는 일주일에 세 번 헬스장에 갈 계획이에요.",
+   "en": "I'm planning to go to the gym three times a week.",
+   "hint": "planning to",
+   "gram": "계획을 말할 때 = <em>I'm planning to</em> + 동사원형. 횟수는 <em>three times a week</em>."
+  },
+  {
+   "id": "hj502",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    5
+   ],
+   "ko": "저는 새 비타민을 먹기 시작할 거예요.",
+   "en": "I'm going to start taking a new vitamin.",
+   "hint": "taking",
+   "gram": "약·비타민을 먹다 = <em>take</em>. intake는 명사(섭취량)라서 동사로 쓰지 않아요.",
+   "mine": "I'm gonna intake new vitamin"
+  },
+  {
+   "id": "hj503",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    5
+   ],
+   "ko": "스터디 카페에 가는 건 조금 힘들어요.",
+   "en": "It is a little hard to go to a study cafe.",
+   "hint": "hard to",
+   "gram": "~하는 건 힘들다 = <em>It is hard to</em> + 동사원형. 주어 자리에 It을 꼭 넣어요.",
+   "mine": "I little bit hard go to study cafe"
+  },
+  {
+   "id": "hj504",
+   "kind": "ko",
+   "type": "관사·전치사",
+   "sessions": [
+    5
+   ],
+   "ko": "저는 일주일에 다섯 번쯤 카페에 가요.",
+   "en": "I go to a cafe about five times a week.",
+   "hint": "a cafe",
+   "gram": "셀 수 있는 명사 하나 앞에는 <em>a</em>. go to <em>a</em> cafe / go to cafes.",
+   "mine": "I often go to cafe"
+  },
+  {
+   "id": "hj505",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    5
+   ],
+   "ko": "그 카페는 우리 집 근처에 있어요.",
+   "en": "It is near my home.",
+   "hint": "near my home",
+   "gram": "위치를 말할 때는 <em>It is near</em> ~. is placed는 쓰지 않아요.",
+   "mine": "it is placed near my home"
+  },
+  {
+   "id": "hj506",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    5
+   ],
+   "ko": "저는 결정을 내리는 게 어려운 편이에요.",
+   "en": "I tend to find it hard to make decisions.",
+   "hint": "make decisions",
+   "gram": "결정하다 = <em>make a decision</em>. hardly는 '거의 ~않다'라서 hard와 뜻이 달라요.",
+   "mine": "I tent to decision hardly"
+  },
+  {
+   "id": "hj507",
+   "kind": "ko",
+   "type": "단어 선택",
+   "sessions": [
+    5
+   ],
+   "ko": "저는 유튜브에 시간을 많이 써요.",
+   "en": "I spend a lot of time on YouTube.",
+   "hint": "a lot of time",
+   "gram": "시간(time)은 셀 수 없어요. many times(여러 번)가 아니라 <em>a lot of time</em> / <em>much time</em>.",
+   "mine": "I spend many times"
+  },
+  {
+   "id": "hj508",
+   "kind": "ko",
+   "type": "문장 구조",
+   "sessions": [
+    5
+   ],
+   "ko": "저는 운전하는 것보다 옆에 타는 게 좋아요.",
+   "en": "I prefer to be a passenger.",
+   "hint": "to be a passenger",
+   "gram": "<em>prefer to</em> + 동사원형. 명사 앞에는 be동사가 필요해요: prefer to <em>be</em> a passenger.",
+   "mine": "I prefer to passenger"
+  },
+  {
+   "id": "hj509",
+   "kind": "ko",
+   "type": "품사",
+   "sessions": [
+    5
+   ],
+   "ko": "운전자는 책임감이 있어야 해요. 책임이 커요.",
+   "en": "Drivers have to be responsible. It's a big responsibility.",
+   "hint": "responsible",
+   "gram": "<em>responsible</em> = 책임감 있는 (형용사, be동사와 함께) / <em>responsibility</em> = 책임 (명사).",
+   "mine": "driver have to responsible"
+  },
+  {
+   "id": "hj510",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    5
+   ],
+   "ko": "사람들을 구경하는 게 재미있어요.",
+   "en": "It's fun to watch people.",
+   "hint": "It's fun to",
+   "gram": "재미있다 = <em>It's fun to</em> + 동사원형 / I enjoy -ing. I feel fun은 쓰지 않아요.",
+   "mine": "I feel fun watching people"
+  },
+  {
+   "id": "hj511",
+   "kind": "ko",
+   "type": "동사·시제",
+   "sessions": [
+    5
+   ],
+   "ko": "어렸을 때 규칙을 어기면 항상 벌을 받았어요.",
+   "en": "When I was a child, I always got punished when I broke the rules.",
+   "hint": "got punished",
+   "gram": "과거 이야기는 끝까지 과거로: <em>got</em> punished, <em>broke</em>. get + p.p. = ~당하다.",
+   "mine": "I always get punished"
+  },
+  {
+   "id": "hj512",
+   "kind": "ko",
+   "type": "표현",
+   "sessions": [
+    5
+   ],
+   "ko": "저는 청소기를 돌리고, 설거지하고, 쓰레기를 버려요.",
+   "en": "I do the vacuuming, wash the dishes and take the trash out.",
+   "hint": "do the vacuuming",
+   "gram": "집안일 표현: <em>do the vacuuming</em> / <em>wash the dishes</em> / <em>take the trash out</em>."
   }
  ],
  "part1": [],
