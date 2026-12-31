@@ -1,0 +1,68 @@
+
+/* Grammar questions */
+.gq-head {margin:14px 0 0; font-size:20px; font-weight:750; letter-spacing:-.02em}
+.gq-units, .gq-points {border:1px solid var(--line); border-radius:17px; background:var(--surface); overflow:hidden}
+.gq-unit {display:flex; align-items:center; gap:12px; width:100%; min-height:68px; padding:11px 14px; border:0; background:none; color:var(--ink); font:inherit; text-align:left; word-break:keep-all; cursor:pointer}
+.gq-unit+.gq-unit, .gq-points section+section {border-top:1px solid var(--line)}
+.gq-unit:focus-visible {outline-offset:-3px}
+.gq-unit:active {background:var(--sunk)}
+.gq-unit>svg {flex:none; width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.bu-icon.gq-tile {width:42px; height:42px; border-radius:12px; font-size:16px; font-weight:750; letter-spacing:-.02em}
+.gq-name {display:grid; flex:1; gap:2px; min-width:0}
+.gq-name b {font-size:16px; font-weight:700; line-height:1.35}
+.gq-name small {font-size:13px; color:var(--muted); line-height:1.4}
+.gq-count {flex:none; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
+.gq-count.full {color:var(--ls-ok); font-weight:650}
+.gq-top-unit {display:flex; align-items:center; gap:13px}
+.gq-top-unit .gq-tile {width:52px; height:52px; border-radius:15px; font-size:19px}
+.gq-top-unit b {font-size:25px; font-weight:760; letter-spacing:-.03em}
+.gq-sub {margin:10px 0 0; font-size:16px; font-weight:700}
+.gq-points section {display:grid; gap:4px; padding:14px 16px; word-break:keep-all}
+.gq-points b {font-size:16px; font-weight:700; line-height:1.4}
+.gq-points p {margin:0; font-size:14.5px; line-height:1.55; color:var(--muted)}
+.gq-points .gq-eg {color:var(--blue); font-weight:600}
+.gq-eg span {display:inline-block}
+.gq-sets {display:grid; grid-template-columns:repeat(5,1fr); gap:10px; justify-items:center}
+.gq-sets button {display:grid; place-items:center; width:100%; max-width:52px; aspect-ratio:1; padding:0; border:1px solid var(--line); border-radius:50%; background:var(--surface); color:var(--ink); font:650 15px var(--body); cursor:pointer}
+.gq-sets .done {border-color:transparent; background:var(--book-bg); color:var(--book-ink)}
+.gq-sets .next {border-color:transparent; background:#4052d9; color:#fff}
+.gq-sets svg {width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round}
+.gq-pair {white-space:nowrap}
+.gq-top {display:flex; align-items:center; gap:12px}
+.gq-seg {flex:1; display:flex; gap:4px}
+.gq-seg i {flex:1; height:5px; border-radius:5px; background:linear-gradient(90deg,var(--blue) var(--n),var(--line) 0)}
+.gq-stage {margin:0; font-size:14.5px; font-weight:700; color:var(--blue)}
+.gq-title {margin:0; font-size:22px; font-weight:760; line-height:1.4; letter-spacing:-.03em; word-break:keep-all}
+.gq-ask {justify-self:start; margin:0; padding:11px 15px; border-radius:17px 17px 17px 5px; background:var(--blue-soft); font-size:16.5px; font-weight:650; line-height:1.45}
+.gq-answer {margin:0; padding:14px 16px; background:var(--surface); border:1px solid var(--line); border-radius:17px 17px 5px 17px; font-size:18.5px; font-weight:500; line-height:2.1}
+.gq-answer button {padding:5px 1px; border:0; border-radius:7px; background:none; color:inherit; font:inherit; line-height:1.4; cursor:pointer}
+.gq-answer button:disabled {color:inherit; opacity:1; cursor:default}
+.gq-answer .on {background:var(--blue-soft); color:var(--blue); font-weight:700}
+.gq-answer ins {padding:4px 6px; border-radius:7px; background:var(--ls-ok-bg); color:var(--ls-ok); font-weight:700; text-decoration:none; box-decoration-break:clone; -webkit-box-decoration-break:clone}
+.gq-line-up {display:flex; flex-wrap:wrap; align-content:flex-start; gap:7px; min-height:124px; padding:14px; background:var(--surface); border:1px solid var(--line); border-radius:17px}
+.gq-line-up p {margin:4px 2px; color:var(--muted); font-size:15.5px}
+.gq-line-up button, .gq-words button {min-height:46px; padding:9px 14px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); font:600 17px var(--body); cursor:pointer}
+.gq-line-up button {border-color:transparent; background:var(--blue-soft)}
+.gq-words .used {border-color:transparent; background:var(--line); color:transparent; opacity:.6}
+.gq-note {margin:0; font-size:15px; color:var(--muted)}
+.gq-ko {font-size:21px; font-weight:720; line-height:1.45; letter-spacing:-.02em}
+.gq-speak {padding:24px 20px}
+.gq-speak .gq-line {padding-top:16px; border-top:1px solid var(--line)}
+.gq-card .gq-hear {justify-self:start; border-color:transparent; background:var(--blue-soft); color:var(--blue); font-size:15.5px}
+.gq-card {display:grid; gap:12px; padding:18px; background:var(--surface); border:1px solid var(--line); border-radius:17px; font-size:16px; line-height:1.6; word-break:keep-all}
+.gq-card p {margin:0}
+.gq-card small {font-size:14px; font-weight:650; color:var(--blue)}
+.gq-line {font-size:20px; font-weight:650; line-height:1.5; overflow-wrap:anywhere}
+.gq-line u {display:inline-block; min-width:62px; height:1.35em; margin:0 2px; border:2px solid var(--blue); border-radius:8px; background:var(--blue-soft); text-decoration:none; vertical-align:-.28em}
+.gq-line mark {padding:0 1px; background:linear-gradient(transparent 58%,var(--ls-mark) 58%); color:inherit}
+.gq-say {font-size:20px; font-weight:750; line-height:1.4}
+.gq-ex {padding-top:12px; border-top:1px solid var(--line)}
+.gq-card .gq-ex small {color:var(--muted); font-size:13.5px}
+.gq-options {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+.gq-card .gq-options button {min-height:54px; text-align:center; overflow-wrap:anywhere}
+.gq-words {display:flex; flex-wrap:wrap; gap:7px}
+.gq-card button {min-height:46px; padding:9px 13px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); font:600 17px var(--body); text-align:left; cursor:pointer}
+.gq-card button:active {border-color:var(--blue)}
+.gq-card .gq-why {padding-top:12px; border-top:1px solid var(--line)}
+.nt-page:has(.gq-stage) {display:grid; gap:12px}
+.nt-page .gq-stage {padding:0 4px}

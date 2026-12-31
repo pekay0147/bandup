@@ -1,0 +1,136 @@
+/* Same compact disclosure rows in Ideas, Bookmarks and the mock deck. */
+#app:has(> .bu-bm-tabs), #app:has(> .bu-study-list) {gap:12px!important; grid-template-columns:minmax(0,1fr)}
+main:has(.bu-ideas-head) {gap:0}
+main:has(.bu-ideas-head) .top {grid-area:1/1; justify-self:start; align-self:start; height:42px; padding:0; z-index:1}
+main:has(.bu-ideas-head) .brand {font-size:21px; font-weight:850; letter-spacing:-1px}
+main:has(.bu-ideas-head) .brand span {font-size:.74em; top:-.43em}
+main:has(.bu-ideas-head) #app {grid-area:1/1; min-width:0}
+.bu-ideas-head {display:flex; align-items:center; justify-content:space-between; padding-left:86px; min-height:42px}
+.bu-ideas-head h1 {border-left:1px solid var(--line); font-size:19px; line-height:1.17; padding-left:13px}
+.bu-saved-link,.bu-todo,.bu-check,.bu-fold-btn,.bu-star {
+  display:flex; align-items:center; font-family:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer
+}
+.bu-saved-link {gap:4px; min-height:42px; color:var(--blue); font-size:13px; font-weight:650}
+.bu-saved-link svg,.bu-fold-btn svg {width:17px; height:17px; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; fill:none; flex:none}
+.bu-progress {display:flex; align-items:center; gap:18px; margin-inline:2px; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums}
+.bu-progress>div {flex:1}
+.bu-progress b {color:var(--ink)}
+.bu-progress .bar {margin-top:6px; background:var(--line); height:5px; border-radius:6px}
+.bu-progress .bar i {border-radius:inherit}
+.bu-todo {font-size:13px; font-weight:600; gap:5px; min-height:38px}
+.bu-todo:before {content:""; width:16px; height:16px; border-radius:5px; border:1px solid var(--muted); line-height:15px}
+.bu-todo[aria-pressed=true] {color:var(--blue)}
+.bu-todo[aria-pressed=true]:before {content:"✓"; background:var(--blue); color:var(--on-color); border-color:var(--blue)}
+.bu-options {display:flex; gap:7px}
+.bu-options select {flex:1; min-width:0; height:38px; border:1px solid var(--line); border-radius:10px; padding:0 7px; background:var(--surface); color:var(--ink); font:550 13px var(--body); cursor:pointer}
+.bu-study-list {display:grid; gap:8px; grid-template-columns:minmax(0,1fr)}
+.bu-fold {min-width:0; background:var(--surface); border:1px solid var(--line); border-radius:15px; scroll-margin-top:8px}
+.bu-fold.bu-expanded {border-color:color-mix(in srgb,var(--blue) 62%,var(--line))}
+.bu-fold-row {display:flex; align-items:center; min-height:49px}
+.bu-check {justify-content:center; width:44px; flex:none; align-self:stretch}
+.bu-check span {width:20px; height:20px; display:grid; place-items:center; border:1.5px solid color-mix(in srgb,var(--muted) 75%,var(--line)); border-radius:50%; font-size:14px; line-height:1; font-weight:750}
+.bu-check[aria-pressed=true] span {background:var(--book-ink); color:var(--on-color); border-color:var(--book-ink)}
+.bu-fold-btn {align-self:stretch; flex:1; min-width:0; text-align:left; gap:10px; padding:7px 13px; min-height:46px}
+.bu-fold-btn:disabled {cursor:default; color:var(--muted)}
+.bu-check+.bu-fold-btn {padding-left:0}
+.bu-fold-btn svg {margin-left:auto; color:var(--muted); transform:rotate(90deg)}
+.bu-fold-btn[aria-expanded=true] svg {color:var(--blue); transform:rotate(-90deg)}
+.bu-fold-btn[aria-expanded=true] :is(strong,.bu-no) {color:var(--blue)}
+.bu-no,.bu-count {font-size:12px; font-variant-numeric:tabular-nums; color:var(--muted); font-weight:550; white-space:nowrap}
+.bu-fold-title {display:grid; flex:1; line-height:1.32; gap:1px; overflow-wrap:anywhere}
+.bu-fold-title strong {font-size:15px; font-weight:670; letter-spacing:-.025em}
+.bu-fold-title small {font-size:12px; font-weight:450; color:var(--muted)}
+.bu-fold-body {margin:0 13px; border-top:1px solid var(--line); padding-bottom:5px; min-width:0}
+.bu-question {display:flex; gap:7px; align-items:center; justify-content:space-between; min-height:44px}
+.bu-question+.bu-question {border-top:1px solid var(--line)}
+.an-open {flex:1; min-width:0; padding:9px 0; border:0; background:none; color:var(--ink); font:inherit; font-size:15px; line-height:1.43; text-align:left; overflow-wrap:anywhere; cursor:pointer}
+.an-open::after {content:"답안"; display:inline-block; margin-left:7px; padding:1px 7px; border-radius:6px; background:var(--blue-soft); color:var(--blue); font-size:12.5px; font-weight:650; vertical-align:1px}
+.an-open[aria-expanded=true] {font-weight:700}
+.an-open[aria-expanded=true]::after {content:"접기"}
+.an-panel {display:grid; gap:10px; margin:0 0 12px; padding:15px; border-radius:14px; background:var(--bg)}
+.an-panel+.bu-question {border-top:1px solid var(--line)}
+.an-label {font-size:14px; font-weight:700; color:var(--blue)}
+.an-label:not(:first-child) {margin-top:6px}
+.an-text {margin:0; font-size:17.5px; line-height:1.65; overflow-wrap:anywhere}
+.an-text mark {padding:0 1px; background:linear-gradient(transparent 58%,var(--ls-mark) 58%); color:inherit; font-weight:650}
+.an-hear {justify-self:start; min-height:44px; padding:8px 15px; border:0; border-radius:11px; background:var(--blue-soft); color:var(--blue); font:650 15px var(--body); cursor:pointer}
+.an-ko {font-size:15px; line-height:1.6}
+.an-ko summary {padding:6px 0; color:var(--muted); cursor:pointer}
+.an-ko p {margin:2px 0 0}
+.an-my {display:grid; gap:10px}
+.an-keys {display:flex; flex-wrap:wrap; gap:6px}
+.an-keys button {min-height:34px; padding:4px 11px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--ink); font:600 13px var(--body); text-align:left; cursor:pointer}
+.an-keys [aria-pressed=true] {border-color:var(--blue); background:var(--blue-soft); color:var(--blue)}
+.an-make {min-height:46px; border:0; border-radius:12px; background:var(--blue); color:#fff; font:700 15.5px var(--body); cursor:pointer}
+.an-make:disabled {opacity:.55; cursor:default}
+.an-status {margin:0; font-size:14px; color:var(--muted)}
+.an-ans {display:grid; gap:8px}
+.an-tools {display:flex; flex-wrap:wrap; gap:4px 18px}
+.an-edit {justify-self:start; min-height:44px; padding:0 2px; border:0; background:none; color:var(--blue); font:650 14px var(--body); cursor:pointer}
+.an-mine {width:100%; box-sizing:border-box; padding:11px 13px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); font:16px/1.55 var(--body); resize:vertical}
+.bu-question p,.bu-context {overflow-wrap:anywhere; margin:0; font-size:15px; line-height:1.43; padding:9px 0}
+.bu-context {color:var(--muted); font-size:13px; border-bottom:1px solid var(--line)}
+.bu-star,.bu-question .cstar {justify-content:center; font-size:22px; flex:none; width:44px; height:44px; color:var(--muted); margin:0 -10px 0 0; line-height:1; padding:0}
+.bu-star[aria-pressed=true],.bu-question .cstar[aria-pressed=true] {color:#e69c00}
+.bu-prompts {background:var(--bg); padding:11px 13px; margin:2px 0 7px; border-radius:10px; font-size:14px; line-height:1.55; word-break:keep-all; overflow-wrap:anywhere}
+.bu-prompts p {margin:4px 0}
+.bu-prompts ul {padding:0 0 0 17px; margin:5px 0 0}
+.bu-prompts ul+strong {display:block; margin-top:10px}
+.bu-prompts li+li {margin-top:4px}
+.bu-prompts li::marker {color:var(--blue)}
+.bu-fold-body .p1vbtn {margin:4px 0 7px; min-height:40px}
+.bu-folder>.bu-fold-body {margin-inline:9px; padding:7px 0 9px}
+.bu-folder>.bu-fold-body>.bu-study-list {gap:6px}
+.bu-folder .bu-fold {border-radius:11px}
+.bu-folder .bu-fold-btn {padding-block:5px}
+.bu-folder .bu-fold-row {min-height:45px}
+.bu-folder .bu-fold-title strong {font-size:14px}
+.bu-folder .bu-question p {font-size:14px; padding:6px 0}
+.bu-round>.bu-fold-body {margin:0 9px; padding-bottom:9px}
+.bu-round .accard {padding:10px 8px; min-height:176px; gap:8px; border:0; border-radius:10px; background:var(--surface)}
+.bu-round .accard.isback {min-height:0}
+.bu-round .acq {font-size:20px}
+.bu-round .acq.long {font-size:17px}
+.bu-round .acnav {margin:5px 0 0; font-size:13px; font-variant-numeric:tabular-nums}
+.bu-round .acnav .btn {padding:8px 12px; font-size:14px; min-height:42px}
+@media (max-width:360px) {
+  .bu-options select {padding-inline:4px; font-size:12px}
+  .bu-fold-btn {gap:7px; padding-right:9px}
+  .bu-fold-body {margin-inline:10px}
+  .bu-ideas-head {padding-left:78px}
+  .bu-ideas-head h1 {padding-left:10px; font-size:17px}
+}
+
+/* Speaking notes: the three parts of one mock, and the member's own recording */
+.acparts {display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:4px; padding:4px; margin-bottom:10px; border-radius:13px; background:var(--blue-soft)}
+.acparts button {min-height:40px; border:0; border-radius:10px; background:none; color:var(--muted); font:650 14px var(--body); cursor:pointer}
+.acparts button[aria-pressed=true] {background:var(--surface); color:var(--blue)}
+.acparts small {margin-left:5px; font-size:12px}
+.acvoice {display:block; width:100%; height:44px; margin:2px 0 6px}
+
+.an-open-to {display:flex; align-items:center; gap:8px; min-height:44px; font-size:14px; cursor:pointer}
+.an-open-to input {width:20px; height:20px; accent-color:var(--blue)}
+.an-share {display:grid; gap:8px; margin-top:6px; padding-top:12px; border-top:1px solid var(--line)}
+.an-members {display:grid; gap:8px}
+.an-member {padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--surface)}
+.an-member .an-text {margin:6px 0 0}
+.an-who {display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted)}
+.an-av {display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:color-mix(in srgb, var(--blue) 14%, transparent); color:var(--blue); font-weight:700; font-size:12px}
+.an-like {margin-left:auto; min-width:52px; min-height:36px; border:0; background:none; color:var(--muted); font:600 13px var(--body); cursor:pointer}
+.an-like[aria-pressed="true"] {color:var(--blue)}
+.an-lock {display:grid; gap:10px; padding:14px; border:1px dashed var(--line); border-radius:12px; text-align:center}
+.an-lock p {margin:0; font-size:14px; color:var(--muted)}
+.an-rec {display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px}
+.an-rec audio {width:100%; height:40px}
+.an-recbtn {min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--blue); font:650 14px var(--body); cursor:pointer}
+.an-recbtn.on {border-color:#d64545; color:#d64545}
+.an-open-to[hidden] {display:none}
+.mockinfo .vstart {margin-top:16px}
+.mk-notes {display:grid; gap:3px; margin:12px 2px 0; padding:0; list-style:none; font-size:13px; line-height:1.45; color:var(--muted)}
+.mk-notes li {padding-left:12px; position:relative}
+.mk-notes li::before {content:""; position:absolute; left:2px; top:.62em; width:4px; height:4px; border-radius:50%; background:currentColor; opacity:.55}
+.bu-cats {display:flex; flex-wrap:wrap; gap:6px}
+.bu-cats button {min-height:34px; padding:0 11px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--ink); font:550 13px var(--body); cursor:pointer}
+.bu-cats button span {margin-left:5px; font-size:11px; color:var(--muted)}
+.bu-cats button[aria-pressed="true"] {border-color:var(--blue); background:color-mix(in srgb, var(--blue) 10%, var(--surface)); color:var(--blue); font-weight:700}
+.bu-cats button[aria-pressed="true"] span {color:var(--blue)}

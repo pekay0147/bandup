@@ -757,5 +757,6 @@
  "sendRec": true,
  "vocQuiz": true,
  "reading": true,
- "gparse": true
+ "gparse": true,
+ "uni": true
 }

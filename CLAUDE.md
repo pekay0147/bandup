@@ -15,6 +15,8 @@
 
 수업 앱(`group`이 `ielts`인 학생과 은수님 운영 앱)은 `beta/eunsu_build.py`가 만드는 `lesson-app.js`와 `lesson-style.css`를 읽는다. 공통 기능은 `data/lesson.json`에서 켜고, 학생 파일에 같은 이름의 값을 적으면 그 학생에게만 다르게 적용된다. 수업 홈의 복습·바리스타는 `beta/eunsu_home.js`의 `lessonApp` 부분이다.
 
+unified 앱(`bandup-app`의 `integration/unified`)에서 가져온 기능은 `beta/uni/`에 있다. 그쪽 `pages/`의 파일을 그대로 복사한 것이고, `beta/eunsu_build.py`의 6-1 단계가 수업 앱 코드에 붙인다. 학생 파일에 `"uni": true`가 있는 사람에게만 보인다(지금은 서린님, 문현주님). 들어 있는 것은 리스닝 연습(Part 1·2), 필수 단어 500, 문법 공부하기(문법 탭), 오답 노트(리스닝·문법)다. 수업 앱의 `cards` 탭은 수업 큐카드라서 오답 노트는 `notes` 탭을 쓴다. 고칠 때는 unified 쪽을 고친 뒤 다시 복사하고, 연결 부분만 `beta/uni/glue.js`와 `glue.css`에서 고친다. 자료는 `data/listening-part1.json`, `data/listening-part2.json`, `data/essential.json`, `data/grammar-quiz.json`, 음성은 `audio/listen/`이다.
+
 `build_app.py`는 `src/app/*.js`를 파일명 순서로 합쳐 `app.js`를 만들고 `src/app/.built`에 결과를 기록한다. 소스와 생성물을 함께 커밋한다. 은수님 베타는 `beta/eunsu-app.js`를 읽는다. 생성 파일만 수정하면 다음 빌드에서 사라진다. `build_students.py`는 전체 학생 페이지를 다시 쓰므로 사용 시 개인별 스크립트 설정이 사라지지 않았는지 확인한다.
 
 ## 기능별 소스

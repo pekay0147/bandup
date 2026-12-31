@@ -287,7 +287,7 @@ function buildTabs(){
     nav.append(b);
   }
 }
-function go(tab, extra){ if(typeof endMock==="function") endMock(); if(tab!=="words" && typeof LD!=="undefined"){ LD=null; try{ speechSynthesis.cancel(); }catch(_){} } view={tab, ...(extra||{})}; flipped=false; picked=null; if(tab!=="cards") deckState=null; if(tab!=="review") reviewState=null; render(); window.scrollTo(0,0); }
+function go(tab, extra){ if(typeof listenLeave==="function") listenLeave(); if(typeof endMock==="function") endMock(); if(tab!=="words" && typeof LD!=="undefined"){ LD=null; try{ speechSynthesis.cancel(); }catch(_){} } view={tab, ...(extra||{})}; flipped=false; picked=null; if(tab!=="cards") deckState=null; if(tab!=="review") reviewState=null; render(); window.scrollTo(0,0); }
 function updateTabs(){
   document.querySelectorAll("#tabs button").forEach(b=>{ if(b.dataset.tab===view.tab) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   const dl=(typeof dailyLeft==="function")? dailyLeft() : null; const n= dl? dl.length : Math.min(dueCards().length,DAILY), bd=$("#dueBadge"); if(bd){ bd.textContent=String(n); bd.hidden=!n; }
@@ -329,9 +329,10 @@ function renderInner(){
   if(view.tab==="pubset" && D.pub) pubSet(app);
   if(view.tab==="bm") renderBmTab(app);
   if(view.tab==="barista") renderBarista(app);
-  if(view.tab==="gparse") renderParser(app);
+  if(view.tab==="gparse") (D.uni? renderGrammarStudy(app) : renderParser(app));
   if(view.tab==="idioms") renderIdioms(app);
-  if(view.tab==="vocab") renderVocab(app);
+  if(view.tab==="vocab") (D.uni? renderVocabBooks(app) : renderVocab(app));
+  if(D.uni){ if(view.tab==="listening") renderListening(app); if(view.tab==="notes") renderNotes(app); }
   if(view.tab==="transfer") renderTransfer(app);
   if(view.tab==="inbox") renderInbox(app);
   if(view.tab==="screens") renderScreens(app);
@@ -1185,7 +1186,8 @@ function renderHome(app) {
   const list = el("div", "bu-list");
   if (D.lessonApp) lessonRows(list);
   if (D.reading) studyRow(list, "reading", "리딩 연습", "True / False / Not Given", READING_COUNT + "문항");
-  studyRow(list, "vocab", "내 단어장", "단어와 퀴즈", vocAll().length + "개");
+  if (D.uni) uniRows(list);
+  studyRow(list, "vocab", D.uni ? "단어장" : "내 단어장", D.uni ? "필수 단어 500 · 내 단어장" : "단어와 퀴즈", vocAll().length + "개");
   studyRow(list, "bm", "북마크", "내가 저장한 큐카드 · 아이디어", (svCount() + savedCardCount()) + "개");
   study.append(el("h2", null, "학습"), list);
   home.append(study);
@@ -5008,6 +5010,1605 @@ if("serviceWorker" in navigator && location.protocol==="https:" && !/claude|clau
   navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 function startBackground(){ capPending(); inboxPull(); cloudBoot(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && Date.now()-inboxLast>3000) inboxPull(); }); window.addEventListener("bandup-open",()=>{ if(Date.now()-inboxLast>1500) inboxPull(); }); }
+/* ---------- unified 앱에서 가져온 기능 (D.uni) ---------- */
+// unified 앱의 기능을 수업 앱에서 돌리는 데 필요한 연결 부분이에요. (beta/eunsu_build.py 가 붙여요)
+let hearNow=null;
+// 듣기 단추: 한 번 더 누르면 멈춰요.
+function hearToggle(button,label,make){
+  const was=hearNow;
+  if(was){ hearNow=null; try{ was.audio.pause(); }catch(_){} was.button.textContent=was.label; if(was.button===button) return; }
+  const audio=make(); if(!audio) return;
+  button.textContent="■ 멈추기";
+  const mine={audio,button,label}; hearNow=mine;
+  const end=()=>{ if(hearNow!==mine){ off(); return; } if(!audio.paused && !audio.ended) return; off(); hearNow=null; button.textContent=label; };
+  const off=()=>{ audio.removeEventListener("ended",end); audio.removeEventListener("pause",end); };
+  audio.addEventListener("ended",end); audio.addEventListener("pause",end);
+}
+// 수업 앱에는 이용 횟수 제한과 회원 등급이 없어요.
+const entitlements=null, mockCap=()=>1, fullTestUnavailable=()=>false, readingTool=()=>null;
+function voiceWave(){
+  const wave=el("div","bu-wave"); wave.setAttribute("aria-hidden","true");
+  for(const h of [10,24,38,25,48,70,37,57,89,64,38,21,41,57,33,18,9]){ const bar=el("i"); bar.style.height=h+"%"; wave.append(bar); }
+  return wave;
+}
+// 홈의 학습 목록에 넣는 줄: 리스닝, 오답 노트 (문법 공부는 아래 문법 탭에 있어요)
+function uniRows(list){
+  if(!LISTEN) loadListening();
+  studyRow(list,"listening","리스닝 연습","Part 1 · Part 2", LISTEN? listenDone().length+" / "+LISTEN_COUNT : "");
+  const n=wrongList("l").length+wrongList("g").length;
+  studyRow(list,"notes","오답 노트","틀린 문제 다시 풀기",n? n+"문제" : "",()=>go("notes"));
+}
+Object.assign(homePaths,{
+  listening:"M4 14v-2a8 8 0 0 1 16 0v2 M3 14h5v7H3z M16 14h5v7h-5z",
+  notes:"M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4"
+});
+
+// Keep the pressed row in view when a longer section above it collapses.
+function studyRefresh(button) {
+  const top = button.getBoundingClientRect().top;
+  const focused = document.activeElement === button;
+  render();
+  const next = document.getElementById(button.id);
+  if (!next) return;
+  const shift = next.getBoundingClientRect().top - top;
+  if (shift) window.scrollBy(0, shift);
+  if (focused) next.focus({preventScroll:true});
+}
+
+function studyFold({id, title, subtitle, number, count, leading, open, disabled, toggle, fill}) {
+  const box = el("section", "bu-fold");
+  const row = el("div", "bu-fold-row");
+  const button = homeButton("bu-fold-btn", null, () => {
+    toggle(!open);
+    studyRefresh(button);
+  });
+  button.id = "bu-" + id;
+  button.disabled = !!disabled;
+  button.setAttribute("aria-expanded", String(open));
+  if (leading) row.append(leading);
+  if (number != null) button.append(el("span", "bu-no", String(number).padStart(2, "0")));
+  const text = el("span", "bu-fold-title");
+  text.append(el("strong", null, title));
+  if (subtitle) text.append(el("small", null, subtitle));
+  button.append(text);
+  if (count) button.append(el("span", "bu-count", count));
+  if (!disabled) button.append(homeIcon("next"));
+  row.append(button);
+  box.append(row);
+  if (open) {
+    box.classList.add("bu-expanded");
+    const body = el("div", "bu-fold-body");
+    fill(body);
+    box.append(body);
+  }
+  return box;
+}
+
+function studyList(app) {
+  const list = el("div", "bu-study-list");
+  app.append(list);
+  return list;
+}
+
+// Both saved idea prompts and standalone mock questions use the Part folders.
+function savedParts(app, groups, stateKey, fill) {
+  const list = studyList(app);
+  for (const {part, count, items} of groups) {
+    const box = studyFold({
+      id:stateKey + part, title:"Part " + part, count:count + "개",
+      open:count > 0 && view[stateKey] === part, disabled:!count,
+      toggle(on) {
+        view[stateKey] = on ? part : null;
+        view.savedTopic = undefined;
+      },
+      fill:body => fill(body, part, items)
+    });
+    box.classList.add("bu-folder");
+    list.append(box);
+  }
+}
+
+// One set a day: 5 spellings, 20 words, 3 reading questions, 1 listening unit and Speaking Part 1 (3 topics).
+// Each step is read from the normal study records, so study done outside the set counts too.
+const DAILY_READING = 3;
+const DAILY_STEPS = {
+  spell: {name:"철자", short:"철자", amount:() => "5개", tab:"words"},
+  vocab: {name:"단어장", short:"단어", amount:() => "퀴즈 10개", tab:"vocab"},
+  reading: {name:"리딩", short:"리딩", amount:() => dailyReadingGoal() + "문제", tab:"reading"},
+  listening: {name:"리스닝", short:"리스닝", amount:() => "1세트", tab:"listening"},
+  mock: {name:"스피킹", short:"스피킹", amount:() => "Part 1 · 주제 3개", tab:"mock"}
+};
+let dailyStep = null;                 // the step opened from the set, while its page is open
+const dailyKey = () => `bandup-daily-${slug}`;   // {date: 1} for each day the whole set was finished
+const localDay = time => {
+  const d = new Date(time);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+};
+// Members with a small daily reading allowance get a set they can finish.
+const dailyReadingGoal = () => Math.min(DAILY_READING, entitlements?.readingDaily ?? DAILY_READING);
+const dailyKeys = () => Object.keys(DAILY_STEPS).filter(key =>
+  key === "reading" ? D.reading && dailyReadingGoal() > 0 : key === "mock" ? mockCap() > 0 : true);
+
+// Today's result of one step: null, or the text to show beside it.
+function dailyResult(key) {
+  const day = today();
+  if (key === "spell") {
+    const s = store.get(`bandup-spell-${slug}`, {});
+    return s.day === day && s.cnt > 0 ? (s.hit == null ? "완료" : `${s.hit} / ${s.cnt}`) : null;
+  }
+  if (key === "vocab") {
+    const quiz = store.get(`bandup-dailyquiz-${slug}`, {});
+    return quiz.d === day ? `${quiz.n} / ${quiz.of}` : null;
+  }
+  if (key === "reading") {
+    const list = Object.values(store.get(`bandup-reading-${slug}`, {}) || {}).filter(x => x && localDay(x.at) === day);
+    if (list.length < dailyReadingGoal()) return null;
+    return list.every(x => typeof x.ok === "boolean") ? `${list.filter(x => x.ok).length} / ${list.length}` : "완료";
+  }
+  if (key === "listening") {
+    const list = Object.values(listenResults()).filter(x => x.at === day);
+    return list.length ? `${list.reduce((n, x) => n + x.n, 0)} / ${list.reduce((n, x) => n + x.of, 0)}` : null;
+  }
+  const mock = store.get(`bandup-mockday-${slug}`, {});
+  return (mock.d === day && mock.n > 0) || (fullTestUnavailable() && !pubSaved()) ? "완료" : null;
+}
+function dailyState() {
+  const steps = dailyKeys().map(key => ({key, ...DAILY_STEPS[key], result:dailyResult(key)}));
+  const left = steps.filter(x => !x.result);
+  return {steps, left, done:steps.length - left.length, next:left[0] || null};
+}
+
+function startDailyStep(key) {
+  if (key === "spell" && !spAll().length) return go("words");
+  dailyStep = key;
+  if (key === "spell") startDaily(store.get(`bandup-spell-${slug}`, {}).ok);
+  else if (key === "vocab") openEssential(dailyWordDay(), "quiz");
+  else if (key === "listening") go("listening", {pick:true});
+  else if (key === "mock") openMock();
+  else go("reading");
+}
+// The next new day of words. When all 25 are finished, the one studied longest ago.
+function dailyWordDay() {
+  const done = essentialDone();
+  return essentialNext() || +Object.keys(done).sort((a, b) => done[a] < done[b] ? -1 : done[a] > done[b] ? 1 : a - b)[0];
+}
+// The app decides what comes each day. Part 1 and Part 2 take turns, and Part 2 goes through its three kinds.
+const dailyNumber = () => {
+  const [y, m, d] = today().split("-").map(Number);
+  return Math.round(Date.UTC(y, m - 1, d) / 864e5);
+};
+const dailyListenKind = (n=dailyNumber()) => n % 2 ? ["mc", "match", "map"][(n - 1) / 2 % 3] : "form";
+const dailyListening = () => listenNext(listenOf(dailyListenKind()));
+// The word quiz asks for the meaning one day and for the English the next.
+const dailyQuizMode = () => dailyNumber() % 2 + 1;
+
+// Runs after every page is drawn and every answer. Remembers the days the whole set was finished.
+function dailyNote() {
+  if (!D || !D.pub || !slug) return;
+  if (dailyStep && view.tab !== DAILY_STEPS[dailyStep].tab) dailyStep = null;
+  const all = store.get(dailyKey(), {});
+  if (all[today()] || dailyState().next) return;
+  all[today()] = 1;
+  store.set(dailyKey(), all);
+}
+// The end of a step inside the set: try again, or go on to the next step.
+function dailyEnd(label, retry) {
+  const {steps, done, next} = dailyState(), box = el("div", "dy-end");
+  box.append(el("p", null, `하루 20분 ${done} / ${steps.length}`),
+    homeButton("btn primary", next ? `이어서 풀기 · ${next.short} ${next.amount()}` : "오늘 공부 끝 · 결과 보기", () => next ? startDailyStep(next.key) : go("daily")));
+  if (retry) box.append(homeButton("btn", label, retry));
+  return box;
+}
+
+const dailyCheck = () => homeIcon("ok", {ok:"m5 12.5 4.5 4.5L19 7.5"});
+// Home: the subjects open the whole set, the button goes straight to the next one.
+function dailyHero() {
+  const {steps, done, next} = dailyState(), box = el("section", "bu-hero"), line = homeButton("bu-duration", null, () => go("daily"));
+  steps.forEach((step, i) => line.append(i ? " · " : "", el("span", step.result ? next ? "done" : "" : step === next ? "next" : "", step.short)));
+  line.setAttribute("aria-label", `하루 20분, ${steps.length}개 중 ${done}개 완료. ${steps.map(x => x.short).join(", ")}. 누르면 전체 보기`);
+  box.append(voiceWave(), el("div", "bu-over", "IELTS DAILY"), el("h2", null, "하루 20분"), line,
+    homeButton("bu-start", !next ? "✓ 오늘 공부 완료" : done ? next.short + " 이어서 하기  →" : "시작하기  →", () => go("daily")));  // the list of today's five comes first; a step starts from there
+  return box;
+}
+
+function renderDaily(app) {
+  const {steps, done, next} = dailyState(), now = new Date();
+  app.append(homeButton("back", "‹ 홈", () => go("home")));
+  pageHead(app, "하루 20분", `${now.getMonth() + 1}월 ${now.getDate()}일 ${"일월화수목금토"[now.getDay()]}요일`);
+  const progress = el("div", "dy-progress"), label = el("div"), bar = el("div", "bar"), fill = el("i");
+  label.append(el("b", null, `${done} / ${steps.length}`), el("span", null, next ? `다음은 ${next.short}` : "오늘 할 일을 다 했어요"));
+  fill.style.width = done / steps.length * 100 + "%";
+  bar.append(fill);
+  progress.append(label, bar);
+  const list = el("div", "dy-list");
+  steps.forEach((step, i) => {
+    // Only the next step can be opened, so the set is always done in order.
+    const now = step === next, row = now ? homeButton("dy-step next", null, () => startDailyStep(step.key)) : el("div", "dy-step" + (step.result ? " done" : ""));
+    const no = el("span", "dy-no"), text = el("span", "dy-text");
+    no.append(step.result ? dailyCheck() : String(i + 1));
+    text.append(el("strong", null, step.name), el("small", null, step.amount()));
+    row.append(no, text, step.result ? el("span", "dy-result", step.result) : now ? el("span", "dy-start", done ? "이어서" : "시작") : "");
+    list.append(row);
+  });
+  app.append(progress, list);
+  if (next) app.append(el("p", "es-note", "매일 앱이 골라 줘요. 끝낸 것은 나갔다 와도 그대로 있어요."));
+  const days = store.get(dailyKey(), {}), first = addD(today(), -now.getDay());
+  const week = el("section", "dy-week"), grid = el("div");
+  week.append(el("b", null, "이번 주에 다 끝낸 날"));
+  [..."일월화수목금토"].forEach((name, i) => {
+    const day = addD(first, i), cell = el("span", day === today() ? "today" : ""), dot = el("i");
+    if (days[day]) { cell.classList.add("done"); dot.append(dailyCheck()); }
+    cell.append(dot, name);
+    cell.setAttribute("aria-label", name + "요일" + (days[day] ? " 완료" : ""));
+    grid.append(cell);
+  });
+  week.append(grid);
+  if (!next) week.append(el("small", null, "밤 12시가 지나면 새 세트가 열려요."));
+  app.append(week);
+}
+
+// Listening practice. One unit is one recording with all of its questions, graded together.
+// Part 1 is a conversation with 10 gaps to fill in. Part 2 is a talk, split by question type.
+// site/data/listening-part1.json and -part2.json are lists of units; the recording is audio/listen/<id>.mp3.
+const LISTEN_COUNT = 136;
+const LISTEN_KINDS = {
+  mc: {name:"객관식"},
+  match: {name:"짝 맞추기"},
+  map: {name:"지도"}
+};
+const LISTEN_LETTERS = "ABCDEFGH";
+let LISTEN = null, listenLoading = null, listenPart = 1, listenKind = "mc";
+let LSN = null;                       // the open unit: {unit, picks, done, url}
+let listenAudio = null, listenStop = 0, listenSpeed = 1, listenPaint = () => {};
+
+const listenKey = () => `bandup-listening2-${slug}`;
+const listenResults = () => store.get(listenKey(), {});   // {unit id: {n, of, at}} from the latest try
+const listenDone = () => Object.keys(listenResults()).length;
+const listenOf = kind => LISTEN.filter(u => u.type === kind);
+const listenIn = part => LISTEN.filter(u => (u.type === "form") === (part === 1));
+// Units left unfinished: {unit id: {picks, t: seconds played, at}}. Leaving in the middle loses nothing.
+const listenOpenKey = () => `bandup-listening2-open-${slug}`;
+const listenOpen = () => store.get(listenOpenKey(), {});
+function saveListenOpen(id, state) {
+  const all = listenOpen();
+  if (state) all[id] = state;
+  else if (all[id]) delete all[id];
+  else return;
+  store.set(listenOpenKey(), all);
+}
+function keepListenUnit() {
+  if (!LSN || LSN.done || LSN.unit.clips) return;
+  const picks = Object.fromEntries(Object.entries(LSN.picks).filter(([, x]) => x.length)), t = LSN.url && !LSN.from ? listenAudio.currentTime : LSN.from;
+  if (Object.keys(picks).length || t > 5) saveListenOpen(LSN.unit.id, {picks, t:Math.floor(t), at:Date.now()});
+}
+// One entry per thing to answer. "Choose TWO" is one entry with two marks.
+const listenItems = unit => unit.type === "form"
+  ? unit.qs.map(q => ({nos:[q.no], a:[q.a], any:[q.a, ...q.alt], ev:q.ev, why:q.why, trap:q.trap}))
+  : unit.groups.flatMap(g => g.type === "two"
+  ? [{nos:g.nos, a:g.a, ev:g.ev, why:g.why, trap:g.trap}]
+  : g.qs.map(q => ({nos:[q.no], a:[q.a], ev:q.ev, why:q.why, trap:q.trap})));
+const listenTotal = unit => listenItems(unit).reduce((n, x) => n + x.a.length, 0);
+// Written answers: capital letters, spaces, £ and the dot in a time make no difference. Spelling does.
+const listenPlain = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "").replace(/(\d)(?:am|pm|pounds)$/, "$1");
+const listenRight = (item, picks) => item.any
+  ? Number(item.any.some(x => listenPlain(x) === listenPlain((picks[item.nos[0]] || [])[0])))
+  : item.a.filter(x => (picks[item.nos[0]] || []).includes(x)).length;
+const listenScore = (unit, picks) => listenItems(unit).reduce((n, x) => n + listenRight(x, picks), 0);
+const listenTime = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+function listenPick(picks, key, value, max) {
+  const now = picks[key] || [];
+  picks[key] = now.includes(value) ? now.filter(x => x !== value)
+    : max === 1 ? [value] : now.length < max ? [...now, value] : [now[now.length - 1], value];
+}
+
+function loadListening() {
+  if (!listenLoading) listenLoading = Promise.all([1, 2].map(part => fetch(`data/listening-part${part}.json`, {cache:"no-cache"}).then(r => {
+    if (!r.ok) throw Error("http " + r.status);
+    return r.json();
+  }))).then(parts => { LISTEN = parts.flat(); }).catch(() => { listenLoading = null; return "failed"; })
+    .then(state => { if (["listening", "notes"].includes(view.tab)) { view.failed = state === "failed"; render(); } });
+}
+// Called before every page is drawn. Leaving a unit stops its recording.
+function listenLeave() {
+  if (!LSN) return;
+  // The notes page looks after its own question.
+  if (LSN.unit.clips ? view.tab === "notes" && (view.note || noteTab) === "listening" : view.tab === "listening" && view.unit === LSN.unit.id) return;
+  closeListenUnit();
+}
+function closeListenUnit() {
+  keepListenUnit();
+  listenAudio.pause();
+  listenAudio.removeAttribute("src");
+  if (LSN.url) URL.revokeObjectURL(LSN.url);
+  LSN = null;
+}
+const listenText = (tag, cls, text) => {
+  const x = el(tag, cls, text);
+  x.lang = "en";
+  return x;
+};
+function listenBack(app, label, extra) {
+  app.append(homeButton("back", "‹ " + label, () => {
+    go(extra === "home" ? "home" : "listening", extra === "home" ? {} : extra);
+    window.scrollTo(0, 0);
+  }));
+}
+function openListening(extra) {
+  go("listening", extra);
+  window.scrollTo(0, 0);
+}
+
+function renderListening(app) {
+  if (!LISTEN) {
+    listenBack(app, "홈", "home");
+    pageHead(app, "리스닝 연습");
+    if (view.failed) app.append(el("p", "muted small", "문제를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."),
+      homeButton("btn", "다시 불러오기", () => { view.failed = false; render(); }));
+    else {
+      app.append(el("p", "muted small", "문제를 불러오는 중…"));
+      loadListening();
+    }
+    return;
+  }
+  if (view.pick) view = {tab:"listening", unit:dailyListening().id};
+  const unit = view.unit && LISTEN.find(u => u.id === view.unit);
+  if (unit) renderListenUnit(app, unit);
+  else renderListenCards(app);
+}
+
+// Small pictures of what each kind of question looks like. Colours come from the card.
+function listenPicture(kind) {
+  const box = (x, y, w, h, cls) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h > 9 ? 7 : 3}" class="${cls}"/>`;
+  const text = (x, y, t, cls) => `<text x="${x}" y="${y}" class="${cls}">${t}</text>`;
+  let art = "";
+  if (kind === "mc") art = [52, 64, 42].map((w, i) => {
+    const y = 8 + i * 28, on = i === 1;
+    return box(8, y, 104, 23, on ? "c" : "p") + text(22, y + 16, "ABC"[i], on ? "l" : "d") + box(34, y + 9, w, 5, on ? "p" : "s");
+  }).join("");
+  if (kind === "match") art = '<path d="M42 19C66 19 58 77 82 77M42 48C62 48 60 19 82 19M42 77C64 77 58 48 82 48" class="w"/>' +
+    [20, 14, 18].map((w, i) => {
+      const y = 8 + i * 29;
+      return box(8, y, 34, 23, "p") + box(15, y + 9, w, 5, "s") + box(82, y, 30, 23, "c") + text(97, y + 16, "DBH"[i], "l");
+    }).join("");
+  if (kind === "map") art = '<path d="M62 92C60 70 66 56 61 8M6 54C30 46 80 60 114 51" class="r"/><ellipse cx="28" cy="25" rx="17" ry="10" class="s"/>' +
+    [[84, 18], [98, 14], [107, 26], [92, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.5" class="s"/>`).join("") +
+    [[30, 66, "A"], [76, 67, "B"], [36, 35, "C"], [72, 35, "D"]].map(([x, y, t]) => box(x, y, 19, 17, "o") + text(x + 9.5, y + 13, t, "d")).join("");
+  const holder = el("span", "ls-pic");
+  holder.setAttribute("aria-hidden", "true");
+  holder.innerHTML = `<svg viewBox="0 0 120 96">${art}</svg>`;
+  return holder;
+}
+function renderListenCards(app) {
+  if (view.part) listenPart = view.part;
+  listenBack(app, "홈", "home");
+  pageHead(app, "리스닝 연습");
+  const results = listenResults(), tabs = el("div", "bu-bm-tabs");
+  tabs.setAttribute("role", "group");
+  tabs.setAttribute("aria-label", "리스닝 파트");
+  for (const part of [1, 2]) {
+    const units = LISTEN.filter(u => (u.type === "form") === (part === 1));
+    const button = homeButton("", "Part " + part, () => { if (part !== listenPart) go("listening", {part}); });
+    button.append(el("small", null, `${units.filter(u => results[u.id]).length} / ${units.length}`));
+    button.setAttribute("aria-pressed", String(part === listenPart));
+    tabs.append(button);
+  }
+  app.append(tabs);
+  if (listenPart === 2) renderListenKinds(app);
+  renderListenRounds(app, listenOf(listenPart === 1 ? "form" : listenKind));
+}
+// Where a unit stands among the units of its own kind.
+function listenPlace(unit) {
+  const units = listenOf(unit.type), number = units.indexOf(unit) + 1, form = unit.type === "form";
+  return {part:form ? 1 : 2, units, number, name:form ? `Part 1 · ${number}회` : `Part 2 · ${LISTEN_KINDS[unit.type].name} ${number}번`};
+}
+// What to start next: the unit left half done, then the first new one, then one with mistakes.
+function listenNext(units) {
+  const open = listenOpen(), results = listenResults();
+  return units.filter(u => open[u.id]).sort((a, b) => open[b.id].at - open[a.id].at)[0] ||
+    units.find(u => !results[u.id]) || units.find(u => results[u.id].n < results[u.id].of) || units[0];
+}
+// Part 2: pick a kind of question by its small picture.
+function renderListenKinds(app) {
+  const results = listenResults(), row = el("div", "ls-kinds");
+  row.setAttribute("role", "group");
+  row.setAttribute("aria-label", "문제 유형");
+  for (const [kind, {name}] of Object.entries(LISTEN_KINDS)) {
+    const units = listenOf(kind), button = homeButton("ls-kind ls-" + kind, null, () => {
+      if (kind === listenKind) return;
+      listenKind = kind;
+      render();
+    });
+    button.append(listenPicture(kind), el("strong", null, name), el("small", null, `${units.filter(u => results[u.id]).length} / ${units.length}`));
+    button.setAttribute("aria-pressed", String(kind === listenKind));
+    row.append(button);
+  }
+  app.append(row);
+}
+// A round button for each unit. The ring fills up with the latest score.
+function renderListenRounds(app, units) {
+  const results = listenResults(), open = listenOpen(), next = listenNext(units), grid = el("div", "bu-rounds");
+  units.forEach((unit, i) => {
+    const x = results[unit.id], begun = !!open[unit.id];
+    grid.append(roundButton(i + 1, x ? x.n / x.of : null, {full:!!x && x.n === x.of, next:unit === next, begun},
+      `${i + 1}${unit.type === "form" ? "회" : "번"}, ` + (begun ? "푸는 중이에요" : x ? `${x.of}문제 중 ${x.n}개 정답` : "아직 안 풀었어요"), () => openListening({unit:unit.id})));
+  });
+  app.append(grid);
+}
+// Shared by the listening rounds and the days of essential words.
+function roundButton(text, score, state, label, action) {
+  const button = homeButton("bu-dot", null, action);
+  if (score != null && !state.next && !state.full) button.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.5"/>${score ? `<circle cx="24" cy="24" r="21.5" pathLength="100" stroke-dasharray="${score * 100} 200"/>` : ""}</svg>`;
+  button.append(el("b", null, String(text)));
+  for (const key of ["full", "next", "begun"]) button.classList.toggle(key, !!state[key]);
+  button.setAttribute("aria-label", label);
+  return button;
+}
+
+async function loadListenAudio(state) {
+  // The whole file is held in memory, so replaying one sentence works on every device.
+  let blob = null;
+  try {
+    const r = await fetch(`audio/listen/${state.unit.file || state.unit.id}.mp3`);
+    if (r.ok) blob = await r.blob();
+  } catch (_) { /* shown below */ }
+  if (LSN !== state) return;
+  state.failed = !blob;
+  if (blob) {
+    state.url = URL.createObjectURL(new Blob([blob], {type:"audio/mpeg"}));
+    listenAudio.src = state.url;
+    listenAudio.defaultPlaybackRate = listenAudio.playbackRate = listenSpeed;
+  }
+  listenPaint();
+}
+function listenPlay(at, until=0) {
+  if (!LSN.url) return;
+  LSN.queue = LSN.now = null;
+  if (at != null) listenAudio.currentTime = Math.max(0, at);
+  listenStop = until;
+  listenAudio.play().catch(() => toast("음성을 재생하지 못했어요. 다시 눌러 주세요.", false));
+}
+function startListenUnit(unit) {
+  if (!listenAudio) {
+    listenAudio = new Audio();
+    listenAudio.preload = "auto";
+    let kept = 0;
+    listenAudio.addEventListener("loadedmetadata", () => {
+      if (LSN && LSN.from) { listenAudio.currentTime = LSN.from; LSN.from = 0; }
+    });
+    listenAudio.addEventListener("timeupdate", () => {
+      if (Math.abs(listenAudio.currentTime - kept) > 5) { kept = listenAudio.currentTime; keepListenUnit(); }
+    });
+    window.addEventListener("pagehide", keepListenUnit);
+    for (const event of ["play", "pause", "timeupdate", "ended", "loadedmetadata"]) listenAudio.addEventListener(event, () => {
+      if (listenStop && listenAudio.currentTime >= listenStop) { listenStop = 0; if (!nextClip()) listenAudio.pause(); }
+      if (event === "ended") LSN && (LSN.queue = LSN.now = null);
+      listenPaint();
+    });
+  }
+  const before = listenOpen()[unit.id];
+  LSN = {unit, picks:before ? before.picks : {}, from:before ? before.t : 0, done:false, url:null, failed:false};
+  loadListenAudio(LSN);
+}
+function retryListenUnit() {
+  saveListenOpen(LSN.unit.id, null);
+  LSN.picks = {};
+  LSN.done = false;
+  listenStop = 0;
+  listenAudio.pause();
+  if (LSN.url) listenAudio.currentTime = 0;
+  render();
+  window.scrollTo(0, 0);
+}
+function gradeListenUnit() {
+  const {unit, picks} = LSN;
+  LSN.done = true;
+  LSN.from = 0;
+  listenAudio.pause();
+  if (unit.clips) {
+    LSN.queue = LSN.now = null;
+    listenStop = 0;
+    gradeWrongUnit();
+  } else {
+    saveListenOpen(unit.id, null);
+    const all = listenResults();
+    all[unit.id] = {n:listenScore(unit, picks), of:listenTotal(unit), at:today()};
+    store.set(listenKey(), all);
+    const at = Date.now();
+    for (const item of listenItems(unit)) if (listenRight(item, picks) < item.a.length) wrongAdd(`l:${unit.id}:${item.nos[0]}`, wrongMine(item, picks), at);
+  }
+  touchDay();
+  render();
+  window.scrollTo(0, 0);
+}
+
+function renderListenUnit(app, unit) {
+  if (!LSN || LSN.unit !== unit) startListenUnit(unit);
+  const {picks, done} = LSN, form = unit.type === "form", items = listenItems(unit), total = listenTotal(unit);
+  const clip = !!unit.clips, place = clip ? listenPlace(LISTEN.find(u => u.id === unit.file)) : listenPlace(unit), {part, units, number} = place;
+  const page = el("div", "ls-page");
+  app.append(page);
+  if (!clip) {
+  const top = el("div", "lbar ls-top");
+  top.append(homeButton("back", "‹ " + (dailyStep ? "하루 20분" : "Part " + part), () => dailyStep ? go("daily") : openListening({part})),
+    el("span", "lcount", form ? number + "회" : `${LISTEN_KINDS[unit.type].name} ${number}번`));
+  page.append(top);
+  }
+  if (!clip && LSN.from > 5 && !done) page.append(el("p", "es-note", `지난번에 듣던 ${listenTime(LSN.from)}부터 이어져요.`));
+  const refresh = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
+
+  if (done) {
+    const n = listenScore(unit, picks), box = el("section", "ls-box ls-score");
+    if (clip) {
+      const right = items.filter(x => listenRight(x, picks) === x.a.length).length;
+      box.append(el("b", "nt-answer", items.length > 1 ? `${items.length}개 중 ${right}개 맞았어요` : `${right ? "맞았어요" : "정답은"} · ${items[0].a.join(", ")}`));
+    } else box.append(el("small", null, place.name), el("b", null, `${n} / ${total}`),
+      el("p", null, n === total ? "다 맞았어요." : `틀린 ${total - n}문제는 오답 노트에 넣었어요.`));
+    page.append(box);
+    if (!clip && dailyStep) page.append(dailyEnd());
+  }
+  const box = el("section", "ls-box"), head = el("div");
+  if (clip) head.append(el("small", "nt-place", place.name));
+  if (!clip) head.append(listenText("h1", null, unit.qt));
+  if (!clip || form) head.append(listenText("p", "ls-inst", unit.inst));
+  if (head.firstChild) box.append(head);
+
+  const mark = (button, key, value, answers) => {
+    const on = (picks[key] || []).includes(value);
+    button.setAttribute("aria-pressed", String(on));
+    if (!done) return;
+    button.disabled = true;
+    if (answers.includes(value)) button.classList.add("right");
+    else if (on) button.classList.add("wrong");
+  };
+  const question = (no, text) => {
+    const p = listenText("p", "ls-q");
+    p.append(el("span", "ls-no", String(no)), el("span", null, text));
+    if (clip && !unit.whole && !done) p.append(clipButton(unit, parseInt(no)));
+    return p;
+  };
+  const choices = (holder, options, key, answers, max) => options.forEach((option, i) => {
+    const button = homeButton("ls-option", null, () => { listenPick(picks, key, LISTEN_LETTERS[i], max); refresh(); });
+    button.lang = "en";
+    button.append(el("i", null, LISTEN_LETTERS[i]), el("span", null, option));
+    mark(button, key, LISTEN_LETTERS[i], answers);
+    holder.append(button);
+  });
+  const why = no => listenWhy(unit, items.find(x => x.nos[0] === no));
+  if (form) box.append(listenNotes(unit, items, () => {
+    const button = page.querySelector(".ls-grade");
+    if (button) button.textContent = gradeLabel();
+  }));
+  else for (const g of unit.groups) {
+    if (g.type === "two") {
+      const part = el("div", "ls-item");
+      part.append(question(g.nos.join("–"), g.q));
+      choices(part, g.o, g.nos[0], g.a, 2);
+      if (done) part.append(why(g.nos[0]));
+      box.append(part);
+    } else if (g.type === "mc") for (const q of g.qs) {
+      const part = el("div", "ls-item");
+      part.append(question(q.no, q.q));
+      choices(part, q.o, q.no, [q.a], 1);
+      if (done) part.append(why(q.no));
+      box.append(part);
+    } else {
+      // A plan or a list of options stays above all of its questions, as in the test.
+      if (g.type === "map") {
+        const figure = el("div", "ls-plan");
+        figure.innerHTML = unit.map;
+        figure.prepend(listenText("p", null, unit.mapTitle));
+        box.append(figure);
+      } else {
+        const options = listenText("div", "ls-bank");
+        g.box.forEach((o, i) => {
+          const p = el("p");
+          p.append(el("b", null, LISTEN_LETTERS[i]), el("span", null, o));
+          options.append(p);
+        });
+        box.append(options);
+      }
+      const table = el("div", "ls-table");
+      for (const q of g.qs) {
+        const row = el("div", "ls-row" + (clip && !unit.whole ? " long" : g.letters.length < 5 ? " few" : g.qs.some(x => /\S{8}/.test(x.q)) ? " long" : ""));
+        row.style.setProperty("--n", g.letters.length);
+        row.append(question(q.no, q.q));
+        for (const letter of g.letters) {
+          const button = homeButton("", letter, () => { listenPick(picks, q.no, letter, 1); refresh(); });
+          button.setAttribute("aria-label", `${q.no}번 ${q.q} ${letter}`);
+          mark(button, q.no, letter, [q.a]);
+          row.append(button);
+        }
+        table.append(row);
+      }
+      box.append(table);
+      if (done) for (const q of g.qs) box.append(question(q.no, q.q), why(q.no));
+    }
+  }
+  page.append(box);
+
+  const gradeLabel = () => {
+    if (clip && !unit.whole) return "확인";
+    const answered = Object.values(picks).reduce((n, x) => n + x.length, 0);
+    return answered < total ? `채점하기 · ${answered} / ${total}` : "채점하기";
+  };
+  if (!done) page.append(homeButton("btn primary ls-grade", gradeLabel(), gradeListenUnit));
+  else if (!clip) {
+    const detail = el("details", "ls-box ls-script"), lines = listenText("div");
+    detail.append(el("summary", null, "전체 대본 보기"), lines);
+    unit.script.forEach(([who, text], i) => {
+      const line = homeButton(who === "S" || who === "T" ? "" : "guide", null, () => listenPlay(unit.tl[i][0] - .1));
+      if (form && unit.names[who]) line.append(el("small", null, unit.names[who]));
+      line.append(text);
+      line.dataset.line = i;
+      lines.append(line);
+    });
+    page.append(detail);
+    const results = listenResults(), next = units.find((u, i) => i >= number && !results[u.id]) || units.find(u => !results[u.id]);
+    if (dailyStep) page.append(dailyEnd("다시 풀기", retryListenUnit));
+    else {
+      if (next) page.append(homeButton("btn primary", form ? "다음 회차 풀기" : "다음 번호 풀기", () => openListening({unit:next.id})));
+      page.append(homeButton("btn", "다시 풀기", retryListenUnit));
+    }
+  }
+  const player = clip ? notePlayer(unit, page) : listenPlayer(unit, page);
+  if (clip) box.before(player);
+  else page.append(player);
+  listenPaint();
+}
+// Part 1: the notes with a box to type in at each gap, then one line per question after grading.
+function listenNotes(unit, items, changed) {
+  const wrap = el("div", "ls-notes"), notes = listenText("div", "ls-sheet"), {picks, done} = LSN;
+  notes.append(el("h2", null, unit.title));
+  for (const row of unit.rows) {
+    if (row.startsWith("## ")) { notes.append(el("h3", null, row.slice(3))); continue; }
+    const p = el("p"), gaps = [...row.matchAll(/\[(\d+)\]/g)].map(x => +x[1]);
+    row.split(/\[(\d+)\]/).forEach((bit, i) => {
+      if (i % 2 === 0) { p.append(bit); return; }
+      const no = +bit, item = items.find(x => x.nos[0] === no), mine = (picks[no] || [])[0] || "", gap = el("span", "ls-gap");
+      gap.append(el("b", null, bit));
+      if (done) {
+        const right = listenRight(item, picks);
+        if (!right && mine) gap.append(el("s", null, mine));
+        gap.append(el("span", right ? "right" : "wrong", right ? mine : item.a[0]));
+      } else {
+        const input = el("input");
+        Object.assign(input, {type:"text", value:mine, autocomplete:"off", spellcheck:false, maxLength:40});
+        for (const [k, v] of Object.entries({autocapitalize:"none", autocorrect:"off", enterkeyhint:"next", "aria-label":`${no}번 답`})) input.setAttribute(k, v);
+        input.oninput = () => { const v = input.value.trim(); if (v) picks[no] = [v]; else delete picks[no]; changed(); };
+        input.onchange = keepListenUnit;
+        input.onkeydown = e => {
+          if (e.key !== "Enter" || e.isComposing) return;
+          const all = [...notes.querySelectorAll("input")], next = all[all.indexOf(input) + 1];
+          if (next) next.focus(); else input.blur();
+        };
+        gap.append(input);
+      }
+      p.append(gap);
+    });
+    if (unit.clips && !unit.whole && !done && gaps.length) {
+      // The button stands before the sentence, so the sentence reads without a break.
+      const line = el("div", "nt-line");
+      line.append(rowPlay(unit, gaps), p);
+      notes.append(line);
+    } else notes.append(p);
+  }
+  wrap.append(notes);
+  if (done) for (const item of items) {
+    const right = listenRight(item, picks), detail = el("details", "ls-detail"), head = el("summary");
+    head.append(el("b", right ? "ls-good" : "ls-bad", right ? "맞음" : "틀림"), el("span", "ls-no", String(item.nos[0])), listenText("span", null, item.a[0]));
+    // After grading every row stays folded, in practice and in the wrong-answer notes alike; a row opens when tapped.
+    detail.append(head, listenWhy(unit, item));
+    wrap.append(detail);
+  }
+  return wrap;
+}
+// The answer, the trap, the reason and the sentences that prove it.
+function listenWhy(unit, item) {
+  const box = el("div", "ls-why"), right = listenRight(item, LSN.picks), answer = "정답 " + item.a.join(", ");
+  if (!item.any) box.append(el("b", right === item.a.length ? "ls-good" : "ls-bad",
+    right === item.a.length ? "맞았어요" : right ? "하나만 맞았어요 · " + answer : answer));
+  if (!unit.clips) {
+    if (item.trap) box.append(el("span", "ls-trap", "함정 · " + item.trap));
+    box.append(el("p", null, item.why));
+  }
+  const lines = unit.script.map((line, i) => [line, i]).filter(([line]) => line[2].some(n => item.nos.includes(n)));
+  const quote = listenText("p", "ls-quote");
+  for (const [[who, text]] of lines) {
+    if (item.any) quote.append(el("small", null, unit.names[who]));
+    let from = 0;
+    const hits = item.ev.map(e => [text.indexOf(e), e]).filter(h => h[0] >= 0).sort((a, b) => a[0] - b[0]);
+    for (const [at, e] of hits) {
+      if (at < from) continue;
+      quote.append(text.slice(from, at), el("mark", null, e));
+      from = at + e.length;
+    }
+    quote.append(text.slice(from) + " ");
+  }
+  const again = homeButton("ls-again", "▶ 이 부분 다시 듣기", () => hearToggle(again, "▶ 이 부분 다시 듣기", () => {
+    listenPlay(unit.tl[lines[0][1]][0] - .15, unit.tl[lines[lines.length - 1][1]][1] + .25);
+    return LSN.url ? listenAudio : null;
+  }));
+  box.append(quote, again);
+  return box;
+}
+const listenPlayIcon = state => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${{
+  pause:"M6 5h4v14H6zM14 5h4v14h-4z", retry:"M12 5V1L6.5 6.5 12 12V8a5 5 0 1 1-5 5H4a8 8 0 1 0 8-8z"}[state] || "M7 4.5v15l13-7.5z"}"/></svg>`;
+function listenPlayer(unit, page) {
+  const player = el("div", "ls-player"), inner = el("div"), row = el("div", "ls-controls");
+  const seek = el("input"), time = el("span", "ls-time");
+  Object.assign(seek, {type:"range", min:0, max:unit.len, step:.1, value:0});
+  seek.setAttribute("aria-label", "재생 위치");
+  seek.oninput = () => { listenStop = 0; if (LSN.url) listenAudio.currentTime = +seek.value; };
+  const skip = n => () => {
+    listenStop = 0;
+    if (LSN.url) listenAudio.currentTime = Math.max(0, Math.min(unit.len, listenAudio.currentTime + n));
+  };
+  const play = homeButton("ls-play", null, () => {
+    if (LSN.failed) { LSN.failed = false; listenPaint(); loadListenAudio(LSN); return; }
+    if (listenAudio.paused) listenPlay(null); else { listenStop = 0; listenAudio.pause(); }
+  });
+  const speed = homeButton("ls-speed", null, () => {
+    const all = [1, .85, .7];
+    listenSpeed = all[(all.indexOf(listenSpeed) + 1) % all.length];
+    listenAudio.defaultPlaybackRate = listenAudio.playbackRate = listenSpeed;
+    listenPaint();
+  });
+  row.append(time, homeButton("", "‹ 5초", skip(-5)), play, homeButton("", "5초 ›", skip(5)), speed);
+  inner.append(seek, row);
+  player.append(inner);
+  // Keep the player just above the phone keyboard while an answer is being typed.
+  const screen = window.visualViewport;
+  if (screen) {
+    const place = () => {
+      if (!player.isConnected) { screen.removeEventListener("resize", place); screen.removeEventListener("scroll", place); return; }
+      const hidden = Math.max(0, window.innerHeight - screen.height - screen.offsetTop);
+      player.style.bottom = hidden > 80 ? hidden + "px" : "";
+      player.classList.toggle("typing", hidden > 80);
+    };
+    screen.addEventListener("resize", place);
+    screen.addEventListener("scroll", place);
+  }
+  let shown = "";
+  listenPaint = () => {
+    if (!LSN || LSN.unit !== unit || !player.isConnected) return;
+    const at = LSN.url ? listenAudio.currentTime : 0, state = LSN.failed ? "retry" : !LSN.url ? "wait" : listenAudio.paused ? "play" : "pause";
+    seek.value = at;
+    time.textContent = LSN.failed ? "음성을 못 불러왔어요" : listenTime(at) + " / " + listenTime(unit.len);
+    speed.textContent = listenSpeed + "배";
+    speed.setAttribute("aria-label", "재생 속도 " + listenSpeed + "배");
+    if (shown !== state) {
+      shown = state;
+      play.disabled = state === "wait";
+      play.setAttribute("aria-label", {retry:"다시 불러오기", wait:"불러오는 중", play:"재생", pause:"멈춤"}[state]);
+      play.innerHTML = listenPlayIcon(state);
+    }
+    page.querySelectorAll("[data-line]").forEach(line => {
+      const [a, b] = unit.tl[line.dataset.line];
+      line.classList.toggle("now", at > 0 && at >= a && at < b);
+    });
+  };
+  return player;
+}
+
+// Notes on mistakes: reading, listening, grammar and the member's own speaking answers.
+// Every wrong answer goes in by itself. It leaves when the member answers it correctly and chooses to take it out.
+// {key: {mine, at}}. Keys: "r:<question id>", "l:<unit id>:<first question number>" and "g:<question id>".
+const wrongKey = () => `bandup-wrong-${slug}`;
+const wrongAll = () => store.get(wrongKey(), {});
+let noteTab = "reading";
+const NOTE_KINDS = {reading:"r", listening:"l", grammar:"g"};
+function wrongAdd(key, mine, at=Date.now()) {
+  store.set(wrongKey(), {...wrongAll(), [key]:{mine, at}});
+}
+// Takes notes out and returns them, so that a slip of the finger can be undone.
+function wrongTake(keys) {
+  const all = wrongAll(), taken = {};
+  for (const key of keys) if (all[key]) { taken[key] = all[key]; delete all[key]; }
+  store.set(wrongKey(), all);
+  return taken;
+}
+const wrongReturn = taken => store.set(wrongKey(), {...wrongAll(), ...taken});
+// Mistakes from one recording are studied together. A reading question has its own passage, so it stands alone.
+const wrongSetId = key => key.startsWith("l:") ? key.slice(0, key.lastIndexOf(":")) : key;
+function wrongSets(items) {
+  const sets = new Map();
+  for (const {key} of items) {
+    const id = wrongSetId(key);
+    if (!sets.has(id)) sets.set(id, []);
+    sets.get(id).push(key);
+  }
+  return [...sets].map(([id, keys]) => ({id, keys}));
+}
+// Notes of one subject, the latest first. Questions from one try stay in order: 13, then 15.
+function wrongList(kind) {
+  return Object.entries(wrongAll()).filter(([key]) => key.startsWith(kind + ":"))
+    .map(([key, note]) => ({key, ...note})).sort((a, b) => b.at - a.at || a.key.localeCompare(b.key, "en", {numeric:true}));
+}
+const noteSource = key => key.split(":");
+
+function renderNotes(app) {
+  if (view.note) noteTab = view.note;
+  // Opened from the menu: start with a subject that has mistakes. A tab chosen by hand stays, even when it is empty.
+  else if (noteTab !== "speaking" && !wrongList(NOTE_KINDS[noteTab]).length) {
+    noteTab = Object.keys(NOTE_KINDS).find(tab => (tab !== "reading" || D.uniReading) && (tab !== "grammar" || D.gparse) && wrongList(NOTE_KINDS[tab]).length) || noteTab;
+  }
+  view.note = noteTab;
+  if (noteTab === "reading" && !D.uniReading || noteTab === "grammar" && !D.gparse) noteTab = "listening";
+  app.append(homeButton("back", "‹ 홈", () => go("home")));
+  pageHead(app, "오답 노트");
+  const tabs = el("div", "bu-bm-tabs");
+  tabs.setAttribute("role", "group");
+  tabs.setAttribute("aria-label", "오답 노트 종류");
+  for (const [key, label, count] of [["reading", "리딩", wrongList("r").length], ["listening", "리스닝", wrongList("l").length], ["grammar", "문법", wrongList("g").length], ["speaking", "스피킹", MH && acCards().length]]) {
+    if (key === "speaking" && !D.askCards) continue;
+    if (key === "reading" && !D.uniReading || key === "grammar" && !D.gparse) continue;
+    const button = homeButton("", label, () => {
+      if (key === noteTab) return;
+      ACK = null;
+      ACBACK = false;
+      ACERR = "";
+      go("notes", {note:key});
+    });
+    if (count != null) button.append(el("small", null, String(count)));
+    button.setAttribute("aria-pressed", String(key === noteTab));
+    tabs.append(button);
+  }
+  app.append(tabs);
+  if (noteTab === "speaking") renderAskCards(app);
+  else if (noteTab === "reading") renderReadingNotes(app);
+  else if (noteTab === "grammar") renderGrammarNotes(app);
+  else renderListeningNotes(app);
+}
+function noteWait(app, retry) {
+  if (view.failed) app.append(el("p", "muted small", "문제를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."),
+    homeButton("btn", "다시 불러오기", () => { view.failed = false; render(); }));
+  else { app.append(el("p", "muted small", "문제를 불러오는 중…")); retry(); }
+}
+function renderReadingNotes(app) {
+  const reading = readingTool();
+  if (!reading.find) return noteWait(app, () => reading.prepare().then(() => "", () => "failed").then(state => {
+    if (view.tab !== "notes" || noteTab !== "reading") return;
+    view.failed = !!state;
+    render();
+  }));
+  const question = key => reading.find(noteSource(key)[1]);
+  noteStudy(app, "r", question, set => {
+    const q = question(set.id);
+    return [q.claim, q.pack.title];
+  }, (host, set) => reading.note(host, question(set.id), view.held, (choice, right) => {
+    view.held = {set, choice, right:right ? set.keys : []};
+    render();
+  }));
+}
+function renderGrammarNotes(app) {
+  if (!GRAMMAR) return noteWait(app, loadGrammar);
+  const find = key => grammarFind(noteSource(key)[1]);
+  noteStudy(app, "g", find, set => {
+    const {unit, stage, x} = find(set.id);
+    return [stage === 2 ? x.ko : x.s.replace("___", "____"), `${unit.name} · ${GRAMMAR_STAGES[stage]}`];
+  }, (host, set) => {
+    const {unit, stage, ask, x} = find(set.id), state = view.held || (view.ask ||= {});
+    host.append(el("p", "gq-stage", `${unit.name} · ${GRAMMAR_STAGES[stage]}`));
+    if (stage === 2) {
+      state.onDone = done => {
+        view.held = Object.assign(state, {set, right:done === "right" ? set.keys : []});
+        touchDay();
+      };
+      return grammarMakeStep(host, {x}, state);
+    }
+    if (ask) {
+      const p = el("p", "gq-ask", ask);
+      p.lang = "en";
+      host.append(p);
+    }
+    grammarQuestion(host, x, state, (picked, right) => {
+      view.held = {set, picked, right:right ? set.keys : []};
+      touchDay();
+      render();
+    }, true);
+  });
+}
+function renderListeningNotes(app) {
+  if (!LISTEN) return noteWait(app, loadListening);
+  noteStudy(app, "l", key => wrongUnit([key]), set => {
+    const unit = wrongUnit(set.keys);
+    return [unit.title || unit.mapTitle || unit.groups[0].q || unit.groups[0].qs[0].q, `${listenPlace(LISTEN.find(u => u.id === unit.file)).name} · ${unit.clips.map(x => x.nos.join("–") + "번").join(", ")}`];
+  }, (host, set) => {
+    const id = noteSource(set.id)[1];
+    if (LSN && (LSN.unit.file !== id || LSN.done && !view.held)) closeListenUnit();
+    // Changing between the wrong questions and all of them keeps the recording and the answers given so far.
+    if (LSN && !LSN.done && LSN.unit.whole !== !!LSN.whole) LSN.unit = LSN.whole ? wholeUnit(id) : wrongUnit(set.keys);
+    renderListenUnit(host, LSN ? LSN.unit : wrongUnit(set.keys));
+  });
+  if (LSN && !app.querySelector(".ls-page")) closeListenUnit();
+}
+// The page opens on a question, in a new order at every visit. The whole list has its own page.
+let noteFirst = "";
+function noteShuffle(ids, first) {
+  const order = vqShuffle(ids.filter(id => id !== first));
+  if (first) order.unshift(first);
+  else if (order.length > 1 && order[0] === noteFirst) order.push(order.shift());
+  noteFirst = order[0];
+  return order;
+}
+function noteStudy(app, kind, find, describe, draw) {
+  const {held, undo} = view, sets = wrongSets(wrongList(kind).filter(x => find(x.key)));
+  if (undo) {
+    const line = el("div", "nt-undo");
+    line.setAttribute("role", "status");
+    line.append(el("span", null, undo.list ? "삭제했어요." : "노트에서 뺐어요."), homeButton("", "되돌리기", () => { wrongReturn(undo.taken); go("notes", {note:noteTab, ...(undo.list ? {list:true} : {order:undo.order, at:undo.at})}); }));
+    app.append(line);
+  }
+  if (!sets.length) {
+    const box = el("div", "panel");
+    box.append(el("p", null, undo && !undo.list ? "틀린 문제를 모두 끝냈어요." : "틀린 문제가 없어요."), el("p", "muted small", "문제를 풀다가 틀리면 여기에 자동으로 들어와요."));
+    const [label, open] = {r:["리딩 문제 풀러 가기", () => go("reading")], l:["리스닝 문제 풀러 가기", () => go("listening")], g:["문법 문제 풀러 가기", () => go("gparse")]}[kind];
+    box.append(homeButton("btn primary", label, open));
+    app.append(box);
+    return;
+  }
+  if (view.list) return noteRows(app, sets, describe);
+  if (!view.order) { view.order = noteShuffle(sets.map(x => x.id)); view.at = 0; }
+  const {order, at} = view, set = held?.set || sets.find(x => x.id === order[at]);
+  // Past the last one, a new round starts in a new order.
+  const show = (i, extra) => go("notes", {note:noteTab, ...(order[i] ? {order, at:i} : {}), ...extra});
+  if (!set) return show(order.length);
+  const top = el("div", "nt-top");
+  const place = `${at + 1} / ${order.length}`;
+  // A recording can hold several mistakes, so both numbers are shown.
+  top.append(el("span", null, kind === "l" ? "" : place), homeButton("", "목록 보기", () => go("notes", {note:noteTab, list:true})));
+  app.append(top);
+  const host = el("div", "nt-page");
+  app.append(host);
+  draw(host, set);
+  if (held?.added) app.append(el("p", "es-note", `새로 틀린 ${held.added}개도 노트에 넣었어요.`));
+  if (held?.right.length) {
+    const all = held.right.length === set.keys.length;
+    app.append(homeButton("btn primary", all ? "이제 알아요, 빼기" : `맞힌 ${held.right.length}개 빼기`, () => {
+      const undo = {taken:wrongTake(held.right), order, at}, rest = all ? order.filter(id => id !== set.id) : order, next = all ? at : at + 1;
+      go("notes", {note:noteTab, undo, ...(rest[next] ? {order:rest, at:next} : {})});
+    }), homeButton("btn", "한 번 더 볼래요", () => show(at + 1)));
+  } else if (held) app.append(homeButton("btn primary", sets.length > 1 ? "다음 문제" : "다시 풀기", () => show(at + 1)));
+  else if (sets.length > 1) {
+    const move = el("div", "nt-move"), back = homeButton("", "‹ 이전", () => show(at - 1));
+    back.disabled = !at;
+    move.append(back, homeButton("", "다음 ›", () => show(at + 1)));
+    app.append(move);
+  }
+}
+// Every mistake, the latest first. A tap opens that question, and the others follow it.
+function noteRows(app, sets, describe) {
+  const top = el("div", "nt-top"), box = el("div", "panel nt-list"), ids = sets.map(x => x.id);
+  top.append(el("span", null, noteTab === "listening" ? `음성 ${sets.length}개 · 틀린 문제 ${sets.reduce((n, x) => n + x.keys.length, 0)}개` : `문제 ${sets.length}개`), homeButton("", "랜덤으로 풀기", () => go("notes", {note:noteTab})));
+  for (const set of sets) {
+    const [text, place] = describe(set), row = homeButton("nt-row", null, () => go("notes", {note:noteTab, order:noteShuffle(ids, set.id), at:0}));
+    const title = el("b", null, text), small = el("small", null, place);
+    title.lang = "en";
+    row.append(title, small);
+    const item = el("div", "nt-item"), out = homeButton("nt-out", null, () => {
+      const y = scrollY;
+      go("notes", {note:noteTab, list:true, undo:{taken:wrongTake(set.keys), list:true}});
+      window.scrollTo(0, y);
+    });
+    out.setAttribute("aria-label", text + " 삭제");
+    out.append(homeIcon("x", {x:"M6 6l12 12 M18 6 6 18"}));
+    item.append(row, out);
+    box.append(item);
+  }
+  app.append(top, box);
+}
+
+// A listening unit cut down to the questions answered wrong, with the parts of the recording that answer them.
+function wrongUnit(keys) {
+  const unit = LISTEN.find(u => u.id === noteSource(keys[0])[1]), wanted = keys.map(key => +noteSource(key)[2]).sort((a, b) => a - b);
+  if (!unit) return null;
+  const small = {...unit, id:"note:" + keys.join(), keys, file:unit.id, whole:false};
+  if (unit.type === "form") {
+    small.qs = unit.qs.filter(q => wanted.includes(q.no));
+    small.rows = [];
+    let title = null;
+    for (const row of unit.rows) {
+      if (row.startsWith("## ")) { title = row; continue; }
+      if (!wanted.some(no => row.includes(`[${no}]`))) continue;
+      if (title) small.rows.push(title);
+      title = null;
+      small.rows.push(row.replace(/\[(\d+)\]/g, (all, n) => wanted.includes(+n) ? all : unit.qs.find(q => q.no === +n).a));
+    }
+  } else small.groups = unit.groups.map(g => g.type === "two" ? wanted.includes(g.nos[0]) && g : {...g, qs:g.qs.filter(q => wanted.includes(q.no))})
+    .filter(g => g && (g.type === "two" || g.qs.length));
+  small.clips = unitClips(unit, small);
+  return small;
+}
+// The same unit with all of its questions, as in the test.
+function wholeUnit(id) {
+  const unit = LISTEN.find(u => u.id === id);
+  return {...unit, id:"note:all:" + id, keys:listenItems(unit).map(x => `l:${id}:${x.nos[0]}`), file:id, whole:true, clips:unitClips(unit, unit)};
+}
+const unitClips = (unit, part) => listenItems(part).map(({nos}) => {
+  const lines = unit.script.map((line, i) => i).filter(i => unit.script[i][2].includes(nos[0]));
+  return {nos, from:lines[0], at:clipStart(unit, lines[0]), end:unit.tl[lines[lines.length - 1]][1] + .3};
+});
+const clipStart = (unit, line) => Math.max(0, unit.tl[line][0] - .2);
+// Neighbouring parts are joined, so nothing is heard twice.
+function clipQueue(clips) {
+  const queue = [];
+  for (const {nos, at, end} of clips) {
+    const last = queue[queue.length - 1];
+    if (last && at <= last.end + 1) { last.end = Math.max(last.end, end); last.nos = [...last.nos, ...nos]; }
+    else queue.push({nos, at, end});
+  }
+  return queue;
+}
+function playClips(clips) {
+  if (!LSN.url) return;
+  LSN.queue = clipQueue(clips);
+  nextClip();
+  listenAudio.play().catch(() => toast("음성을 재생하지 못했어요. 다시 눌러 주세요.", false));
+}
+function nextClip() {
+  const clip = LSN && LSN.queue && LSN.queue.shift();
+  LSN && (LSN.now = clip || null);
+  if (!clip) return false;
+  listenAudio.currentTime = clip.at;
+  listenStop = clip.end;
+  return true;
+}
+// Between the wrong parts and the whole recording. The place in the whole recording is kept.
+function noteWhole(on) {
+  if (!!LSN.whole === on) return;
+  if (!on) LSN.wholeAt = listenAudio.currentTime;
+  listenAudio.pause();
+  LSN.whole = on;
+  LSN.queue = LSN.now = null;
+  listenStop = 0;
+  if (on && LSN.url) listenAudio.currentTime = LSN.wholeAt || 0;
+}
+// The player of the notes: the wrong parts in a row, one question at a time, or the whole recording.
+function notePlayer(unit, page) {
+  const box = el("div", "nt-player"), queue = clipQueue(unit.clips);
+  const play = homeButton("ls-play", null, () => {
+    if (LSN.failed) { LSN.failed = false; listenPaint(); loadListenAudio(LSN); }
+    else if (!listenAudio.paused) listenAudio.pause();
+    else if (LSN.whole) listenPlay(null);
+    else if (LSN.now) listenAudio.play();
+    else playClips(unit.clips);
+  });
+  const text = el("span"), title = el("strong");
+  text.append(title);
+  const modes = el("div", "nt-modes"), seek = el("input");
+  for (const [on, label] of [[false, "틀린 문제만"], [true, "전체 풀기"]]) modes.append(homeButton("", label, () => { noteWhole(on); render(); }));
+  modes.hidden = LSN.done;
+  Object.assign(seek, {type:"range", min:0, max:unit.len, step:.1, value:0});
+  seek.setAttribute("aria-label", "재생 위치");
+  seek.oninput = () => { listenStop = 0; if (LSN.url) listenAudio.currentTime = +seek.value; };
+  box.append(modes, play, text, seek);
+  let shown = "";
+  listenPaint = () => {
+    if (!LSN || LSN.unit !== unit || !box.isConnected) return;
+    const state = LSN.failed ? "retry" : !LSN.url ? "wait" : listenAudio.paused ? "play" : "pause", now = LSN.now?.nos || [];
+    const whole = !!LSN.whole, at = whole && LSN.url ? listenAudio.currentTime : 0;
+    [...modes.children].forEach((x, i) => x.setAttribute("aria-pressed", String(whole === !!i)));
+    seek.hidden = !whole;
+    seek.value = at;
+    title.textContent = LSN.failed ? "음성을 못 불러왔어요" : whole ? listenTime(at) + " / " + listenTime(unit.len) : now.length ? `${now.join(", ")}번 부분이에요` : unit.clips.length > 1 ? "틀린 부분만 이어서" : "이 문제 부분만";
+    page.querySelectorAll("[data-clip]").forEach(x => x.classList.toggle("on", state === "pause" && x.dataset.clip.split(" ").some(no => now.includes(+no))));
+    if (shown === state) return;
+    shown = state;
+    play.disabled = state === "wait";
+    play.setAttribute("aria-label", {retry:"다시 불러오기", wait:"불러오는 중", play:"재생", pause:"멈춤"}[state]);
+    play.innerHTML = listenPlayIcon(state);
+  };
+  return box;
+}
+// Beside each question. On a map the way is often described earlier, so the part before it can be added.
+function clipButton(unit, no) {
+  const clip = unit.clips.find(x => x.nos.includes(no)), holder = el("span", "nt-listen"), name = clip.nos.join("–");
+  const button = homeButton("nt-hear", "▶ 듣기", () => hearToggle(button, "▶ 듣기", () => { playClips([clip]); return LSN.url ? listenAudio : null; }));
+  button.dataset.clip = clip.nos[0];
+  button.setAttribute("aria-label", name + "번 부분 듣기");
+  if (unit.type === "map" && clip.from) {
+    const before = homeButton("nt-before", "앞부분부터", () => hearToggle(before, "앞부분부터", () => { playClips([{...clip, at:clipStart(unit, Math.max(0, clip.from - 3))}]); return LSN.url ? listenAudio : null; }));
+    before.setAttribute("aria-label", name + "번 앞부분부터 듣기");
+    holder.append(before);
+  }
+  holder.append(button);
+  return holder;
+}
+function rowPlay(unit, gaps) {
+  const button = homeButton("nt-rowplay", null, () => playClips(unit.clips.filter(x => gaps.includes(x.nos[0]))));
+  button.innerHTML = listenPlayIcon("play");
+  button.dataset.clip = gaps.join(" ");
+  button.setAttribute("aria-label", gaps.join(", ") + "번 부분 듣기");
+  return button;
+}
+function gradeWrongUnit() {
+  const {unit, picks} = LSN;
+  const id = "l:" + unit.file, mine = () => Object.keys(wrongAll()).filter(key => wrongSetId(key) === id), before = mine(), at = wrongAll()[before[0]]?.at;
+  const right = [];
+  for (const item of listenItems(unit)) {
+    const key = id + ":" + item.nos[0], noted = before.includes(key);
+    if (listenRight(item, picks) < item.a.length) { if (!noted) wrongAdd(key, wrongMine(item, picks), at); }
+    else if (noted) right.push(key);
+  }
+  const keys = mine();
+  view.held = {set:{id, keys}, right, added:keys.length - before.length};
+}
+const wrongMine = (item, picks) => (picks[item.nos[0]] || []).join(", ");
+
+// 500 essential words in file order, 20 a day. site/data/essential.json holds
+// [word, part of speech, meaning, phrase, phrase in Korean].
+const ESSENTIAL_SIZE = 20, ESSENTIAL_DAYS = 25;
+const essentialKey = () => `bandup-essential-${slug}`;
+let ESSENTIAL = null, essentialLoading = null;
+let essentialHide = false;
+const ESSENTIAL_QUIZ = 10;
+let essentialPick = null;             // {day, words} asked in the open quiz
+
+// {day: date finished}. A plain object so the existing record transfer merges it.
+const essentialDone = () => store.get(essentialKey(), {});
+const essentialCount = () => Object.keys(essentialDone()).length;
+function essentialNext() {
+  const done = essentialDone();
+  for (let day = 1; day <= ESSENTIAL_DAYS; day++) if (!done[day]) return day;
+  return null;
+}
+function essentialWords(day) {
+  return ESSENTIAL.slice((day - 1) * ESSENTIAL_SIZE, day * ESSENTIAL_SIZE);
+}
+function loadEssential() {
+  if (!essentialLoading) essentialLoading = Promise.all([
+    fetch("data/essential.json", {cache:"no-cache"}).then(r => {
+      if (!r.ok) throw Error("http " + r.status);
+      return r.json();
+    }),
+    loadDict()
+  ]).then(([rows]) => { ESSENTIAL = rows.map(([w, pos, ko, ex, exko]) => ({w, pos, ko, ex, exko})); })
+    .catch(() => { essentialLoading = null; return "failed"; })
+    .then(state => { if (view.tab === "vocab" && view.book !== "mine") { view.failed = state === "failed"; render(); } });
+}
+function openEssential(day, mode="list") {
+  VQ = null;
+  essentialHide = false;
+  go("vocab", {book:"essential", day, mode});
+}
+
+// The vocabulary page: the shared 500 words and the member's own words.
+function renderVocabBooks(app) {
+  const {day} = view, mine = view.book === "mine";
+  app.append(homeButton("back", dailyStep ? "‹ 하루 20분" : day ? "‹ 필수 단어" : "‹ 홈", () => {
+    vcAdd = false;
+    vcOcr = null;
+    dailyStep ? go("daily") : day ? go("vocab", {book:"essential"}) : go("home");
+  }));
+  pageHead(app, day ? "Day " + day : "단어장");
+  if (!day) {
+    const tabs = el("div", "bu-bm-tabs");
+    tabs.setAttribute("role", "group");
+    tabs.setAttribute("aria-label", "단어장 종류");
+    for (const [book, label, count] of [["essential", "필수 단어", 500], ["mine", "내 단어장", vocAll().length]]) {
+      const button = homeButton("", label, () => {
+        if ((book === "mine") === mine) return;
+        vcAdd = false;
+        vcOcr = vcState = VQ = null;
+        go("vocab", {book});
+      });
+      button.append(el("small", null, String(count)));
+      button.setAttribute("aria-pressed", String((book === "mine") === mine));
+      tabs.append(button);
+    }
+    app.append(tabs);
+  }
+  if (mine) renderVocab(app);
+  else renderEssential(app);
+}
+function renderEssential(app) {
+  const {day} = view;
+  if (!ESSENTIAL) {
+    if (view.failed) {
+      app.append(el("p", "muted small", "단어를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."),
+        homeButton("btn", "다시 불러오기", () => { view.failed = false; render(); }));
+      return;
+    }
+    app.append(el("p", "muted small", "단어를 불러오는 중…"));
+    loadEssential();
+    return;
+  }
+  if (day) renderEssentialDay(app, day);
+  else renderEssentialDays(app);
+}
+
+function renderEssentialDays(app) {
+  const done = essentialDone(), count = essentialCount(), next = essentialNext();
+  const progress = el("div", "bu-progress"), box = el("div");
+  const label = el("span");
+  label.append(el("b", null, String(count)), " / " + ESSENTIAL_DAYS + "일 완료");
+  const bar = el("div", "bar"), fill = el("i");
+  fill.style.width = count / ESSENTIAL_DAYS * 100 + "%";
+  bar.append(fill);
+  box.append(label, bar);
+  progress.append(box);
+  app.append(progress);
+  if (next) app.append(homeButton("btn primary", `Day ${next} ${count ? "이어서 공부하기" : "시작하기"}`, () => openEssential(next)));
+  else app.append(el("p", "es-note", "500개를 모두 끝냈어요. 날짜를 눌러 다시 볼 수 있어요."));
+  const grid = el("div", "bu-rounds");
+  for (let day = 1; day <= ESSENTIAL_DAYS; day++) {
+    const button = roundButton(day, null, {full:!!done[day], next:day === next}, `Day ${day}${done[day] ? " 완료" : ""}`, () => openEssential(day));
+    button.prepend(el("small", null, "Day"));
+    grid.append(button);
+  }
+  app.append(grid);
+}
+
+// One line per word. The phrase, part of speech and save button open below it.
+function essentialRow(word, id, saved) {
+  const row = el("div", "es-row"), line = el("div", "es-line");
+  const open = homeButton("es-open", null, () => {
+    const on = body.hidden;
+    body.hidden = !on;
+    row.classList.toggle("open", on);
+    open.setAttribute("aria-expanded", String(on));
+    if (on) touchDay();
+  });
+  open.setAttribute("aria-expanded", "false");
+  open.setAttribute("aria-controls", "es-" + id);
+  open.append(el("b", null, word.w), el("span", "es-ko" + (essentialHide ? " cover" : ""), word.ko), homeIcon("next"));
+  if (essentialHide) open.setAttribute("aria-label", word.w + " 뜻 보기");
+  line.append(speakBtn(word.w), open);
+
+  const body = el("div", "es-body");
+  body.id = "es-" + id;
+  body.hidden = true;
+  const phrase = el("p", "es-ex");
+  const stem = word.w.slice(0, /[ey]$/.test(word.w) ? -1 : undefined);
+  const hit = word.ex.match(new RegExp("\\b" + stem + "[a-z]*", "i"));
+  if (hit) phrase.append(word.ex.slice(0, hit.index), el("b", null, hit[0]), word.ex.slice(hit.index + hit[0].length));
+  else phrase.textContent = word.ex;
+  const add = homeButton("es-add", "", () => { vocAddKo(word.w, word.ko, word.ex, true); paint(true); });
+  const paint = on => {
+    add.textContent = on ? "담음" : "+ 내 단어장에 담기";
+    add.disabled = on;
+  };
+  paint(saved);
+  const foot = el("div", "es-foot");
+  foot.append(el("small", null, word.pos), add);
+  body.append(phrase, el("p", "es-exko", word.exko), foot);
+  row.append(line, body);
+  return row;
+}
+
+function renderEssentialDay(app, day) {
+  const words = essentialWords(day);
+  const tabs = el("div", "modeseg two");
+  tabs.setAttribute("role", "tablist");
+  for (const [mode, label] of [["list", "단어 보기"], ["quiz", "퀴즈"]]) {
+    const button = homeButton("", null, () => openEssential(day, mode));
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-selected", String(view.mode === mode));
+    button.append(el("b", null, label));
+    tabs.append(button);
+  }
+  if (!dailyStep) app.append(tabs);
+  if (view.mode === "quiz") return renderEssentialQuiz(app, day, words);
+
+  const hide = homeButton("bu-todo", "뜻 가리기", () => { essentialHide = !essentialHide; render(); });
+  hide.setAttribute("aria-pressed", String(essentialHide));
+  app.append(hide);
+  const saved = new Set(vocAll().map(x => String(x.w).toLowerCase()));
+  const list = el("div", "es-list");
+  words.forEach((word, i) => list.append(essentialRow(word, `${day}-${i}`, saved.has(word.w.toLowerCase()))));
+  app.append(list, homeButton("btn primary", `퀴즈 ${ESSENTIAL_QUIZ}개 풀기`, () => openEssential(day, "quiz")));
+}
+
+// Reuse the vocabulary quiz with 10 random words of the day, drawn again for every new quiz.
+// A day is finished once all of them, including retries, have been answered correctly.
+function renderEssentialQuiz(app, day, words) {
+  if (!VQ || essentialPick?.day !== day) essentialPick = {day, words:vqShuffle(words).slice(0, ESSENTIAL_QUIZ)};
+  vocQuiz(app, essentialPick.words);
+  if (!VQ || VQ.i < VQ.deck.length) return;
+  const passed = !VQ.wrong.length;
+  if (passed) {
+    const done = essentialDone();
+    if (!done[day] || dailyStep) { done[day] = today(); store.set(essentialKey(), done); }
+  }
+  // The daily set needs one full quiz. The first score of the day is kept.
+  const quizKey = `bandup-dailyquiz-${slug}`;
+  if (VQ.deck.length >= ESSENTIAL_QUIZ && store.get(quizKey, {}).d !== today())
+    store.set(quizKey, {d:today(), n:VQ.score, of:VQ.deck.length});
+  if (dailyStep) {
+    app.querySelector(".vqres .acts").remove();
+    app.append(dailyEnd(passed ? "다시 풀기" : "틀린 것만 다시 풀기", () => {
+      VQ = passed ? null : {...VQ, deck:vqShuffle(VQ.wrong), i:0, score:0, wrong:[], picked:null, opts:null};
+      render();
+      window.scrollTo(0, 0);
+    }));
+    return;
+  }
+  const box = el("div", "es-result");
+  box.append(el("p", null, passed ? `Day ${day} 완료!` : "틀린 단어까지 다 맞히면 완료돼요."));
+  if (passed && day < ESSENTIAL_DAYS) box.append(homeButton("btn", `Day ${day + 1} 보기`, () => openEssential(day + 1)));
+  app.append(box);
+}
+
+// Grammar practice. site/data/grammar-quiz.json is made from content/grammar.xlsx by grammar_sheet.py. In each unit's q
+// s has ___ and o lists four choices, the first one right.
+// "(...)" as an answer means that nothing goes there. w is the reason and e an example for speaking.
+let GRAMMAR = null, grammarLoading = null;
+let GRQ = null;                       // {unit, set, steps:[{stage, x}], at, right, state}
+const grammarKey = () => `bandup-grammarq-${slug}`;
+// {question id: 1 right, 0 wrong}, by the latest answer.
+const grammarDone = () => store.get(grammarKey(), {});
+// The notes hold three kinds: "prep-1" a choice, "prep.a3.1" the second blank of the fourth answer, "prep.m5" the sixth sentence.
+function grammarFind(id) {
+  const [, name, kind, at, blank] = /^([a-z]+)\.([am])(\d+)(?:\.(\d))?$/.exec(id) || [];
+  if (!name) {
+    const unit = GRAMMAR.find(u => u.q.some(q => q.id === id));
+    return unit && {unit, stage:0, x:unit.q.find(q => q.id === id)};
+  }
+  const unit = GRAMMAR.find(u => u.id === name), x = unit?.[kind === "a" ? "ans" : "make"][at];
+  if (!x) return null;
+  return kind === "a" ? {unit, stage:1, ask:x.q, x:grammarBlank(x, +blank)} : {unit, stage:2, x};
+}
+const grammarParts = x => x.a.split(/[{}]/).map((text, i) => i % 2 ? (([bad, good, other, why]) => ({bad, good, why, all:[good, ...other.split(",")]}))(text.split("|")) : text);
+// Only the sentence that holds one mistake of the answer, as a question with four choices.
+function grammarBlank(x, n) {
+  const parts = grammarParts(x), part = parts[n * 2 + 1];
+  const text = parts.map((p, i) => !(i % 2) ? p : i === n * 2 + 1 ? "___" : p.good).join("");
+  return {s:text.split(/(?<=[.!?])\s+/).find(s => s.includes("___")), o:[part.good, part.bad, ...part.all.slice(1)], w:part.why};
+}
+const grammarAnswer = q => q.o[0];
+const grammarNone = s => s.startsWith("(");
+function loadGrammar() {
+  if (!grammarLoading) grammarLoading = fetch("data/grammar-quiz.json", {cache:"no-cache"}).then(r => {
+    if (!r.ok) throw Error("http " + r.status);
+    return r.json();
+  }).then(units => { GRAMMAR = units; }).catch(() => { grammarLoading = null; return "failed"; })
+    .then(state => { if (["gparse", "notes"].includes(view.tab)) { view.failed = state === "failed"; render(); } });
+}
+// A set is four questions, one Part 1 answer to correct and two sentences to build.
+// Each list of a unit holds them in the order of its sets.
+const GRAMMAR_STAGES = ["고르기", "답변 고치기", "문장 만들기"];
+const grammarSetKey = () => `bandup-grammarset-${slug}`;
+// {"unit:set": date finished}
+const grammarSets = () => store.get(grammarSetKey(), {});
+const grammarSize = unit => unit.ans.length;
+const grammarLeft = unit => { const done = grammarSets(); return unit.ans.map((x, i) => i).filter(i => !done[`${unit.id}:${i}`]); };
+const grammarCount = unit => grammarSize(unit) - grammarLeft(unit).length;
+function grammarSteps(unit, set) {
+  return [["q", 4], ["ans", 1], ["make", 2]].flatMap(([key, n], stage) => unit[key].slice(set * n, set * n + n).map((x, i) => ({stage, x, id:stage ? `${unit.id}.${stage > 1 ? "m" : "a"}${set * n + i}` : x.id})));
+}
+function startGrammar(unit, set) {
+  if (set == null) {
+    const left = grammarLeft(unit);
+    set = left.length ? left[0] : Math.floor(Math.random() * grammarSize(unit));
+  }
+  GRQ = {unit, set, steps:grammarSteps(unit, set), at:0, right:0, noted:0, state:{}};
+  go("gparse", {quiz:true});
+}
+function renderGrammarStudy(app) {
+  if (!D.gparse) return go("home");
+  if (view.quiz) return renderGrammarQuiz(app);
+  if (view.unit) return renderGrammarUnit(app);
+  pageHead(app, "문법");
+  renderParser(app);
+  app.append(el("h2", "gq-head", "문법 공부하기"));
+  if (!GRAMMAR) return noteWait(app, loadGrammar);
+  const list = el("div", "gq-units");
+  for (const unit of GRAMMAR) {
+    const n = grammarCount(unit), size = grammarSize(unit), row = homeButton("gq-unit", null, () => openGrammar(unit));
+    row.append(grammarTile(unit), grammarName(unit.name, unit.about), el("span", n === size ? "gq-count full" : "gq-count", n === size ? "다 했어요" : n ? `${n} / ${size}` : ""), homeIcon("next"));
+    list.append(row);
+  }
+  app.append(list);
+}
+const openGrammar = unit => go("gparse", {unit:unit.id});
+// The same six colours as the list on the home page.
+const GRAMMAR_TONES = ["mock", "reading", "listening", "words", "vocab", "bm"];
+function grammarTile(unit) {
+  const tile = el("span", "bu-icon gq-tile bu-" + GRAMMAR_TONES[unit.tone], unit.sign);
+  tile.lang = "en";
+  tile.setAttribute("aria-hidden", "true");
+  return tile;
+}
+function grammarName(name, small) {
+  const box = el("span", "gq-name");
+  box.append(el("b", null, name), el("small", null, small));
+  return box;
+}
+// One unit: the rules to read first, then its sets.
+function renderGrammarUnit(app) {
+  if (!GRAMMAR) return noteWait(app, loadGrammar);
+  const unit = GRAMMAR.find(u => u.id === view.unit);
+  if (!unit) return go("gparse");
+  const size = grammarSize(unit), left = grammarLeft(unit), head = el("header", "gq-top-unit"), points = el("div", "gq-points");
+  app.append(homeButton("back", "‹ 문법", () => go("gparse")));
+  const name = grammarName(unit.name, `${size - left.length} / ${size} 세트`);
+  name.firstChild.setAttribute("role", "heading");
+  name.firstChild.setAttribute("aria-level", "1");
+  head.append(grammarTile(unit), name);
+  app.append(head, el("h2", "gq-sub", "먼저 읽어 보세요"));
+  for (const point of unit.p.slice(0, view.all ? undefined : GRAMMAR_FIRST)) {
+    const box = el("section"), text = el("p", "gq-eg");
+    text.lang = "en";
+    point.e.forEach((x, i) => text.append(i ? " · " : "", el("span", null, x)));
+    box.append(el("b", null, point.t), el("p", null, point.r), text);
+    points.append(box);
+  }
+  app.append(points);
+  if (unit.p.length > GRAMMAR_FIRST) app.append(homeButton("btn", view.all ? "접기" : `${unit.p.length - GRAMMAR_FIRST}개 더 보기`, () => { view.all = !view.all; render(); }));
+  const sets = el("div", "gq-sets");
+  for (let i = 0; i < size; i++) {
+    const done = !left.includes(i), b = homeButton(done ? "done" : i === left[0] ? "next" : "", done ? null : String(i + 1), () => startGrammar(unit, i));
+    if (done) b.append(dailyCheck());
+    b.setAttribute("aria-label", `${i + 1}세트${done ? " 다시 풀기, 끝냄" : ""}`);
+    sets.append(b);
+  }
+  app.append(el("h2", "gq-sub", "문제 풀기"), sets, homeButton("btn primary", left.length ? `${left[0] + 1}세트 풀기` : "아무 세트나 다시 풀기", () => startGrammar(unit)));
+}
+const GRAMMAR_FIRST = 4;
+function renderGrammarQuiz(app) {
+  if (!GRQ) { view = {tab:"gparse"}; return render(); }
+  const {unit, set, steps, at, state} = GRQ, step = steps[at], stages = [...new Set(steps.map(x => x.stage))], now = step ? stages.indexOf(step.stage) : stages.length;
+  const top = el("div", "gq-top"), bar = el("div", "gq-seg");
+  for (const [i, stage] of stages.entries()) {
+    const all = steps.filter(x => x.stage === stage).length, done = steps.filter((x, k) => x.stage === stage && k < at).length, part = el("i");
+    part.style.setProperty("--n", done / all * 100 + "%");
+    bar.append(part);
+  }
+  top.append(homeButton("back", "‹ " + unit.name, () => openGrammar(unit)), bar);
+  app.append(top);
+  const next = () => {
+    GRQ.at++;
+    GRQ.state = {};
+    if (GRQ.at === steps.length) {
+      store.set(grammarSetKey(), {...grammarSets(), [`${unit.id}:${set}`]:today()});
+      touchDay();
+    }
+    render();
+    window.scrollTo(0, 0);
+  };
+  if (!step) {
+    const n = grammarCount(unit), box = el("section", "gq-card"), picks = steps.filter(x => !x.stage).length;
+    box.append(el("b", "gq-say", !grammarLeft(unit).length ? `${unit.name}, 다 끝냈어요` : `${unit.name} ${n}세트 끝냈어요`), el("p", null, `고르기 ${picks}문제 중 ${GRQ.right}개 맞았어요.` + (GRQ.noted ? ` 이번 세트에서 틀린 ${GRQ.noted}개는 오답 노트에 넣었어요.` : "")));
+    const after = grammarLeft(unit).length ? unit : GRAMMAR.find(u => grammarLeft(u).length);
+    app.append(box);
+    if (after) app.append(homeButton("btn primary", after === unit ? "다음 세트 풀기" : `${after.name} 시작하기`, () => startGrammar(after)));
+    app.append(homeButton("btn", `${unit.name} 설명 다시 보기`, () => openGrammar(unit)), homeButton("btn", "다른 문법 보기", () => go("gparse")));
+    return;
+  }
+  app.append(el("p", "gq-stage", (stages.length > 1 ? `${now + 1}단계 · ` : "") + GRAMMAR_STAGES[step.stage]));
+  if (step.stage === 0) {
+    grammarQuestion(app, step.x, state, (picked, right) => {
+      store.set(grammarKey(), {...grammarDone(), [step.x.id]:right ? 1 : 0});
+      if (right) GRQ.right++;
+      else grammarNoted(step.id, picked);
+      state.picked = picked;
+      render();
+    });
+    if (state.picked != null) app.append(homeButton("btn primary", "다음", next));
+  } else {
+    state.onDone ||= done => { if (done === "shown") grammarNoted(step.id, ""); };
+    [, grammarAnswerStep, grammarMakeStep][step.stage](app, step, state, next);
+  }
+}
+function grammarNoted(id, mine) {
+  wrongAdd("g:" + id, mine);
+  GRQ.noted++;
+}
+// A Part 1 answer with three mistakes: {shown|right|other,other|reason}. Tap a mistake, then choose the right words.
+function grammarAnswerStep(app, {x, id}, state, next) {
+  const parts = grammarParts(x);
+  const wrong = parts.map((p, i) => i).filter(i => i % 2), found = state.found ||= {}, left = wrong.filter(i => !(i in found));
+  const ask = el("p", "gq-ask", x.q), box = el("p", "gq-answer"), panel = el("section", "gq-card");
+  ask.lang = box.lang = "en";
+  const open = i => { state.open = i; state.order = i == null ? null : vqShuffle(parts[i].all); state.miss = i == null; state.last = null; render(); };
+  const words = (text, act, on) => text.split(/(\s+)/).forEach(w => {
+    if (!w) return;
+    // A full stop stays on the line of the word before it.
+    if (/^[.,?!]+$/.test(w) && box.lastChild?.tagName === "BUTTON") {
+      const pair = el("span", "gq-pair"), word = box.lastChild;
+      word.replaceWith(pair);
+      return pair.append(word, w);
+    }
+    if (/^\s+$/.test(w)) return box.append(" ");
+    const b = homeButton(on ? "on" : "", w, act);
+    b.disabled = !left.length;
+    box.append(b);
+  });
+  parts.forEach((p, i) => {
+    if (!(i % 2)) return words(p, () => open(null));
+    if (i in found) return box.append(el("ins", null, p.good));
+    words(p.bad, () => open(i), state.open === i);
+  });
+  app.append(el("h2", "gq-title", left.length ? "틀린 곳 3개를 찾아 고치세요" : "이제 완벽한 답변이에요"), ask, box);
+  panel.setAttribute("role", "status");
+  if (state.open != null) {
+    const options = el("div", "gq-options");
+    options.lang = "en";
+    for (const option of state.order) options.append(homeButton("", option, () => {
+      found[state.open] = option === parts[state.open].good;
+      if (!found[state.open]) grammarNoted(`${id}.${(state.open - 1) / 2}`, option);
+      Object.assign(state, {last:state.open, open:null});
+      render();
+    }));
+    panel.append(el("small", null, "어떻게 고칠까요?"), options);
+  } else if (state.last != null) panel.append(el("b", null, (found[state.last] ? "맞았어요 · " : "정답은 ") + parts[state.last].good), el("p", null, parts[state.last].why));
+  else panel.append(el("p", null, state.miss ? "그 단어는 맞아요. 다른 곳을 눌러 보세요." : "틀린 단어를 누르면 고칠 수 있어요."));
+  app.append(panel);
+  if (!left.length) app.append(homeButton("btn primary", "다음", next));
+  else if (state.open == null) app.append(homeButton("btn", `모르겠어요 · ${wrong.length - left.length} / ${wrong.length} 찾음`, () => open(left[0])));
+}
+const grammarSentence = s => s[0].toUpperCase() + s.slice(1) + ".";
+// A sentence from its Korean meaning, out of its own words and one that does not belong.
+function grammarMakeStep(app, {x}, state, next) {
+  const words = [...x.en.split(" "), x.x], put = state.put ||= [], order = state.order ||= vqShuffle(words.map((w, i) => i));
+  app.append(el("h2", "gq-title", x.ko));
+  if (state.done) {
+    const box = el("section", "gq-card"), line = el("p", "gq-line", grammarSentence(state.done === "right" ? put.map(i => words[i]).join(" ") : x.en));
+    line.lang = "en";
+    box.append(el("b", "gq-say", state.done === "right" ? "맞았어요" : "정답은 이거예요"), line, grammarHear(grammarSentence(x.en)));
+    app.append(box);
+    if (next) app.append(homeButton("btn primary", "다음", next));
+    return;
+  }
+  const line = el("div", "gq-line-up"), bank = el("div", "gq-words");
+  line.lang = bank.lang = "en";
+  for (const i of put) line.append(homeButton("", words[i], () => { put.splice(put.indexOf(i), 1); state.note = ""; render(); }));
+  if (!put.length) line.append(el("p", null, "아래 단어를 순서대로 누르세요."));
+  for (const i of order) {
+    const b = homeButton("", words[i], () => { put.push(i); state.note = ""; render(); });
+    if (put.includes(i)) { b.disabled = true; b.className = "used"; }
+    bank.append(b);
+  }
+  const note = el("p", "gq-note", state.note || "안 쓰는 단어가 하나 섞여 있어요.");
+  note.setAttribute("role", "status");
+  const check = homeButton("btn primary", "확인", () => {
+    const mine = put.map(i => words[i]).join(" ");
+    if (mine === x.en || (x.alt || []).includes(mine)) state.done = "right";
+    else if (state.tried) state.done = "shown";
+    else { state.tried = true; state.note = "아직 아니에요. 한 번만 더 해 보세요."; }
+    if (state.done) state.onDone?.(state.done);
+    render();
+  });
+  check.disabled = !put.length;
+  app.append(line, bank, note, check);
+}
+function grammarHear(text) {
+  const b = homeButton("gq-hear", "▶ 발음 듣기", () => hearToggle(b, "▶ 발음 듣기", () => { const before = spAudio; speak(text); return spAudio !== before ? spAudio : null; }));
+  return b;
+}
+// The corrected sentence, with the part that matters marked.
+function grammarFull(q) {
+  const p = el("p", "gq-line"), fix = grammarAnswer(q), [before, after] = q.s.split("___");
+  p.lang = "en";
+  if (grammarNone(fix)) p.append(before.trimEnd() + (/^[.?,]/.test(after) ? "" : " ") + after.trimStart());
+  else p.append(before, el("mark", null, fix), after);
+  return p;
+}
+// One question. `state.picked` is the answer already given; `brief` leaves the example out, as in the notes.
+function grammarQuestion(app, q, state, answered, brief) {
+  const box = el("section", "gq-card"), answer = grammarAnswer(q);
+  app.append(box);
+  if (state.picked != null) {
+    const right = state.picked === answer, say = grammarNone(answer) ? "아무것도 안 넣어요" : answer;
+    const head = el("b", "gq-say", (right ? "맞았어요 · " : "정답은 ") + say);
+    head.setAttribute("role", "status");
+    box.append(head, grammarFull(q));
+    if (brief) return box.append(el("p", "gq-why", q.w));
+    const example = el("div", "gq-ex"), text = el("p", null, q.e);
+    text.lang = "en";
+    example.append(el("small", null, "스피킹에서 이렇게 써요"), text);
+    box.append(el("p", null, q.w), example);
+    return;
+  }
+  const holder = el("div", "gq-options"), line = el("p", "gq-line"), [before, after] = q.s.split("___");
+  holder.lang = line.lang = "en";
+  line.append(before, el("u", null, " "), after);
+  box.append(el("small", null, "표시된 자리에 알맞은 것을 고르세요"), line);
+  state.order ||= vqShuffle(q.o);
+  for (const option of state.order) holder.append(homeButton("", option, () => answered(option, option === answer)));
+  box.append(holder);
+}
+
 (function autoUpdate(){
   const cur=((document.querySelector('script[src*="app.js?v="]')||{}).src||"").split("v=")[1]; if(!cur) return; let last=0; const day0=today();
   const check=()=>{ if(document.visibilityState!=="visible") return; if(MT || REC) return; /* 모의고사·녹음 중에는 새로고침하지 않아요 */ if(today()!==day0){ const a=document.activeElement; if(!(a && /INPUT|TEXTAREA/.test(a.tagName))){ location.reload(); return; } } if(Date.now()-last<60000) return; last=Date.now();

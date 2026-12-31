@@ -1,0 +1,34 @@
+
+/* One set a day */
+.dy-text {flex:1; min-width:0}
+.dy-text strong,.dy-text small {display:block}
+.dy-text strong {font-size:16px; font-weight:700; line-height:1.35}
+.dy-text small {font-size:13px; color:var(--muted)}
+:is(.dy-no,.dy-week) svg {width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round}
+.dy-progress {display:grid; gap:8px}
+.dy-progress>div:first-child {display:flex; align-items:baseline; justify-content:space-between; font-size:14px; color:var(--muted)}
+.dy-progress b {font-size:17px; color:var(--ink); font-variant-numeric:tabular-nums}
+.dy-list {background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden}
+.dy-step {display:flex; align-items:center; gap:12px; width:100%; min-height:66px; padding:10px 14px; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer}
+div.dy-step {cursor:default}
+.dy-step+.dy-step {border-top:1px solid var(--line)}
+.dy-step:focus-visible {outline-offset:-3px}
+.dy-no {display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:50%; background:var(--sunk); color:var(--muted); font-size:15px; font-weight:700}
+.dy-no svg {width:17px; height:17px}
+.next .dy-no {background:#4052d9; color:#fff}
+.done .dy-no {background:var(--book-bg); color:var(--book-ink)}
+.dy-step>svg {width:16px; height:16px; margin-right:6px; fill:none; stroke:var(--muted); stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.dy-result {color:var(--book-ink); font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
+.dy-start {display:grid; place-items:center; flex:none; min-height:42px; padding:0 18px; border:0; border-radius:21px; background:#4052d9; color:#fff; font:inherit; font-size:14px; font-weight:700; cursor:pointer}
+.dy-week {display:grid; gap:12px; padding:15px 12px; background:var(--surface); border:1px solid var(--line); border-radius:16px; text-align:center}
+.dy-week>div {display:grid; grid-template-columns:repeat(7,1fr)}
+.dy-week span {display:grid; justify-items:center; gap:5px; font-size:12px; color:var(--muted)}
+.dy-week i {display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--sunk)}
+.dy-week .today {color:var(--blue); font-weight:700}
+.dy-week .today i {box-shadow:inset 0 0 0 2px var(--blue)}
+.dy-week .done i {background:#4052d9; color:#fff; box-shadow:none}
+.dy-week small {font-size:13px; color:var(--muted)}
+.dy-end {display:grid; gap:9px; width:100%; margin-top:4px}
+.dy-end p {margin:0; font-size:13px; font-weight:650; text-align:center; color:var(--muted)}
+.dy-end .btn,.rd .dy-end .btn {width:100%; min-height:50px; border:1px solid var(--line); border-radius:11px; background:var(--surface); font-size:15px; font-weight:650}
+.dy-end .btn.primary,.rd .dy-end .btn.primary {border-color:#4052d9; background:#4052d9; color:#fff}

@@ -1,0 +1,155 @@
+
+/* Listening Part 2 */
+:root {--ls-blue:#4457e8; --ls-blue-bg:#e4e8fd; --ls-green:#16845a; --ls-green-bg:#def3e9; --ls-sand:#a65508; --ls-sand-bg:#f8ecd2; --ls-ok:#107253; --ls-ok-bg:#e0f4ea; --ls-no:#bd3933; --ls-no-bg:#fff0ee; --ls-mark:#ffe98a; --ls-fill:#4457e8}
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {--ls-blue:#8f9bff; --ls-blue-bg:#262b4d; --ls-green:#5fd3a3; --ls-green-bg:#1b3a30; --ls-sand:#e8b26a; --ls-sand-bg:#3d3120; --ls-ok:#73e2bc; --ls-ok-bg:#14382f; --ls-no:#ff9791; --ls-no-bg:#412725; --ls-mark:#6a5a14}
+}
+:root[data-theme="dark"] {--ls-blue:#8f9bff; --ls-blue-bg:#262b4d; --ls-green:#5fd3a3; --ls-green-bg:#1b3a30; --ls-sand:#e8b26a; --ls-sand-bg:#3d3120; --ls-ok:#73e2bc; --ls-ok-bg:#14382f; --ls-no:#ff9791; --ls-no-bg:#412725; --ls-mark:#6a5a14}
+/* Part 2: three kinds with small pictures */
+.ls-kinds {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.ls-kind {display:grid; justify-items:center; gap:1px; padding:10px 4px 9px; border:1px solid var(--line); border-radius:15px; background:var(--surface); color:var(--ink); font:inherit; line-height:1.35; cursor:pointer}
+.ls-kind[aria-pressed="true"] {border-color:var(--blue); box-shadow:inset 0 0 0 1px var(--blue)}
+.ls-kind strong {margin-top:5px; font-size:14px; font-weight:680}
+.ls-kind small {font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums}
+.ls-pic {display:grid; place-items:center; width:62px; height:50px; border-radius:10px; background:var(--t)}
+.ls-pic svg {width:48px}
+.ls-mc {--c:var(--ls-blue); --t:var(--ls-blue-bg)}
+.ls-match {--c:var(--ls-green); --t:var(--ls-green-bg)}
+.ls-map {--c:var(--ls-sand); --t:var(--ls-sand-bg)}
+.ls-pic .p {fill:var(--surface)} .ls-pic .c {fill:var(--c)}
+.ls-pic .s {fill:color-mix(in srgb,var(--c) 32%,var(--surface))}
+.ls-pic .o {fill:var(--surface); stroke:var(--c); stroke-width:1.5}
+.ls-pic .w {fill:none; stroke:var(--c); stroke-width:2.4}
+.ls-pic .r {fill:none; stroke:var(--surface); stroke-width:9; stroke-linecap:round}
+.ls-pic text {font-size:12px; font-weight:800; text-anchor:middle}
+.ls-pic .l {fill:var(--surface)} .ls-pic .d {fill:var(--c)}
+
+/* Round buttons, for listening rounds and days of words */
+.bu-rounds {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:13px 0; justify-items:center; padding:18px 8px; background:var(--surface); border:1px solid var(--line); border-radius:18px}
+.bu-dot {position:relative; display:grid; place-content:center; width:48px; height:48px; padding:0; border:0; border-radius:50%; background:var(--sunk); color:var(--muted); font:inherit; cursor:pointer}
+.bu-dot b {font-size:16px; font-weight:700; font-variant-numeric:tabular-nums}
+.bu-dot svg {position:absolute; inset:0; fill:none; stroke-width:4; stroke-linecap:round; transform:rotate(-90deg)}
+.bu-dot circle {stroke:var(--blue-soft)}
+.bu-dot circle+circle {stroke:var(--blue)}
+.bu-dot:has(svg) {background:none; color:var(--ink)}
+.bu-dot.full {background:var(--book-bg); color:var(--book-ink)}
+.bu-dot.next {background:var(--ls-fill); color:#fff}
+.bu-dot.begun:not(.next) {box-shadow:inset 0 0 0 2px var(--blue-soft)}
+.bu-dot.begun::after {content:""; position:absolute; bottom:7px; left:50%; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:currentColor}
+
+.ls-page {display:grid; gap:12px; grid-template-columns:minmax(0,1fr); padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.lbar.ls-top {grid-template-columns:1fr auto}
+.ls-top .back {min-height:44px}
+.ls-page button {font-family:var(--body); cursor:pointer}
+.ls-page button:disabled {cursor:default; opacity:1}
+.ls-page p {margin:0}
+.ls-page [lang=en] {word-break:normal; letter-spacing:-.005em}
+.ls-box {display:grid; grid-template-columns:minmax(0,1fr); gap:13px; padding:15px; background:var(--surface); border:1px solid var(--line); border-radius:15px}
+.ls-box h1 {font-size:18px}
+.ls-inst {font-size:14px; line-height:1.5; color:var(--muted)}
+.ls-score {gap:1px} .ls-score small {font-size:13px; color:var(--muted)}
+.ls-score b {font-size:32px; line-height:1.25; letter-spacing:-.03em; font-variant-numeric:tabular-nums}
+.ls-score p {font-size:14px; color:var(--muted); word-break:keep-all}
+.ls-item {display:grid; grid-template-columns:minmax(0,1fr); gap:8px}
+.ls-item+.ls-item {padding-top:14px; border-top:1px solid var(--line)}
+.ls-q {display:flex; gap:9px; font-size:16px; font-weight:650; line-height:1.45}
+.ls-no {flex:none; color:var(--blue); font-variant-numeric:tabular-nums}
+.ls-option {display:flex; align-items:center; gap:10px; width:100%; min-height:47px; padding:8px 13px; border:1px solid var(--line); border-radius:11px; background:var(--surface); color:var(--ink); font-size:16px; line-height:1.4; text-align:left}
+.ls-option i {flex:none; width:15px; font-style:normal; font-weight:750; color:var(--muted)}
+.ls-option[aria-pressed=true] {border-color:var(--blue); background:var(--blue-soft)}
+.ls-option[aria-pressed=true] i {color:var(--blue)}
+.ls-page :is(.ls-option,.ls-row button).right {border-color:var(--ls-ok); background:var(--ls-ok-bg); color:var(--ls-ok)}
+.ls-page :is(.ls-option,.ls-row button).wrong {border-color:var(--ls-no); background:var(--ls-no-bg); color:var(--ls-no)}
+.ls-page :is(.right,.wrong) i {color:inherit}
+.ls-bank {display:grid; gap:3px; padding:11px 13px; border-radius:11px; background:var(--sunk); font-size:15px}
+.ls-bank p {display:flex; gap:9px}
+.ls-bank b {width:14px; flex:none; color:var(--blue)}
+.ls-table {border:1px solid var(--line); border-radius:11px; overflow:hidden}
+.ls-row {display:grid; grid-template-columns:minmax(0,1fr) repeat(var(--n),minmax(0,28px))}
+.ls-row.long {grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.ls-row.long .ls-q {grid-column:1/-1; padding:9px 10px 5px}
+.ls-row.long .ls-q+button {border-left:0}
+.ls-row.long button {min-height:42px}
+.ls-row.few {grid-template-columns:minmax(0,1fr) repeat(var(--n),46px)}
+.ls-row+.ls-row {border-top:1px solid var(--line)}
+.ls-row .ls-q {gap:6px; align-items:center; padding:4px 4px 4px 9px; font-size:14px; line-height:1.2}
+.ls-row button {min-height:46px; padding:0; border:0; border-left:1px solid var(--line); background:none; color:var(--muted); font-size:14px; font-weight:650}
+.ls-row button[aria-pressed=true] {background:var(--ls-fill); color:#fff}
+.ls-row button.right {box-shadow:inset 0 0 0 2px var(--ls-ok)}
+.ls-row button:focus-visible {outline-offset:-3px}
+.ls-plan>p {margin-bottom:5px; font-size:15px; font-weight:700; text-align:center}
+.ls-plan svg {display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:11px; background:var(--surface); color:var(--muted)}
+.ls-plan .f {fill:none; stroke:currentColor; stroke-width:1.2; stroke-dasharray:7 3}
+.ls-plan .r {stroke:currentColor; stroke-width:1.4}
+.ls-plan .po {fill:none; stroke:currentColor; stroke-width:15; stroke-linecap:round}
+.ls-plan .pi {fill:none; stroke:var(--sunk); stroke-width:12.6; stroke-linecap:round}
+.ls-plan .w {fill:color-mix(in srgb,#5fa8d3 24%,var(--surface)); stroke:currentColor}
+.ls-plan .k {fill:var(--sunk); stroke:currentColor; stroke-width:1.2}
+.ls-plan .kl {stroke:currentColor; opacity:.55}
+.ls-plan .tr {fill:color-mix(in srgb,var(--ls-green) 18%,var(--surface)); stroke:currentColor; stroke-width:1.1}
+.ls-plan .b {fill:var(--surface); stroke:var(--ink); stroke-width:1.7}
+.ls-plan .gap {stroke:var(--surface); stroke-width:5}
+.ls-plan text {fill:var(--ink); font-family:Arial,sans-serif; text-anchor:middle}
+.ls-plan .t {font-size:12.5px} .ls-plan .s {font-size:11px} .ls-plan .n {font-size:12px; font-weight:700} .ls-plan .L {font-size:15px; font-weight:700}
+.ls-sheet {display:grid; gap:9px; font-size:16px; line-height:1.5}
+.ls-sheet h2 {font-size:16px; text-align:center; padding-bottom:9px; border-bottom:1px solid var(--line)}
+.ls-sheet h3 {margin:7px 0 0; font-size:15px}
+.ls-sheet p {line-height:2.35}
+.ls-gap {display:inline-flex; align-items:center; gap:5px; vertical-align:middle; max-width:100%; line-height:1.4}
+.ls-gap b {color:var(--blue); font-size:14px}
+.ls-gap input {width:118px; min-width:0; height:38px; padding:0 9px; border:1px solid color-mix(in srgb,var(--ink) 28%,var(--surface)); border-radius:9px; background:var(--surface); color:var(--ink); font:16px var(--body)}
+.ls-gap input:focus {outline:2px solid var(--blue); outline-offset:0; border-color:transparent}
+.ls-gap :is(.right,.wrong) {padding:1px 8px; border-radius:7px; font-weight:650}
+.ls-gap .right {background:var(--ls-ok-bg); color:var(--ls-ok)}
+.ls-gap .wrong {background:var(--ls-no-bg); color:var(--ls-no)}
+.ls-gap s {color:var(--muted)}
+.ls-notes {display:grid; grid-template-columns:minmax(0,1fr); gap:2px}
+.ls-detail {border-top:1px solid var(--line)}
+.ls-sheet+.ls-detail {margin-top:14px}
+.ls-detail summary {display:flex; align-items:center; gap:10px; min-height:48px; font-weight:650; cursor:pointer; list-style:none}
+.ls-detail summary::-webkit-details-marker {display:none}
+.ls-detail summary::after {content:""; width:8px; height:8px; margin:0 5px 4px auto; border:solid var(--muted); border-width:0 2px 2px 0; transform:rotate(45deg)}
+.ls-detail[open] summary::after {margin-bottom:-4px; transform:rotate(225deg)}
+.ls-detail summary b {font-size:13px}
+.ls-detail .ls-why {margin-bottom:12px}
+:is(.ls-quote,.ls-script button) small {display:block; margin-top:3px; font-size:11px; font-weight:700; letter-spacing:.03em; color:var(--muted)}
+.ls-player.typing input {display:none}
+.ls-player.typing .ls-play {width:42px; height:42px; min-height:42px}
+.ls-player.typing>div {padding-block:4px}
+.ls-why {display:grid; justify-items:start; gap:7px; padding:12px 13px; border-radius:11px; background:var(--sunk); font-size:15px; line-height:1.55; word-break:keep-all}
+.ls-good {color:var(--ls-ok)} .ls-bad {color:var(--ls-no)}
+.ls-trap {padding:2px 9px; border-radius:7px; background:var(--ls-blue-bg); color:var(--blue); font-size:13px; font-weight:650}
+.ls-quote {font-size:16px; line-height:1.6}
+.ls-quote mark {padding:1px; border-radius:3px; background:var(--ls-mark); color:inherit}
+.ls-page .ls-again {min-height:42px; padding:0 14px; border:1px solid var(--line); border-radius:21px; background:var(--surface); color:var(--blue); font-size:14px; font-weight:650}
+.ls-script summary {min-height:32px; align-content:center; font-weight:650; cursor:pointer}
+.ls-script {display:block} .ls-script>div {display:grid; gap:2px; margin-top:8px}
+.ls-script button {padding:5px 7px; border:0; border-radius:7px; background:none; color:var(--ink); font-size:16px; line-height:1.5; text-align:left}
+.ls-script .guide {font-size:14px; color:var(--muted)}
+.ls-script .now {background:var(--blue-soft)}
+.ls-player {position:fixed; inset:auto 0 0; z-index:20; background:var(--surface); border-top:1px solid var(--line)}
+.ls-player>div {display:grid; gap:3px; max-width:520px; margin:auto; padding:7px 16px calc(9px + env(safe-area-inset-bottom,0px))}
+.ls-player input {width:100%; height:24px; margin:0; accent-color:var(--blue)}
+.ls-controls {display:grid; grid-template-columns:1fr auto auto auto 1fr; align-items:center; gap:9px}
+.ls-controls button {min-width:46px; min-height:46px; padding:0; border:0; background:none; color:var(--muted); font-size:14px; font-weight:650}
+.ls-controls .ls-play {display:grid; place-items:center; width:54px; height:54px; border-radius:50%; background:var(--ls-fill); color:#fff}
+.ls-controls .ls-play:disabled {opacity:.45}
+.ls-play svg {width:24px; height:24px; fill:currentColor}
+.ls-time {font-size:13px; line-height:1.25; color:var(--muted); font-variant-numeric:tabular-nums}
+.ls-controls .ls-speed {justify-self:end}
+@media (max-width:379px) {
+  .ls-row {grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+  .ls-row .ls-q {grid-column:1/-1; padding:9px 10px 5px}
+  .ls-row .ls-q+button {border-left:0}
+  .ls-row button {min-height:42px}
+}
+.ls-plan .wall {fill:var(--sunk); stroke:var(--ink); stroke-width:2.4}
+.ls-plan .rm {fill:var(--surface); stroke:var(--ink); stroke-width:1.6}
+.ls-plan .wo {fill:none; stroke:currentColor; stroke-width:9}
+.ls-plan .wi {fill:none; stroke:color-mix(in srgb,#5fa8d3 24%,var(--surface)); stroke-width:6.6}
+.ls-plan .br {stroke:var(--ink); stroke-width:2.4; stroke-linecap:round}
+.ls-plan .cp {fill:var(--ink); stroke:var(--ink); stroke-width:1.5}
+.ls-plan .door {stroke:var(--sunk); stroke-width:3}
+.ls-plan .park {fill:color-mix(in srgb,var(--ls-green) 9%,var(--surface)); stroke:currentColor}
+.ls-plan .fence {fill:none; stroke:currentColor; stroke-width:1.4; stroke-dasharray:7 3}
+.ls-plan .po2 {fill:var(--sunk); stroke:currentColor; stroke-width:1.4}

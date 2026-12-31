@@ -1,0 +1,11 @@
+.bu-mock {--tone:120 86 220; --tone-dark:#c9b8ff}
+.bu-reading {--tone:62 99 232; --tone-dark:#a9bcff}
+.bu-listening {--tone:8 145 190; --tone-dark:#7fd8f5}
+.bu-words {--tone:214 120 20; --tone-dark:#ffc98a}
+.bu-vocab {--tone:22 155 98; --tone-dark:#7fe0b0}
+.bu-bm {--tone:200 70 110; --tone-dark:#ffa8bf}
+.bu-icon:is(.gq-tile,.bu-listening,.bu-grammar,.bu-notes) {color:rgb(var(--tone)); background:rgb(var(--tone) / .15)}
+.bu-icon.bu-grammar {--tone:214 120 20; --tone-dark:#ffc98a}
+.bu-icon.bu-notes {--tone:200 70 110; --tone-dark:#ffa8bf}
+@media (prefers-color-scheme:dark) {:root:not([data-theme="light"]) .bu-icon:is(.gq-tile,.bu-listening,.bu-grammar,.bu-notes) {color:var(--tone-dark); background:rgb(var(--tone) / .3)}}
+:root[data-theme="dark"] .bu-icon:is(.gq-tile,.bu-listening,.bu-grammar,.bu-notes) {color:var(--tone-dark); background:rgb(var(--tone) / .3)}

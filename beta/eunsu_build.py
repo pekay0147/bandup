@@ -86,6 +86,32 @@ if NEWHOME:
     r('box.append(ta,controls,status,results);', 'const field=el("div","bu-grammar-input"), count=el("span","bu-grammar-count"); ta.maxLength=300; count.id="grammar-count"; ta.setAttribute("aria-describedby",count.id); field.append(ta,count); box.append(field,controls,status,results);')
     r('  const fit=()=>{ta.style.height="auto";', '  const fit=()=>{count.textContent="("+ta.value.length+"/"+ta.maxLength+")";count.classList.toggle("full",ta.value.length>=ta.maxLength);ta.style.height="auto";')
     r('if(ACDEMO || !(D.cards||[]).length) return;', 'if(savedOnly || ACDEMO || !(D.cards||[]).length) return;')
+# 6-1) unified 앱에서 가져온 기능 (학생 파일에 "uni": true 인 사람만): 리스닝 연습, 필수 단어, 문법 공부(문법 탭), 오답 노트
+#      beta/uni/ 의 파일은 bandup-app(integration/unified)의 pages/ 를 그대로 복사한 거예요. 고칠 때는 거기서 다시 복사해요.
+UNI_CSS = ""
+if os.path.exists("beta/uni/listening.js"):
+    def U(name): return open("beta/uni/" + name).read()
+    def swap(text, a, b, least=1):
+        assert text.count(a) >= least, (text.count(a), a); return text.replace(a, b)
+    wrong = U("wrong.js")
+    # 수업 앱의 "cards" 탭은 수업 큐카드라서, 오답 노트는 "notes" 탭을 써요. 리딩 오답은 수업 앱 리딩과 방식이 달라서 아직 없어요.
+    wrong = swap(wrong, 'go("cards"', 'go("notes"'); wrong = swap(wrong, 'view.tab !== "cards"', 'view.tab !== "notes"')
+    wrong = swap(wrong, "D.reading", "D.uniReading", 3)
+    # 스피킹 오답(모의고사 큐카드)은 그 기능이 켜진 앱에서만 보여요.
+    wrong = swap(wrong, 'if (key === "reading" && !D.uniReading ||', 'if (key === "speaking" && !D.askCards) continue;\n    if (key === "reading" && !D.uniReading ||')
+    wrong = swap(wrong, 'pageHead(app, "오답 노트");', 'app.append(homeButton("back", "‹ 홈", () => go("home")));\n  pageHead(app, "오답 노트");')
+    listen = U("listening.js")
+    listen = swap(listen, '["listening", "cards"]', '["listening", "notes"]'); listen = swap(listen, 'view.tab === "cards"', 'view.tab === "notes"')
+    gram = U("grammar.js")
+    gram = swap(gram, "function renderGrammar(app)", "function renderGrammarStudy(app)")
+    gram = swap(gram, '["gparse", "cards"]', '["gparse", "notes"]')
+    glue = open("beta/uni/glue.js").read()
+    r("(function autoUpdate(){", "/* ---------- unified 앱에서 가져온 기능 (D.uni) ---------- */\n" + "\n".join([glue, U("study.js"), U("daily.js"), listen, wrong, U("essential.js"), gram]) + "\n(function autoUpdate(){")
+    r('  if(view.tab==="vocab") renderVocab(app);', '  if(view.tab==="vocab") (D.uni? renderVocabBooks(app) : renderVocab(app));\n  if(D.uni){ if(view.tab==="listening") renderListening(app); if(view.tab==="notes") renderNotes(app); }')
+    r('  if(view.tab==="gparse") renderParser(app);', '  if(view.tab==="gparse") (D.uni? renderGrammarStudy(app) : renderParser(app));')
+    r('function go(tab, extra){ ', 'function go(tab, extra){ if(typeof listenLeave==="function") listenLeave(); ')
+    r('  studyRow(list, "vocab", "내 단어장", "단어와 퀴즈", vocAll().length + "개");', '  if (D.uni) uniRows(list);\n  studyRow(list, "vocab", D.uni ? "단어장" : "내 단어장", D.uni ? "필수 단어 500 · 내 단어장" : "단어와 퀴즈", vocAll().length + "개");')
+    UNI_CSS = "\n/* unified 앱에서 가져온 기능 */\n" + "".join(U(c + ".css") for c in ["study", "daily", "listening", "wrong", "essential", "grammar"] if os.path.exists("beta/uni/" + c + ".css")) + (U("glue.css") if os.path.exists("beta/uni/glue.css") else "")
 open("beta/eunsu-app.js", "w").write("/* beta/eunsu_build.py 가 만든 파일이에요. 직접 고치지 마세요. */\n"+s)
 
 CSS = """.accard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;min-height:300px;display:flex;flex-direction:column;gap:14px;cursor:pointer;margin-top:14px;transition:transform .15s ease-in;outline-offset:3px}
@@ -104,6 +130,7 @@ CSS = """.accard{background:var(--surface);border:1px solid var(--line);border-r
 .acnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:14px}.acnav .btn{margin:0;width:100%}.acold{display:block;margin:18px auto 0}
 """
 if NEWHOME: CSS += open("beta/eunsu_home.css").read()
+CSS += UNI_CSS
 h = open("u/eunsu-c7g3/index.html").read()
 # 운영 앱도 수업 앱 코드를 쓰므로, 베타를 만들 때는 그 표시를 먼저 떼요
 h = h.replace("window.BANDUP_LESSON=true;\n", "").replace('src="lesson-app.js', 'src="app.js').replace('<link rel="stylesheet" href="lesson-style.css">\n', "")

@@ -1,0 +1,38 @@
+
+/* 500 essential words */
+#app:has(> .es-list) {gap:12px!important}
+.es-note {margin:0; font-size:14px; color:var(--muted)}
+.es-list {background:var(--surface); border:1px solid var(--line); border-radius:15px; overflow:hidden}
+.es-row+.es-row {border-top:1px solid var(--line)}
+.es-row.open {background:color-mix(in srgb,var(--blue) 6%,var(--surface))}
+.es-line {display:flex; align-items:center; gap:10px; padding-left:11px; min-height:52px}
+.es-line .spk {flex:none; width:36px; height:36px; border-radius:50%}
+.es-line .spk svg {width:18px; height:18px}
+.es-open {display:grid; grid-template-columns:minmax(0,124px) minmax(0,1fr) 16px; align-items:center; gap:9px; flex:1; min-width:0; min-height:52px; padding:6px 12px 6px 0; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer}
+.es-open b {font-size:16px; font-weight:700; letter-spacing:-.02em; overflow-wrap:anywhere; line-height:1.25}
+.es-open svg {width:15px; height:15px; fill:none; stroke:var(--muted); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transform:rotate(90deg)}
+.es-ko {font-size:14px; line-height:1.35; word-break:keep-all; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2}
+.es-ko.cover {color:transparent; background:var(--line); border-radius:6px; height:20px; user-select:none}
+.open .es-open b {color:var(--blue)}
+.open .es-open svg {transform:rotate(-90deg); stroke:var(--blue)}
+.open .es-ko {display:block}
+.open .es-ko.cover {color:inherit; background:none; height:auto; user-select:auto}
+.es-body {padding:1px 13px 9px 57px}
+.es-body p {margin:0; overflow-wrap:anywhere}
+.es-ex {font-size:16px; line-height:1.45}
+.es-ex b {color:var(--blue); font-weight:750}
+.es-exko {font-size:14px; line-height:1.45; color:var(--muted); word-break:keep-all}
+.es-foot {display:flex; align-items:center; justify-content:space-between}
+.es-foot small {font-size:12px; color:var(--muted)}
+.es-add {font:inherit; font-size:13px; font-weight:650; min-height:42px; padding:0; border:0; background:none; color:var(--blue); cursor:pointer}
+.es-add:disabled {color:var(--muted); cursor:default}
+.es-result {display:grid; gap:10px; text-align:center}
+.es-result p {margin:0; font-size:15px; font-weight:650}
+@media (max-width:350px) {
+  .es-open {grid-template-columns:minmax(0,1fr) 16px; gap:1px 8px}
+  .es-open svg {grid-area:1/2/3/3}
+  .es-ko {grid-area:2/1}
+}
+.bu-dot:has(small) {width:52px; height:52px; align-content:center; justify-items:center}
+.bu-dot small {margin-bottom:2px; font-size:11.5px; font-weight:650; line-height:1}
+.bu-dot small+b {line-height:1.05}
